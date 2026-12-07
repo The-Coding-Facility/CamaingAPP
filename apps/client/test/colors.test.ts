@@ -18,7 +18,7 @@ describe("field colors", () => {
     expect(fieldFill(field({ ownerId: "p1", stage: "claimed" }), "economic", "p1", colors, terrain).fill).toBe("#e5484d");
     expect(fieldFill(field({ ownerId: "p1", stage: "built" }), "economic", "p1", colors, terrain).fill).toBe("#e2c044");
     expect(fieldFill(field({ ownerId: "p1", stage: "full" }), "economic", "p1", colors, terrain).fill).toBe("#4fbf6a");
-    expect(fieldFill(field({ ownerId: "p1", stage: "claimed", buildings: [{ typeId: "capital", level: "fortified_city", extensions: [] }] }), "economic", "p1", colors, terrain).fill).toBe("#4fbf6a");
+    expect(fieldFill(field({ ownerId: "p1", stage: "claimed", buildings: [{ id: "b1", typeId: "capital", level: "fortified_city", extensions: [] }] }), "economic", "p1", colors, terrain).fill).toBe("#4fbf6a");
     expect(fieldFill(field({ ownerId: "p2", stage: "built" }), "economic", "p1", colors, terrain).opacity).toBe(0.3);
   });
 

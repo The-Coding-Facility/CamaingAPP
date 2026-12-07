@@ -2,6 +2,7 @@ import { getModeLogic, type ModeData } from "@warforge/modes";
 import { axialKey, neighbors } from "./hex.js";
 import { rollWeather, seasonOf } from "./season.js";
 import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
+import { migrateState } from "./migrate.js";
 import { updateExplored } from "./vision.js";
 
 /** Executes planned marches step by step; a step into a field with (or receiving) a foreign force stops. */
@@ -93,7 +94,7 @@ function applySeasonChange(state: GameState, mode: ModeData, season: string, eve
 
 /** Ends the current round (stage-1 pipeline, spec §9.5). Never mutates `input`. */
 export function endRound(input: GameState, mode: ModeData): { state: GameState; events: GameEvent[] } {
-  const state = structuredClone(input);
+  const state = structuredClone(migrateState(input, mode));
   const events: GameEvent[] = [];
   const oldSeason = seasonOf(state.round, mode).id;
 

@@ -1,6 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { RuleError } from "./errors.js";
 import { distance } from "./hex.js";
+import { migrateState, newBuildingId } from "./migrate.js";
 import { moveCost } from "./movement.js";
 import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 import { updateExplored, visibleFieldIds } from "./vision.js";
@@ -17,7 +18,7 @@ function viewersOf(state: GameState, mode: ModeData, fieldId: FieldId): PlayerId
 
 /** Validates and applies a player's command. Never mutates `input`; throws RuleError. */
 export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, cmd: Command): { state: GameState; events: GameEvent[] } {
-  const state = structuredClone(input);
+  const state = structuredClone(migrateState(input, mode));
   const player = state.players[actor];
   if (!player) throw new RuleError("NOT_A_PLAYER");
   if (state.phase !== "orders") throw new RuleError("PHASE", "Orders can only be given during the orders phase");
@@ -74,7 +75,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       player.ap -= rules.claim.ap;
       field.ownerId = actor;
       field.controlBy[actor] = 100;
-      field.buildings.push({ typeId: "settlement", extensions: [] });
+      field.buildings.push({ id: newBuildingId(state), typeId: "settlement", extensions: [] });
       updateExplored(state, mode, actor);
       events.push({ round: state.round, kind: "fieldClaimed", visibleTo: viewersOf(state, mode, field.id), data: { fieldId: field.id, playerId: actor } });
       break;

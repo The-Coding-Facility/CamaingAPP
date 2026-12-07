@@ -12,7 +12,7 @@ describe("createGame", () => {
     for (const p of PLAYERS) {
       const capitals = Object.values(game.fields).filter((f) => f.ownerId === p.id && f.buildings.some((b) => b.typeId === "capital"));
       expect(capitals).toHaveLength(1);
-      expect(capitals[0]!.buildings[0]).toEqual({ typeId: "capital", level: "fortified_city", extensions: [] });
+      expect(capitals[0]!.buildings[0]).toMatchObject({ typeId: "capital", level: "fortified_city", extensions: [] });
       expect(capitals[0]!.controlBy[p.id]).toBe(100);
     }
   });

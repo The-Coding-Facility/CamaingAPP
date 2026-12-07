@@ -6,6 +6,7 @@ import { decodeMapKey } from "./mapkey.js";
 import { createRng, nextInt } from "./rng.js";
 import { rollWeather } from "./season.js";
 import type { GameState, PlayerState } from "./types.js";
+import { newBuildingId, startPrices } from "./migrate.js";
 import { updateExplored } from "./vision.js";
 
 export interface NewPlayer {
@@ -34,7 +35,9 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   }
 
   const state: GameState = {
-    version: 1,
+    version: 2,
+    seq: 0,
+    market: startPrices(mode),
     modeId: mode.meta.id,
     settings,
     round: 1,
@@ -51,12 +54,12 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   players.forEach((p, i) => {
     const resources = Object.fromEntries(Object.entries(mode.resources).map(([id, r]) => [id, r.start]));
     resources.gold = settings.startingGold;
-    const player: PlayerState = { ...p, ap: settings.apPerRound, resources, ready: false, eliminated: false, explored: [] };
+    const player: PlayerState = { ...p, ap: settings.apPerRound, resources, ready: false, eliminated: false, explored: [], research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0 };
     state.players[p.id] = player;
     const capital = state.fields[spawns[order[i]!]!]!;
     capital.ownerId = p.id;
     capital.controlBy[p.id] = 100;
-    capital.buildings = [{ typeId: "capital", level: "fortified_city", extensions: [] }];
+    capital.buildings = [{ id: newBuildingId(state), typeId: "capital", level: "fortified_city", extensions: [] }];
     mode.rules.startForces.forEach((sf, n) => {
       const id = `${p.id}-f${n + 1}`;
       state.forces[id] = { id, ownerId: p.id, name: tx(sf.name, "en"), fieldId: capital.id, characters: sf.characters, units: sf.units, plannedPath: [], movesThisRound: 0 };

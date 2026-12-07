@@ -1,0 +1,206 @@
+import type { BuildingDef, EffectDef, ExtensionDef, ModeData } from "@warforge/modes";
+import type { BuildingInstance, FieldId, GameState, PlayerId } from "./types.js";
+
+/** Where an amount comes from or goes to: a building/extension id or a rule ("population", "capital", …). */
+export interface Source {
+  label: string;
+  fieldId?: FieldId;
+  amount: number;
+}
+
+export interface ResourceFlow {
+  in: Source[];
+  out: Source[];
+  net: number;
+}
+
+/** One building or extension of a player, after workers were assigned. */
+export interface UnitStatus {
+  fieldId: FieldId;
+  instanceId: string;
+  /** "self" for the building, otherwise the extension id. */
+  key: string;
+  typeId: string;
+  workers: number;
+  on: boolean;
+  understaffed: boolean;
+  /** Finished, switched on and staffed: it works this round. */
+  active: boolean;
+}
+
+export interface Economy {
+  population: { total: number; cap: number; workersNeeded: number; workers: number; idle: number; army: number };
+  /** Per-round income and spending (stocks are not checked here; see the round pipeline). */
+  perRound: Record<string, ResourceFlow>;
+  /** Amounts arriving at the next harvest. */
+  harvest: Record<string, number>;
+  researchPerRound: number;
+  goldMax: number | null;
+  units: UnitStatus[];
+}
+
+interface Part {
+  fieldId: FieldId;
+  inst: BuildingInstance;
+  key: string;
+  def: BuildingDef | ExtensionDef;
+  workers: number;
+}
+
+const hasAbility = (state: GameState, mode: ModeData, pid: PlayerId, ability: string) =>
+  state.players[pid]!.research.done.some((n) => nodeUnlocks(mode, n).includes(`ability:${ability}`));
+
+/** What a research node unlocks (empty for unknown ids). */
+export function nodeUnlocks(mode: ModeData, nodeId: string): string[] {
+  for (const tier of Object.values(mode.research)) for (const g of Object.values(tier.groups)) if (g.nodes[nodeId]) return g.nodes[nodeId]!.unlocks;
+  return [];
+}
+
+/** The capital building of a player (null if none). */
+export function capitalOf(state: GameState, pid: PlayerId): { fieldId: FieldId; inst: BuildingInstance } | null {
+  for (const id of state.fieldOrder) {
+    const f = state.fields[id]!;
+    if (f.ownerId !== pid) continue;
+    const inst = f.buildings.find((b) => b.typeId === "capital");
+    if (inst) return { fieldId: id, inst };
+  }
+  return null;
+}
+
+const finished = (b: { roundsLeft?: number }) => !b.roundsLeft;
+const num = (v: unknown) => (typeof v === "number" ? v : 0);
+
+/** All finished buildings and extensions of a player, in field order then building order. */
+function partsOf(state: GameState, mode: ModeData, pid: PlayerId): Part[] {
+  const parts: Part[] = [];
+  for (const fieldId of state.fieldOrder) {
+    const field = state.fields[fieldId]!;
+    if (field.ownerId !== pid) continue;
+    for (const inst of field.buildings) {
+      if (!finished(inst) || inst.typeId === "capital") continue;
+      const def = mode.buildings[inst.typeId];
+      if (!def) continue;
+      parts.push({ fieldId, inst, key: "self", def, workers: num(def.upkeep.population) });
+      for (const e of inst.extensions) {
+        const ext = def.extensions[e];
+        if (ext) parts.push({ fieldId, inst, key: e, def: ext, workers: num(ext.upkeep.population) });
+      }
+    }
+  }
+  return parts;
+}
+
+function add(flows: Record<string, ResourceFlow>, res: string, dir: "in" | "out", src: Source) {
+  if (src.amount === 0) return;
+  const f = (flows[res] ??= { in: [], out: [], net: 0 });
+  f[dir].push(src);
+  f.net += dir === "in" ? src.amount : -src.amount;
+}
+
+/** Sum of an effect key over the active parts of one building instance / one field. */
+const bonus = (parts: Part[], key: keyof EffectDef | string) => parts.reduce((s, p) => s + num((p.def.effect as Record<string, unknown>)[key]), 0);
+
+/**
+ * The economy of one player as it stands: population, workers, per-round flows, next harvest.
+ * Workers are assigned in field order, then building order; a part without enough idle people is understaffed.
+ */
+export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Economy {
+  const player = state.players[pid]!;
+  const rules = mode.rules.economy;
+  const capital = capitalOf(state, pid);
+  const level = capital ? mode.buildings.capital?.levels?.[capital.inst.level ?? ""] : undefined;
+  const parts = partsOf(state, mode, pid);
+  const workingClass = hasAbility(state, mode, pid, "working_class");
+
+  // Worker needs with modifiers.
+  for (const p of parts) {
+    if (p.workers <= 0) continue;
+    const rail = p.inst.typeId === "mine" && p.inst.extensions.includes("rail_network");
+    if (rail) p.workers = Math.max(1, p.workers - 1);
+    if (workingClass && p.def.keywords.includes("Staffed")) p.workers = Math.max(1, p.workers - 1);
+  }
+
+  const total = player.resources.population ?? 0;
+  const army = 0; // armies cost population from stage 3 on
+  let available = Math.max(0, total - army);
+  const units: UnitStatus[] = [];
+  const active: Part[] = [];
+  let workersNeeded = 0;
+  for (const p of parts) {
+    const on = !(p.inst.off ?? []).includes(p.key);
+    let understaffed = false;
+    if (on) {
+      workersNeeded += p.workers;
+      if (p.workers <= available) available -= p.workers;
+      else understaffed = true;
+    }
+    const isActive = on && !understaffed;
+    if (isActive) active.push(p);
+    units.push({ fieldId: p.fieldId, instanceId: p.inst.id, key: p.key, typeId: p.inst.typeId, workers: on ? p.workers : 0, on, understaffed, active: isActive });
+  }
+  const workers = active.reduce((s, p) => s + p.workers, 0);
+
+  const flows: Record<string, ResourceFlow> = {};
+  const harvest: Record<string, number> = {};
+  const label = (p: Part) => (p.key === "self" ? p.inst.typeId : p.key);
+
+  // Capital.
+  let researchPerRound = 0;
+  if (level) {
+    researchPerRound += level.researchPerRound;
+    add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: level.researchPerRound });
+  }
+
+  // Upkeep of every finished part that is switched on (food/gold), even when understaffed.
+  for (const p of parts) {
+    if ((p.inst.off ?? []).includes(p.key)) continue;
+    for (const [k, v] of Object.entries(p.def.upkeep)) {
+      if (k === "population") continue;
+      const res = k === "foodPerRound" ? "food" : k === "goldPerRound" ? "gold" : k;
+      add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
+    }
+  }
+
+  // Output of active parts.
+  for (const p of active) {
+    const sameField = active.filter((q) => q.fieldId === p.fieldId);
+    const sameInst = sameField.filter((q) => q.inst.id === p.inst.id);
+    let pct = bonus(sameField, "productionBonusPct");
+    if (p.def.keywords.includes("Farm") || p.inst.typeId === "farm") pct += bonus(sameInst, "farmOutputBonusPct");
+    if (p.inst.typeId === "mine") pct += bonus(sameInst, "mineOutputBonusPct");
+    const boost = (v: number) => Math.floor(v * (1 + pct / 100));
+    const e = p.def.effect as Record<string, unknown>;
+    for (const [res, v] of Object.entries(p.def.effect.produces ?? {})) add(flows, res, "in", { label: label(p), fieldId: p.fieldId, amount: boost(v) });
+    for (const [res, v] of Object.entries(p.def.effect.consumes ?? {})) add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
+    if (num(e.goldPerRound)) add(flows, "gold", "in", { label: label(p), fieldId: p.fieldId, amount: num(e.goldPerRound) });
+    if (num(e.prestigePerRound)) add(flows, "prestige", "in", { label: label(p), fieldId: p.fieldId, amount: num(e.prestigePerRound) });
+    if (num(e.researchPerRound)) {
+      researchPerRound += num(e.researchPerRound);
+      add(flows, "research_points", "in", { label: label(p), fieldId: p.fieldId, amount: num(e.researchPerRound) });
+    }
+    if (num(e.foodPerYear)) harvest.food = (harvest.food ?? 0) + boost(num(e.foodPerYear));
+    if (num(e.prestigePerYear)) harvest.prestige = (harvest.prestige ?? 0) + num(e.prestigePerYear);
+  }
+
+  if (hasAbility(state, mode, pid, "royal_interest")) {
+    const gold = flows.gold?.in.reduce((s, x) => s + x.amount, 0) ?? 0;
+    add(flows, "gold", "in", { label: "royal_interest", amount: Math.floor(gold * 0.1) });
+  }
+
+  add(flows, "food", "out", { label: "population", amount: Math.ceil(total * rules.foodPerPopulation) });
+
+  const cap =
+    (level?.populationCap ?? 0) +
+    parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).populationCap), 0);
+  const storagePct = parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).storageBonusPct), 0);
+  const goldMax = level?.goldMax == null ? null : Math.floor(level.goldMax * (1 + storagePct / 100));
+
+  return {
+    population: { total, cap, workersNeeded, workers, idle: Math.max(0, total - army - workers), army },
+    perRound: flows,
+    harvest,
+    researchPerRound,
+    goldMax,
+    units,
+  };
+}

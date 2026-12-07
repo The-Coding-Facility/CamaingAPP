@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { migrateState } from "./migrate.js";
 import { seasonOf } from "./season.js";
 import type { BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, PlayerId, PlayerState } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
@@ -73,7 +74,8 @@ export function forceShape(f: Pick<ForceState, "characters" | "units">): ForceVi
   return "circle";
 }
 
-export function projectFor(state: GameState, mode: ModeData, viewer: PlayerId | "host"): PlayerView {
+export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | "host"): PlayerView {
+  const state = migrateState(input, mode);
   const isHost = viewer === "host";
   const visible = isHost ? new Set(state.fieldOrder) : visibleFieldIds(state, mode, viewer);
   const explored = isHost ? visible : new Set(state.players[viewer]?.explored ?? []);

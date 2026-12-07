@@ -108,7 +108,7 @@ describe("claimField", () => {
     g.players.A!.resources.prestige = 5;
     const s = applyCommand(g, mode, "A", { type: "claimField", fieldId: "0,0" }).state;
     expect(s.fields["0,0"]!.ownerId).toBe("A");
-    expect(s.fields["0,0"]!.buildings).toEqual([{ typeId: "settlement", extensions: [] }]);
+    expect(s.fields["0,0"]!.buildings).toMatchObject([{ typeId: "settlement", extensions: [] }]);
     expect(s.players.A!.resources.prestige).toBe(0);
     expect(s.players.A!.ap).toBe(5);
   });

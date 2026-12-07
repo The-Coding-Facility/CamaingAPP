@@ -42,6 +42,7 @@ import type { FieldState, GameState } from "../src/types.js";
 /**
  * A hand-built game on a radius-3 hex disc of plains centered on 0,0.
  * Field ids are "q,r". Player A has a force "a1" at 0,0; player B a force "b1" at 3,0.
+ * It is shaped like a v0.1 save (no economy fields): the engine migrates it on use.
  */
 export function fixtureGame(opts: { round?: number; weather?: string; terrain?: Record<string, string>; roads?: string[]; ap?: number } = {}): GameState {
   const fields: Record<string, FieldState> = {};
@@ -54,7 +55,7 @@ export function fixtureGame(opts: { round?: number; weather?: string; terrain?: 
       order.push(id);
     }
   const base = { ap: opts.ap ?? 6, ready: false, eliminated: false, explored: [] as string[] };
-  return {
+  const v1 = {
     version: 1,
     modeId: "crowns-and-blades",
     settings: settings({ maxAp: 30 }),
@@ -74,4 +75,5 @@ export function fixtureGame(opts: { round?: number; weather?: string; terrain?: 
     },
     log: [],
   };
+  return v1 as unknown as GameState;
 }
