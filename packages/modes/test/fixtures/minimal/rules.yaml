@@ -1,0 +1,12 @@
+ap: { perRound: 3, max: 6 }
+move: { roadFollowUpCost: 1, summerMultiplierFromMove: 2, winterFirstMoveCost: 2, slowTerrainSurcharge: 1 }
+control: { perRound: 25, claimAt: 100 }
+claim: { prestige: 5, ap: 1 }
+prestige: { perClaimedFields: 5, gain: 1 }
+seasons: { roundsPerSeason: 3 }
+vision: { unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 }
+startingGold: 500
+startForces:
+  - name: { en: Vanguard, de: Vorhut }
+    characters: 1
+    units: 2

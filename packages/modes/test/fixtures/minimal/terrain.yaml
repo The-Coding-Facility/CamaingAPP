@@ -1,0 +1,13 @@
+plains:
+  name: { en: Plains, de: Ebene }
+  color: "#4d5230"
+  slots: 2
+  bonusSlots: 1
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: true }

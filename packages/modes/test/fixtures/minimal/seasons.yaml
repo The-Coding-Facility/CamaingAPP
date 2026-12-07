@@ -1,0 +1,4 @@
+- { id: spring, name: { en: Spring, de: Frühling }, effects: { en: "-", de: "-" } }
+- { id: summer, name: { en: Summer, de: Sommer }, effects: { en: "-", de: "-" } }
+- { id: autumn, name: { en: Autumn, de: Herbst }, effects: { en: "-", de: "-" } }
+- { id: winter, name: { en: Winter, de: Winter }, effects: { en: "-", de: "-" } }

@@ -1,0 +1,2 @@
+types:
+  infantry: { name: { en: Infantry, de: Infanterie } }

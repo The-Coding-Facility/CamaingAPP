@@ -1,0 +1,9 @@
+defaults:
+  hexCount: 10
+  rivers: 0
+  ruins: false
+  camps: false
+  weights: { plains: 1, forest: 0, jungle: 0, swamp: 0, desert: 0, quicksand: 0, mountains: 0, high_mountains: 0, ruins: 0 }
+limits: { hexCount: [2, 1000] }
+river: { minLength: 5, minFords: 1 }
+wizard: [hexCount]

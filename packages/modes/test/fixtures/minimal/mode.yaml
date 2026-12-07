@@ -1,0 +1,6 @@
+id: minimal
+name: { en: Minimal, de: Minimal }
+version: "0.0.1"
+defaultTheme: fantasy
+wip: true
+features: []

@@ -1,0 +1,6 @@
+gold:
+  name: { en: Gold, de: Gold }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false

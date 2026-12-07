@@ -1,0 +1,6 @@
+calm:
+  name: { en: Calm, de: Ruhig }
+  chance: 100
+  map: null
+  battle: null
+  moveMultiplier: 1
