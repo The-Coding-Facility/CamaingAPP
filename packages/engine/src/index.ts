@@ -8,3 +8,5 @@ export * from "./season.js";
 export * from "./vision.js";
 export * from "./game.js";
 export * from "./project.js";
+export * from "./movement.js";
+export * from "./commands.js";

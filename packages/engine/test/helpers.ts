@@ -36,3 +36,42 @@ export const PLAYERS = [
   { id: "C", name: "Cleo", factionId: "dwarfs", color: "#4fbf6a" },
   { id: "D", name: "Dorn", factionId: "rats", color: "#e2c044" },
 ];
+
+import type { FieldState, GameState } from "../src/types.js";
+
+/**
+ * A hand-built game on a radius-3 hex disc of plains centered on 0,0.
+ * Field ids are "q,r". Player A has a force "a1" at 0,0; player B a force "b1" at 3,0.
+ */
+export function fixtureGame(opts: { round?: number; weather?: string; terrain?: Record<string, string>; roads?: string[]; ap?: number } = {}): GameState {
+  const fields: Record<string, FieldState> = {};
+  const order: string[] = [];
+  for (let q = -3; q <= 3; q++)
+    for (let r = Math.max(-3, -q - 3); r <= Math.min(3, -q + 3); r++) {
+      const id = `${q},${r}`;
+      const t = opts.terrain?.[id] ?? "plains";
+      fields[id] = { id, q, r, terrain: t, baseTerrain: t === "frozen_river" ? "river" : t, ownerId: null, controlBy: {}, road: opts.roads?.includes(id) ?? false, buildings: [], camp: false };
+      order.push(id);
+    }
+  const base = { ap: opts.ap ?? 6, ready: false, eliminated: false, explored: [] as string[] };
+  return {
+    version: 1,
+    modeId: "crowns-and-blades",
+    settings: settings({ maxAp: 30 }),
+    round: opts.round ?? 1,
+    phase: "orders",
+    weather: { current: opts.weather ?? "calm", next: "calm" },
+    rng: { seed: 1, n: 0 },
+    fields,
+    fieldOrder: order,
+    players: {
+      A: { id: "A", name: "Anna", factionId: "humans_1", color: "#e8545b", resources: { gold: 500, prestige: 20 }, ...base },
+      B: { id: "B", name: "Brand", factionId: "orcs", color: "#5b8fd1", resources: { gold: 500, prestige: 20 }, ...base },
+    },
+    forces: {
+      a1: { id: "a1", ownerId: "A", name: "Vanguard", fieldId: "0,0", characters: 1, units: 2, plannedPath: [], movesThisRound: 0 },
+      b1: { id: "b1", ownerId: "B", name: "Raiders", fieldId: "3,0", characters: 1, units: 2, plannedPath: [], movesThisRound: 0 },
+    },
+    log: [],
+  };
+}

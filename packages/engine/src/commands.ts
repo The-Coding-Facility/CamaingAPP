@@ -1,0 +1,94 @@
+import type { ModeData } from "@warforge/modes";
+import { RuleError } from "./errors.js";
+import { distance } from "./hex.js";
+import { moveCost } from "./movement.js";
+import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
+import { updateExplored, visibleFieldIds } from "./vision.js";
+
+export type Command =
+  | { type: "planMove"; forceId: ForceId; to: FieldId }
+  | { type: "cancelMove"; forceId: ForceId }
+  | { type: "claimField"; fieldId: FieldId }
+  | { type: "setReady"; ready: boolean };
+
+function viewersOf(state: GameState, mode: ModeData, fieldId: FieldId): PlayerId[] {
+  return Object.keys(state.players).filter((p) => visibleFieldIds(state, mode, p).has(fieldId));
+}
+
+/** Validates and applies a player's command. Never mutates `input`; throws RuleError. */
+export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, cmd: Command): { state: GameState; events: GameEvent[] } {
+  const state = structuredClone(input);
+  const player = state.players[actor];
+  if (!player) throw new RuleError("NOT_A_PLAYER");
+  if (state.phase !== "orders") throw new RuleError("PHASE", "Orders can only be given during the orders phase");
+  const events: GameEvent[] = [];
+
+  switch (cmd.type) {
+    case "planMove": {
+      const force = state.forces[cmd.forceId];
+      if (!force) throw new RuleError("UNKNOWN_FORCE");
+      if (force.ownerId !== actor) throw new RuleError("NOT_YOUR_FORCE");
+      const to = state.fields[cmd.to];
+      if (!to) throw new RuleError("UNKNOWN_FIELD");
+      const fromId = force.plannedPath.at(-1) ?? force.fieldId;
+      const from = state.fields[fromId]!;
+      if (distance(from, to) !== 1) throw new RuleError("NOT_ADJACENT");
+      if (!mode.terrain[to.terrain]?.passable) throw new RuleError("IMPASSABLE");
+      if ((player.resources.gold ?? 0) < 0) throw new RuleError("NEGATIVE_GOLD", "Armies cannot move while gold is negative");
+      const visible = visibleFieldIds(state, mode, actor);
+      if (visible.has(to.id)) {
+        const enemyField = to.ownerId !== null && to.ownerId !== actor;
+        const enemyForce = Object.values(state.forces).some((f) => f.ownerId !== actor && f.fieldId === to.id);
+        if (enemyField || enemyForce) throw new RuleError("ENEMY_TERRITORY", "Battles arrive in a later update");
+      }
+      const cost = moveCost(state, mode, force, fromId, to.id);
+      if (cost > player.ap) throw new RuleError("NOT_ENOUGH_AP");
+      player.ap -= cost;
+      force.plannedPath.push(to.id);
+      force.movesThisRound += 1;
+      break;
+    }
+    case "cancelMove": {
+      const force = state.forces[cmd.forceId];
+      if (!force) throw new RuleError("UNKNOWN_FORCE");
+      if (force.ownerId !== actor) throw new RuleError("NOT_YOUR_FORCE");
+      const last = force.plannedPath.at(-1);
+      if (!last) throw new RuleError("NOTHING_TO_CANCEL");
+      const from = force.plannedPath.at(-2) ?? force.fieldId;
+      const refund = moveCost(state, mode, force, from, last, force.movesThisRound);
+      force.plannedPath.pop();
+      force.movesThisRound -= 1;
+      player.ap += refund;
+      break;
+    }
+    case "claimField": {
+      const field = state.fields[cmd.fieldId];
+      if (!field) throw new RuleError("UNKNOWN_FIELD");
+      const rules = mode.rules;
+      if (field.ownerId !== null || !mode.terrain[field.terrain]?.claimable || (field.controlBy[actor] ?? 0) < rules.control.claimAt) {
+        throw new RuleError("CANNOT_CLAIM");
+      }
+      if ((player.resources.prestige ?? 0) < rules.claim.prestige) throw new RuleError("NOT_ENOUGH_PRESTIGE");
+      if (player.ap < rules.claim.ap) throw new RuleError("NOT_ENOUGH_AP");
+      player.resources.prestige = (player.resources.prestige ?? 0) - rules.claim.prestige;
+      player.ap -= rules.claim.ap;
+      field.ownerId = actor;
+      field.controlBy[actor] = 100;
+      field.buildings.push({ typeId: "settlement", extensions: [] });
+      updateExplored(state, mode, actor);
+      events.push({ round: state.round, kind: "fieldClaimed", visibleTo: viewersOf(state, mode, field.id), data: { fieldId: field.id, playerId: actor } });
+      break;
+    }
+    case "setReady": {
+      player.ready = cmd.ready;
+      break;
+    }
+    default: {
+      const never: never = cmd;
+      throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(never));
+    }
+  }
+  state.log.push(...events);
+  return { state, events };
+}
+
