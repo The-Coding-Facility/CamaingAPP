@@ -95,6 +95,14 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("cancelMove"), forceId: z.string() }),
   z.object({ type: z.literal("claimField"), fieldId: z.string() }),
   z.object({ type: z.literal("setReady"), ready: z.boolean() }),
+  z.object({ type: z.literal("build"), fieldId: z.string(), buildingId: z.string() }),
+  z.object({ type: z.literal("extend"), fieldId: z.string(), instanceId: z.string(), extensionId: z.string() }),
+  z.object({ type: z.literal("demolish"), fieldId: z.string(), instanceId: z.string(), extensionId: z.string().optional() }),
+  z.object({ type: z.literal("setStaffed"), fieldId: z.string(), instanceId: z.string(), key: z.string(), on: z.boolean() }),
+  z.object({ type: z.literal("upgradeCapital"), level: z.string() }),
+  z.object({ type: z.literal("research"), nodeId: z.string() }),
+  z.object({ type: z.literal("road"), fieldId: z.string(), build: z.boolean() }),
+  z.object({ type: z.literal("trade"), resourceId: z.string(), amount: z.number().int().min(1).max(100000), side: z.enum(["buy", "sell"]) }),
 ]);
 export const CommandBodySchema = z.object({ command: CommandSchema, expectedRound: z.number().int().min(0) });
 export const ExpectedRoundSchema = z.object({ expectedRound: z.number().int().min(0) });

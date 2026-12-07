@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./economy-commands.js";
 import { RuleError } from "./errors.js";
 import { distance } from "./hex.js";
 import { migrateState, newBuildingId } from "./migrate.js";
@@ -10,7 +11,8 @@ export type Command =
   | { type: "planMove"; forceId: ForceId; to: FieldId }
   | { type: "cancelMove"; forceId: ForceId }
   | { type: "claimField"; fieldId: FieldId }
-  | { type: "setReady"; ready: boolean };
+  | { type: "setReady"; ready: boolean }
+  | EconomyCommand;
 
 function viewersOf(state: GameState, mode: ModeData, fieldId: FieldId): PlayerId[] {
   return Object.keys(state.players).filter((p) => visibleFieldIds(state, mode, p).has(fieldId));
@@ -85,8 +87,8 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       break;
     }
     default: {
-      const never: never = cmd;
-      throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(never));
+      if (!ECONOMY_COMMANDS.has(cmd.type)) throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));
+      applyEconomyCommand(state, mode, actor, cmd, events);
     }
   }
   state.log.push(...events);

@@ -204,6 +204,7 @@ laboratory:
 
 grand_site:
   name: { en: Grand building site, de: Großbauplatz }
+  slot: false # it adds a slot instead of using one
   keywords: [Researchable]
   cost: { gold: 1000, stone: 300 } # TEMPORARY
   upkeep: {}
