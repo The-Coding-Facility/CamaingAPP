@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Weather, rolled every round and announced one round ahead.
+#   chance          probability in percent (all together must be 100)
+#   map / battle    effect text shown on the map / in the battle window (null = none)
+#   moveMultiplier  army moves cost this many times the AP
+# ─────────────────────────────────────────────────────────────────────────────
+calm:
+  name: { en: Calm, de: Ruhig }
+  chance: 70
+  map: null
+  battle: null
+  moveMultiplier: 1
+rain:
+  name: { en: Rain, de: Regen }
+  chance: 15
+  map: { en: +1 food per food building at the next harvest., de: +1 Nahrung pro Nahrungsgebäude bei der nächsten Ernte. }
+  battle: { en: -1 to hit., de: -1 auf Trefferwürfe. }
+  moveMultiplier: 1
+thunderstorm:
+  name: { en: Thunderstorm, de: Gewitter }
+  chance: 5
+  map: { en: Moves cost double AP., de: Bewegungen kosten doppelt so viele AP. }
+  battle: { en: -1 to hit., de: -1 auf Trefferwürfe. }
+  moveMultiplier: 2
+sandstorm:
+  name: { en: Sandstorm, de: Sandsturm }
+  chance: 5
+  map: { en: -5 food per food building at the next harvest., de: -5 Nahrung pro Nahrungsgebäude bei der nächsten Ernte. }
+  battle: null
+  moveMultiplier: 1
+arcane_storm:
+  name: { en: Arcane storm, de: Arkaner Sturm }
+  chance: 5
+  map: null
+  battle: { en: Every casting roll -2., de: Jeder Zauberwurf -2. }
+  moveMultiplier: 1

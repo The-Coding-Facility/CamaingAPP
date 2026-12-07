@@ -1,0 +1,15 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Crowns and Blades — mode description
+#   id            technical id (folder name), never change after campaigns exist
+#   name          display name per language
+#   version       bump when you change values; hosts see "mode data updated"
+#   defaultTheme  fantasy | scifi — theme campaigns of this mode start with
+#   wip           true shows a yellow "work in progress" badge in the wizard
+#   features      app features this mode uses
+# ─────────────────────────────────────────────────────────────────────────────
+id: crowns-and-blades
+name: { en: Crowns and Blades, de: Crowns and Blades }
+version: "0.1.0"
+defaultTheme: fantasy
+wip: true
+features: [hexmap, seasons, weather, fog_of_war, research, market, merchants, edicts, diplomacy, quests]

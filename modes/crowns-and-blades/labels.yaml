@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Terms hosts may rename per campaign (wizard step 4). Empty there = these defaults.
+# ─────────────────────────────────────────────────────────────────────────────
+army: { en: Army, de: Armee }
+armies: { en: Armies, de: Armeen }
+horde: { en: Horde, de: Horde }
+unit: { en: Unit, de: Einheit }
+character: { en: Character, de: Charakter }
+player: { en: Player, de: Spieler }
+players: { en: Players, de: Spieler }
+field: { en: Field, de: Feld }
+fields: { en: Fields, de: Felder }
+capital: { en: Capital, de: Hauptgebäude }
+settlement: { en: Settlement, de: Siedlung }
+prestige: { en: Prestige, de: Ansehen }
+gold: { en: Gold, de: Gold }
+population: { en: Population, de: Bevölkerung }
+round: { en: Round, de: Runde }
+season: { en: Season, de: Jahreszeit }

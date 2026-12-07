@@ -1,0 +1,108 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Factions (neutral names only)
+#   name       display name
+#   resource   name of the faction's own resource ("faction_resource")
+#   traits     special rules; the effects themselves arrive with stages 2–4
+# All traits are TEMPORARY (derived from the Trello one-liners) unless noted.
+# ─────────────────────────────────────────────────────────────────────────────
+chaos_1:
+  name: { en: Chaos 1, de: Chaos 1 }
+  resource: { en: Devotion, de: Hingabe }
+  traits:
+    - { id: half_food_consumption, text: { en: Food is consumed at half the rate., de: Nahrung wird nur halb so schnell verbraucht. } } # from the design document
+    - { id: prestige_per_battle, text: { en: +1 prestige per battle fought., de: +1 Ansehen pro geschlagener Schlacht. } } # TEMPORARY
+chaos_2:
+  name: { en: Chaos 2, de: Chaos 2 }
+  resource: { en: Fate, de: Schicksal }
+  traits: # TEMPORARY
+    - { id: cheap_mage_guild, text: { en: Mage guilds cost 25 % less., de: Magiergilden kosten 25 % weniger. } }
+    - { id: fate_reroll, text: { en: Spend fate to reroll a die., de: "Schicksal ausgeben, um einen Würfel neu zu werfen." } }
+chaos_3:
+  name: { en: Chaos 3, de: Chaos 3 }
+  resource: { en: Pestilence, de: Seuche }
+  traits: # TEMPORARY
+    - { id: spread_plague, text: { en: "Ritual: spread plague to a neighboring field.", de: "Ritual: Seuche auf ein Nachbarfeld verbreiten." } }
+    - { id: plague_immune, text: { en: Own armies are immune to plague., de: Eigene Armeen sind immun gegen Seuchen. } }
+chaos_4:
+  name: { en: Chaos 4, de: Chaos 4 }
+  resource: { en: Skulls, de: Schädel }
+  traits: # TEMPORARY
+    - { id: attack_advantage, text: { en: +1 tactical advantage when attacking., de: +1 taktischer Vorteil beim Angriff. } }
+    - { id: skulls_from_kills, text: { en: Gain skulls for destroyed enemies., de: Schädel für vernichtete Gegner. } }
+elves_1:
+  name: { en: Elves 1, de: Elfen 1 }
+  resource: { en: Captives, de: Gefangene }
+  traits: # TEMPORARY
+    - { id: raids_take_captives, text: { en: Raids take captives that can become population., de: "Raubzüge bringen Gefangene, die zu Bevölkerung werden können." } }
+elves_2:
+  name: { en: Elves 2, de: Elfen 2 }
+  resource: { en: Aether, de: Äther }
+  traits: # TEMPORARY
+    - { id: market_favor, text: { en: Market prices 10 % in your favor., de: Marktpreise 10 % zu deinen Gunsten. } }
+    - { id: research_bonus, text: { en: +10 % research points., de: +10 % Forschungspunkte. } }
+elves_3:
+  name: { en: Elves 3, de: Elfen 3 }
+  resource: { en: Verdance, de: Waldgeist }
+  traits: # TEMPORARY
+    - { id: forest_farms, text: { en: Forest and jungle fields count as farms., de: Wald- und Urwaldfelder zählen als Höfe. } }
+    - { id: limited_expansion, text: { en: At most 12 claimed fields., de: Höchstens 12 beanspruchte Felder. } }
+humans_1:
+  name: { en: Humans 1, de: Menschen 1 }
+  resource: { en: Soul energy, de: Seelenenergie }
+  traits: # TEMPORARY
+    - { id: fast_recruitment, text: { en: Recruitment takes 1 round less (minimum 1)., de: Rekrutierung dauert 1 Runde weniger (mindestens 1). } }
+    - { id: souls_from_battle, text: { en: Gain soul energy from battles., de: Seelenenergie aus Schlachten. } }
+humans_2:
+  name: { en: Humans 2, de: Menschen 2 }
+  resource: { en: Steeds, de: Rösser }
+  traits: # TEMPORARY
+    - { id: rich_farms, text: { en: Farms produce 25 % more food., de: Höfe erzeugen 25 % mehr Nahrung. } }
+    - { id: fast_cavalry, text: { en: Cavalry recruitment takes 1 round less., de: Kavallerie-Rekrutierung dauert 1 Runde weniger. } }
+humans_3:
+  name: { en: Humans 3, de: Menschen 3 }
+  resource: { en: Trade charters, de: Handelsbriefe }
+  traits: # TEMPORARY
+    - { id: low_market_fees, text: { en: Market fees are 20 % lower., de: Marktgebühren sind 20 % niedriger. } }
+orcs:
+  name: { en: Orcs, de: Orks }
+  resource: { en: Fury, de: Raserei }
+  traits: # TEMPORARY
+    - { id: double_plunder, text: { en: Plunder from battles is doubled., de: Plündergut aus Schlachten wird verdoppelt. } }
+    - { id: weak_production, text: { en: Production is 25 % lower., de: Produktion ist 25 % geringer. } }
+    - { id: rally, text: { en: "Ritual: all armies move one extra field, then are exhausted.", de: "Ritual: alle Armeen ziehen ein Feld weiter, danach erschöpft." } }
+rats:
+  name: { en: Rats, de: Ratten }
+  resource: { en: Tainted stone, de: Unheilstein }
+  traits: # TEMPORARY
+    - { id: fast_growth, text: { en: Population grows every round., de: Bevölkerung wächst jede Runde. } }
+    - { id: hungry, text: { en: Food consumption is 25 % higher., de: Nahrungsverbrauch ist 25 % höher. } }
+    - { id: unrest, text: { en: Random unrest events., de: Zufällige Unruhen. } }
+beastfolk_1:
+  name: { en: Beastfolk 1, de: Tiermenschen 1 }
+  resource: { en: Geomantic energy, de: Geomantische Energie }
+  traits: # TEMPORARY
+    - { id: temple_cities, text: { en: Temples give extra prestige., de: Tempel geben zusätzliches Ansehen. } }
+    - { id: energy_per_field, text: { en: Gain geomantic energy per claimed field., de: Geomantische Energie pro beanspruchtem Feld. } }
+undead_1:
+  name: { en: Undead 1, de: Untote 1 }
+  resource: { en: Bones, de: Knochen }
+  traits: # from Trello, values TEMPORARY
+    - { id: no_food, text: { en: Needs no food., de: Benötigt keine Nahrung. } }
+    - { id: bone_population, text: { en: Population grows through bones instead of food., de: Bevölkerung wächst durch Knochen statt Nahrung. } }
+    - { id: black_pyramid, text: { en: "Unique building: Black Pyramid (Mass grave or Tomb of a king).", de: "Einzigartiges Gebäude: Schwarze Pyramide (Massengrab oder Grab eines Königs)." } }
+    - { id: raise_legion, text: { en: "Raise legion: revive a destroyed unit.", de: "Legion erwecken: eine vernichtete Einheit wiederbeleben." } }
+    - { id: endless_legions, text: { en: "Endless legions: revive a whole army.", de: "Endlose Legionen: eine ganze Armee wiederbeleben." } }
+    - { id: sandstorm, text: { en: "Sandstorm: enemies -2 to hit.", de: "Sandsturm: Gegner -2 auf Treffer." } }
+undead_2:
+  name: { en: Undead 2, de: Untote 2 }
+  resource: { en: Corpses, de: Leichen }
+  traits: # TEMPORARY
+    - { id: no_food, text: { en: Needs no food., de: Benötigt keine Nahrung. } }
+    - { id: corpses_from_battle, text: { en: Gain corpses from battles., de: Leichen aus Schlachten. } }
+dwarfs:
+  name: { en: Dwarfs, de: Zwerge }
+  resource: { en: Runes, de: Runen }
+  traits: # TEMPORARY
+    - { id: strong_industry, text: { en: Mines and smithies produce 25 % more., de: Minen und Schmieden produzieren 25 % mehr. } }
+    - { id: slow_growth, text: { en: Population grows every 3 rounds., de: Bevölkerung wächst alle 3 Runden. } }
+    - { id: poor_farms, text: { en: Farms produce 25 % less., de: Höfe erzeugen 25 % weniger. } }

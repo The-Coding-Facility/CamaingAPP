@@ -1,0 +1,29 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Map generation defaults (step 5 of the campaign wizard)
+#   defaults.hexCount   number of fields (limits below)
+#   defaults.rivers     number of rivers (0–15)
+#   defaults.ruins      place ruins at all?
+#   defaults.camps      place neutral camps (fights from stage 3 on)?
+#   defaults.weights    relative terrain weights, 0–31 each
+#   river.minLength     every river has at least this many fields (fords included)
+#   river.minFords      every river has at least this many fords
+#   wizard              parameters the host may change in the wizard
+# ─────────────────────────────────────────────────────────────────────────────
+defaults:
+  hexCount: 50
+  rivers: 2
+  ruins: true
+  camps: false
+  weights: # TEMPORARY
+    plains: 30
+    forest: 15
+    jungle: 5
+    swamp: 7
+    desert: 8
+    quicksand: 2
+    mountains: 10
+    high_mountains: 4
+    ruins: 4
+limits: { hexCount: [2, 1000] }
+river: { minLength: 5, minFords: 1 }
+wizard: [hexCount, rivers, ruins, camps, weights]

@@ -1,0 +1,36 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Core rules of Crowns and Blades
+#   ap          action points: gained per round, maximum that can be saved up
+#   move        army movement costs (1st move of an army 1 AP, 2nd 2 AP, 3rd 3 AP …)
+#     roadFollowUpCost          cost of the 2nd, 3rd … move when both fields have a road
+#     summerMultiplierFromMove  in summer, moves from the 2nd on cost this many times more
+#     winterFirstMoveCost       in winter, the 1st move already costs this much
+#     slowTerrainSurcharge      extra AP into slow terrain you do not own (jungle, swamp, mountains)
+#   control     control gained per round by standing on a field; claim possible at claimAt %
+#   claim       cost of claiming a field (builds a settlement)
+#   prestige    gain `gain` prestige per round for every `perClaimedFields` claimed fields
+#   seasons     rounds per season (a year has four seasons)
+#   vision      how many fields far you can see
+#   startingGold  default for the campaign wizard
+#   startForces   forces every player starts with at the capital
+# ─────────────────────────────────────────────────────────────────────────────
+ap: { perRound: 3, max: 6 }
+move:
+  roadFollowUpCost: 1
+  summerMultiplierFromMove: 2
+  winterFirstMoveCost: 2
+  slowTerrainSurcharge: 1 # TEMPORARY
+control: { perRound: 25, claimAt: 100 }
+claim:
+  prestige: 5
+  ap: 1 # TEMPORARY
+prestige:
+  perClaimedFields: 5 # TEMPORARY
+  gain: 1 # TEMPORARY
+seasons: { roundsPerSeason: 3 }
+vision: { unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 }
+startingGold: 500 # TEMPORARY
+startForces: # TEMPORARY
+  - name: { en: Vanguard, de: Vorhut }
+    characters: 1
+    units: 2

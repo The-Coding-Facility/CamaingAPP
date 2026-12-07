@@ -1,0 +1,153 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Resources
+#   name      display name
+#   start     amount every player starts with (gold comes from the campaign wizard)
+#   max       storage limit, null = unlimited
+#   market    world market price: start / min / max in gold; null = not tradable
+#   saleOnly  can only be sold, never bought
+# Prestige and research points are only sold by merchants (see merchants.yaml).
+# ─────────────────────────────────────────────────────────────────────────────
+population:
+  name: { en: Population, de: Bevölkerung }
+  start: 20 # TEMPORARY
+  max: null
+  market: null
+  saleOnly: false
+gold:
+  name: { en: Gold, de: Gold }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false
+food:
+  name: { en: Food, de: Nahrung }
+  start: 200 # TEMPORARY
+  max: null
+  market: { start: 10, min: 5, max: 30 }  # start price from Trello; min/max TEMPORARY
+  saleOnly: false
+wood:
+  name: { en: Wood, de: Holz }
+  start: 100 # TEMPORARY
+  max: null
+  market: { start: 8, min: 3, max: 20 } # TEMPORARY
+  saleOnly: false
+planks:
+  name: { en: Planks, de: Bretter }
+  start: 0
+  max: null
+  market: { start: 14, min: 6, max: 30 } # TEMPORARY
+  saleOnly: false
+furniture:
+  name: { en: Furniture, de: Möbel }
+  start: 0
+  max: null
+  market: { start: 40, min: 20, max: 90 } # TEMPORARY
+  saleOnly: true
+charcoal:
+  name: { en: Charcoal, de: Kohle }
+  start: 0
+  max: null
+  market: { start: 12, min: 5, max: 25 } # TEMPORARY
+  saleOnly: false
+parchment:
+  name: { en: Parchment, de: Pergament }
+  start: 0
+  max: null
+  market: { start: 15, min: 6, max: 30 } # TEMPORARY
+  saleOnly: false
+stone:
+  name: { en: Stone, de: Stein }
+  start: 50 # TEMPORARY
+  max: null
+  market: { start: 10, min: 4, max: 25 } # TEMPORARY
+  saleOnly: false
+sculptures:
+  name: { en: Sculptures, de: Skulpturen }
+  start: 0
+  max: null
+  market: { start: 45, min: 20, max: 100 } # TEMPORARY
+  saleOnly: true
+gold_ore:
+  name: { en: Gold ore, de: Golderz }
+  start: 0
+  max: null
+  market: { start: 30, min: 15, max: 60 } # TEMPORARY
+  saleOnly: false
+iron_ore:
+  name: { en: Iron ore, de: Eisenerz }
+  start: 0
+  max: null
+  market: { start: 12, min: 5, max: 30 } # TEMPORARY
+  saleOnly: false
+iron:
+  name: { en: Iron ingots, de: Eisenbarren }
+  start: 0
+  max: null
+  market: { start: 25, min: 10, max: 50 } # TEMPORARY
+  saleOnly: false
+arrows:
+  name: { en: Arrows, de: Pfeile }
+  start: 0
+  max: null
+  market: { start: 2, min: 1, max: 5 } # TEMPORARY
+  saleOnly: false
+armor:
+  name: { en: Armor, de: Rüstungen }
+  start: 0
+  max: null
+  market: { start: 20, min: 10, max: 45 } # TEMPORARY
+  saleOnly: false
+weapons:
+  name: { en: Weapons, de: Waffen }
+  start: 0
+  max: null
+  market: { start: 20, min: 10, max: 45 } # TEMPORARY
+  saleOnly: false
+ironware:
+  name: { en: Ironware, de: Eisenwaren }
+  start: 0
+  max: null
+  market: { start: 40, min: 20, max: 90 } # TEMPORARY
+  saleOnly: true
+herbs:
+  name: { en: Herbs, de: Kräuter }
+  start: 0
+  max: null
+  market: { start: 6, min: 2, max: 15 } # TEMPORARY
+  saleOnly: false
+potions:
+  name: { en: Potions, de: Tränke }
+  start: 0
+  max: null
+  market: { start: 30, min: 15, max: 60 } # TEMPORARY
+  saleOnly: false
+prestige:
+  name: { en: Prestige, de: Ansehen }
+  start: 20 # TEMPORARY
+  max: 200
+  market: null
+  saleOnly: false
+gems:
+  name: { en: Gems, de: Edelsteine }
+  start: 0
+  max: 100
+  market: { start: 60, min: 30, max: 120 } # TEMPORARY
+  saleOnly: true
+plunder:
+  name: { en: Plunder, de: Plündergut }
+  start: 0
+  max: 200
+  market: { start: 15, min: 5, max: 30 } # TEMPORARY
+  saleOnly: true
+faction_resource:
+  name: { en: Faction resource, de: Fraktionsressource }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false
+research_points:
+  name: { en: Research points, de: Forschungspunkte }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false

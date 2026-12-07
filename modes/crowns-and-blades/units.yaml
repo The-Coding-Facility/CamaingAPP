@@ -1,0 +1,11 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Unit types used in recruitment (limits and costs arrive with stage 3).
+#   shape  how a lone unit of this type is drawn on the map
+# ─────────────────────────────────────────────────────────────────────────────
+types:
+  character: { name: { en: Character, de: Charakter }, shape: circle }
+  infantry: { name: { en: Infantry, de: Infanterie } }
+  cavalry: { name: { en: Cavalry, de: Kavallerie } }
+  monster: { name: { en: Monster, de: Monster } }
+  mage: { name: { en: Mage, de: Magier } }
+  siege_engine: { name: { en: Siege engine, de: Belagerungsgerät } }

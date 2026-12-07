@@ -1,0 +1,177 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Terrain types
+#   name                 display name
+#   color                map color (hex)
+#   slots / bonusSlots   building slots; bonus slots allow no extensions
+#   passable             can armies enter?
+#   claimable            can the field be claimed (settlement)?
+#   slowIfNotOwned       moving in costs rules.move.slowTerrainSurcharge extra if not yours
+#   tacticalAdvantage    bonus for attacker / defender in battles here
+#   buildTimeDelta       extra rounds of build time (negative = faster)
+#   buildTimeMultiplier  build time multiplier (2 = double)
+#   effects              special effect ids (used from stage 2 on)
+#   seasonTransform      becomes another terrain in a season (e.g. rivers freeze)
+#   revertsTo            terrain it turns back into after that season
+#   destroyBuildingsOnRevert  buildings are lost when it turns back
+#   spawn.allowStart     players may start here
+#   spawn.requiresAdjacent    generator places it only next to N fields of a terrain
+# ─────────────────────────────────────────────────────────────────────────────
+plains:
+  name: { en: Plains, de: Ebene }
+  color: "#8a8a4a"
+  slots: 2
+  bonusSlots: 1
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: true }
+forest:
+  name: { en: Forest, de: Wald }
+  color: "#3d6b42"
+  slots: 2
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: [no_wood_cost]
+  spawn: { allowStart: false }
+jungle:
+  name: { en: Jungle, de: Urwald }
+  color: "#2a5233"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true # TEMPORARY (from Trello)
+  tacticalAdvantage: { attacker: 1, defender: 0 }
+  buildTimeDelta: 2
+  buildTimeMultiplier: 1
+  effects: [no_wood_cost, no_planks_cost, becomes_forest_when_full]
+  spawn: { allowStart: false }
+swamp:
+  name: { en: Swamp, de: Sumpf }
+  color: "#4f6152"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true # TEMPORARY (from Trello)
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: [farm_food_x2]
+  spawn: { allowStart: false }
+desert:
+  name: { en: Desert, de: Wüste }
+  color: "#c2a05a"
+  slots: 2
+  bonusSlots: 1
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: [farm_food_x0_5]
+  spawn: { allowStart: false }
+quicksand:
+  name: { en: Quicksand, de: Treibsand }
+  color: "#a88a4e"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 2
+  effects: [recruit_time_minus_1]
+  spawn: { allowStart: false, requiresAdjacent: { terrain: desert, min: 2 } }
+mountains:
+  name: { en: Mountains, de: Gebirge }
+  color: "#7a7066"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true # TEMPORARY (from Trello)
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 2
+  effects: [mine_output_x2]
+  spawn: { allowStart: false }
+high_mountains:
+  name: { en: High mountains, de: Hochgebirge }
+  color: "#45403b"
+  slots: 0
+  bonusSlots: 0
+  passable: false
+  claimable: false
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+river:
+  name: { en: River, de: Fluss }
+  color: "#3a6d8c"
+  slots: 0
+  bonusSlots: 0
+  passable: false
+  claimable: false
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  seasonTransform: { winter: frozen_river }
+  spawn: { allowStart: false }
+frozen_river:
+  name: { en: Frozen river, de: Gefrorener Fluss }
+  color: "#a9c8d8"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 2 }
+  buildTimeDelta: -1
+  buildTimeMultiplier: 1
+  effects: []
+  revertsTo: river
+  destroyBuildingsOnRevert: true
+  spawn: { allowStart: false }
+ford:
+  name: { en: Ford, de: Engstelle }
+  color: "#5a8ea0"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: [farm_food_x2]
+  spawn: { allowStart: false }
+ruins:
+  name: { en: Ruins, de: Ruine }
+  color: "#8c7a66"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: [no_stone_cost, build_cost_minus_25, treasure_search] # treasure_search: TEMPORARY (from Trello)
+  spawn: { allowStart: false }

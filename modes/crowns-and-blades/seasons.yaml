@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Seasons, in order. Each lasts rules.seasons.roundsPerSeason rounds; the game starts in spring.
+# The effects text is shown to players; the rules themselves live in rules.yaml and terrain.yaml.
+# ─────────────────────────────────────────────────────────────────────────────
+- id: spring
+  name: { en: Spring, de: Frühling }
+  effects: { en: Population grows every round., de: Bevölkerung wächst jede Runde. }
+- id: summer
+  name: { en: Summer, de: Sommer }
+  effects: { en: "From an army's second move on, moves cost double AP.", de: "Ab der zweiten Bewegung einer Armee kosten Bewegungen doppelt so viele AP." }
+- id: autumn
+  name: { en: Autumn, de: Herbst }
+  effects: { en: The harvest comes in during the first autumn round., de: In der ersten Herbstrunde wird geerntet. }
+- id: winter
+  name: { en: Winter, de: Winter }
+  effects: { en: "An army's first move costs 2 AP. Rivers freeze and can be crossed.", de: "Die erste Bewegung einer Armee kostet 2 AP. Flüsse frieren zu und sind begehbar." }
