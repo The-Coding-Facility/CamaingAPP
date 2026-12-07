@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import Fastify, { type FastifyInstance } from "fastify";
+import fastifyCors from "@fastify/cors";
 import fastifyStatic from "@fastify/static";
 import { API_PREFIX, APP_VERSION, type UserDto } from "@warforge/shared";
 import { registerAuthRoutes } from "./auth/routes.js";
@@ -47,6 +48,10 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     app.log.error(err);
     return reply.code(500).send({ error: { code: "INTERNAL", message: "Something went wrong" } });
   });
+
+  // The Android app (https://localhost) and the Windows app (app://warforge) call the API cross-origin.
+  // Auth uses bearer tokens, never cookies, so reflecting the origin is safe.
+  await app.register(fastifyCors, { origin: true, methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"], allowedHeaders: ["content-type", "authorization"], maxAge: 86400 });
 
   if (existsSync(deps.config.paths.public)) {
     await app.register(fastifyStatic, { root: deps.config.paths.public, wildcard: false });

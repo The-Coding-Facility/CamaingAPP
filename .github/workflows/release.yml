@@ -1,0 +1,41 @@
+# Push a tag like v0.1.0 → builds everything and publishes a GitHub Release with
+# the server package, the Android APK and the Windows installer.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    secrets: inherit
+
+  publish:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tag must match package.json version
+        shell: bash
+        run: |
+          V="$(node -p "require('./package.json').version")"
+          [ "v$V" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME does not match version $V"; exit 1; }
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/warforge-server-linux-x64.tar.gz
+            dist/War-Forge-*.apk
+            dist/War-Forge-Setup-*.exe
+          generate_release_notes: true
+          fail_on_unmatched_files: true

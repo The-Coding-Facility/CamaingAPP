@@ -1,0 +1,31 @@
+# Windows installer for War-Forge (built on GitHub Actions, windows-latest).
+appId: com.thecodingfacility.warforge
+productName: War-Forge
+copyright: Copyright © The Coding Facility
+directories:
+  output: release
+  buildResources: build
+files:
+  - dist-electron/**/*
+  - package.json
+extraResources:
+  - from: ../client/dist
+    to: client
+  - from: ../../modes
+    to: modes
+    filter:
+      - "*/*.yaml"
+      - "README.md"
+asar: true
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  icon: build/icon.png
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  shortcutName: War-Forge
+  artifactName: War-Forge-Setup-${version}.${ext}

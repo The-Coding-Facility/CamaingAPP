@@ -9,6 +9,7 @@ export default tseslint.config(
       "**/dist/**",
       "**/dist-electron/**",
       "apps/android/android/**",
+      "apps/desktop/release/**",
       "coverage/**",
       ".superpowers/**",
       "e2e/test-results/**",

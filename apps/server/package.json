@@ -8,6 +8,7 @@
     "build": "tsup"
   },
   "dependencies": {
+    "@fastify/cors": "^11.4.3",
     "@fastify/static": "^11.0.0",
     "@warforge/engine": "*",
     "@warforge/modes": "*",

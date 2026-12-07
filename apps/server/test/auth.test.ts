@@ -85,4 +85,15 @@ describe("auth", () => {
     const res = await t.app.inject({ method: "GET", url: "/api/v1/health" });
     expect(res.json()).toMatchObject({ ok: true });
   });
+
+  it("lets the Android and Windows apps call the API from their own origin", async () => {
+    for (const origin of ["https://localhost", "app://warforge"]) {
+      const pre = await t.app.inject({ method: "OPTIONS", url: "/api/v1/auth/login", headers: { origin, "access-control-request-method": "POST", "access-control-request-headers": "content-type,authorization" } });
+      expect(pre.statusCode).toBeLessThan(300);
+      expect(pre.headers["access-control-allow-origin"]).toBe(origin);
+      expect(String(pre.headers["access-control-allow-headers"]).toLowerCase()).toContain("authorization");
+    }
+    const res = await t.app.inject({ method: "GET", url: "/api/v1/health", headers: { origin: "https://localhost" } });
+    expect(res.headers["access-control-allow-origin"]).toBe("https://localhost");
+  });
 });

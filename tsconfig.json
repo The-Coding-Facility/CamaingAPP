@@ -6,6 +6,9 @@
     "modes/**/*.ts",
     "apps/server/src",
     "apps/server/test",
-    "vitest.config.ts"
+    "vitest.config.ts",
+    "apps/desktop/src",
+    "apps/desktop/test",
+    "apps/android/capacitor.config.ts"
   ]
 }

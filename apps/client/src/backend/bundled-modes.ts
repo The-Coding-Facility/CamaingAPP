@@ -4,7 +4,7 @@ import "../../../../modes/logic.js";
 declare global {
   interface Window {
     /** Provided by the Windows app: the editable mode files next to the installation. */
-    warforgeDesktop?: { getModeFiles(): Record<string, Record<string, string>> | null };
+    warforgeDesktop?: { getModeFiles(): Record<string, Record<string, string>> | null; openModesFolder(): Promise<string> };
   }
 }
 
