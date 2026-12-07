@@ -53,12 +53,15 @@ function useAutoConnect(): boolean {
   return checking;
 }
 
-function Gate() {
+export function Gate() {
   const backend = useBackendOrNull();
   const me = useMe();
+  // A server answered 401 (expired or revoked session) → the token is cleared; show the login again.
+  const token = useSettings((s) => s.token);
+  const loggedOut = backend?.kind === "remote" && !token;
   if (!backend) return <StartScreen />;
-  if (me.isLoading) return <Loading />;
-  if (!me.data)
+  if (me.isLoading && !loggedOut) return <Loading />;
+  if (!me.data || loggedOut)
     return (
       <Routes>
         <Route path="/register" element={<RegisterScreen />} />
