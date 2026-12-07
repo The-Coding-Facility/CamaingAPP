@@ -1,0 +1,101 @@
+import { existsSync, mkdtempSync, writeFileSync, cpSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { describe, expect, it } from "vitest";
+import { runCli } from "../src/cli.js";
+import { buildApp } from "../src/app.js";
+import { loadConfig } from "../src/config.js";
+import { openDb } from "../src/db.js";
+import { MemoryMail } from "../src/mail.js";
+import { createStubModesService } from "../src/modes-service.js";
+import { REPO_MODES } from "./helpers.js";
+
+function io() {
+  const out: string[] = [];
+  return { out, io: { log: (s: string) => out.push(s), error: (s: string) => out.push(s) } };
+}
+
+function tempConfig(): string {
+  const dir = mkdtempSync(join(tmpdir(), "wf-cli-"));
+  const file = join(dir, "config.yaml");
+  writeFileSync(file, `paths:\n  data: ${dir}\n  modes: ${REPO_MODES}\n`);
+  return file;
+}
+
+describe("cli", () => {
+  it("prints the version", async () => {
+    const { out, io: o } = io();
+    expect(await runCli(["version"], o)).toBe(0);
+    expect(out.join("\n")).toMatch(/\d+\.\d+\.\d+/);
+  });
+
+  it("validates the shipped modes", async () => {
+    const { io: o } = io();
+    expect(await runCli(["validate-modes", REPO_MODES], o)).toBe(0);
+  });
+
+  it("reports broken mode files with file and line", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "wf-cli-modes-"));
+    cpSync(join(REPO_MODES, "crowns-and-blades"), join(dir, "crowns-and-blades"), { recursive: true });
+    const f = join(dir, "crowns-and-blades", "terrain.yaml");
+    writeFileSync(f, readFileSync(f, "utf8").replace("slots: 2\n", 'slots: "x"\n'));
+    const { out, io: o } = io();
+    expect(await runCli(["validate-modes", dir], o)).toBe(1);
+    expect(out.join("\n")).toMatch(/terrain\.yaml:\d+/);
+  });
+
+  it("creates an admin who can log in", async () => {
+    const cfg = tempConfig();
+    const { io: o } = io();
+    expect(await runCli(["create-admin", "--email", "boss@example.com", "--password", "a long admin secret", "--name", "Boss", "--config", cfg], o)).toBe(0);
+    const config = loadConfig(cfg);
+    const db = openDb(join(config.paths.data, "warforge.db"));
+    const app = await buildApp({ config, db, mail: new MemoryMail(false), modes: createStubModesService() });
+    const res = await app.inject({ method: "POST", url: "/api/v1/auth/login", payload: { email: "boss@example.com", password: "a long admin secret" } });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().user.role).toBe("admin");
+    await app.close();
+    db.close();
+  });
+
+  it("resets a password", async () => {
+    const cfg = tempConfig();
+    const { io: o } = io();
+    await runCli(["create-admin", "--email", "boss@example.com", "--password", "a long admin secret", "--name", "Boss", "--config", cfg], o);
+    expect(await runCli(["reset-password", "boss@example.com", "--password", "another long secret", "--config", cfg], o)).toBe(0);
+    expect(await runCli(["reset-password", "nobody@example.com", "--password", "another long secret", "--config", cfg], o)).toBe(1);
+  });
+
+  it("writes a readable backup", async () => {
+    const cfg = tempConfig();
+    const { io: o } = io();
+    await runCli(["create-admin", "--email", "boss@example.com", "--password", "a long admin secret", "--name", "Boss", "--config", cfg], o);
+    const target = join(mkdtempSync(join(tmpdir(), "wf-bak-")), "backup.db");
+    expect(await runCli(["backup", target, "--config", cfg], o)).toBe(0);
+    expect(existsSync(target)).toBe(true);
+    const copy = new DatabaseSync(target);
+    expect((copy.prepare("SELECT count(*) AS n FROM users").get() as { n: number }).n).toBe(1);
+    copy.close();
+  });
+});
+
+describe("static client hosting", () => {
+  it("serves the client and falls back to index.html for app routes", async () => {
+    const pub = mkdtempSync(join(tmpdir(), "wf-pub-"));
+    writeFileSync(join(pub, "index.html"), "<!doctype html><title>War-Forge</title>");
+    writeFileSync(join(pub, "app.js"), "console.log(1)");
+    const config = loadConfig("/nonexistent");
+    config.paths.public = pub;
+    const db = openDb(":memory:");
+    const app = await buildApp({ config, db, mail: new MemoryMail(false), modes: createStubModesService() });
+    expect((await app.inject({ method: "GET", url: "/" })).body).toContain("<title>War-Forge</title>");
+    expect((await app.inject({ method: "GET", url: "/app.js" })).body).toContain("console.log");
+    expect((await app.inject({ method: "GET", url: "/campaigns/abc" })).body).toContain("<title>War-Forge</title>");
+    const api404 = await app.inject({ method: "GET", url: "/api/v1/nope" });
+    expect(api404.statusCode).toBe(404);
+    expect(api404.json().error.code).toBe("NOT_FOUND");
+    await app.close();
+    db.close();
+  });
+});

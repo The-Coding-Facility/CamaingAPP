@@ -1,4 +1,6 @@
+import { existsSync } from "node:fs";
 import Fastify, { type FastifyInstance } from "fastify";
+import fastifyStatic from "@fastify/static";
 import { API_PREFIX, type UserDto } from "@warforge/shared";
 import { registerAuthRoutes } from "./auth/routes.js";
 import { userForToken } from "./auth/sessions.js";
@@ -44,6 +46,15 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ error: { code: "BAD_REQUEST", message: e.message ?? "Bad request" } });
     app.log.error(err);
     return reply.code(500).send({ error: { code: "INTERNAL", message: "Something went wrong" } });
+  });
+
+  if (existsSync(deps.config.paths.public)) {
+    await app.register(fastifyStatic, { root: deps.config.paths.public, wildcard: false });
+  }
+  app.setNotFoundHandler((req, reply) => {
+    const wantsApp = req.method === "GET" && !req.url.startsWith(API_PREFIX) && existsSync(deps.config.paths.public);
+    if (wantsApp) return reply.sendFile("index.html");
+    return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Not found" } });
   });
 
   await app.register(

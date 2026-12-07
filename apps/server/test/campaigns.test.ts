@@ -14,8 +14,11 @@ beforeEach(async () => {
 });
 afterEach(async () => { await t.close(); });
 
+/** Fixed map (seed 1, mode defaults) so the move test always finds a plain neighbour. */
+const FIXED_MAP = "MAP-20000-00GS2-HWYAE-G4M88";
+
 async function started() {
-  const c = await createCampaign(t.app, host);
+  const c = await createCampaign(t.app, host, { mapKey: FIXED_MAP });
   expect((await join(t.app, anna, c.inviteCode, "humans_1", "#e8545b")).statusCode).toBe(200);
   expect((await join(t.app, brand, c.inviteCode, "orcs", "#5b8fd1")).statusCode).toBe(200);
   const res = await t.app.inject({ method: "POST", url: `/api/v1/campaigns/${c.id}/start`, headers: auth(host), payload: { expectedRound: 0 } });
