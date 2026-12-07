@@ -4,6 +4,8 @@
     "packages/*/src",
     "packages/*/test",
     "modes/**/*.ts",
+    "apps/server/src",
+    "apps/server/test",
     "vitest.config.ts"
   ]
 }

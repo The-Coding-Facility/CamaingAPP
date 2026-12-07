@@ -1,0 +1,51 @@
+import Fastify, { type FastifyInstance } from "fastify";
+import { API_PREFIX, type UserDto } from "@warforge/shared";
+import { registerAuthRoutes } from "./auth/routes.js";
+import { userForToken } from "./auth/sessions.js";
+import type { ServerConfig } from "./config.js";
+import type { Db } from "./db.js";
+import { HttpError } from "./errors.js";
+import type { Mailer } from "./mail.js";
+import type { ModesService } from "./modes-service.js";
+
+declare module "fastify" {
+  interface FastifyRequest {
+    user?: UserDto;
+  }
+}
+
+export interface AppDeps {
+  config: ServerConfig;
+  db: Db;
+  mail: Mailer;
+  modes: ModesService;
+}
+
+export const VERSION = "0.1.0";
+
+export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
+  const app = Fastify({ logger: false, trustProxy: true, bodyLimit: 2 * 1024 * 1024 });
+
+  app.addHook("onRequest", async (req) => {
+    const header = req.headers.authorization;
+    const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
+    if (token) req.user = userForToken(deps.db, token);
+  });
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof HttpError) return reply.code(err.status).send({ error: { code: err.code, message: err.message, details: err.details } });
+    const e = err as { statusCode?: number; message?: string };
+    if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ error: { code: "BAD_REQUEST", message: e.message ?? "Bad request" } });
+    app.log.error(err);
+    return reply.code(500).send({ error: { code: "INTERNAL", message: "Something went wrong" } });
+  });
+
+  await app.register(
+    async (api) => {
+      api.get("/health", async () => ({ ok: true, version: VERSION, app: "warforge" }));
+      registerAuthRoutes(api, deps);
+    },
+    { prefix: API_PREFIX },
+  );
+  return app;
+}
