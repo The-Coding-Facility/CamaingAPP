@@ -1,5 +1,6 @@
 import type { ModeData } from "@warforge/modes";
-import { migrateState } from "./migrate.js";
+import { capitalOf, economyOf, type Economy } from "./economy.js";
+import { migrateState, startPrices } from "./migrate.js";
 import { seasonOf } from "./season.js";
 import type { BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, PlayerId, PlayerState } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
@@ -17,9 +18,15 @@ export interface FieldView {
   control: number | null;
   stage: FieldStage | "unknown";
   road: boolean | null;
-  buildings: BuildingInstance[] | null;
+  /** Own fields (and the host) get full details; others only finished buildings: type, level, extensions. */
+  buildings: BuildingView[] | null;
   camp: boolean | null;
 }
+
+export type BuildingView = Pick<BuildingInstance, "typeId" | "level" | "extensions"> & Partial<Pick<BuildingInstance, "id" | "roundsLeft" | "pendingExtensions" | "off">>;
+
+/** The viewer's own player data plus their economy. */
+export type MeView = PlayerState & { economy: Economy; capitalLevel: string | null };
 
 export interface ForceView {
   id: string;
@@ -42,6 +49,10 @@ export interface PublicPlayer {
   eliminated: boolean;
   /** Claimed fields; only for the viewer themself and the host. */
   claimed: number | null;
+  /** Only for the viewer themself and the host. */
+  resources: Record<string, number> | null;
+  population: { total: number; cap: number } | null;
+  researchDone: number | null;
 }
 
 export interface PlayerView {
@@ -50,12 +61,14 @@ export interface PlayerView {
   season: string;
   weather: { current: string; next: string };
   isHost: boolean;
-  me: PlayerState | null;
+  me: MeView | null;
   players: PublicPlayer[];
   fields: FieldView[];
   forces: ForceView[];
   log: GameEvent[];
   mapKey: string;
+  /** World-market prices (current and start) of tradable resources. */
+  market: { prices: Record<string, number>; start: Record<string, number> };
 }
 
 export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
@@ -84,7 +97,11 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     const f = state.fields[id]!;
     if (visible.has(id)) {
       const control = f.ownerId ? (isHost || f.ownerId === viewer ? 100 : -100) : isHost ? null : (f.controlBy[viewer] ?? 0);
-      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings: f.buildings, camp: f.camp };
+      const full = isHost || f.ownerId === viewer;
+      const buildings: BuildingView[] = full
+        ? structuredClone(f.buildings)
+        : f.buildings.filter((b) => !b.roundsLeft).map((b) => ({ typeId: b.typeId, ...(b.level ? { level: b.level } : {}), extensions: [...b.extensions] }));
+      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings, camp: f.camp };
     }
     if (explored.has(id)) {
       return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "explored", ownerId: "unknown", control: null, stage: "unknown", road: null, buildings: null, camp: null };
@@ -118,10 +135,14 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     ready: p.ready,
     eliminated: p.eliminated,
     claimed: isHost || p.id === viewer ? claimedBy(p.id) : null,
+    resources: isHost || p.id === viewer ? { ...p.resources } : null,
+    population: isHost || p.id === viewer ? (({ total, cap }) => ({ total, cap }))(economyOf(state, mode, p.id).population) : null,
+    researchDone: isHost || p.id === viewer ? p.research.done.length : null,
   }));
 
   const log = state.log.filter((e) => isHost || e.visibleTo === "all" || e.visibleTo.includes(viewer));
-  const me = isHost ? null : structuredClone(state.players[viewer] ?? null);
+  const mine = isHost ? null : state.players[viewer];
+  const me: MeView | null = mine ? { ...structuredClone(mine), economy: economyOf(state, mode, viewer), capitalLevel: capitalOf(state, viewer)?.inst.level ?? null } : null;
 
   return {
     round: state.round,
@@ -135,5 +156,6 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     forces,
     log,
     mapKey: state.settings.mapKey,
+    market: { prices: { ...state.market }, start: startPrices(mode) },
   };
 }

@@ -102,7 +102,7 @@ describe("campaigns", () => {
     const view = res.json();
     expect(view.isHost).toBe(false);
     expect(view.me.factionId).toBe("humans_1");
-    for (const p of view.players) expect(p).not.toHaveProperty("resources");
+    for (const p of view.players.filter((x: { id: string }) => x.id !== view.me.id)) expect(p.resources).toBeNull();
     for (const f of view.forces.filter((x: { ownerId: string }) => x.ownerId !== view.me.id)) expect(f.plannedPath).toBeNull();
   });
 

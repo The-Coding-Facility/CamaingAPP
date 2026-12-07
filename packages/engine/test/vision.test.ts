@@ -51,7 +51,7 @@ describe("projectFor", () => {
     expect(farPlayers.length).toBeGreaterThan(0);
     for (const p of farPlayers) for (const f of Object.values(game.forces).filter((x) => x.ownerId === p.id)) expect(json).not.toContain(`"${f.id}"`);
     expect(view.me!.id).toBe("A");
-    for (const p of view.players) expect(p).not.toHaveProperty("resources");
+    for (const p of view.players.filter((x) => x.id !== "A")) expect(p.resources).toBeNull();
     for (const f of view.forces.filter((x) => x.ownerId !== "A")) expect(f.plannedPath).toBeNull();
   });
   it("hides terrain of unexplored fields", () => {
