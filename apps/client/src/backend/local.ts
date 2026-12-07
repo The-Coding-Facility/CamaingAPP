@@ -1,5 +1,5 @@
 import { applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, RuleError } from "@warforge/engine";
-import type { ModeData } from "@warforge/modes";
+import { isCurrentModeFormat, type ModeData } from "@warforge/modes";
 import type { CampaignDetail, CampaignSummary } from "@warforge/shared";
 import { localDb, type LocalCampaignRecord } from "./local-db.js";
 import { ApiError, type Backend, type User } from "./types.js";
@@ -53,6 +53,13 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
   const load = async (id: string) => {
     const r = await localDb.get(id);
     if (!r) throw new ApiError(404, "NOT_FOUND", "Campaign not found");
+    // A snapshot saved by an older app version is replaced with the bundled mode files.
+    if (!isCurrentModeFormat(r.modeSnapshot)) {
+      const current = opts.modes[r.modeId];
+      if (!current) throw new ApiError(409, "MODE_MISSING", "The game mode of this campaign is no longer installed");
+      r.modeSnapshot = current;
+      await localDb.put(r);
+    }
     return r;
   };
   const checkRound = (r: LocalCampaignRecord, expected: number) => {

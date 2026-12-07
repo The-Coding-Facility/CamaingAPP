@@ -1,6 +1,6 @@
 import { LineCounter, isNode, parseDocument, type Document } from "yaml";
 import { FILE_SCHEMAS } from "./schemas.js";
-import type { ModeData, ModeError, ModeLoadResult } from "./types.js";
+import { MODE_DATA_FORMAT, type ModeData, type ModeError, type ModeLoadResult } from "./types.js";
 
 export const MODE_FILES = [
   "mode", "rules", "terrain", "mapgen", "resources", "buildings", "research", "factions", "seasons",
@@ -89,6 +89,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
   const extTime = (v.rules as ModeData["rules"]).economy.extensionBuildTime;
   for (const b of Object.values(v.buildings as ModeData["buildings"])) for (const e of Object.values(b.extensions)) e.buildTime ??= extTime;
   const mode: ModeData = {
+    format: MODE_DATA_FORMAT,
     meta: v.mode as ModeData["meta"],
     rules: v.rules as ModeData["rules"],
     terrain: v.terrain as ModeData["terrain"],

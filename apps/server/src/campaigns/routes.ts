@@ -1,4 +1,5 @@
 import { createGame, encodeMapKey, endRound, applyCommand, modeSummary, projectFor, RuleError, type GameState } from "@warforge/engine";
+import { isCurrentModeFormat } from "@warforge/modes";
 import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
@@ -37,6 +38,15 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       db.run("UPDATE campaigns SET state_json = ?, round = ?, status = ?, updated_at = ? WHERE id = ?", JSON.stringify(state), state.round, row.status, now, row.id);
       if (snapshot) db.run("INSERT OR REPLACE INTO round_snapshots (campaign_id, round, state_json, created_at) VALUES (?, ?, ?, ?)", row.id, state.round, JSON.stringify(state), now);
     });
+  };
+  /** The campaign's mode snapshot; one saved by an older app version is replaced with the current mode files. */
+  const modeFor = (row: CampaignRow) => {
+    const snapshot = modeOf(row);
+    if (isCurrentModeFormat(snapshot)) return snapshot;
+    const current = modes.get(row.mode_id);
+    if (!current) throw new HttpError(409, "MODE_MISSING", "The game mode of this campaign is no longer installed");
+    db.run("UPDATE campaigns SET mode_snapshot_json = ? WHERE id = ?", JSON.stringify(current), row.id);
+    return current;
   };
   const notify = (row: CampaignRow, round: number) =>
     hub.notify([row.host_user_id, ...members(db, row.id).map((m) => m.userId)], { type: "campaign-updated", campaignId: row.id, round });
@@ -120,7 +130,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       const row = load(found.id);
       if (row.status !== "setup") throw new HttpError(409, "ALREADY_STARTED", "This campaign has already started");
       const settings = settingsOf(row);
-      const mode = modeOf(row);
+      const mode = modeFor(row);
       const ms = members(db, row.id);
       if (ms.some((m) => m.userId === user.id)) throw new HttpError(409, "ALREADY_JOINED", "You already joined this campaign");
       if (ms.length >= settings.playerCount) throw new HttpError(409, "CAMPAIGN_FULL", "This campaign is full");
@@ -145,7 +155,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       if (row.status !== "setup") throw new HttpError(409, "ALREADY_STARTED", "This campaign has already started");
       const ms = members(db, row.id);
       if (ms.length === 0) throw new HttpError(409, "NO_PLAYERS", "Nobody has joined yet");
-      const mode = modeOf(row);
+      const mode = modeFor(row);
       const state = ruleErrors(() =>
         createGame({ mode, settings: settingsOf(row), players: ms.map((m) => ({ id: m.playerId, name: m.displayName, factionId: m.factionId, color: m.color })) }),
       );
@@ -160,7 +170,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     const user = requireUser(req);
     const row = load(req.params.id);
     access(row, user.id);
-    return modeOf(row);
+    return modeFor(row);
   });
 
   app.get<{ Params: { id: string }; Querystring: { as?: string } }>("/campaigns/:id/view", async (req) => {
@@ -170,7 +180,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     const state = stateOf(row);
     if (!state) throw new HttpError(409, "NOT_STARTED", "The campaign has not started yet");
     const viewer = isHost && !(req.query.as === "player" && playerId) ? "host" : playerId!;
-    return projectFor(state, modeOf(row), viewer);
+    return projectFor(state, modeFor(row), viewer);
   });
 
   app.post<{ Params: { id: string } }>("/campaigns/:id/commands", async (req) => {
@@ -182,7 +192,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       if (!playerId) throw new HttpError(403, "PLAYERS_ONLY", "Only players give orders");
       if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(row, body.expectedRound);
-      const mode = modeOf(row);
+      const mode = modeFor(row);
       const { state } = ruleErrors(() => applyCommand(stateOf(row)!, mode, playerId, body.command));
       save(row, state, false);
       notify(row, state.round);
@@ -198,7 +208,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can end the round");
       if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(row, body.expectedRound);
-      const mode = modeOf(row);
+      const mode = modeFor(row);
       const { state } = ruleErrors(() => endRound(stateOf(row)!, mode));
       save(row, state, true);
       notify(row, state.round);

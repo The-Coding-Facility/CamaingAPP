@@ -4,6 +4,7 @@ import type { ModeData } from "@warforge/modes";
 import type { CampaignSettings } from "@warforge/shared";
 import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import { createLocalBackend } from "../src/backend/local.js";
+import { localDb } from "../src/backend/local-db.js";
 
 let modes: Record<string, ModeData>;
 beforeAll(() => {
@@ -87,5 +88,43 @@ describe("local backend (Test mode)", () => {
     const c = await b.createCampaign({ name: "Rules", modeId: "crowns-and-blades", settings, localPlayers: players });
     const p1 = (await b.getCampaign(c.id)).members[0]!.playerId;
     await expect(b.sendCommand(c.id, { type: "claimField", fieldId: "nowhere" }, 1, p1)).rejects.toMatchObject({ status: 422 });
+  });
+
+  it("plays the economy on this device", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "Market Day", modeId: "crowns-and-blades", settings, localPlayers: players });
+    const p1 = (await b.getCampaign(c.id)).members[0]!.playerId;
+    const before = await b.getView(c.id, p1);
+    const home = before.fields.find((f) => f.ownerId === p1)!;
+    await expect(b.sendCommand(c.id, { type: "build", fieldId: home.id, buildingId: "farm" }, 1, p1)).rejects.toMatchObject({ code: "RESEARCH_REQUIRED" });
+    const after = await b.sendCommand(c.id, { type: "trade", resourceId: "wood", amount: 10, side: "buy" }, 1, p1);
+    expect(after.me!.resources.gold).toBeLessThan(before.me!.resources.gold!);
+    expect(after.market.prices.wood).toBeGreaterThan(before.market.prices.wood!);
+    await b.nextRound(c.id, 1);
+    expect((await b.getView(c.id, p1)).me!.resources).not.toEqual(after.me!.resources);
+    await b.deleteCampaign(c.id);
+  });
+
+  it("opens a Test-mode campaign saved by version 0.1", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "Old Save", modeId: "crowns-and-blades", settings, localPlayers: players });
+    const rec = (await localDb.get(c.id))!;
+    const state = rec.state as unknown as Record<string, unknown> & { fields: Record<string, { buildings: Record<string, unknown>[] }>; players: Record<string, Record<string, unknown>> };
+    state.version = 1;
+    delete state.seq;
+    delete state.market;
+    for (const f of Object.values(state.fields)) for (const x of f.buildings) delete x.id;
+    for (const p of Object.values(state.players)) { delete p.research; delete p.growthTimer; delete p.starvingRounds; }
+    const snap = rec.modeSnapshot as unknown as Record<string, unknown> & { rules: Record<string, unknown> };
+    delete snap.format;
+    delete snap.rules.economy;
+    await localDb.put(rec);
+
+    const p1 = (await b.getCampaign(c.id)).members[0]!.playerId;
+    expect((await b.getView(c.id, p1)).me!.research).toEqual({ done: [], pending: [] });
+    await b.sendCommand(c.id, { type: "trade", resourceId: "wood", amount: 1, side: "buy" }, 1, p1);
+    await b.nextRound(c.id, 1);
+    expect((await b.getModeData(c.id)).rules.economy).toBeDefined();
+    await b.deleteCampaign(c.id);
   });
 });

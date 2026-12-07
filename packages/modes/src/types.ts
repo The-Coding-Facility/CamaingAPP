@@ -18,7 +18,14 @@ export type EffectDef = BuildingDef["effect"];
 export type ResearchTierDef = z.infer<typeof ResearchTierSchema>;
 export type ResearchNodeDef = z.infer<typeof ResearchNodeSchema>;
 
+/** Shape version of ModeData. Campaign snapshots of an older format are refreshed from the mode files. */
+export const MODE_DATA_FORMAT = 2;
+
+/** True when a stored mode snapshot can be used by this app version. */
+export const isCurrentModeFormat = (data: { format?: unknown }): boolean => data.format === MODE_DATA_FORMAT;
+
 export interface ModeData {
+  format: number;
   meta: ModeMeta;
   rules: RulesDef;
   terrain: Record<string, TerrainDef>;
