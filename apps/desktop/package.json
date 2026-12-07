@@ -11,7 +11,7 @@
     "dist": "npm run build && electron-builder --win nsis --x64 --publish never"
   },
   "devDependencies": {
-    "electron": "^45.6.1",
+    "electron": "45.6.1",
     "electron-builder": "^26.18.0",
     "tsup": "^9.0.0"
   }
