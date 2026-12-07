@@ -7,6 +7,8 @@ import type { Db } from "./db.js";
 import { HttpError } from "./errors.js";
 import type { Mailer } from "./mail.js";
 import type { ModesService } from "./modes-service.js";
+import { registerCampaignRoutes } from "./campaigns/routes.js";
+import { Hub } from "./ws.js";
 
 declare module "fastify" {
   interface FastifyRequest {
@@ -26,6 +28,10 @@ export const VERSION = "0.1.0";
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: false, trustProxy: true, bodyLimit: 2 * 1024 * 1024 });
 
+  const hub = new Hub(deps.db);
+  hub.attach(app.server);
+  app.addHook("onClose", async () => hub.close());
+
   app.addHook("onRequest", async (req) => {
     const header = req.headers.authorization;
     const token = header?.startsWith("Bearer ") ? header.slice(7) : undefined;
@@ -44,6 +50,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
     async (api) => {
       api.get("/health", async () => ({ ok: true, version: VERSION, app: "warforge" }));
       registerAuthRoutes(api, deps);
+      registerCampaignRoutes(api, deps, hub);
     },
     { prefix: API_PREFIX },
   );

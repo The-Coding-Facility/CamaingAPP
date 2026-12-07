@@ -24,3 +24,79 @@ export interface AuthResponse {
 export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
+
+import { CampaignSettingsSchema, type CampaignSettings } from "./settings.js";
+
+export interface LocalizedTextDto {
+  en: string;
+  de: string;
+}
+
+/** What the client needs about a mode to run the wizard. */
+export interface ModeSummary {
+  id: string;
+  name: LocalizedTextDto;
+  version: string;
+  wip: boolean;
+  defaultTheme: "fantasy" | "scifi";
+  wizard: string[];
+  factions: { id: string; name: LocalizedTextDto; resource: LocalizedTextDto }[];
+  labels: Record<string, LocalizedTextDto>;
+  mapgenDefaults: { hexCount: number; rivers: number; ruins: boolean; camps: boolean; weights: Record<string, number> };
+  mapgenLimits: { hexCount: [number, number] };
+  defaults: { apPerRound: number; maxAp: number; startingGold: number; merchantThreshold: number };
+}
+
+export type CampaignStatus = "setup" | "active" | "ended" | "archived";
+
+export interface CampaignSummary {
+  id: string;
+  name: string;
+  modeId: string;
+  status: CampaignStatus;
+  round: number;
+  playerCount: number;
+  joinedCount: number;
+  isHost: boolean;
+  createdAt: string;
+}
+
+export interface CampaignMember {
+  userId: string;
+  displayName: string;
+  playerId: string;
+  factionId: string;
+  color: string;
+}
+
+export type CampaignDetail = CampaignSummary & {
+  settings: CampaignSettings;
+  members: CampaignMember[];
+  myPlayerId: string | null;
+  /** Only for the host. */
+  inviteCode?: string;
+};
+
+export const CreateCampaignSchema = z.object({
+  name: z.string().trim().min(3).max(60),
+  modeId: z.string().min(1),
+  settings: CampaignSettingsSchema,
+});
+
+export const INVITE_PATTERN = /^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/;
+export const JoinCampaignSchema = z.object({
+  inviteCode: z.string().trim().toUpperCase().regex(INVITE_PATTERN),
+  factionId: z.string().min(1),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((c) => c.toLowerCase()),
+});
+
+export const CommandSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("planMove"), forceId: z.string(), to: z.string() }),
+  z.object({ type: z.literal("cancelMove"), forceId: z.string() }),
+  z.object({ type: z.literal("claimField"), fieldId: z.string() }),
+  z.object({ type: z.literal("setReady"), ready: z.boolean() }),
+]);
+export const CommandBodySchema = z.object({ command: CommandSchema, expectedRound: z.number().int().min(0) });
+export const ExpectedRoundSchema = z.object({ expectedRound: z.number().int().min(0) });
+
+export type WsMessage = { type: "campaign-updated"; campaignId: string; round: number };

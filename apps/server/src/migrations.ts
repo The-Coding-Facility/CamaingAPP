@@ -20,3 +20,35 @@ export const MIGRATIONS: string[] = [
      expires_at TEXT NOT NULL
    );`,
 ];
+MIGRATIONS.push(
+  `CREATE TABLE campaigns (
+     id TEXT PRIMARY KEY,
+     name TEXT NOT NULL,
+     mode_id TEXT NOT NULL,
+     host_user_id TEXT NOT NULL REFERENCES users(id),
+     status TEXT NOT NULL DEFAULT 'setup',
+     invite_code TEXT NOT NULL UNIQUE,
+     settings_json TEXT NOT NULL,
+     mode_snapshot_json TEXT NOT NULL,
+     state_json TEXT,
+     round INTEGER NOT NULL DEFAULT 0,
+     created_at TEXT NOT NULL,
+     updated_at TEXT NOT NULL
+   );
+   CREATE TABLE memberships (
+     campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+     user_id TEXT NOT NULL REFERENCES users(id),
+     player_id TEXT NOT NULL,
+     faction_id TEXT NOT NULL,
+     color TEXT NOT NULL,
+     joined_at TEXT NOT NULL,
+     PRIMARY KEY (campaign_id, user_id)
+   );
+   CREATE TABLE round_snapshots (
+     campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+     round INTEGER NOT NULL,
+     state_json TEXT NOT NULL,
+     created_at TEXT NOT NULL,
+     PRIMARY KEY (campaign_id, round)
+   );`,
+);

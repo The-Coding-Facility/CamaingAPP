@@ -1,0 +1,220 @@
+import { createGame, encodeMapKey, endRound, applyCommand, projectFor, RuleError, type GameState } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
+import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type ModeSummary } from "@warforge/shared";
+import { randomInt } from "node:crypto";
+import type { FastifyInstance, FastifyRequest } from "fastify";
+import type { AppDeps } from "../app.js";
+import { newId } from "../auth/sessions.js";
+import { HttpError } from "../errors.js";
+import { KeyedMutex } from "../mutex.js";
+import { parseBody } from "../validate.js";
+import type { Hub } from "../ws.js";
+import { newInviteCode, newPlayerId } from "./invite.js";
+import { detail, members, modeOf, settingsOf, stateOf, summary, type CampaignRow } from "./repo.js";
+
+export function modeSummary(mode: ModeData): ModeSummary {
+  return {
+    id: mode.meta.id,
+    name: mode.meta.name,
+    version: mode.meta.version,
+    wip: mode.meta.wip,
+    defaultTheme: mode.meta.defaultTheme,
+    wizard: mode.mapgen.wizard,
+    factions: Object.entries(mode.factions).map(([id, f]) => ({ id, name: f.name, resource: f.resource })),
+    labels: mode.labels,
+    mapgenDefaults: mode.mapgen.defaults,
+    mapgenLimits: { hexCount: mode.mapgen.limits.hexCount },
+    defaults: {
+      apPerRound: mode.rules.ap.perRound,
+      maxAp: mode.rules.ap.max,
+      startingGold: mode.rules.startingGold,
+      merchantThreshold: (mode.merchants as { threshold?: number } | null)?.threshold ?? 800,
+    },
+  };
+}
+
+export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub: Hub): void {
+  const { db, modes } = deps;
+  const lock = new KeyedMutex();
+
+  const requireUser = (req: FastifyRequest) => {
+    if (!req.user) throw new HttpError(401, "UNAUTHORIZED", "Please log in");
+    return req.user;
+  };
+  const load = (id: string) => {
+    const row = db.get<CampaignRow>("SELECT * FROM campaigns WHERE id = ?", id);
+    if (!row) throw new HttpError(404, "NOT_FOUND", "Campaign not found");
+    return row;
+  };
+  const access = (row: CampaignRow, userId: string) => {
+    const me = members(db, row.id).find((m) => m.userId === userId);
+    const isHost = row.host_user_id === userId;
+    if (!isHost && !me) throw new HttpError(403, "FORBIDDEN", "You are not part of this campaign");
+    return { isHost, playerId: me?.playerId ?? null };
+  };
+  const save = (row: CampaignRow, state: GameState, snapshot: boolean) => {
+    const now = new Date().toISOString();
+    db.transaction(() => {
+      db.run("UPDATE campaigns SET state_json = ?, round = ?, status = ?, updated_at = ? WHERE id = ?", JSON.stringify(state), state.round, row.status, now, row.id);
+      if (snapshot) db.run("INSERT OR REPLACE INTO round_snapshots (campaign_id, round, state_json, created_at) VALUES (?, ?, ?, ?)", row.id, state.round, JSON.stringify(state), now);
+    });
+  };
+  const notify = (row: CampaignRow, round: number) =>
+    hub.notify([row.host_user_id, ...members(db, row.id).map((m) => m.userId)], { type: "campaign-updated", campaignId: row.id, round });
+  const checkRound = (row: CampaignRow, expected: number) => {
+    if (row.round !== expected) throw new HttpError(409, "STALE_ROUND", `The campaign is in round ${row.round}`);
+  };
+  const ruleErrors = <T>(fn: () => T): T => {
+    try {
+      return fn();
+    } catch (e) {
+      if (e instanceof RuleError) throw new HttpError(422, e.code, e.message);
+      throw e;
+    }
+  };
+
+  app.get("/modes", async (req) => {
+    requireUser(req);
+    return modes.list().map((m) => modeSummary(m.data));
+  });
+
+  app.post("/campaigns", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(CreateCampaignSchema, req.body);
+    const mode = modes.get(body.modeId);
+    if (!mode) throw new HttpError(404, "UNKNOWN_MODE", "This game mode does not exist");
+    const settings = { ...body.settings };
+    settings.mapKey = settings.mapKey ? settings.mapKey.toUpperCase() : encodeMapKey({ seed: randomInt(0, 2 ** 32 - 1), ...mode.mapgen.defaults });
+    const id = newId();
+    const now = new Date().toISOString();
+    let code = newInviteCode();
+    while (db.get("SELECT id FROM campaigns WHERE invite_code = ?", code)) code = newInviteCode();
+    db.run(
+      "INSERT INTO campaigns (id, name, mode_id, host_user_id, status, invite_code, settings_json, mode_snapshot_json, state_json, round, created_at, updated_at) VALUES (?, ?, ?, ?, 'setup', ?, ?, ?, NULL, 0, ?, ?)",
+      id, body.name, body.modeId, user.id, code, JSON.stringify(settings), JSON.stringify(mode), now, now,
+    );
+    return summary(db, load(id), user.id);
+  });
+
+  app.get("/campaigns", async (req) => {
+    const user = requireUser(req);
+    const hosted = db.all<CampaignRow>("SELECT * FROM campaigns WHERE host_user_id = ? ORDER BY updated_at DESC", user.id);
+    const joined = db.all<CampaignRow>(
+      "SELECT c.* FROM campaigns c JOIN memberships m ON m.campaign_id = c.id WHERE m.user_id = ? AND c.host_user_id <> ? ORDER BY c.updated_at DESC",
+      user.id, user.id,
+    );
+    return { hosted: hosted.map((r) => summary(db, r, user.id)), joined: joined.map((r) => summary(db, r, user.id)) };
+  });
+
+  app.get<{ Params: { id: string } }>("/campaigns/:id", async (req) => {
+    const user = requireUser(req);
+    const row = load(req.params.id);
+    access(row, user.id);
+    return detail(db, row, user.id);
+  });
+
+  app.post("/campaigns/join", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(JoinCampaignSchema, req.body);
+    const found = db.get<CampaignRow>("SELECT * FROM campaigns WHERE invite_code = ?", body.inviteCode);
+    if (!found) throw new HttpError(404, "UNKNOWN_INVITE", "No campaign with this invite code");
+    return lock.run(found.id, () => {
+      const row = load(found.id);
+      if (row.status !== "setup") throw new HttpError(409, "ALREADY_STARTED", "This campaign has already started");
+      const settings = settingsOf(row);
+      const mode = modeOf(row);
+      const ms = members(db, row.id);
+      if (ms.some((m) => m.userId === user.id)) throw new HttpError(409, "ALREADY_JOINED", "You already joined this campaign");
+      if (ms.length >= settings.playerCount) throw new HttpError(409, "CAMPAIGN_FULL", "This campaign is full");
+      if (!mode.factions[body.factionId]) throw new HttpError(400, "UNKNOWN_FACTION", "Unknown faction");
+      if (!settings.allowDuplicateFactions && ms.some((m) => m.factionId === body.factionId)) throw new HttpError(409, "FACTION_TAKEN", "This faction is taken");
+      if (ms.some((m) => m.color.toLowerCase() === body.color)) throw new HttpError(409, "COLOR_TAKEN", "This color is taken");
+      let pid = newPlayerId();
+      while (ms.some((m) => m.playerId === pid)) pid = newPlayerId();
+      db.run("INSERT INTO memberships (campaign_id, user_id, player_id, faction_id, color, joined_at) VALUES (?, ?, ?, ?, ?, ?)", row.id, user.id, pid, body.factionId, body.color, new Date().toISOString());
+      notify(row, row.round);
+      return summary(db, row, user.id);
+    });
+  });
+
+  app.post<{ Params: { id: string } }>("/campaigns/:id/start", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(ExpectedRoundSchema, req.body);
+    return lock.run(req.params.id, () => {
+      const row = load(req.params.id);
+      if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can start the campaign");
+      checkRound(row, body.expectedRound);
+      if (row.status !== "setup") throw new HttpError(409, "ALREADY_STARTED", "This campaign has already started");
+      const ms = members(db, row.id);
+      if (ms.length === 0) throw new HttpError(409, "NO_PLAYERS", "Nobody has joined yet");
+      const mode = modeOf(row);
+      const state = ruleErrors(() =>
+        createGame({ mode, settings: settingsOf(row), players: ms.map((m) => ({ id: m.playerId, name: m.displayName, factionId: m.factionId, color: m.color })) }),
+      );
+      row.status = "active";
+      save(row, state, true);
+      notify(row, state.round);
+      return detail(db, load(row.id), user.id);
+    });
+  });
+
+  app.get<{ Params: { id: string }; Querystring: { as?: string } }>("/campaigns/:id/view", async (req) => {
+    const user = requireUser(req);
+    const row = load(req.params.id);
+    const { isHost, playerId } = access(row, user.id);
+    const state = stateOf(row);
+    if (!state) throw new HttpError(409, "NOT_STARTED", "The campaign has not started yet");
+    const viewer = isHost && !(req.query.as === "player" && playerId) ? "host" : playerId!;
+    return projectFor(state, modeOf(row), viewer);
+  });
+
+  app.post<{ Params: { id: string } }>("/campaigns/:id/commands", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(CommandBodySchema, req.body);
+    return lock.run(req.params.id, () => {
+      const row = load(req.params.id);
+      const { playerId } = access(row, user.id);
+      if (!playerId) throw new HttpError(403, "PLAYERS_ONLY", "Only players give orders");
+      if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
+      checkRound(row, body.expectedRound);
+      const mode = modeOf(row);
+      const { state } = ruleErrors(() => applyCommand(stateOf(row)!, mode, playerId, body.command));
+      save(row, state, false);
+      notify(row, state.round);
+      return projectFor(state, mode, playerId);
+    });
+  });
+
+  app.post<{ Params: { id: string } }>("/campaigns/:id/next-round", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(ExpectedRoundSchema, req.body);
+    return lock.run(req.params.id, () => {
+      const row = load(req.params.id);
+      if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can end the round");
+      if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
+      checkRound(row, body.expectedRound);
+      const mode = modeOf(row);
+      const { state } = ruleErrors(() => endRound(stateOf(row)!, mode));
+      save(row, state, true);
+      notify(row, state.round);
+      return projectFor(state, mode, "host");
+    });
+  });
+
+  app.post<{ Params: { id: string } }>("/campaigns/:id/archive", async (req) => {
+    const user = requireUser(req);
+    const row = load(req.params.id);
+    if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can archive the campaign");
+    db.run("UPDATE campaigns SET status = 'archived', updated_at = ? WHERE id = ?", new Date().toISOString(), row.id);
+    return summary(db, load(row.id), user.id);
+  });
+
+  app.delete<{ Params: { id: string } }>("/campaigns/:id", async (req, reply) => {
+    const user = requireUser(req);
+    const row = load(req.params.id);
+    if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can delete the campaign");
+    db.run("DELETE FROM campaigns WHERE id = ?", row.id);
+    return reply.code(204).send();
+  });
+
+}
