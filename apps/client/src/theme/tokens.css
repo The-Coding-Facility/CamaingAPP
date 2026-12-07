@@ -23,6 +23,7 @@ html[data-theme="scifi"] {
   --wf-info: #7fe3ff;
   --wf-good: #4fdc8a;
   --wf-warn: #ffb547;
+  --wf-bad: #ff6b74;
   --wf-enemy: #7fa8ff;
   --wf-font-display: "Chakra Petch", "Segoe UI", sans-serif;
   --wf-font-body: "Inter", system-ui, sans-serif;
@@ -48,6 +49,7 @@ html[data-theme="fantasy"] {
   --wf-info: #a87b2a;
   --wf-good: #3d6b42;
   --wf-warn: #a87b2a;
+  --wf-bad: #9b2a1f;
   --wf-enemy: #2d3e63;
   --wf-gold: #a87b2a;
   --wf-gold-2: #c9a24f;
@@ -651,7 +653,17 @@ html[data-theme="scifi"] .wf-map {
 .wf-campaign > .wf-page {
   flex: 1;
 }
+/* Phones: extra tabs live behind "More"; wide screens show every tab. */
+.wf-tab-extra {
+  display: none;
+}
 @media (min-width: 900px) {
+  .wf-tab-extra {
+    display: flex;
+  }
+  .wf-tab-more {
+    display: none;
+  }
   .wf-campaign > .wf-tabs {
     order: -1;
     position: sticky;
@@ -700,4 +712,52 @@ html[data-theme="fantasy"] .wf-seg {
   .wf-campaign > .wf-tabs {
     max-width: 1080px;
   }
+}
+
+/* Economy */
+.wf-num-pos {
+  color: var(--wf-good);
+}
+.wf-num-neg {
+  color: var(--wf-bad);
+}
+.wf-res-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--wf-line-soft);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.wf-res-row[aria-expanded="true"] {
+  border-bottom-color: transparent;
+}
+.wf-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.wf-table th,
+.wf-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--wf-line-soft);
+  text-align: right;
+}
+.wf-table th:first-child,
+.wf-table td:first-child {
+  text-align: left;
+}
+.wf-table th {
+  font-family: var(--wf-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--wf-text-3);
 }

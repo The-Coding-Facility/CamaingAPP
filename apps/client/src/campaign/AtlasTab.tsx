@@ -5,6 +5,7 @@ import type { ModeData } from "@warforge/modes";
 import type { AtlasView } from "../map/colors.js";
 import { FieldSheet } from "../map/FieldSheet.js";
 import { HexMap } from "../map/HexMap.js";
+import { BuildPanel } from "./BuildPanel.js";
 
 interface Props {
   view: PlayerView;
@@ -24,6 +25,7 @@ export function AtlasTab({ view, mode, canAct, busy, error, onCommand }: Props) 
   const [activeId, setActiveId] = useState<string | null>(null);
   const activeForce: ForceView | null = myForces.find((f) => f.id === activeId) ?? myForces[0] ?? null;
   const field = view.fields.find((f) => f.id === selected) ?? null;
+  const [buildOn, setBuildOn] = useState<string | null>(null);
 
   const select = (id: string) => {
     setSelected(id);
@@ -58,12 +60,13 @@ export function AtlasTab({ view, mode, canAct, busy, error, onCommand }: Props) 
       )}
       <HexMap view={view} mode={mode} atlasView={atlasView} me={me} selected={selected} onSelect={select} />
       {field ? (
-        <FieldSheet field={field} view={view} mode={mode} activeForce={activeForce} canAct={canAct} busy={busy} error={error} onCommand={onCommand} />
+        <FieldSheet field={field} view={view} mode={mode} activeForce={activeForce} canAct={canAct} busy={busy} error={error} onCommand={onCommand} onBuild={setBuildOn} />
       ) : (
         <p className="wf-muted" style={{ textAlign: "center", fontSize: 14 }}>
           {t("campaign.tapHint")}
         </p>
       )}
+      <BuildPanel target={buildOn ? { fieldId: buildOn } : null} view={view} mode={mode} busy={busy} onClose={() => setBuildOn(null)} onCommand={onCommand} />
     </div>
   );
 }

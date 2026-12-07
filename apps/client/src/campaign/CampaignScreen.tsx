@@ -12,6 +12,7 @@ import { errorText } from "../state/session.js";
 import { PageTransition } from "../theme/PageTransition.js";
 import { CampaignThemeScope } from "../theme/ThemeProvider.js";
 import { AtlasTab } from "./AtlasTab.js";
+import { EconomyTab } from "./EconomyTab.js";
 import { OverviewTab } from "./OverviewTab.js";
 import { PlayersTab } from "./PlayersTab.js";
 import { ReadyButton } from "./ReadyButton.js";
@@ -25,7 +26,7 @@ export function CampaignRoute() {
   return <CampaignScreen id={id ?? ""} />;
 }
 
-/** One campaign: Overview · Atlas · Players (host) · Settings. */
+/** One campaign: Overview · Atlas · Economy · Players (host) · Settings; phones put the last ones behind "More". */
 export function CampaignScreen({ id }: { id: string }) {
   const { t } = useTranslation();
   const loc = useLocalized();
@@ -61,7 +62,8 @@ export function CampaignScreen({ id }: { id: string }) {
     [backend, id, k, qc],
   );
 
-  const tabs: TabId[] = started ? ["overview", "atlas", ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const tabs: TabId[] = started ? ["overview", "atlas", "economy", ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const extraTabs: TabId[] = started ? ["players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
   const [dir, setDir] = useState<"forward" | "back">("forward");
@@ -152,6 +154,9 @@ export function CampaignScreen({ id }: { id: string }) {
                   </section>
                 ))}
               {current === "atlas" && view && mode && <AtlasTab view={view} mode={mode} canAct={canAct} busy={busy} error={error} onCommand={onCommand} />}
+              {current === "economy" && view && mode && (
+                <EconomyTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenPlayer={k === "local" && view.isHost ? (pid) => setViewAs(pid) : undefined} />
+              )}
               {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
               {current === "settings" && (
                 <SettingsTab
@@ -164,7 +169,7 @@ export function CampaignScreen({ id }: { id: string }) {
             </div>
           </PageTransition>
         </main>
-        <TabBar tabs={tabs} current={current} onChange={changeTab} />
+        <TabBar tabs={tabs} extra={extraTabs} current={current} onChange={changeTab} />
       </div>
     </CampaignThemeScope>
   );

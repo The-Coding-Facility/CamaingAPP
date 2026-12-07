@@ -15,10 +15,12 @@ interface Props {
   busy: boolean;
   error: string | null;
   onCommand(cmd: Command): void;
+  /** Opens the build panel for one of the viewer's own fields. */
+  onBuild?(fieldId: string): void;
 }
 
 /** Details of the tapped field and the orders that are possible there. */
-export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand }: Props) {
+export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand, onBuild }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const me = view.me;
@@ -74,6 +76,11 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
         {cost !== null && activeForce && (
           <Button variant="primary" disabled={busy || (me?.ap ?? 0) < cost} onClick={() => onCommand({ type: "planMove", forceId: activeForce.id, to: field.id })}>
             {t("campaign.moveHere", { ap: cost })}
+          </Button>
+        )}
+        {canAct && onBuild && field.ownerId === me?.id && (
+          <Button disabled={busy} onClick={() => onBuild(field.id)}>
+            {t("economy.buildHere")}
           </Button>
         )}
         {canClaimHere && (
