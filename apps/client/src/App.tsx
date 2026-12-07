@@ -4,11 +4,16 @@ import { useTranslation } from "react-i18next";
 import { HashRouter, Route, Routes } from "react-router";
 import { APP_NAME } from "@warforge/shared";
 import { useActiveBackend } from "./backend/active.js";
+import { loadBundledModes } from "./backend/bundled-modes.js";
+import { createLocalBackend } from "./backend/local.js";
 import { BackendProvider } from "./backend/context.js";
 import { initI18n } from "./i18n/index.js";
 import { useSettings } from "./state/settings.js";
 import { Backdrop } from "./theme/Backdrop.js";
 import { ThemeProvider, useTheme } from "./theme/ThemeProvider.js";
+
+/** Offline Test mode backend; modes are parsed on first use only. */
+const localFactory = () => createLocalBackend({ modes: loadBundledModes() });
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } });
 
@@ -38,7 +43,7 @@ function LanguageSync() {
 }
 
 export function App() {
-  const backend = useActiveBackend();
+  const backend = useActiveBackend(localFactory);
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>

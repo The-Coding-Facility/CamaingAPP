@@ -1,0 +1,136 @@
+import { applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, RuleError } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
+import type { CampaignDetail, CampaignSummary } from "@warforge/shared";
+import { localDb, type LocalCampaignRecord } from "./local-db.js";
+import { ApiError, type Backend, type User } from "./types.js";
+
+const LOCAL_USER: User = { id: "local", email: "local@device", displayName: "Local", role: "admin" };
+
+const randomId = () => {
+  const b = new Uint8Array(8);
+  crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+};
+const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
+
+function summary(r: LocalCampaignRecord): CampaignSummary {
+  return {
+    id: r.id,
+    name: r.name,
+    modeId: r.modeId,
+    status: r.status,
+    round: r.state.round,
+    playerCount: r.settings.playerCount,
+    joinedCount: Object.keys(r.state.players).length,
+    isHost: true,
+    createdAt: r.createdAt,
+  };
+}
+
+function detail(r: LocalCampaignRecord): CampaignDetail {
+  return {
+    ...summary(r),
+    settings: r.settings,
+    members: Object.values(r.state.players).map((p) => ({ userId: LOCAL_USER.id, displayName: p.name, playerId: p.id, factionId: p.factionId, color: p.color })),
+    myPlayerId: null,
+  };
+}
+
+const rules = <T>(fn: () => T): T => {
+  try {
+    return fn();
+  } catch (e) {
+    if (e instanceof RuleError) throw new ApiError(422, e.code, e.message);
+    throw e;
+  }
+};
+
+/** Offline Test mode: the engine runs on this device, campaigns live in IndexedDB, players share the device. */
+export function createLocalBackend(opts: { modes: Record<string, ModeData> }): Backend {
+  const listeners = new Map<string, Set<() => void>>();
+  const emit = (id: string) => listeners.get(id)?.forEach((cb) => cb());
+
+  const load = async (id: string) => {
+    const r = await localDb.get(id);
+    if (!r) throw new ApiError(404, "NOT_FOUND", "Campaign not found");
+    return r;
+  };
+  const checkRound = (r: LocalCampaignRecord, expected: number) => {
+    if (r.state.round !== expected) throw new ApiError(409, "STALE_ROUND", `The campaign is in round ${r.state.round}`);
+  };
+  const save = async (r: LocalCampaignRecord) => {
+    r.updatedAt = new Date().toISOString();
+    await localDb.put(r);
+    emit(r.id);
+  };
+
+  return {
+    kind: "local",
+    me: async () => LOCAL_USER,
+    register: async () => LOCAL_USER,
+    login: async () => LOCAL_USER,
+    logout: async () => undefined,
+    requestReset: async () => undefined,
+    listModes: async () => Object.values(opts.modes).map(modeSummary),
+    async listCampaigns() {
+      const all = (await localDb.all()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      return { hosted: all.map(summary), joined: [] };
+    },
+    getCampaign: async (id) => detail(await load(id)),
+    async createCampaign(input) {
+      const mode = opts.modes[input.modeId];
+      if (!mode) throw new ApiError(404, "UNKNOWN_MODE", "This game mode does not exist");
+      const players = input.localPlayers ?? [];
+      if (players.length < 2 || players.length > 8) throw new ApiError(400, "LOCAL_PLAYERS", "Test mode needs 2 to 8 players");
+      const settings = { ...input.settings, playerCount: players.length };
+      settings.mapKey = settings.mapKey ? settings.mapKey.toUpperCase() : encodeMapKey({ seed: randomSeed(), ...mode.mapgen.defaults });
+      const state = rules(() =>
+        createGame({ mode, settings, players: players.map((p, i) => ({ id: `p${i + 1}`, name: p.name, factionId: p.factionId, color: p.color.toLowerCase() })) }),
+      );
+      const now = new Date().toISOString();
+      const rec: LocalCampaignRecord = { id: randomId(), name: input.name, modeId: input.modeId, status: "active", settings, modeSnapshot: mode, state, createdAt: now, updatedAt: now };
+      await localDb.put(rec);
+      return summary(rec);
+    },
+    joinCampaign: async () => {
+      throw new ApiError(400, "LOCAL_NO_JOIN", "Test mode campaigns cannot be joined from another device");
+    },
+    startCampaign: async () => undefined,
+    async getView(id, viewAs) {
+      const r = await load(id);
+      return projectFor(r.state, r.modeSnapshot, !viewAs || viewAs === "host" ? "host" : viewAs);
+    },
+    async sendCommand(id, command, expectedRound, actAs) {
+      const r = await load(id);
+      if (!actAs || !r.state.players[actAs]) throw new ApiError(400, "NO_PLAYER", "Choose who is playing");
+      if (r.status !== "active") throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
+      checkRound(r, expectedRound);
+      const { state } = rules(() => applyCommand(r.state, r.modeSnapshot, actAs, command));
+      r.state = state;
+      await save(r);
+      return projectFor(state, r.modeSnapshot, actAs);
+    },
+    async nextRound(id, expectedRound) {
+      const r = await load(id);
+      if (r.status !== "active") throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
+      checkRound(r, expectedRound);
+      r.state = rules(() => endRound(r.state, r.modeSnapshot)).state;
+      await save(r);
+    },
+    async archiveCampaign(id) {
+      const r = await load(id);
+      r.status = "archived";
+      await save(r);
+    },
+    async deleteCampaign(id) {
+      await localDb.delete(id);
+      emit(id);
+    },
+    subscribe(id, cb) {
+      const set = listeners.get(id) ?? new Set();
+      set.add(cb);
+      listeners.set(id, set);
+      return () => set.delete(cb);
+    },
+  };
+}

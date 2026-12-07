@@ -1,0 +1,24 @@
+import type { ModeData } from "@warforge/modes";
+import type { ModeSummary } from "@warforge/shared";
+
+/** What a client needs to know about a mode (wizard data); shared by the server and the offline Test mode. */
+export function modeSummary(mode: ModeData): ModeSummary {
+  return {
+    id: mode.meta.id,
+    name: mode.meta.name,
+    version: mode.meta.version,
+    wip: mode.meta.wip,
+    defaultTheme: mode.meta.defaultTheme,
+    wizard: mode.mapgen.wizard,
+    factions: Object.entries(mode.factions).map(([id, f]) => ({ id, name: f.name, resource: f.resource })),
+    labels: mode.labels,
+    mapgenDefaults: mode.mapgen.defaults,
+    mapgenLimits: { hexCount: mode.mapgen.limits.hexCount },
+    defaults: {
+      apPerRound: mode.rules.ap.perRound,
+      maxAp: mode.rules.ap.max,
+      startingGold: mode.rules.startingGold,
+      merchantThreshold: (mode.merchants as { threshold?: number } | null)?.threshold ?? 800,
+    },
+  };
+}

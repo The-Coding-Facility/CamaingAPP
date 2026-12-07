@@ -9,10 +9,18 @@ export interface RegisterInput {
   displayName: string;
 }
 
+export interface LocalPlayerInput {
+  name: string;
+  factionId: string;
+  color: string;
+}
+
 export interface CreateCampaignInput {
   name: string;
   modeId: string;
   settings: CampaignSettings;
+  /** Test mode only: the players sitting at this device (2–8). The campaign starts right away. */
+  localPlayers?: LocalPlayerInput[];
 }
 
 export interface JoinCampaignInput {

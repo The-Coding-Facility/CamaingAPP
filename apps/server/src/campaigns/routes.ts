@@ -1,6 +1,5 @@
-import { createGame, encodeMapKey, endRound, applyCommand, projectFor, RuleError, type GameState } from "@warforge/engine";
-import type { ModeData } from "@warforge/modes";
-import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type ModeSummary } from "@warforge/shared";
+import { createGame, encodeMapKey, endRound, applyCommand, modeSummary, projectFor, RuleError, type GameState } from "@warforge/engine";
+import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema } from "@warforge/shared";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { AppDeps } from "../app.js";
@@ -12,26 +11,6 @@ import type { Hub } from "../ws.js";
 import { newInviteCode, newPlayerId } from "./invite.js";
 import { detail, members, modeOf, settingsOf, stateOf, summary, type CampaignRow } from "./repo.js";
 
-export function modeSummary(mode: ModeData): ModeSummary {
-  return {
-    id: mode.meta.id,
-    name: mode.meta.name,
-    version: mode.meta.version,
-    wip: mode.meta.wip,
-    defaultTheme: mode.meta.defaultTheme,
-    wizard: mode.mapgen.wizard,
-    factions: Object.entries(mode.factions).map(([id, f]) => ({ id, name: f.name, resource: f.resource })),
-    labels: mode.labels,
-    mapgenDefaults: mode.mapgen.defaults,
-    mapgenLimits: { hexCount: mode.mapgen.limits.hexCount },
-    defaults: {
-      apPerRound: mode.rules.ap.perRound,
-      maxAp: mode.rules.ap.max,
-      startingGold: mode.rules.startingGold,
-      merchantThreshold: (mode.merchants as { threshold?: number } | null)?.threshold ?? 800,
-    },
-  };
-}
 
 export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub: Hub): void {
   const { db, modes } = deps;
