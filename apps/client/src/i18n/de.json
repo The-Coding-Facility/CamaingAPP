@@ -46,7 +46,9 @@
     "testMode": "Testmodus (offline)",
     "testModeHint": "Alles bleibt auf diesem Gerät. Gut zum Ausprobieren und zum Herumreichen an einem Tisch.",
     "testBadge": "Testmodus",
-    "changeServer": "Server wechseln"
+    "changeServer": "Server wechseln",
+    "or": "oder",
+    "lastServer": "Letzter Server"
   },
   "auth": {
     "login": "Anmelden",
@@ -70,7 +72,9 @@
     "emailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
     "wrongCredentials": "E-Mail oder Passwort ist falsch.",
     "emailTaken": "Diese E-Mail ist bereits registriert.",
-    "locked": "Zu viele Versuche. Bitte warte 15 Minuten."
+    "locked": "Zu viele Versuche. Bitte warte 15 Minuten.",
+    "banned": "Dieses Konto ist gesperrt. Frag deinen Server-Admin.",
+    "resetInvalid": "Dieser Link ist ungültig oder abgelaufen. Bitte fordere einen neuen an."
   },
   "menu": {
     "contents": "Inhalt",
@@ -88,7 +92,10 @@
     "resumeSub": "Runde {{round}} · {{status}}",
     "settings": "Einstellungen",
     "langToggle": "Sprache wechseln",
-    "comingSoon": "Kommt in einem späteren Update"
+    "comingSoon": "Kommt in einem späteren Update",
+    "serverOnly": "Braucht einen Server",
+    "allCampaigns": "Alle Kampagnen",
+    "noCampaign": "Noch keine laufende Kampagne"
   },
   "settings": {
     "title": "Einstellungen",
@@ -108,7 +115,12 @@
     "tutorialsOff": "Aus",
     "account": "Konto",
     "server": "Server",
-    "about": "Über"
+    "about": "Über",
+    "version": "Version",
+    "changeServer": "Server wechseln",
+    "testModeActive": "Testmodus – alles wird auf diesem Gerät gespeichert",
+    "loggedInAs": "Angemeldet als",
+    "display": "Anzeige"
   },
   "status": {
     "setup": "Wartet auf Spieler",

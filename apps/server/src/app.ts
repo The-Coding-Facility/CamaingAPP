@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import Fastify, { type FastifyInstance } from "fastify";
 import fastifyStatic from "@fastify/static";
-import { API_PREFIX, type UserDto } from "@warforge/shared";
+import { API_PREFIX, APP_VERSION, type UserDto } from "@warforge/shared";
 import { registerAuthRoutes } from "./auth/routes.js";
 import { userForToken } from "./auth/sessions.js";
 import type { ServerConfig } from "./config.js";
@@ -25,7 +25,7 @@ export interface AppDeps {
   modes: ModesService;
 }
 
-export const VERSION = "0.1.0";
+export const VERSION = APP_VERSION;
 
 export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
   const app = Fastify({ logger: false, trustProxy: true, bodyLimit: 2 * 1024 * 1024 });

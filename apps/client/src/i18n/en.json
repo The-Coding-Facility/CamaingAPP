@@ -46,7 +46,9 @@
     "testMode": "Test mode (offline)",
     "testModeHint": "Everything stays on this device. Good for trying things out and pass-and-play at one table.",
     "testBadge": "Test mode",
-    "changeServer": "Change server"
+    "changeServer": "Change server",
+    "or": "or",
+    "lastServer": "Last server"
   },
   "auth": {
     "login": "Log in",
@@ -70,7 +72,9 @@
     "emailInvalid": "Please enter a valid e-mail address.",
     "wrongCredentials": "E-mail or password is wrong.",
     "emailTaken": "This e-mail is already registered.",
-    "locked": "Too many attempts. Please wait 15 minutes."
+    "locked": "Too many attempts. Please wait 15 minutes.",
+    "banned": "This account is blocked. Ask your server admin.",
+    "resetInvalid": "This reset link is invalid or expired. Please request a new one."
   },
   "menu": {
     "contents": "Contents",
@@ -88,7 +92,10 @@
     "resumeSub": "Round {{round}} · {{status}}",
     "settings": "Settings",
     "langToggle": "Switch language",
-    "comingSoon": "Coming in a later update"
+    "comingSoon": "Coming in a later update",
+    "serverOnly": "Needs a server",
+    "allCampaigns": "All campaigns",
+    "noCampaign": "No running campaign yet"
   },
   "settings": {
     "title": "Settings",
@@ -108,7 +115,12 @@
     "tutorialsOff": "Off",
     "account": "Account",
     "server": "Server",
-    "about": "About"
+    "about": "About",
+    "version": "Version",
+    "changeServer": "Change server",
+    "testModeActive": "Test mode — everything is stored on this device",
+    "loggedInAs": "Logged in as",
+    "display": "Display"
   },
   "status": {
     "setup": "Waiting for players",

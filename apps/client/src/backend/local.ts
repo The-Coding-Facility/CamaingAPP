@@ -71,6 +71,7 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     login: async () => LOCAL_USER,
     logout: async () => undefined,
     requestReset: async () => undefined,
+    confirmReset: async () => undefined,
     listModes: async () => Object.values(opts.modes).map(modeSummary),
     async listCampaigns() {
       const all = (await localDb.all()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));

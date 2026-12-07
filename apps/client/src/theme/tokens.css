@@ -559,3 +559,34 @@ html[data-motion="reduced"] *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+/* Menu entries */
+.wf-toc {
+  transition: transform 0.15s ease;
+}
+.wf-toc:hover {
+  transform: translateX(4px);
+}
+.wf-tile {
+  transition: transform 0.18s ease, filter 0.25s ease;
+}
+.wf-tile:hover {
+  transform: translateY(-3px);
+  filter: drop-shadow(0 0 14px rgba(255, 59, 71, 0.55));
+}
+.wf-tile:active {
+  transform: scale(0.97);
+  filter: brightness(1.6);
+}
+
+/* Sheets must be opaque so the page below does not shine through. */
+html[data-theme="fantasy"] .wf-sheet {
+  background: linear-gradient(90deg, #e6d4ad 0%, #f2e7cc 8%, #f2e7cc 92%, #e6d4ad 100%);
+  border-top: 3px solid #a87b2a;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="scifi"] .wf-sheet {
+  background: linear-gradient(180deg, #161a26, #0c0e14);
+  border-top: 1px solid #ff3b47;
+  box-shadow: 0 -10px 40px rgba(255, 59, 71, 0.18);
+}

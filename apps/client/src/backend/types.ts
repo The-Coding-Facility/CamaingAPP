@@ -49,6 +49,8 @@ export interface Backend {
   login(email: string, password: string): Promise<User>;
   logout(): Promise<void>;
   requestReset(email: string): Promise<void>;
+  /** Sets a new password with the token from the reset e-mail. */
+  confirmReset(token: string, password: string): Promise<void>;
   listModes(): Promise<ModeSummary[]>;
   listCampaigns(): Promise<{ hosted: CampaignSummary[]; joined: CampaignSummary[] }>;
   getCampaign(id: string): Promise<CampaignDetail>;

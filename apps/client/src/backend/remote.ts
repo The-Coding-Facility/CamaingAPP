@@ -93,6 +93,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
       }
     },
     requestReset: (email) => call("POST", "/auth/password-reset/request", { email }),
+    confirmReset: (token, password) => call("POST", "/auth/password-reset/confirm", { token, password }),
     listModes: () => call("GET", "/modes"),
     listCampaigns: () => call("GET", "/campaigns"),
     getCampaign: (id) => call("GET", `/campaigns/${encodeURIComponent(id)}`),
