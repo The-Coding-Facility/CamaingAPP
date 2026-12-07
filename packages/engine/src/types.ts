@@ -22,3 +22,53 @@ export interface FieldState extends Axial {
   buildings: BuildingInstance[];
   camp: boolean;
 }
+
+import type { CampaignSettings } from "@warforge/shared";
+import type { RngState } from "./rng.js";
+
+export interface PlayerState {
+  id: PlayerId;
+  name: string;
+  factionId: string;
+  color: string;
+  ap: number;
+  resources: Record<string, number>;
+  ready: boolean;
+  eliminated: boolean;
+  /** Fields this player has ever seen. */
+  explored: FieldId[];
+}
+
+export interface ForceState {
+  id: ForceId;
+  ownerId: PlayerId;
+  name: string;
+  fieldId: FieldId;
+  characters: number;
+  units: number;
+  /** Fields this force will march through at the end of the round, in order. */
+  plannedPath: FieldId[];
+  movesThisRound: number;
+}
+
+export interface GameEvent {
+  round: number;
+  kind: string;
+  visibleTo: PlayerId[] | "all";
+  data: Record<string, unknown>;
+}
+
+export interface GameState {
+  version: 1;
+  modeId: string;
+  settings: CampaignSettings;
+  round: number;
+  phase: "orders" | "intermission" | "ended";
+  weather: { current: string; next: string };
+  rng: RngState;
+  fields: Record<FieldId, FieldState>;
+  fieldOrder: FieldId[];
+  players: Record<PlayerId, PlayerState>;
+  forces: Record<ForceId, ForceState>;
+  log: GameEvent[];
+}
