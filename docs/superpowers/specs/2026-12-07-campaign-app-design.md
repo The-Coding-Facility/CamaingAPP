@@ -151,8 +151,16 @@ scripts and URLs). Display name stays "Crowns and Blades". *(builder call)*
   too slow on phones. *(builder call)*
 - Mobile-first layout: bottom tab bar on phones (5 main tabs + "More" sheet), top tab row on wide screens;
   bottom sheets for field/army details; large touch targets; one-hand reachability.
-- **Themes**: Fantasy (parchment/gold accents on dark, serif display font, ember particles, ornate frames) and
-  Sci-Fi (star field, grid, HUD typography, scanline/glow). Shared dark/red palette. Player picks a default
+- **Themes** (approved drafts: canvas "War-Forge style drafts – Fantasy & Sci-Fi", 2026-12-07):
+  - **Fantasy = a book**: leather binding around parchment pages, ink-drawn map (terrain as ink washes and
+    hatching), wax seals for armies and the Ready button, red rubrics and gold ornaments, Cinzel + EB Garamond.
+    Main menu = title page + table of contents; a leather cover opens on app start; sheets unroll like parchment.
+    **Switching tabs turns the page** (forward/backward by tab order); a dog-ear corner turns to the next tab.
+  - **Sci-Fi = a HUD overlay**: star field, grid, chamfered panels, Chakra Petch + JetBrains Mono.
+    **Switching tabs runs a scanner line top → bottom that rebuilds the page**; tapping a field shows a
+    target-lock reticle that blinks; tiles and buttons flash on tap ("TARGET ACQUIRED"); title glitch on load.
+  - Style inspiration only (classic high-fantasy books, grimdark sci-fi HUDs) — no protected symbols or fonts.
+  Shared dark/red palette. Player picks a default
   theme in settings; a campaign's host can set *Fantasy*, *Sci-Fi* or *Player's choice* — inside that campaign
   the host's choice applies for everyone. Respects "reduce motion" (system setting + app toggle).
 - Fonts/icons from npm packages with open licenses (fontsource, lucide). No copyrighted art.
