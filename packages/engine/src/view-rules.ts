@@ -1,5 +1,5 @@
 import type { ModeData } from "@warforge/modes";
-import { buildBlocker, extendBlocker, researchState, slotsOf } from "./economy-commands.js";
+import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, slotsOf, tradeQuote, type TradeQuote } from "./economy-commands.js";
 import type { PlayerView } from "./project.js";
 import type { BuildingInstance, FieldId, GameState } from "./types.js";
 
@@ -52,4 +52,20 @@ export function viewResearchState(view: PlayerView, mode: ModeData, nodeId: stri
 /** Building slots of one of the viewer's fields. */
 export function viewSlots(view: PlayerView, mode: ModeData, fieldId: FieldId): { total: number; used: number } {
   return slotsOf(stateOfView(view).state, mode, fieldId);
+}
+
+/** Why the viewer cannot start the capital upgrade to `level` (null = possible). */
+export function viewCapitalUpgradeBlocker(view: PlayerView, mode: ModeData, level: string, checkCost = true): string | null {
+  const { state, actor } = stateOfView(view);
+  if (!view.me) return "UNKNOWN_BUILDING";
+  return capitalUpgradeBlocker(state, mode, actor, level, checkCost);
+}
+
+/** What a market trade would cost or bring the viewer right now (null = not tradable). Same math as the trade command. */
+export function viewTradeQuote(view: PlayerView, mode: ModeData, resourceId: string, amount: number, side: "buy" | "sell"): TradeQuote | null {
+  const def = mode.resources[resourceId];
+  if (!def?.market) return null;
+  const price = view.market.prices[resourceId] ?? def.market.start;
+  const influence = side === "sell" && view.me && hasAbility(view.me, mode, "market_influence") ? 4 : 0;
+  return tradeQuote(price, def.market, amount, side, mode.rules.economy.market.stepPct, influence);
 }

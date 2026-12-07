@@ -1,0 +1,115 @@
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { viewTradeQuote, type Command, type PlayerView } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
+import { Button } from "../components/Button.js";
+import { useLocalized } from "../state/localized.js";
+import { fmt, resourceName } from "./economy-text.js";
+
+interface Props {
+  view: PlayerView;
+  mode: ModeData;
+  canAct: boolean;
+  busy: boolean;
+  onCommand(cmd: Command): void;
+}
+
+/** World market (spec §8, §9.10): prices with trend, buy/sell with the engine's own price math. */
+export function MarketTab({ view, mode, canAct, busy, onCommand }: Props) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const [picked, setPicked] = useState<string | null>(null);
+  const [amount, setAmount] = useState(1);
+  const goods = Object.entries(mode.resources).filter(([, r]) => r.market);
+  const me = view.me;
+  const gold = me?.resources.gold ?? 0;
+
+  const pick = (id: string) => {
+    setPicked(picked === id ? null : id);
+    setAmount(1);
+  };
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        <header style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+          <h3 className="wf-kicker" style={{ margin: 0, flex: 1 }}>
+            {t("market.prices")}
+          </h3>
+          {me && <span className="wf-mono" style={{ fontSize: 13 }}>{t("market.gold", { n: fmt(gold) })}</span>}
+        </header>
+        <div role="list">
+          {goods.map(([id, r]) => {
+            const price = view.market.prices[id] ?? r.market!.start;
+            const start = view.market.start[id] ?? r.market!.start;
+            const trend = start > 0 ? Math.round(((price - start) / start) * 100) : 0;
+            const stock = me?.resources[id] ?? 0;
+            const open = picked === id && !!me && canAct;
+            const buy = open && !r.saleOnly ? viewTradeQuote(view, mode, id, amount, "buy") : null;
+            const sell = open ? viewTradeQuote(view, mode, id, amount, "sell") : null;
+            return (
+              <div key={id} role="listitem">
+                <button type="button" className="wf-res-row" style={{ gridTemplateColumns: "1fr auto auto auto" }} aria-expanded={open} disabled={!me || !canAct} onClick={() => pick(id)}>
+                  <span>
+                    {resourceName(mode, loc, id)}
+                    {r.saleOnly && (
+                      <span className="wf-mono" style={{ fontSize: 10, marginLeft: 6, padding: "1px 5px", border: "1px solid var(--wf-line-soft)", color: "var(--wf-warn)" }}>
+                        {t("market.saleOnly")}
+                      </span>
+                    )}
+                  </span>
+                  {me ? <span className="wf-muted wf-mono" style={{ fontSize: 12 }}>{fmt(stock)}</span> : <span />}
+                  <span className="wf-mono" style={{ fontSize: 12 }} data-sign={trend > 0 ? "positive" : trend < 0 ? "negative" : "zero"}>
+                    <span style={{ color: trend === 0 ? "var(--wf-text-3)" : "var(--wf-text-2)" }} title={t("market.trend")}>
+                      {trend > 0 ? `▲ ${trend}%` : trend < 0 ? `▼ ${-trend}%` : "·"}
+                    </span>
+                  </span>
+                  <strong className="wf-mono">{Math.round(price)}</strong>
+                </button>
+                {open && (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "8px 2px 12px", borderBottom: "1px solid var(--wf-line-soft)" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                      <Button style={{ minHeight: 36, padding: "0 10px" }} aria-label={t("market.less")} disabled={amount <= 1} onClick={() => setAmount(Math.max(1, amount - (amount > 10 ? 10 : 1)))}>
+                        −
+                      </Button>
+                      <input
+                        className="wf-input wf-mono"
+                        type="number"
+                        min={1}
+                        max={100000}
+                        aria-label={t("market.amount")}
+                        value={amount}
+                        onChange={(e) => setAmount(Math.min(100000, Math.max(1, Math.floor(Number(e.target.value) || 1))))}
+                        style={{ width: 90, minHeight: 36, textAlign: "center" }}
+                      />
+                      <Button style={{ minHeight: 36, padding: "0 10px" }} aria-label={t("market.more")} onClick={() => setAmount(amount + (amount >= 10 ? 10 : 1))}>
+                        +
+                      </Button>
+                    </div>
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {buy && (
+                        <Button variant="primary" disabled={busy || buy.total > gold} onClick={() => onCommand({ type: "trade", resourceId: id, amount, side: "buy" })}>
+                          {t("market.buy", { amount, total: buy.total })}
+                        </Button>
+                      )}
+                      {sell && (
+                        <Button disabled={busy || stock < amount} onClick={() => onCommand({ type: "trade", resourceId: id, amount, side: "sell" })}>
+                          {t("market.sell", { amount, total: sell.total })}
+                        </Button>
+                      )}
+                    </div>
+                    {((buy && buy.total > gold) || stock < amount) && (
+                      <span className="wf-muted" style={{ fontSize: 12 }}>
+                        {[buy && buy.total > gold ? t("market.notEnoughGold") : "", stock < amount ? t("market.notEnoughStock") : ""].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    </div>
+  );
+}

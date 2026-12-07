@@ -296,7 +296,7 @@
     "resources": "Resources",
     "season": "Season",
     "weather": "Weather",
-    "forecast": "Tomorrow",
+    "forecast": "per round",
     "mapKey": "Map key",
     "eliminated": "Eliminated",
     "waiting": "Waiting",
@@ -325,7 +325,9 @@
     "more": "More",
     "research": "Research",
     "market": "Market",
-    "moreTitle": "More"
+    "moreTitle": "More",
+    "researchLevel": "Research",
+    "researchCount": "{{n}} researched"
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",
@@ -419,7 +421,8 @@
       "UNDER_CONSTRUCTION": "Still under construction",
       "NOT_YOUR_FIELD": "Not your field",
       "UNKNOWN_BUILDING": "Not buildable",
-      "UNKNOWN_FIELD": "Unknown field"
+      "UNKNOWN_FIELD": "Unknown field",
+      "CAPITAL_LEVEL": "Not the next level"
     },
     "effect": {
       "produces": "+{{list}} per round",
@@ -438,6 +441,50 @@
       "extraSlots": "+{{n}} building slots",
       "healingRateBonusPct": "+{{n}}% healing",
       "visionRange": "Vision range {{n}}"
+    },
+    "upgradeTo": "Upgrade to {{name}}",
+    "upgrading_one": "→ {{name}}, ready in {{count}} round",
+    "upgrading_other": "→ {{name}}, ready in {{count}} rounds"
+  },
+  "research": {
+    "points": "Research points",
+    "perRound": "{{n}} per round",
+    "chosenBranch": "Your branch: {{name}}",
+    "noBranch": "No branch chosen yet — Foundations III lets you pick one applied science.",
+    "tier": "Chapter {{n}}",
+    "requires": "Requires: {{name}}",
+    "chooseOne": "Choose one",
+    "start": "Research",
+    "done": "Researched",
+    "pending": "Completes next round",
+    "locked_TIER_LOCKED": "Needs capital: {{level}}",
+    "locked_EXCLUSIVE_CHOSEN": "Another option was chosen",
+    "otherBranch": "Other branch",
+    "yourBranch": "Your branch",
+    "notEnough": "Not enough research points",
+    "cost": "{{n}} RP",
+    "unlocks": "Unlocks: {{list}}",
+    "everyone": "Progress of all realms",
+    "nodesDone": "{{n}} researched",
+    "unlock": {
+      "capital": "Capital: {{name}}",
+      "road": "Roads",
+      "treaty": "Treaty: {{name}}",
+      "ability": "Ability: {{name}}",
+      "faction": "Faction: {{name}}"
     }
+  },
+  "market": {
+    "prices": "World market",
+    "trend": "vs. start",
+    "saleOnly": "sale only",
+    "amount": "Amount",
+    "buy": "Buy {{amount}} for {{total}} gold",
+    "sell": "Sell {{amount}} for {{total}} gold",
+    "notEnoughGold": "Not enough gold",
+    "notEnoughStock": "You do not have that many",
+    "less": "Less",
+    "more": "More",
+    "gold": "Your gold: {{n}}"
   }
 }

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { buildBlocker, extendBlocker, researchState } from "../src/economy-commands.js";
+import { applyEconomyCommand, buildBlocker, extendBlocker, researchCost, researchState, tradeQuote } from "../src/economy-commands.js";
 import { migrateState } from "../src/migrate.js";
 import { projectFor } from "../src/project.js";
-import { viewBuildBlocker, viewExtendBlocker, viewResearchState, viewSlots } from "../src/view-rules.js";
+import { viewBuildBlocker, viewCapitalUpgradeBlocker, viewExtendBlocker, viewResearchState, viewSlots, viewTradeQuote } from "../src/view-rules.js";
 import { crowns, fixtureGame } from "./helpers.js";
 
 const mode = crowns();
@@ -41,5 +41,31 @@ describe("rule checks on a player's own view", () => {
   it("refuses everything for the host view", () => {
     const v = projectFor(game(), mode, "host");
     expect(viewBuildBlocker(v, mode, "1,0", "farm")).toBe("NOT_YOUR_FIELD");
+  });
+
+  it("says when the capital can be upgraded", () => {
+    const s = game();
+    expect(viewCapitalUpgradeBlocker(projectFor(s, mode, "A"), mode, "castle")).toBe("RESEARCH_REQUIRED");
+    expect(viewCapitalUpgradeBlocker(projectFor(s, mode, "A"), mode, "great_castle")).toBe("CAPITAL_LEVEL");
+    s.players.A!.research.done.push("f1_n");
+    expect(viewCapitalUpgradeBlocker(projectFor(s, mode, "A"), mode, "castle")).toBeNull();
+    s.players.A!.capitalUpgrade = { level: "castle", roundsLeft: 1 };
+    expect(viewCapitalUpgradeBlocker(projectFor(s, mode, "A"), mode, "castle")).toBe("ALREADY_BUILT");
+  });
+
+  it("quotes market trades exactly like the engine", () => {
+    const s = game();
+    s.market.wood = 11.3;
+    const v = projectFor(s, mode, "A");
+    const quote = viewTradeQuote(v, mode, "wood", 7, "buy")!;
+    expect(quote).toEqual(tradeQuote(11.3, mode.resources.wood!.market!, 7, "buy", mode.rules.economy.market.stepPct));
+    const gold = s.players.A!.resources.gold!;
+    applyEconomyCommand(s, mode, "A", { type: "trade", resourceId: "wood", amount: 7, side: "buy" }, []);
+    expect(gold - s.players.A!.resources.gold!).toBe(quote.total);
+    expect(viewTradeQuote(v, mode, "population", 1, "buy")).toBeNull();
+  });
+
+  it("knows what a research node costs", () => {
+    expect(researchCost(mode, "f1_a")).toBe(100);
   });
 });

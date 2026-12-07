@@ -761,3 +761,106 @@ html[data-theme="fantasy"] .wf-seg {
   text-transform: uppercase;
   color: var(--wf-text-3);
 }
+
+/* Research: tech panels (Sci-Fi) / book chapters (Fantasy) */
+.wf-tier {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  border: 1px solid var(--wf-line-soft);
+  border-left: 3px solid var(--wf-info);
+  background: linear-gradient(180deg, rgba(22, 26, 38, 0.92), rgba(16, 18, 26, 0.92));
+}
+.wf-tier[data-branch="other"] {
+  opacity: 0.55;
+}
+.wf-tier[data-branch="yours"] {
+  border-left-color: var(--wf-accent);
+}
+.wf-tier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.wf-tier-num {
+  font-family: var(--wf-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--wf-info);
+}
+.wf-tier-title {
+  margin: 0;
+  flex: 1;
+  font-family: var(--wf-font-display);
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.wf-nodes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 6px;
+}
+.wf-node {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--wf-line-soft);
+  font-size: 14px;
+}
+.wf-node[data-state="done"] {
+  border-color: var(--wf-good);
+}
+.wf-node[data-state="pending"] {
+  border-color: var(--wf-info);
+  border-style: dashed;
+}
+.wf-node[data-state="available"] {
+  border-color: var(--wf-accent);
+}
+.wf-node[data-state="locked"] {
+  opacity: 0.6;
+}
+html[data-theme="scifi"] .wf-node[data-state="available"] {
+  box-shadow: inset 0 0 0 1px rgba(255, 59, 71, 0.25), 0 0 12px rgba(255, 59, 71, 0.15);
+}
+html[data-theme="fantasy"] .wf-tier {
+  border: 0;
+  border-top: 1px solid var(--wf-line);
+  border-radius: 0;
+  background: transparent;
+  padding: 14px 4px 6px;
+}
+html[data-theme="fantasy"] .wf-tier-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+html[data-theme="fantasy"] .wf-tier-num {
+  font-family: var(--wf-font-display);
+  font-size: 12px;
+  color: var(--wf-accent);
+}
+html[data-theme="fantasy"] .wf-tier-title {
+  font-size: 22px;
+  text-transform: none;
+  letter-spacing: 0.02em;
+}
+html[data-theme="fantasy"] .wf-tier-title::first-letter {
+  color: var(--wf-accent);
+  font-size: 1.3em;
+}
+html[data-theme="fantasy"] .wf-tier[data-branch="yours"] .wf-tier-title {
+  color: var(--wf-accent);
+}
+html[data-theme="fantasy"] .wf-node {
+  border-radius: var(--wf-radius);
+  background: rgba(255, 248, 228, 0.55);
+}

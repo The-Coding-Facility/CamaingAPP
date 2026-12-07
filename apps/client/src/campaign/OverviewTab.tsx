@@ -5,6 +5,7 @@ import type { GameEvent, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { CopyButton } from "../components/CopyButton.js";
 import { useLocalized } from "../state/localized.js";
+import { fmt, signed } from "./economy-text.js";
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -23,7 +24,7 @@ function eventText(e: GameEvent, names: Record<string, string>, t: TFunction): s
   return t(known.includes(e.kind) ? `campaign.ev_${e.kind}` : "campaign.ev_other", { player, round: String(e.data.round ?? e.round), kind: e.kind });
 }
 
-/** Stage-1 overview (spec §8): players, round, fields, readiness, resources, season and weather, map key. */
+/** Overview (spec §8): players, round, fields, readiness, resources with forecast, research levels, season and weather, map key. */
 export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }) {
   const { t } = useTranslation();
   const loc = useLocalized();
@@ -59,18 +60,42 @@ export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }
       </Card>
       {view.me && (
         <Card title={t("campaign.resources")}>
-          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gridTemplateColumns: "1fr auto", gap: "2px 12px" }}>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 2 }}>
             {Object.entries(mode.resources)
-              .filter(([id]) => (view.me!.resources[id] ?? 0) !== 0)
-              .map(([id, r]) => (
-                <li key={id} style={{ display: "contents" }}>
-                  <span>{loc(r.name)}</span>
-                  <span className="wf-mono">{view.me!.resources[id]}</span>
-                </li>
-              ))}
+              .filter(([id]) => id !== "population" && ((view.me!.resources[id] ?? 0) !== 0 || (view.me!.economy.perRound[id]?.net ?? 0) !== 0))
+              .map(([id, r]) => {
+                const net = view.me!.economy.perRound[id]?.net ?? 0;
+                return (
+                  <li key={id} aria-label={loc(r.name)} style={{ display: "grid", gridTemplateColumns: "1fr auto 64px", gap: 12, alignItems: "baseline" }}>
+                    <span>{loc(r.name)}</span>
+                    <span className="wf-mono">{fmt(view.me!.resources[id] ?? 0)}</span>
+                    <span className="wf-mono" data-sign={net > 0 ? "positive" : net < 0 ? "negative" : "zero"} title={t("campaign.forecast")} style={{ textAlign: "right", fontSize: 13, color: net > 0 ? "var(--wf-good)" : net < 0 ? "var(--wf-bad)" : "var(--wf-text-3)" }}>
+                      {net === 0 ? "·" : signed(net)}
+                    </span>
+                  </li>
+                );
+              })}
           </ul>
+          <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
+            {t("economy.population")} {t("economy.popOf", { total: view.me.economy.population.total, cap: view.me.economy.population.cap })}
+          </p>
         </Card>
       )}
+      <Card title={t("campaign.researchLevel")}>
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+          {view.players
+            .filter((p) => p.researchDone !== null)
+            .map((p) => (
+              <li key={p.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: p.color }} />
+                <span style={{ flex: 1 }}>{p.name}</span>
+                <span className="wf-mono" style={{ fontSize: 13 }}>
+                  {t("campaign.researchCount", { n: p.researchDone })}
+                </span>
+              </li>
+            ))}
+        </ul>
+      </Card>
       <Card title={t("campaign.readiness")}>
         <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
           {view.players.map((p) => (

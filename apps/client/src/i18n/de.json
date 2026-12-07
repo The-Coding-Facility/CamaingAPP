@@ -296,7 +296,7 @@
     "resources": "Ressourcen",
     "season": "Jahreszeit",
     "weather": "Wetter",
-    "forecast": "Morgen",
+    "forecast": "pro Runde",
     "mapKey": "Kartenschlüssel",
     "eliminated": "Ausgeschieden",
     "waiting": "Wartet",
@@ -325,7 +325,9 @@
     "more": "Mehr",
     "research": "Forschung",
     "market": "Markt",
-    "moreTitle": "Mehr"
+    "moreTitle": "Mehr",
+    "researchLevel": "Forschung",
+    "researchCount": "{{n}} erforscht"
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",
@@ -419,7 +421,8 @@
       "UNDER_CONSTRUCTION": "Noch im Bau",
       "NOT_YOUR_FIELD": "Nicht dein Feld",
       "UNKNOWN_BUILDING": "Nicht baubar",
-      "UNKNOWN_FIELD": "Unbekanntes Feld"
+      "UNKNOWN_FIELD": "Unbekanntes Feld",
+      "CAPITAL_LEVEL": "Nicht die nächste Stufe"
     },
     "effect": {
       "produces": "+{{list}} pro Runde",
@@ -438,6 +441,50 @@
       "extraSlots": "+{{n}} Bauplätze",
       "healingRateBonusPct": "+{{n}} % Heilung",
       "visionRange": "Sichtweite {{n}}"
+    },
+    "upgradeTo": "Ausbau zu {{name}}",
+    "upgrading_one": "→ {{name}}, fertig in {{count}} Runde",
+    "upgrading_other": "→ {{name}}, fertig in {{count}} Runden"
+  },
+  "research": {
+    "points": "Forschungspunkte",
+    "perRound": "{{n}} pro Runde",
+    "chosenBranch": "Dein Zweig: {{name}}",
+    "noBranch": "Noch kein Zweig gewählt – in Grundlagen III wählst du eine angewandte Wissenschaft.",
+    "tier": "Kapitel {{n}}",
+    "requires": "Benötigt: {{name}}",
+    "chooseOne": "Eins wählen",
+    "start": "Erforschen",
+    "done": "Erforscht",
+    "pending": "Fertig nächste Runde",
+    "locked_TIER_LOCKED": "Benötigt Hauptstadt: {{level}}",
+    "locked_EXCLUSIVE_CHOSEN": "Eine andere Wahl wurde getroffen",
+    "otherBranch": "Anderer Zweig",
+    "yourBranch": "Dein Zweig",
+    "notEnough": "Zu wenig Forschungspunkte",
+    "cost": "{{n}} FP",
+    "unlocks": "Schaltet frei: {{list}}",
+    "everyone": "Fortschritt aller Reiche",
+    "nodesDone": "{{n}} erforscht",
+    "unlock": {
+      "capital": "Hauptstadt: {{name}}",
+      "road": "Straßen",
+      "treaty": "Vertrag: {{name}}",
+      "ability": "Fähigkeit: {{name}}",
+      "faction": "Fraktion: {{name}}"
     }
+  },
+  "market": {
+    "prices": "Weltmarkt",
+    "trend": "ggü. Start",
+    "saleOnly": "nur Verkauf",
+    "amount": "Menge",
+    "buy": "{{amount}} kaufen für {{total}} Gold",
+    "sell": "{{amount}} verkaufen für {{total}} Gold",
+    "notEnoughGold": "Nicht genug Gold",
+    "notEnoughStock": "So viel hast du nicht",
+    "less": "Weniger",
+    "more": "Mehr",
+    "gold": "Dein Gold: {{n}}"
   }
 }

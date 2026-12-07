@@ -138,7 +138,21 @@ export function researchState(state: GameState, mode: ModeData, actor: PlayerId,
   return "UNKNOWN_NODE";
 }
 
-function nodeCost(mode: ModeData, nodeId: string): number {
+/** Why the capital cannot start the upgrade to `level` now (null = possible). */
+export function capitalUpgradeBlocker(state: GameState, mode: ModeData, actor: PlayerId, level: string, checkCost = true): string | null {
+  const p = state.players[actor]!;
+  const cap = capitalOf(state, actor);
+  const def = mode.buildings.capital?.levels?.[level];
+  if (!cap || !def) return "UNKNOWN_BUILDING";
+  if (p.capitalUpgrade) return "ALREADY_BUILT";
+  if (def.after !== cap.inst.level) return "CAPITAL_LEVEL";
+  if (!has(p, `capital:${level}`, mode)) return "RESEARCH_REQUIRED";
+  if (checkCost && Object.entries(def.cost).some(([res, v]) => (p.resources[res] ?? 0) < v)) return "NOT_ENOUGH_RESOURCES";
+  return null;
+}
+
+/** Research points a node costs (0 for unknown ids). */
+export function researchCost(mode: ModeData, nodeId: string): number {
   for (const tier of Object.values(mode.research)) for (const g of Object.values(tier.groups)) if (g.nodes[nodeId]) return g.nodes[nodeId]!.cost;
   return 0;
 }
@@ -200,12 +214,10 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       break;
     }
     case "upgradeCapital": {
-      const cap = capitalOf(state, actor);
-      const level = mode.buildings.capital?.levels?.[cmd.level];
-      if (!cap || !level) throw new RuleError("UNKNOWN_BUILDING");
-      if (p.capitalUpgrade) throw new RuleError("ALREADY_BUILT", "An upgrade is already under way");
-      if (level.after !== cap.inst.level) throw new RuleError("CAPITAL_LEVEL", `${cmd.level} is built from ${level.after}`);
-      if (!has(p, `capital:${cmd.level}`, mode)) throw new RuleError("RESEARCH_REQUIRED");
+      const blocker = capitalUpgradeBlocker(state, mode, actor, cmd.level, false);
+      if (blocker) throw new RuleError(blocker);
+      const cap = capitalOf(state, actor)!;
+      const level = mode.buildings.capital!.levels![cmd.level]!;
       pay(p, level.cost);
       const rounds = mode.rules.economy.capitalUpgradeTime;
       if (rounds > 0) p.capitalUpgrade = { level: cmd.level, roundsLeft: rounds };
@@ -216,7 +228,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const st = researchState(state, mode, actor, cmd.nodeId);
       if (st === "done" || st === "pending") throw new RuleError("ALREADY_RESEARCHED");
       if (st !== "available") throw new RuleError(st);
-      pay(p, { research_points: nodeCost(mode, cmd.nodeId) });
+      pay(p, { research_points: researchCost(mode, cmd.nodeId) });
       p.research.pending.push(cmd.nodeId);
       break;
     }
