@@ -2,8 +2,40 @@
 
 Campaign manager for tabletop wargames: hex map, economy, armies and rounds around the battles you play on the table.
 
-- First game mode: **Crowns and Blades** (fantasy)
-- Clients: browser, Android app, Windows app (plus an offline test version)
-- Server: self-hosted on Ubuntu
+- First game mode: **Crowns and Blades** (fantasy), data in `modes/crowns-and-blades/` (editable YAML files)
+- Clients: browser (phone first), Android app, Windows app, plus an offline **Test mode** (pass & play on one device)
+- Server: self-hosted on Ubuntu — see the [server setup guide](docs/guides/server-setup.md) ([PDF](docs/guides/server-setup.pdf))
+- Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
+- English and German
 
-Status: design phase. See `docs/superpowers/specs/2026-12-07-campaign-app-design.md`.
+## What is in version 0.2.0
+
+| Version | Contents |
+|---|---|
+| 0.1.0 — Foundation | accounts and profiles, campaigns with invite codes, hex map with fog of war, movement, control and claiming, rounds, seasons and weather, Test mode, installers |
+| 0.2.0 — Economy | population and growth, food and hunger, buildings and extensions with build times, workers and staffing switches, production per round and harvests, capital upgrades, research tree with branches, world market with moving prices; Economy, Research and Market tabs; host sees every realm |
+
+Campaigns saved by 0.1.0 open in 0.2.0: their game state and mode snapshot are upgraded on first load.
+
+Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
+
+## Development
+
+Needs Node 22 or newer.
+
+```bash
+npm install
+npm run dev -w apps/client     # client on http://localhost:5173 (Test mode works without a server)
+npm run dev -w apps/server     # API server on http://localhost:8080
+npm run check                  # lint, type checks, all unit tests
+npm run e2e                    # end-to-end tests in Chrome (builds client and server first)
+```
+
+Layout: `packages/engine` (rules, pure and deterministic), `packages/modes` (mode file loader and schemas),
+`packages/shared` (API types), `apps/server`, `apps/client`, `apps/android`, `apps/desktop`, `installer/server`.
+
+Design and plans: `docs/superpowers/specs/` and `docs/superpowers/plans/`.
+
+## Releases
+
+Pushing a tag `vX.Y.Z` builds the Android APK, the Windows installer and the server package and publishes them as a GitHub Release.

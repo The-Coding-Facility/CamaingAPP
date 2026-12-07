@@ -97,7 +97,7 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                     const name = loc(node.name);
                     const unlocks = unlockText(mode, loc, t, node.unlocks);
                     return (
-                      <li key={nid} className="wf-node" data-state={st === "done" || st === "pending" || st === "available" ? st : "locked"} aria-label={name}>
+                      <li key={nid} className="wf-node" data-state={st === "available" ? (points >= cost ? "available" : "waiting") : st === "done" || st === "pending" ? st : "locked"} aria-label={name}>
                         <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
                           <strong style={{ flex: 1 }}>{name}</strong>
                           <span className="wf-mono" style={{ fontSize: 12 }}>{t("research.cost", { n: cost })}</span>
@@ -109,10 +109,17 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                         {st === "EXCLUSIVE_CHOSEN" && <span style={{ fontSize: 12, color: "var(--wf-text-3)" }}>{t("research.locked_EXCLUSIVE_CHOSEN")}</span>}
                         {st === "available" && canAct && (
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <Button variant="primary" style={{ minHeight: 34, fontSize: 12 }} disabled={busy || points < cost} aria-label={`${t("research.start")} ${name}`} onClick={() => onCommand({ type: "research", nodeId: nid })}>
+                            <Button
+                              variant={points >= cost ? "primary" : "default"}
+                              style={{ minHeight: 34, fontSize: 12 }}
+                              disabled={busy || points < cost}
+                              title={points < cost ? t("research.notEnough") : undefined}
+                              aria-label={`${t("research.start")} ${name}`}
+                              onClick={() => onCommand({ type: "research", nodeId: nid })}
+                            >
                               {t("research.start")}
                             </Button>
-                            {points < cost && <span style={{ fontSize: 12, color: "var(--wf-warn)" }}>{t("research.notEnough")}</span>}
+                            {points < cost && <span className="wf-muted wf-mono" style={{ fontSize: 11 }}>{fmt(points)}/{cost}</span>}
                           </div>
                         )}
                       </li>

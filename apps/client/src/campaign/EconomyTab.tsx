@@ -102,6 +102,7 @@ function PlayerEconomy({ view, mode, canAct, busy, onCommand }: Props) {
                       (["in", "out"] as const).map((dir) => (
                         <div key={dir}>
                           <div className="wf-kicker" style={{ fontSize: 10 }}>{dir === "in" ? t("economy.income") : t("economy.spending")}</div>
+                          {flow[dir].length === 0 && <span className="wf-muted">–</span>}
                           {flow[dir].map((s, i) => (
                             <div key={i} style={{ display: "flex", gap: 6 }}>
                               <span style={{ flex: 1 }}>{sourceName(mode, loc, t, s.label)}</span>

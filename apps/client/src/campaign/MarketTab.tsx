@@ -31,13 +31,19 @@ export function MarketTab({ view, mode, canAct, busy, onCommand }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <section className="wf-panel" aria-labelledby="wf-market-title" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <header style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-          <h3 className="wf-kicker" style={{ margin: 0, flex: 1 }}>
+          <h3 id="wf-market-title" className="wf-kicker" style={{ margin: 0, flex: 1 }}>
             {t("market.prices")}
           </h3>
           {me && <span className="wf-mono" style={{ fontSize: 13 }}>{t("market.gold", { n: fmt(gold) })}</span>}
         </header>
+        <div aria-hidden="true" className="wf-muted wf-mono" style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto", gap: 10, fontSize: 10, letterSpacing: "0.12em", textTransform: "uppercase", padding: "0 2px" }}>
+          <span />
+          <span>{me ? t("market.stock") : ""}</span>
+          <span>{t("market.trend")}</span>
+          <span>{t("market.price")}</span>
+        </div>
         <div role="list">
           {goods.map(([id, r]) => {
             const price = view.market.prices[id] ?? r.market!.start;

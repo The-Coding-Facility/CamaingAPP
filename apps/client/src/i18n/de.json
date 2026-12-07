@@ -483,8 +483,10 @@
     "sell": "{{amount}} verkaufen für {{total}} Gold",
     "notEnoughGold": "Nicht genug Gold",
     "notEnoughStock": "So viel hast du nicht",
-    "less": "Weniger",
-    "more": "Mehr",
-    "gold": "Dein Gold: {{n}}"
+    "less": "Menge verringern",
+    "more": "Menge erhöhen",
+    "gold": "Dein Gold: {{n}}",
+    "stock": "Bestand",
+    "price": "Preis"
   }
 }
