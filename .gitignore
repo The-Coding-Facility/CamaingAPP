@@ -13,3 +13,4 @@ apps/android/android/build/
 *.jks
 *.tsbuildinfo
 .DS_Store
+test-results/
