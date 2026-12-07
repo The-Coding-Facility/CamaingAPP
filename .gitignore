@@ -1,0 +1,15 @@
+node_modules/
+dist/
+dist-electron/
+coverage/
+.superpowers/
+e2e/screenshots/
+e2e/test-results/
+playwright-report/
+apps/android/android/app/build/
+apps/android/android/.gradle/
+apps/android/android/build/
+*.keystore
+*.jks
+*.tsbuildinfo
+.DS_Store
