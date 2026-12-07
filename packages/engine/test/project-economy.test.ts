@@ -65,4 +65,12 @@ describe("economy in views", () => {
     expect(v.market.prices.wood).toBe(12);
     expect(v.market.start.wood).toBe(8);
   });
+
+  it("does not reveal a rival's building site through the field stage", () => {
+    const s = game();
+    s.fields["2,0"]!.buildings = [{ id: "setB", typeId: "settlement", extensions: [] }, { id: "farmB", typeId: "farm", extensions: [], roundsLeft: 1 }];
+    const foreign = projectFor(s, mode, "A").fields.find((f) => f.id === "2,0")!;
+    expect(foreign.stage).toBe("claimed");
+    expect(projectFor(s, mode, "B").fields.find((f) => f.id === "2,0")!.stage).toBe("claimed");
+  });
 });

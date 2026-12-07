@@ -2,9 +2,9 @@ import type { ModeData } from "@warforge/modes";
 import { distance } from "./hex.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
 
-/** True if the field holds a building other than the settlement created by claiming. */
+/** True if the field holds a finished building other than the settlement created by claiming. */
 export function isBuilt(field: FieldState): boolean {
-  return field.buildings.some((b) => b.typeId !== "settlement");
+  return field.buildings.some((b) => b.typeId !== "settlement" && !b.roundsLeft);
 }
 
 export function visibleFieldIds(state: GameState, mode: ModeData, playerId: PlayerId): Set<FieldId> {

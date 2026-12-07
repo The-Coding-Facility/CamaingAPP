@@ -75,7 +75,7 @@ export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
   if (!field.ownerId) return "natural";
   if (!isBuilt(field)) return "claimed";
   const t = mode.terrain[field.terrain];
-  const slotted = field.buildings.filter((b) => b.typeId !== "settlement" && b.typeId !== "capital");
+  const slotted = field.buildings.filter((b) => b.typeId !== "settlement" && b.typeId !== "capital" && !b.roundsLeft);
   const slots = (t?.slots ?? 0) + (t?.bonusSlots ?? 0);
   if (slots > 0 && slotted.length >= slots && slotted.every((b) => b.extensions.length >= 2)) return "full";
   return "built";
