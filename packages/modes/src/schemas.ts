@@ -123,6 +123,7 @@ export const WeatherSchema = z
     map: LocalizedTextSchema.nullable(),
     battle: LocalizedTextSchema.nullable(),
     moveMultiplier: z.number().min(0),
+    harvestPerFoodBuilding: z.number().default(0),
   })
   .strict();
 

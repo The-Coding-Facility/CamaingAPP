@@ -131,6 +131,7 @@ export function runEconomy(state: GameState, mode: ModeData, events: GameEvent[]
   const season = seasonOf(state.round, mode).id;
   const per = mode.rules.seasons.roundsPerSeason;
   const harvestNow = season === mode.rules.economy.harvestSeason && (state.round - 1) % per === 0;
+  state.harvestWeather = (state.harvestWeather ?? 0) + (mode.weather[state.weather.current]?.harvestPerFoodBuilding ?? 0);
   for (const p of Object.values(state.players)) {
     if (p.eliminated) continue;
     const { starving } = produce(state, mode, p, harvestNow, events);
@@ -139,6 +140,7 @@ export function runEconomy(state: GameState, mode: ModeData, events: GameEvent[]
     progress(state, p, events);
     grow(state, mode, p, season === "spring", starving);
   }
+  if (harvestNow) state.harvestWeather = 0;
 }
 
 /** Limits and market drift, after prestige was paid. */

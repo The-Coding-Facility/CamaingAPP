@@ -159,6 +159,7 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
 
   const flows: Record<string, ResourceFlow> = {};
   const harvest: Record<string, number> = {};
+  let foodBuildings = 0;
   const label = (p: Part) => (p.key === "self" ? p.inst.typeId : p.key);
 
   const outputs: PartOutput[] = [];
@@ -206,9 +207,15 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     for (const [res, v] of Object.entries(out.produces)) add(flows, res, "in", { label: label(p), fieldId: p.fieldId, amount: v });
     for (const [res, v] of Object.entries(out.consumes)) add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
     outputs.push(out);
-    if (num(e.foodPerYear)) harvest.food = (harvest.food ?? 0) + boost(num(e.foodPerYear));
+    if (num(e.foodPerYear)) {
+      harvest.food = (harvest.food ?? 0) + boost(num(e.foodPerYear));
+      foodBuildings += 1;
+    }
     if (num(e.prestigePerYear)) harvest.prestige = (harvest.prestige ?? 0) + num(e.prestigePerYear);
   }
+
+  // Rain and sandstorms since the last harvest change it per working food building; never below 0.
+  if (foodBuildings > 0 && state.harvestWeather) harvest.food = Math.max(0, (harvest.food ?? 0) + state.harvestWeather * foodBuildings);
 
   if (hasAbility(state, mode, pid, "royal_interest")) {
     const gold = flows.gold?.in.reduce((s, x) => s + x.amount, 0) ?? 0;

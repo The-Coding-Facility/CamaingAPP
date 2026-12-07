@@ -38,6 +38,19 @@ describe("economy round pipeline", () => {
     expect(later.players.A!.resources.food).toBe(200 - 20 - 10);
   });
 
+  it("adds the weather of the year to the next harvest", () => {
+    let s = game({ round: 6, build: (st) => { farm(st); st.weather.current = "rain"; } });
+    s = next(s);
+    s.weather.current = "calm";
+    const food = s.players.A!.resources.food!;
+    expect(next(s).players.A!.resources.food).toBe(food + 60 + 1 - 20 - 10);
+    let dry = game({ round: 6, build: (st) => { farm(st); st.weather.current = "sandstorm"; } });
+    dry = next(dry);
+    dry.weather.current = "calm";
+    const before = dry.players.A!.resources.food!;
+    expect(next(dry).players.A!.resources.food).toBe(before + 60 - 5 - 20 - 10);
+  });
+
   it("only works a building whose inputs are in stock", () => {
     const smith = (st: GameState) => st.fields["1,0"]!.buildings.push({ id: "sm", typeId: "smithy", extensions: [] });
     const empty = next(game({ round: 4, build: (st) => { smith(st); Object.assign(st.players.A!.resources, { wood: 0, iron_ore: 10, iron: 0 }); } }));

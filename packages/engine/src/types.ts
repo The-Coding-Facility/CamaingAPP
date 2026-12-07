@@ -85,6 +85,8 @@ export interface GameState {
   round: number;
   phase: "orders" | "intermission" | "ended";
   weather: { current: string; next: string };
+  /** Weather effects collected since the last harvest, per working food building (spec §9.7). */
+  harvestWeather?: number;
   rng: RngState;
   fields: Record<FieldId, FieldState>;
   fieldOrder: FieldId[];
