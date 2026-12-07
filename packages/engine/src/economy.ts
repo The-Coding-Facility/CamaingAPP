@@ -28,6 +28,15 @@ export interface UnitStatus {
   active: boolean;
 }
 
+/** What one working building or extension makes and uses per round (bonuses applied). */
+export interface PartOutput {
+  fieldId: FieldId;
+  instanceId: string;
+  key: string;
+  produces: Record<string, number>;
+  consumes: Record<string, number>;
+}
+
 export interface Economy {
   population: { total: number; cap: number; workersNeeded: number; workers: number; idle: number; army: number };
   /** Per-round income and spending (stocks are not checked here; see the round pipeline). */
@@ -37,6 +46,14 @@ export interface Economy {
   researchPerRound: number;
   goldMax: number | null;
   units: UnitStatus[];
+  /** Per working part, in processing order (used by the round pipeline). */
+  parts: PartOutput[];
+  /** Fixed per-round income (capital research). */
+  fixedIncome: Record<string, number>;
+  /** Per-round upkeep of switched-on parts, by resource (food upkeep included). */
+  upkeep: Record<string, number>;
+  /** Food the population eats per round. */
+  foodForPopulation: number;
 }
 
 interface Part {
@@ -144,10 +161,18 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const harvest: Record<string, number> = {};
   const label = (p: Part) => (p.key === "self" ? p.inst.typeId : p.key);
 
+  const outputs: PartOutput[] = [];
+  const fixedIncome: Record<string, number> = {};
+  const upkeep: Record<string, number> = {};
+  const inc = (rec: Record<string, number>, k: string, v: number) => {
+    if (v) rec[k] = (rec[k] ?? 0) + v;
+  };
+
   // Capital.
   let researchPerRound = 0;
   if (level) {
     researchPerRound += level.researchPerRound;
+    inc(fixedIncome, "research_points", level.researchPerRound);
     add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: level.researchPerRound });
   }
 
@@ -157,6 +182,7 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     for (const [k, v] of Object.entries(p.def.upkeep)) {
       if (k === "population") continue;
       const res = k === "foodPerRound" ? "food" : k === "goldPerRound" ? "gold" : k;
+      inc(upkeep, res, v);
       add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
     }
   }
@@ -170,14 +196,16 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     if (p.inst.typeId === "mine") pct += bonus(sameInst, "mineOutputBonusPct");
     const boost = (v: number) => Math.floor(v * (1 + pct / 100));
     const e = p.def.effect as Record<string, unknown>;
-    for (const [res, v] of Object.entries(p.def.effect.produces ?? {})) add(flows, res, "in", { label: label(p), fieldId: p.fieldId, amount: boost(v) });
-    for (const [res, v] of Object.entries(p.def.effect.consumes ?? {})) add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
-    if (num(e.goldPerRound)) add(flows, "gold", "in", { label: label(p), fieldId: p.fieldId, amount: num(e.goldPerRound) });
-    if (num(e.prestigePerRound)) add(flows, "prestige", "in", { label: label(p), fieldId: p.fieldId, amount: num(e.prestigePerRound) });
-    if (num(e.researchPerRound)) {
-      researchPerRound += num(e.researchPerRound);
-      add(flows, "research_points", "in", { label: label(p), fieldId: p.fieldId, amount: num(e.researchPerRound) });
-    }
+    const out: PartOutput = { fieldId: p.fieldId, instanceId: p.inst.id, key: p.key, produces: {}, consumes: {} };
+    for (const [res, v] of Object.entries(p.def.effect.produces ?? {})) inc(out.produces, res, boost(v));
+    for (const [res, v] of Object.entries(p.def.effect.consumes ?? {})) inc(out.consumes, res, v);
+    inc(out.produces, "gold", num(e.goldPerRound));
+    inc(out.produces, "prestige", num(e.prestigePerRound));
+    inc(out.produces, "research_points", num(e.researchPerRound));
+    researchPerRound += num(e.researchPerRound);
+    for (const [res, v] of Object.entries(out.produces)) add(flows, res, "in", { label: label(p), fieldId: p.fieldId, amount: v });
+    for (const [res, v] of Object.entries(out.consumes)) add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
+    outputs.push(out);
     if (num(e.foodPerYear)) harvest.food = (harvest.food ?? 0) + boost(num(e.foodPerYear));
     if (num(e.prestigePerYear)) harvest.prestige = (harvest.prestige ?? 0) + num(e.prestigePerYear);
   }
@@ -187,7 +215,8 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     add(flows, "gold", "in", { label: "royal_interest", amount: Math.floor(gold * 0.1) });
   }
 
-  add(flows, "food", "out", { label: "population", amount: Math.ceil(total * rules.foodPerPopulation) });
+  const foodForPopulation = Math.ceil(total * rules.foodPerPopulation);
+  add(flows, "food", "out", { label: "population", amount: foodForPopulation });
 
   const cap =
     (level?.populationCap ?? 0) +
@@ -202,5 +231,9 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     researchPerRound,
     goldMax,
     units,
+    parts: outputs,
+    fixedIncome,
+    upkeep,
+    foodForPopulation,
   };
 }
