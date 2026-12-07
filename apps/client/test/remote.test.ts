@@ -43,6 +43,14 @@ describe("remote backend", () => {
     expect(new Headers(init.headers).get("authorization")).toBe("Bearer tok");
   });
 
+  it("asks the server who is logged in at /api/v1/me", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ id: "u1", email: "a@b.c", displayName: "A", role: "user" })));
+    vi.stubGlobal("fetch", fetchMock);
+    const b = createRemoteBackend("https://forge.example.com", () => "tok", () => undefined);
+    expect((await b.me())?.id).toBe("u1");
+    expect(String((fetchMock.mock.calls[0] as unknown[])[0])).toBe("https://forge.example.com/api/v1/me");
+  });
+
   it("stores the token after login", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ token: "new", user: { id: "u1", email: "a@b.c", displayName: "A", role: "user" } }))));
     let saved: string | null = null;

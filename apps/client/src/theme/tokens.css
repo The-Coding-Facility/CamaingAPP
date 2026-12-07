@@ -695,3 +695,9 @@ html[data-theme="fantasy"] .wf-seg {
   font-size: 14px;
   border-radius: 3px;
 }
+@media (min-width: 1100px) {
+  .wf-campaign > .wf-page,
+  .wf-campaign > .wf-tabs {
+    max-width: 1080px;
+  }
+}

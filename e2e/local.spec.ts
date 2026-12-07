@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+import { expectAp, moveNextToCapital, prepare, shot } from "./helpers.js";
+
+for (const theme of ["scifi", "fantasy"] as const) {
+  test(`Test mode campaign on one device (${theme})`, async ({ page }) => {
+    await prepare(page, theme);
+    await page.goto("http://127.0.0.1:4173/");
+    await page.getByRole("button", { name: /Test mode/ }).click();
+    await expect(page.getByRole("link", { name: /Start campaign/ })).toBeVisible();
+    await page.waitForTimeout(1600);
+    await shot(page, `local-${theme}-menu`);
+
+    await page.getByRole("link", { name: /Start campaign/ }).click();
+    await page.getByLabel("Campaign name").fill("Kitchen Table War");
+    for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
+    await page.getByLabel("Name 1").fill("Anna");
+    await page.getByLabel("Name 2").fill("Brand");
+    await shot(page, `local-${theme}-players`);
+    await page.getByRole("button", { name: "Create campaign" }).click();
+
+    await expect(page.getByRole("button", { name: "Next round" })).toBeVisible();
+    await page.getByRole("combobox").selectOption({ label: "Anna" });
+    await expectAp(page, 3);
+    await moveNextToCapital(page);
+    await expectAp(page, 2);
+    await shot(page, `local-${theme}-atlas`);
+
+    await page.getByRole("combobox").selectOption({ label: "Host" });
+    await page.getByRole("button", { name: "Next round" }).click();
+    await expect(page.getByText(/Round 2 ·/)).toBeVisible();
+    await page.getByRole("tab", { name: "Overview" }).click();
+    await page.waitForTimeout(900);
+    await shot(page, `local-${theme}-overview`);
+  });
+}

@@ -77,7 +77,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     async me() {
       if (!getToken()) return null;
       try {
-        return await call<User>("GET", "/auth/me");
+        return await call<User>("GET", "/me");
       } catch (e) {
         if (e instanceof ApiError && e.status === 401) return null;
         throw e;

@@ -9,6 +9,7 @@
     "vitest.config.ts",
     "apps/desktop/src",
     "apps/desktop/test",
-    "apps/android/capacitor.config.ts"
+    "apps/android/capacitor.config.ts",
+    "e2e"
   ]
 }
