@@ -433,6 +433,7 @@ html[data-theme="fantasy"] .wf-tabs {
 html[data-theme="fantasy"] .wf-tab {
   color: #d9c49b;
   font-family: var(--wf-font-display);
+  letter-spacing: 0.04em;
 }
 
 html[data-theme="fantasy"] .wf-tab[aria-selected="true"] {
@@ -589,4 +590,108 @@ html[data-theme="scifi"] .wf-sheet {
   background: linear-gradient(180deg, #161a26, #0c0e14);
   border-top: 1px solid #ff3b47;
   box-shadow: 0 -10px 40px rgba(255, 59, 71, 0.18);
+}
+
+/* Atlas */
+.wf-hex {
+  transition: filter 0.15s ease;
+}
+.wf-hex:hover polygon:first-child {
+  filter: brightness(1.15);
+}
+.wf-hex:focus-visible polygon:first-child {
+  stroke: var(--wf-info);
+  stroke-width: 3;
+}
+.wf-path {
+  animation: wf-march 1s linear infinite;
+}
+@keyframes wf-march {
+  to { stroke-dashoffset: -13; }
+}
+.wf-bob {
+  animation: wf-bob 2.6s ease-in-out infinite;
+}
+@keyframes wf-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+.wf-reticle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wf-reticle 0.55s ease-out both;
+}
+@keyframes wf-reticle {
+  0% { transform: scale(1.9) rotate(45deg); opacity: 0; }
+  30% { opacity: 1; }
+  45% { opacity: 0.2; }
+  60% { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.wf-ink-ring {
+  animation: wf-ink-in 0.5s ease both;
+}
+html[data-theme="fantasy"] .wf-map {
+  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 248, 228, 0.5), transparent 75%);
+  border: 1px solid rgba(91, 67, 48, 0.35);
+  border-radius: 3px;
+}
+html[data-theme="scifi"] .wf-map {
+  background-image: linear-gradient(rgba(127, 227, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(127, 227, 255, 0.05) 1px, transparent 1px);
+  background-size: 24px 24px;
+  border: 1px solid rgba(127, 227, 255, 0.2);
+}
+
+/* Campaign shell: bottom tabs on phones, top tabs on wide screens */
+.wf-campaign {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.wf-campaign > .wf-page {
+  flex: 1;
+}
+@media (min-width: 900px) {
+  .wf-campaign > .wf-tabs {
+    order: -1;
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    border-top: 0;
+    border-bottom: 1px solid var(--wf-line);
+  }
+  .wf-tab {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 12px;
+  }
+}
+
+/* Segmented switch (Atlas views) */
+.wf-seg {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--wf-text-2);
+  font-family: var(--wf-font-display);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  position: relative;
+}
+.wf-seg[aria-selected="true"] {
+  background: var(--wf-accent);
+  color: var(--wf-accent-ink);
+}
+html[data-theme="fantasy"] .wf-seg {
+  text-transform: none;
+  font-size: 14px;
+  border-radius: 3px;
 }

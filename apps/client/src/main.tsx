@@ -8,6 +8,7 @@ import "./theme/tokens.css";
 
 initI18n(useSettings.getState().language);
 document.documentElement.dataset.theme = useSettings.getState().theme;
+document.documentElement.lang = useSettings.getState().language;
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

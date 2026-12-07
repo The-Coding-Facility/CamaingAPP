@@ -7,6 +7,7 @@ import { loadBundledModes } from "./backend/bundled-modes.js";
 import { BackendProvider, useBackendOrNull } from "./backend/context.js";
 import { createLocalBackend } from "./backend/local.js";
 import { checkServer } from "./backend/remote.js";
+import { CampaignRoute } from "./campaign/CampaignScreen.js";
 import { CampaignList } from "./screens/CampaignList.js";
 import { CreateWizard } from "./screens/CreateWizard/index.js";
 import { JoinScreen } from "./screens/JoinScreen.js";
@@ -72,6 +73,7 @@ function Gate() {
       <Route path="/campaigns" element={<CampaignList />} />
       <Route path="/new" element={<CreateWizard />} />
       <Route path="/join" element={<JoinScreen />} />
+      <Route path="/c/:id" element={<CampaignRoute />} />
       <Route path="*" element={<MainMenu />} />
     </Routes>
   );

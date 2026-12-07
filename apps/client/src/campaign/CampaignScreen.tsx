@@ -1,0 +1,171 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router";
+import type { Command } from "@warforge/engine";
+import { useBackend } from "../backend/context.js";
+import { ApiError } from "../backend/types.js";
+import { ErrorBanner } from "../components/ErrorBanner.js";
+import { ScreenHeader } from "../components/ScreenHeader.js";
+import { useLocalized } from "../state/localized.js";
+import { errorText } from "../state/session.js";
+import { PageTransition } from "../theme/PageTransition.js";
+import { CampaignThemeScope } from "../theme/ThemeProvider.js";
+import { AtlasTab } from "./AtlasTab.js";
+import { OverviewTab } from "./OverviewTab.js";
+import { PlayersTab } from "./PlayersTab.js";
+import { ReadyButton } from "./ReadyButton.js";
+import { SettingsTab } from "./SettingsTab.js";
+import { StatusStrip } from "./StatusStrip.js";
+import { TabBar, type TabId } from "./TabBar.js";
+import { ViewAsSwitcher, type ViewAsOption } from "./ViewAsSwitcher.js";
+
+export function CampaignRoute() {
+  const { id } = useParams();
+  return <CampaignScreen id={id ?? ""} />;
+}
+
+/** One campaign: Overview · Atlas · Players (host) · Settings. */
+export function CampaignScreen({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const backend = useBackend();
+  const qc = useQueryClient();
+  const navigate = useNavigate();
+  const k = backend.kind;
+
+  const detailQ = useQuery({ queryKey: ["campaign", k, id], queryFn: () => backend.getCampaign(id) });
+  const modeQ = useQuery({ queryKey: ["mode", k, id], queryFn: () => backend.getModeData(id), staleTime: Infinity });
+  const detail = detailQ.data;
+  const mode = modeQ.data;
+  const started = !!detail && detail.status !== "setup";
+
+  const options: ViewAsOption[] = useMemo(() => {
+    if (!detail) return [];
+    if (k === "local") return [{ id: "host", label: t("campaign.host") }, ...detail.members.map((m) => ({ id: m.playerId, label: m.displayName, color: m.color }))];
+    if (detail.isHost && detail.myPlayerId) return [{ id: "host", label: t("campaign.host") }, { id: "player", label: t("campaign.mySeat") }];
+    return [];
+  }, [detail, k, t]);
+  const [viewAs, setViewAs] = useState("host");
+  const viewAsParam = options.length > 1 ? viewAs : undefined;
+  const viewKey = ["view", k, id, viewAsParam ?? "me"];
+  const viewQ = useQuery({ queryKey: viewKey, queryFn: () => backend.getView(id, viewAsParam), enabled: started });
+  const view = viewQ.data;
+
+  useEffect(
+    () =>
+      backend.subscribe(id, () => {
+        void qc.invalidateQueries({ queryKey: ["view", k, id] });
+        void qc.invalidateQueries({ queryKey: ["campaign", k, id] });
+      }),
+    [backend, id, k, qc],
+  );
+
+  const tabs: TabId[] = started ? ["overview", "atlas", ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const [tab, setTab] = useState<TabId | null>(null);
+  const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
+  const [dir, setDir] = useState<"forward" | "back">("forward");
+  const changeTab = (next: TabId) => {
+    setDir(tabs.indexOf(next) >= tabs.indexOf(current) ? "forward" : "back");
+    setTab(next);
+  };
+
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const refresh = async () => {
+    await Promise.all([qc.invalidateQueries({ queryKey: ["view", k, id] }), qc.invalidateQueries({ queryKey: ["campaign", k, id] }), qc.invalidateQueries({ queryKey: ["campaigns"] })]);
+  };
+  const run = async (fn: () => Promise<void>) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await fn();
+    } catch (e) {
+      setError(errorText(e, t));
+      if (e instanceof ApiError && e.code === "STALE_ROUND") await refresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const actAs = k === "local" && viewAsParam && viewAsParam !== "host" ? viewAsParam : undefined;
+  const onCommand = (cmd: Command) =>
+    run(async () => {
+      const v = await backend.sendCommand(id, cmd, view!.round, actAs);
+      qc.setQueryData(viewKey, v);
+    });
+  const onNextRound = () =>
+    run(async () => {
+      await backend.nextRound(id, view!.round);
+      await refresh();
+    });
+  const onStart = () =>
+    run(async () => {
+      await backend.startCampaign(id, 0);
+      await refresh();
+    });
+
+  if (detailQ.isError)
+    return (
+      <main className="wf-page">
+        <ScreenHeader title={t("campaign.info")} />
+        <ErrorBanner message={errorText(detailQ.error, t)} />
+      </main>
+    );
+  if (!detail)
+    return (
+      <main className="wf-page" style={{ display: "grid", placeItems: "center" }}>
+        <p className="wf-kicker wf-blink">{t("common.loading")}</p>
+      </main>
+    );
+
+  const canAct = !!view?.me && view.phase === "orders" && detail.status === "active";
+  const mainAction =
+    view && detail.status === "active" ? (
+      view.isHost ? (
+        <ReadyButton mode="host" ready={false} busy={busy} onReady={() => undefined} onNextRound={onNextRound} />
+      ) : view.me ? (
+        <ReadyButton mode="player" ready={view.me.ready} busy={busy} onReady={(ready) => onCommand({ type: "setReady", ready })} onNextRound={() => undefined} />
+      ) : null
+    ) : null;
+
+  return (
+    <CampaignThemeScope theme={detail.settings.campaignTheme}>
+      <div className="wf-campaign">
+        <main className="wf-page" style={{ paddingBottom: 24 }}>
+          <ScreenHeader title={detail.name} kicker={`${loc(mode?.meta.name) || detail.modeId} · ${t("list.players", { joined: detail.joinedCount, total: detail.playerCount })}`} right={mainAction} />
+          {options.length > 1 && started && (
+            <div style={{ marginBottom: 10 }}>
+              <ViewAsSwitcher options={options} value={viewAs} onChange={setViewAs} />
+            </div>
+          )}
+          {view && mode && <StatusStrip view={view} mode={mode} maxAp={detail.settings.maxAp} />}
+          {current !== "atlas" && <ErrorBanner message={error} />}
+          <PageTransition pageKey={current} direction={dir}>
+            <div style={{ paddingBottom: 8 }}>
+              {current === "overview" &&
+                (view && mode ? (
+                  <OverviewTab view={view} mode={mode} />
+                ) : (
+                  <section className="wf-panel">
+                    <p style={{ margin: 0 }}>{t("campaign.notStarted")}</p>
+                  </section>
+                ))}
+              {current === "atlas" && view && mode && <AtlasTab view={view} mode={mode} canAct={canAct} busy={busy} error={error} onCommand={onCommand} />}
+              {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
+              {current === "settings" && (
+                <SettingsTab
+                  detail={detail}
+                  mode={mode}
+                  onArchive={() => run(async () => { await backend.archiveCampaign(id); await refresh(); })}
+                  onDelete={() => run(async () => { await backend.deleteCampaign(id); await qc.invalidateQueries({ queryKey: ["campaigns"] }); navigate("/campaigns", { replace: true }); })}
+                />
+              )}
+            </div>
+          </PageTransition>
+        </main>
+        <TabBar tabs={tabs} current={current} onChange={changeTab} />
+      </div>
+    </CampaignThemeScope>
+  );
+}

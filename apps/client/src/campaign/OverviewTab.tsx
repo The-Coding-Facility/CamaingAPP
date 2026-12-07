@@ -1,0 +1,118 @@
+import type { TFunction } from "i18next";
+import type { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import type { GameEvent, PlayerView } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
+import { CopyButton } from "../components/CopyButton.js";
+import { useLocalized } from "../state/localized.js";
+
+function Card({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <h3 className="wf-kicker" style={{ margin: 0 }}>
+        {title}
+      </h3>
+      {children}
+    </section>
+  );
+}
+
+function eventText(e: GameEvent, names: Record<string, string>, t: TFunction): string {
+  const player = names[(e.data.playerId as string) ?? ""] ?? "";
+  const known = ["gameStarted", "moveBlocked", "fieldClaimed", "roundStarted", "buildingsLost", "forcePushed"];
+  return t(known.includes(e.kind) ? `campaign.ev_${e.kind}` : "campaign.ev_other", { player, round: String(e.data.round ?? e.round), kind: e.kind });
+}
+
+/** Stage-1 overview (spec §8): players, round, fields, readiness, resources, season and weather, map key. */
+export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const me = view.me?.id ?? null;
+  const counted = view.fields.filter((f) => f.ownerId !== null && f.ownerId !== "unknown" && (view.isHost || f.ownerId === me));
+  const claimed = counted.length;
+  const built = counted.filter((f) => f.stage === "built" || f.stage === "full").length;
+  const full = counted.filter((f) => f.stage === "full").length;
+  const active = view.players.filter((p) => !p.eliminated).length;
+  const names = Object.fromEntries(view.players.map((p) => [p.id, p.name]));
+  const season = mode.seasons.find((s) => s.id === view.season);
+  const recent = [...view.log].reverse().slice(0, 8);
+
+  return (
+    <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+      <Card title={t("campaign.activePlayers")}>
+        <p className="wf-title" style={{ fontSize: 28 }}>
+          {active}/{view.players.length}
+        </p>
+      </Card>
+      <Card title={t("campaign.fieldsSummary")}>
+        <p className="wf-title" style={{ fontSize: 28 }}>
+          {claimed}/{built}/{full}
+        </p>
+      </Card>
+      <Card title={`${t("campaign.season")} · ${t("campaign.weather")}`}>
+        <p style={{ margin: 0 }}>
+          {loc(season?.name)} · {loc(mode.weather[view.weather.current]?.name)}
+        </p>
+        <p className="wf-muted" style={{ margin: 0, fontSize: 14 }}>
+          {t("campaign.forecast")}: {loc(mode.weather[view.weather.next]?.name)}
+        </p>
+      </Card>
+      {view.me && (
+        <Card title={t("campaign.resources")}>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gridTemplateColumns: "1fr auto", gap: "2px 12px" }}>
+            {Object.entries(mode.resources)
+              .filter(([id]) => (view.me!.resources[id] ?? 0) !== 0)
+              .map(([id, r]) => (
+                <li key={id} style={{ display: "contents" }}>
+                  <span>{loc(r.name)}</span>
+                  <span className="wf-mono">{view.me!.resources[id]}</span>
+                </li>
+              ))}
+          </ul>
+        </Card>
+      )}
+      <Card title={t("campaign.readiness")}>
+        <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+          {view.players.map((p) => (
+            <li key={p.id} style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: "50%", background: p.color }} />
+              <span style={{ flex: 1 }}>
+                {p.name}
+                {p.id === me ? ` (${t("campaign.you")})` : ""}
+              </span>
+              <span className="wf-mono" style={{ fontSize: 12, color: p.eliminated ? "var(--wf-text-3)" : p.ready ? "var(--wf-good)" : "var(--wf-warn)" }}>
+                {p.eliminated ? t("campaign.eliminated") : p.ready ? t("campaign.ready") : t("campaign.waiting")}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+      <Card title={t("campaign.events")}>
+        {recent.length === 0 ? (
+          <p className="wf-muted" style={{ margin: 0 }}>
+            {t("campaign.noEvents")}
+          </p>
+        ) : (
+          <ul style={{ margin: 0, paddingLeft: 18 }}>
+            {recent.map((e, i) => (
+              <li key={i} style={{ fontSize: 14 }}>
+                <span className="wf-mono" style={{ fontSize: 11, color: "var(--wf-text-3)" }}>
+                  R{e.round}{" "}
+                </span>
+                {eventText(e, names, t)}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+      <Card title={t("campaign.mapKey")}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <code className="wf-mono" style={{ fontSize: 12, wordBreak: "break-all", flex: 1 }}>
+            {view.mapKey}
+          </code>
+          <CopyButton text={view.mapKey} />
+        </div>
+      </Card>
+    </div>
+  );
+}

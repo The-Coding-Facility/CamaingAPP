@@ -156,6 +156,13 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     });
   });
 
+  app.get<{ Params: { id: string } }>("/campaigns/:id/mode", async (req) => {
+    const user = requireUser(req);
+    const row = load(req.params.id);
+    access(row, user.id);
+    return modeOf(row);
+  });
+
   app.get<{ Params: { id: string }; Querystring: { as?: string } }>("/campaigns/:id/view", async (req) => {
     const user = requireUser(req);
     const row = load(req.params.id);

@@ -1,0 +1,174 @@
+import { useGesture } from "@use-gesture/react";
+import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { distance, type FieldView, type ForceView, type PlayerId, type PlayerView } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
+import { useLocalized } from "../state/localized.js";
+import { useTheme } from "../theme/ThemeProvider.js";
+import { fieldFill, type AtlasView } from "./colors.js";
+import { hexBounds, hexCorners, hexToPixel } from "./hexLayout.js";
+
+const SIZE = 30;
+
+interface Props {
+  view: PlayerView;
+  mode: ModeData;
+  atlasView: AtlasView;
+  me: PlayerId | null;
+  selected: string | null;
+  onSelect(fieldId: string): void;
+}
+
+function ForceMark({ f, color, x, y }: { f: ForceView; color: string; x: number; y: number }) {
+  const s = 9;
+  const common = { fill: color, stroke: "#fff", strokeWidth: 1.6 };
+  return (
+    // The bobbing animation sits on an inner group: a CSS transform would replace the SVG translate.
+    <g transform={`translate(${x} ${y})`} pointerEvents="none">
+      <g className="wf-bob">
+        {f.shape === "circle" && <circle r={s * 0.8} {...common} />}
+        {f.shape === "square" && <rect x={-s * 0.75} y={-s * 0.75} width={s * 1.5} height={s * 1.5} {...common} />}
+        {f.shape === "triangle" && <polygon points={`0,${-s} ${s},${s * 0.8} ${-s},${s * 0.8}`} {...common} />}
+      </g>
+    </g>
+  );
+}
+
+/** The Atlas: an SVG hex map with drag/pinch zoom, owner tints, armies and planned marches. */
+export function HexMap({ view, mode, atlasView, me, selected, onSelect }: Props) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const { theme } = useTheme();
+  const wrap = useRef<HTMLDivElement>(null);
+  const dragged = useRef(false);
+  const [tf, setTf] = useState({ x: 0, y: 0, s: 1 });
+
+  useGesture(
+    {
+      onDragStart: () => {
+        dragged.current = false;
+      },
+      onDrag: ({ offset: [x, y], movement: [mx, my] }) => {
+        if (Math.abs(mx) + Math.abs(my) > 6) dragged.current = true;
+        setTf((p) => ({ ...p, x, y }));
+      },
+      onPinch: ({ offset: [s] }) => setTf((p) => ({ ...p, s })),
+      onWheel: ({ delta: [, dy], event }) => {
+        event.preventDefault();
+        setTf((p) => ({ ...p, s: Math.min(4, Math.max(0.5, p.s * (dy > 0 ? 0.9 : 1.1))) }));
+      },
+    },
+    { target: wrap, eventOptions: { passive: false }, drag: { filterTaps: true, from: () => [tf.x, tf.y] }, pinch: { scaleBounds: { min: 0.5, max: 4 }, from: () => [tf.s, 0] } },
+  );
+
+  const colors = useMemo(() => Object.fromEntries(view.players.map((p) => [p.id, p.color])), [view.players]);
+  const names = useMemo(() => Object.fromEntries(view.players.map((p) => [p.id, p.name])), [view.players]);
+  const terrainColors = useMemo(() => Object.fromEntries(Object.entries(mode.terrain).map(([id, d]) => [id, d.color])), [mode.terrain]);
+  const fields = useMemo(() => new Map(view.fields.map((f) => [f.id, f])), [view.fields]);
+  const b = hexBounds(view.fields, SIZE);
+  const pad = SIZE * 0.6;
+  const vbW = b.maxX - b.minX + pad * 2;
+  const vbH = b.maxY - b.minY + pad * 2;
+  const vb = `${b.minX - pad} ${b.minY - pad} ${vbW} ${vbH}`;
+  const corners = hexCorners(SIZE * 0.97);
+  const ink = theme === "fantasy";
+
+  const roads: [FieldView, FieldView][] = [];
+  for (const f of view.fields) {
+    if (!f.road) continue;
+    for (const g of view.fields) if (g.road && g.id > f.id && distance(f, g) === 1) roads.push([f, g]);
+  }
+
+  const label = (f: FieldView) => {
+    const terrain = f.terrain === "unknown" ? t("campaign.unknownTerrain") : loc(mode.terrain[f.terrain]?.name);
+    const owner = f.ownerId === "unknown" ? "" : f.ownerId ? ` · ${f.ownerId === me ? t("campaign.yours") : names[f.ownerId] ?? ""}` : "";
+    return `${t("campaign.field", { q: f.q, r: f.r })} · ${terrain}${owner}`;
+  };
+
+  const forcesByField = new Map<string, ForceView[]>();
+  for (const f of view.forces) forcesByField.set(f.fieldId, [...(forcesByField.get(f.fieldId) ?? []), f]);
+
+  return (
+    <div ref={wrap} className="wf-map" style={{ position: "relative", overflow: "hidden", touchAction: "none", width: "100%", aspectRatio: `${vbW} / ${vbH}`, maxHeight: "62vh", minHeight: 260, cursor: "grab" }}>
+      <div style={{ width: "100%", height: "100%", transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.s})`, transformOrigin: "center" }}>
+        <svg viewBox={vb} width="100%" height="100%" role="group" aria-label={t("campaign.atlas")} style={{ display: "block" }}>
+          <defs>
+            <filter id="wf-glow">
+              <feGaussianBlur stdDeviation="2" result="b" />
+              <feMerge>
+                <feMergeNode in="b" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
+          {view.fields.map((f) => {
+            const { x, y } = hexToPixel(f.q, f.r, SIZE);
+            const base = fieldFill(f, atlasView, me, colors, terrainColors);
+            // In the book, unexplored land is blank parchment ("terra incognita"); diplomatic view keeps it black.
+            const c = ink && f.visibility === "unexplored" && atlasView !== "diplomatic" ? { fill: "#d6c29a", stroke: "rgba(43,27,16,.25)", opacity: 0.55 } : base;
+            const capital = f.buildings?.some((bd) => bd.typeId === "capital");
+            const settlement = f.buildings?.some((bd) => bd.typeId === "settlement");
+            return (
+              <g
+                key={f.id}
+                transform={`translate(${x} ${y})`}
+                role="button"
+                tabIndex={0}
+                aria-label={label(f)}
+                aria-pressed={selected === f.id}
+                className="wf-hex"
+                onClick={() => {
+                  if (!dragged.current) onSelect(f.id);
+                }}
+                onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(f.id)}
+                style={{ cursor: "pointer" }}
+              >
+                <polygon points={corners} fill={c.fill} fillOpacity={c.opacity} stroke={ink ? "rgba(43,27,16,.55)" : c.stroke} strokeWidth={ink ? 1.1 : 1.4} />
+                {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={hexCorners(SIZE * 0.8)} fill="none" stroke={colors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+                {f.visibility === "explored" && <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />}
+                {capital && (
+                  <path d="M-9 5 h18 M-9 5 l-1-10 5 4 5-7 5 7 5-4-1 10" transform="translate(0 -8)" fill="none" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.8} strokeLinejoin="round" pointerEvents="none" />
+                )}
+                {settlement && !capital && <circle r={4.5} cy={-9} fill={ink ? "#8e1b1b" : "#fff"} stroke={ink ? "#5e0f0f" : colors[f.ownerId as string] ?? "#fff"} strokeWidth={1.5} pointerEvents="none" />}
+              </g>
+            );
+          })}
+          {roads.map(([a, c]) => {
+            const p = hexToPixel(a.q, a.r, SIZE);
+            const q = hexToPixel(c.q, c.r, SIZE);
+            return <line key={`${a.id}-${c.id}`} x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={ink ? "#7a5230" : "#c9a24f"} strokeWidth={2.5} strokeDasharray="1 5" strokeLinecap="round" opacity={0.85} pointerEvents="none" />;
+          })}
+          {view.forces
+            .filter((f) => f.plannedPath && f.plannedPath.length > 0)
+            .map((f) => {
+              const pts = [f.fieldId, ...f.plannedPath!].map((id) => fields.get(id)).filter((x): x is FieldView => !!x).map((x) => hexToPixel(x.q, x.r, SIZE));
+              return <polyline key={`path-${f.id}`} className="wf-path" points={pts.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={colors[f.ownerId] ?? "#fff"} strokeWidth={3} strokeDasharray="7 6" strokeLinecap="round" filter={ink ? undefined : "url(#wf-glow)"} pointerEvents="none" />;
+            })}
+          {[...forcesByField.entries()].flatMap(([fid, list]) => {
+            const fv = fields.get(fid);
+            if (!fv) return [];
+            const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
+            return list.map((f, i) => <ForceMark key={f.id} f={f} color={colors[f.ownerId] ?? "#999"} x={x + (i - (list.length - 1) / 2) * 14} y={y + 9} />);
+          })}
+          {selected &&
+            (() => {
+              const f = fields.get(selected);
+              if (!f) return null;
+              const { x, y } = hexToPixel(f.q, f.r, SIZE);
+              return ink ? (
+                <circle key={`sel-${selected}`} cx={x} cy={y} r={SIZE * 0.82} fill="none" stroke="#8e1b1b" strokeWidth={2.5} strokeDasharray="4 3" className="wf-ink-ring" pointerEvents="none" />
+              ) : (
+                <g key={`sel-${selected}`} transform={`translate(${x} ${y})`} pointerEvents="none">
+                  <g className="wf-reticle">
+                    {[0, 90, 180, 270].map((r) => (
+                      <path key={r} d={`M${-SIZE * 0.85} ${-SIZE * 0.45} V${-SIZE * 0.85} H${-SIZE * 0.45}`} transform={`rotate(${r})`} fill="none" stroke="#7fe3ff" strokeWidth={2.2} />
+                    ))}
+                  </g>
+                </g>
+              );
+            })()}
+        </svg>
+      </div>
+    </div>
+  );
+}

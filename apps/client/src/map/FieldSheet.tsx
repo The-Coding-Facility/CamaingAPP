@@ -1,0 +1,93 @@
+import { useTranslation } from "react-i18next";
+import type { Command, FieldView, ForceView, PlayerView } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
+import { Button } from "../components/Button.js";
+import { ErrorBanner } from "../components/ErrorBanner.js";
+import { useLocalized } from "../state/localized.js";
+import { nextStepCost, pathEnd } from "./moves.js";
+
+interface Props {
+  field: FieldView;
+  view: PlayerView;
+  mode: ModeData;
+  activeForce: ForceView | null;
+  canAct: boolean;
+  busy: boolean;
+  error: string | null;
+  onCommand(cmd: Command): void;
+}
+
+/** Details of the tapped field and the orders that are possible there. */
+export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand }: Props) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const me = view.me;
+  const terrain = field.terrain === "unknown" ? null : mode.terrain[field.terrain];
+  const owner = field.ownerId === "unknown" ? t("campaign.unknownOwner") : field.ownerId === null ? t("campaign.neutral") : field.ownerId === me?.id ? t("campaign.yours") : view.players.find((p) => p.id === field.ownerId)?.name ?? "?";
+  const ownerColor = field.ownerId && field.ownerId !== "unknown" ? view.players.find((p) => p.id === field.ownerId)?.color : undefined;
+  const forcesHere = view.forces.filter((f) => f.fieldId === field.id);
+  const cost = canAct && activeForce ? nextStepCost(view, mode, activeForce, field.id) : null;
+  const atEnd = activeForce ? pathEnd(activeForce) === field.id : false;
+  const claim = mode.rules.claim;
+  const claimAt = mode.rules.control.claimAt;
+  const canClaimHere = canAct && field.visibility === "visible" && field.ownerId === null && !!terrain?.claimable;
+  const control = field.control ?? 0;
+  const capital = field.buildings?.some((b) => b.typeId === "capital");
+  const settlement = field.buildings?.some((b) => b.typeId === "settlement");
+
+  return (
+    <section className="wf-panel wf-enter" aria-label={t("campaign.field", { q: field.q, r: field.r })} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+      <header style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+        <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 17 }}>{t("campaign.field", { q: field.q, r: field.r })}</strong>
+        <span style={{ fontStyle: "italic", color: ownerColor ?? "var(--wf-accent)" }}>{owner}</span>
+        <span className="wf-muted" style={{ marginLeft: "auto", fontSize: 14 }}>
+          {terrain ? loc(terrain.name) : t("campaign.unknownTerrain")} · {t(`campaign.stage_${field.stage}`)}
+        </span>
+      </header>
+      {field.control !== null && (
+        <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+          <span className="wf-muted">{t("campaign.control")}</span>
+          <span style={{ flex: 1, height: 5, background: "var(--wf-line-soft)" }}>
+            <span style={{ display: "block", height: "100%", width: `${Math.min(100, Math.abs(control))}%`, background: control >= 0 ? "var(--wf-good)" : "var(--wf-accent)", transition: "width .4s" }} />
+          </span>
+          <span className="wf-mono">{Math.abs(control)}%</span>
+        </div>
+      )}
+      <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
+        {field.road === null ? "" : field.road ? t("campaign.road") : t("campaign.noRoad")}
+        {capital ? ` · ${t("campaign.capital")}` : settlement ? ` · ${t("campaign.settlement")}` : ""}
+      </p>
+      {forcesHere.map((f) => (
+        <p key={f.id} style={{ margin: 0, fontSize: 14 }}>
+          <span aria-hidden="true" style={{ color: view.players.find((p) => p.id === f.ownerId)?.color }}>
+            ●{" "}
+          </span>
+          {f.name ?? t("campaign.army")}
+          {f.units !== null && ` · ${t("campaign.units", { count: f.units })}`}
+          {f.characters !== null && ` · ${t("campaign.characters", { count: f.characters })}`}
+          {f.plannedPath && f.plannedPath.length > 0 && ` · ${t("campaign.planned", { n: f.plannedPath.length })}`}
+        </p>
+      ))}
+      {canAct && terrain && !terrain.passable && <p className="wf-muted" style={{ margin: 0 }}>{t("campaign.notPassable")}</p>}
+      {canAct && activeForce && terrain?.passable && cost === null && !atEnd && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("campaign.notAdjacent")}</p>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+        {cost !== null && activeForce && (
+          <Button variant="primary" disabled={busy || (me?.ap ?? 0) < cost} onClick={() => onCommand({ type: "planMove", forceId: activeForce.id, to: field.id })}>
+            {t("campaign.moveHere", { ap: cost })}
+          </Button>
+        )}
+        {canClaimHere && (
+          <Button disabled={busy || control < claimAt} onClick={() => onCommand({ type: "claimField", fieldId: field.id })}>
+            {t("campaign.claim", { prestige: claim.prestige, ap: claim.ap })}
+          </Button>
+        )}
+        {canAct && activeForce && atEnd && (activeForce.plannedPath?.length ?? 0) > 0 && (
+          <Button variant="ghost" disabled={busy} onClick={() => onCommand({ type: "cancelMove", forceId: activeForce.id })}>
+            {t("campaign.cancelMove")}
+          </Button>
+        )}
+      </div>
+      <ErrorBanner message={error} />
+    </section>
+  );
+}

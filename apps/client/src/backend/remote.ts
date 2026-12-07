@@ -102,6 +102,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     joinCampaign: (input) => call("POST", "/campaigns/join", input),
     startCampaign: async (id, expectedRound) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/start`, { expectedRound })),
     getView: (id, viewAs) => call("GET", `/campaigns/${encodeURIComponent(id)}/view${viewAs ? `?as=${encodeURIComponent(viewAs)}` : ""}`),
+    getModeData: (id) => call("GET", `/campaigns/${encodeURIComponent(id)}/mode`),
     sendCommand: (id, command, expectedRound) => call("POST", `/campaigns/${encodeURIComponent(id)}/commands`, { command, expectedRound }),
     nextRound: async (id, expectedRound) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/next-round`, { expectedRound })),
     archiveCampaign: async (id) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/archive`)),

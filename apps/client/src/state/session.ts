@@ -49,8 +49,10 @@ export function errorText(e: unknown, t: TFunction): string {
       case "FORBIDDEN":
       case "HOST_ONLY":
         return t("errors.forbidden");
-      default:
-        return e.message || t("errors.generic");
+      default: {
+        const rule = `rules.${e.code}`;
+        return t(rule) !== rule ? t(rule) : e.message || t("errors.generic");
+      }
     }
   }
   return t("errors.generic");

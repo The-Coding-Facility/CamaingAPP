@@ -106,6 +106,16 @@ describe("campaigns", () => {
     for (const f of view.forces.filter((x: { ownerId: string }) => x.ownerId !== view.me.id)) expect(f.plannedPath).toBeNull();
   });
 
+  it("serves the campaign's mode snapshot to members only", async () => {
+    const c = await started();
+    const res = await t.app.inject({ method: "GET", url: `/api/v1/campaigns/${c.id}/mode`, headers: auth(anna) });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().meta.id).toBe("crowns-and-blades");
+    expect(res.json().terrain.plains.color).toMatch(/^#/);
+    const outsider = (await register(t.app, "mallory@example.com")).body.token;
+    expect((await t.app.inject({ method: "GET", url: `/api/v1/campaigns/${c.id}/mode`, headers: auth(outsider) })).statusCode).toBe(403);
+  });
+
   it("keeps outsiders out", async () => {
     const c = await started();
     const outsider = (await register(t.app, "eve@example.com")).body.token;

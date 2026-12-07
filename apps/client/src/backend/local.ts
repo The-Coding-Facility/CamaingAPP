@@ -104,6 +104,7 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       const r = await load(id);
       return projectFor(r.state, r.modeSnapshot, !viewAs || viewAs === "host" ? "host" : viewAs);
     },
+    getModeData: async (id) => (await load(id)).modeSnapshot,
     async sendCommand(id, command, expectedRound, actAs) {
       const r = await load(id);
       if (!actAs || !r.state.players[actAs]) throw new ApiError(400, "NO_PLAYER", "Choose who is playing");

@@ -15,11 +15,11 @@ export function ScreenHeader({ title, kicker, back = "/", right }: { title: stri
       </button>
       <div style={{ flex: 1, minWidth: 0 }}>
         {kicker && (
-          <p className="wf-kicker" style={{ margin: 0 }}>
+          <p className="wf-kicker" style={{ margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {kicker}
           </p>
         )}
-        <h1 className="wf-title" style={{ fontSize: 24, overflow: "hidden", textOverflow: "ellipsis" }}>
+        <h1 className="wf-title" style={{ fontSize: title.length > 22 ? 18 : title.length > 14 ? 20 : 24, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflowWrap: "break-word" }}>
           {title}
         </h1>
       </div>

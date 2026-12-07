@@ -1,4 +1,5 @@
 import type { Command, PlayerView } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
 import type { CampaignDetail, CampaignSettings, CampaignSummary, InvitePreview, ModeSummary, UserDto } from "@warforge/shared";
 
 export type User = UserDto;
@@ -61,6 +62,8 @@ export interface Backend {
   startCampaign(id: string, expectedRound: number): Promise<void>;
   /** `viewAs`: "player" = the host's own seat (remote); a player id (local Pass&Play / Test mode). */
   getView(id: string, viewAs?: string): Promise<PlayerView>;
+  /** The game data the campaign was created with (terrain, resources, rules). */
+  getModeData(id: string): Promise<ModeData>;
   sendCommand(id: string, command: Command, expectedRound: number, actAs?: string): Promise<PlayerView>;
   nextRound(id: string, expectedRound: number): Promise<void>;
   archiveCampaign(id: string): Promise<void>;
