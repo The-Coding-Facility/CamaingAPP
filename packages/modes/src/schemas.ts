@@ -32,6 +32,19 @@ export const RulesSchema = z
     seasons: z.object({ roundsPerSeason: z.number().int().min(1) }).strict(),
     vision: z.object({ unit: nonNeg, army: nonNeg, claimed: nonNeg, built: nonNeg, watchtower: nonNeg }).strict(),
     startingGold: nonNeg,
+    economy: z
+      .object({
+        foodPerPopulation: nonNeg,
+        growthEveryRounds: z.number().int().min(1),
+        growthEveryRoundsSpring: z.number().int().min(1),
+        starvation: z.object({ shrinkPerRound: z.number().int().min(0), goldPenaltyAfterRounds: z.number().int().min(0), goldPenaltyPer10Pop: nonNeg }).strict(),
+        maxExtensions: z.number().int().min(0),
+        extensionBuildTime: z.number().int().min(0),
+        capitalUpgradeTime: z.number().int().min(0),
+        harvestSeason: z.enum(["spring", "summer", "autumn", "winter"]),
+        market: z.object({ stepPct: nonNeg, driftPct: z.number().min(0).max(100) }).strict(),
+      })
+      .strict(),
     startForces: z.array(z.object({ name: LocalizedTextSchema, characters: z.number().int().min(0), units: z.number().int().min(0) }).strict()),
   })
   .strict();
@@ -117,6 +130,64 @@ export const UnitsSchema = z
   .object({ types: z.record(z.string(), z.object({ name: LocalizedTextSchema, shape: z.string().optional() }).strict()) })
   .strict();
 
+const amounts = z.record(z.string(), z.number());
+/** Effects are open: later stages add keys. Values must be simple. */
+const EffectSchema = z
+  .object({ produces: amounts.optional(), consumes: amounts.optional() })
+  .catchall(z.union([z.number(), z.boolean(), z.string(), amounts]));
+
+const ExtensionSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    keywords: z.array(z.string()).default([]),
+    cost: amounts,
+    upkeep: amounts.default({}),
+    buildTime: z.number().int().min(0).optional(),
+    effect: EffectSchema.default({}),
+    requires: z.string().nullable(),
+  })
+  .strict();
+
+const CapitalLevelSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    after: z.string().nullable(),
+    branch: z.string().optional(),
+    cost: amounts,
+    populationCap: z.number().int().min(0),
+    researchPerRound: nonNeg,
+    goldMax: nonNeg.nullable(),
+    note: LocalizedTextSchema.optional(),
+  })
+  .strict();
+
+export const BuildingSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    slot: z.boolean().default(true),
+    keywords: z.array(z.string()).default([]),
+    cost: amounts.default({}),
+    upkeep: amounts.default({}),
+    buildTime: z.number().int().min(0).default(0),
+    effect: EffectSchema.default({}),
+    requires: z.string().nullable().default(null),
+    extensions: z.record(z.string(), ExtensionSchema).default({}),
+    levels: z.record(z.string(), CapitalLevelSchema).optional(),
+  })
+  .strict();
+
+export const ResearchNodeSchema = z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), unlocks: z.array(z.string()) }).strict();
+export const ResearchTierSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    requires: z.string(),
+    groups: z.record(
+      z.string(),
+      z.object({ name: LocalizedTextSchema, exclusive: z.boolean().default(false), nodes: z.record(z.string(), ResearchNodeSchema) }).strict(),
+    ),
+  })
+  .strict();
+
 /** Files whose strict schema arrives in later stages: any YAML value is accepted for now. */
 const Later = z.unknown();
 
@@ -126,8 +197,8 @@ export const FILE_SCHEMAS = {
   terrain: z.record(z.string(), TerrainSchema),
   mapgen: MapgenSchema,
   resources: z.record(z.string(), ResourceSchema),
-  buildings: Later,
-  research: Later,
+  buildings: z.record(z.string(), BuildingSchema),
+  research: z.record(z.string(), ResearchTierSchema),
   factions: z.record(z.string(), FactionSchema),
   seasons: z.array(SeasonSchema).length(4),
   weather: z.record(z.string(), WeatherSchema),

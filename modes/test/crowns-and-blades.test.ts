@@ -90,7 +90,7 @@ function findNode(research: Record<string, Tier>, id: string): Node | undefined 
 
 describe("Crowns and Blades remaining data", () => {
   it("starts foundational research at the fortified city", () => {
-    const research = load().research as Record<string, Tier>;
+    const research = load().research as unknown as Record<string, Tier>;
     expect(research.foundational_1!.requires).toBe("fortified_city");
     expect(research.foundational_2!.requires).toBe("castle");
     expect(research.foundational_3!.requires).toBe("great_castle");
@@ -100,10 +100,10 @@ describe("Crowns and Blades remaining data", () => {
     ["f3_g", 500], ["f3_h", 1000], ["f3_s", 750], ["f3_w", 1200], ["war_1_d", 1500], ["war_2_d", 2000],
     ["economy_2_c", 500], ["union_1_d", 1500], ["union_2_d", 2000],
   ])("research node %s costs %d", (id, cost) => {
-    expect(findNode(load().research as Record<string, Tier>, id)?.cost).toBe(cost);
+    expect(findNode(load().research as unknown as Record<string, Tier>, id)?.cost).toBe(cost);
   });
   it("makes the applied-sciences choice exclusive", () => {
-    const research = load().research as Record<string, Tier>;
+    const research = load().research as unknown as Record<string, Tier>;
     expect(research.foundational_3!.groups.applied_sciences!.exclusive).toBe(true);
   });
   it("sizes battlefields by points", () => {
@@ -121,7 +121,7 @@ describe("Crowns and Blades remaining data", () => {
     expect(Object.keys(battle.injuries.character.twoD6).map(Number).sort((a, b) => a - b)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   });
   it("prices the farm as in the design document", () => {
-    const farm = (load().buildings as Record<string, { cost: unknown; upkeep: unknown; effect: { foodPerYear: number } }>).farm!;
+    const farm = load().buildings.farm!;
     expect(farm.cost).toEqual({ gold: 500, wood: 200 });
     expect(farm.upkeep).toEqual({ population: 4 });
     expect(farm.effect.foodPerYear).toBe(60);

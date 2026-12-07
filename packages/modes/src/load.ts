@@ -81,8 +81,13 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     errors.push({ file: "rules.yaml", line: lineOf(parsed.rules!, ["ap", "max"]), path: "ap.max", message: "ap.max must be at least ap.perRound" });
   }
 
+  errors.push(...economyCrossChecks(values, parsed));
+
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
+  // Extensions without their own build time use the rule default.
+  const extTime = (v.rules as ModeData["rules"]).economy.extensionBuildTime;
+  for (const b of Object.values(v.buildings as ModeData["buildings"])) for (const e of Object.values(b.extensions)) e.buildTime ??= extTime;
   const mode: ModeData = {
     meta: v.mode as ModeData["meta"],
     rules: v.rules as ModeData["rules"],
@@ -94,8 +99,8 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     weather: v.weather as ModeData["weather"],
     units: v.units as ModeData["units"],
     labels: v.labels as ModeData["labels"],
-    buildings: v.buildings,
-    research: v.research,
+    buildings: v.buildings as ModeData["buildings"],
+    research: v.research as ModeData["research"],
     battle: v.battle,
     merchants: v.merchants,
     edicts: v.edicts,
@@ -103,4 +108,61 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     events: v.events,
   };
   return { ok: true, mode };
+}
+
+const UPKEEP_KEYS = new Set(["population", "foodPerRound", "goldPerRound"]);
+
+/** Links between buildings.yaml, research.yaml and resources.yaml must point at things that exist. */
+function economyCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed: Partial<Record<ModeFileName, Parsed>>): ModeError[] {
+  const errors: ModeError[] = [];
+  const buildings = values.buildings as ModeData["buildings"] | undefined;
+  const research = values.research as ModeData["research"] | undefined;
+  const resources = values.resources as ModeData["resources"] | undefined;
+  if (!buildings || !research || !resources) return errors;
+  const bErr = (path: (string | number)[], message: string) => errors.push({ file: "buildings.yaml", line: lineOf(parsed.buildings!, path), path: path.join("."), message });
+  const rErr = (path: (string | number)[], message: string) => errors.push({ file: "research.yaml", line: lineOf(parsed.research!, path), path: path.join("."), message });
+
+  const nodes = new Set(Object.values(research).flatMap((t) => Object.values(t.groups).flatMap((grp) => Object.keys(grp.nodes))));
+  const levels = buildings.capital?.levels ?? {};
+  const extensionIds = new Set(Object.values(buildings).flatMap((b) => Object.keys(b.extensions)));
+
+  const checkAmounts = (path: (string | number)[], obj: Record<string, number> | undefined, allowUpkeep = false) => {
+    for (const key of Object.keys(obj ?? {})) {
+      if (resources[key] || (allowUpkeep && UPKEEP_KEYS.has(key))) continue;
+      bErr([...path, key], `Unknown resource "${key}"`);
+    }
+  };
+  const checkDef = (path: string[], def: { cost: Record<string, number>; upkeep: Record<string, number>; effect: ModeData["buildings"][string]["effect"]; requires: string | null }) => {
+    checkAmounts([...path, "cost"], def.cost);
+    checkAmounts([...path, "upkeep"], def.upkeep, true);
+    checkAmounts([...path, "effect", "produces"], def.effect.produces);
+    checkAmounts([...path, "effect", "consumes"], def.effect.consumes);
+    if (def.requires !== null && !nodes.has(def.requires)) bErr([...path, "requires"], `Unknown research node "${def.requires}"`);
+  };
+  for (const [id, b] of Object.entries(buildings)) {
+    checkDef([id], b);
+    for (const [e, ext] of Object.entries(b.extensions)) checkDef([id, "extensions", e], ext);
+    for (const [l, lvl] of Object.entries(b.levels ?? {})) {
+      checkAmounts([id, "levels", l, "cost"], lvl.cost);
+      if (lvl.after !== null && !levels[lvl.after]) bErr([id, "levels", l, "after"], `Unknown capital level "${lvl.after}"`);
+    }
+  }
+  for (const [tier, t] of Object.entries(research)) {
+    if (!levels[t.requires]) rErr([tier, "requires"], `Unknown capital level "${t.requires}"`);
+    for (const [g, grp] of Object.entries(t.groups)) {
+      for (const [id, n] of Object.entries(grp.nodes)) {
+        for (const u of n.unlocks) {
+          const [kind, target] = u.split(":") as [string, string | undefined];
+          const ok =
+            kind === "road" ||
+            (kind === "building" && !!buildings[target ?? ""]) ||
+            (kind === "extension" && extensionIds.has(target ?? "")) ||
+            (kind === "capital" && !!levels[target ?? ""]) ||
+            ["treaty", "ability", "branch", "faction"].includes(kind);
+          if (!ok) rErr([tier, "groups", g, "nodes", id, "unlocks"], `Unknown unlock target "${u}"`);
+        }
+      }
+    }
+  }
+  return errors;
 }

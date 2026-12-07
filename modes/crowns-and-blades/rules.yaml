@@ -12,6 +12,7 @@
 #   seasons     rounds per season (a year has four seasons)
 #   vision      how many fields far you can see
 #   startingGold  default for the campaign wizard
+#   economy     population, food, building and market rules (stage 2)
 #   startForces   forces every player starts with at the capital
 # ─────────────────────────────────────────────────────────────────────────────
 ap: { perRound: 3, max: 6 }
@@ -30,6 +31,21 @@ prestige:
 seasons: { roundsPerSeason: 3 }
 vision: { unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 }
 startingGold: 500 # TEMPORARY
+economy:
+  foodPerPopulation: 1 # food each person eats per round (Trello)
+  growthEveryRounds: 2 # population +1 every N rounds below the cap
+  growthEveryRoundsSpring: 1
+  starvation: # without enough food
+    shrinkPerRound: 1 # TEMPORARY
+    goldPenaltyAfterRounds: 5 # after this many hungry rounds in a row …
+    goldPenaltyPer10Pop: 20 # … pay this much gold per started 10 population each round
+  maxExtensions: 2 # extensions per building
+  extensionBuildTime: 1 # TEMPORARY rounds for an extension
+  capitalUpgradeTime: 1 # TEMPORARY rounds for a capital upgrade
+  harvestSeason: autumn # foodPerYear / prestigePerYear arrive in the first round of this season
+  market:
+    stepPct: 2 # each bought unit raises, each sold unit lowers the price by this %
+    driftPct: 10 # each round prices move this % of the gap back toward the start price
 startForces: # TEMPORARY
   - name: { en: Vanguard, de: Vorhut }
     characters: 1

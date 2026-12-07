@@ -6,6 +6,16 @@ prestige: { perClaimedFields: 5, gain: 1 }
 seasons: { roundsPerSeason: 3 }
 vision: { unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 }
 startingGold: 500
+economy:
+  foodPerPopulation: 1
+  growthEveryRounds: 2
+  growthEveryRoundsSpring: 1
+  starvation: { shrinkPerRound: 1, goldPenaltyAfterRounds: 5, goldPenaltyPer10Pop: 20 }
+  maxExtensions: 2
+  extensionBuildTime: 1
+  capitalUpgradeTime: 1
+  harvestSeason: autumn
+  market: { stepPct: 2, driftPct: 10 }
 startForces:
   - name: { en: Vanguard, de: Vorhut }
     characters: 1

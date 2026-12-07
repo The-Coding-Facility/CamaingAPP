@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { FactionSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
+import type { BuildingSchema, FactionSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
 import type { LocalizedText } from "./text.js";
 
 export type ModeMeta = z.infer<typeof ModeMetaSchema>;
@@ -11,6 +11,12 @@ export type FactionDef = z.infer<typeof FactionSchema>;
 export type SeasonDef = z.infer<typeof SeasonSchema>;
 export type WeatherDef = z.infer<typeof WeatherSchema>;
 export type UnitsDef = z.infer<typeof UnitsSchema>;
+export type BuildingDef = z.infer<typeof BuildingSchema>;
+export type ExtensionDef = BuildingDef["extensions"][string];
+export type CapitalLevelDef = NonNullable<BuildingDef["levels"]>[string];
+export type EffectDef = BuildingDef["effect"];
+export type ResearchTierDef = z.infer<typeof ResearchTierSchema>;
+export type ResearchNodeDef = z.infer<typeof ResearchNodeSchema>;
 
 export interface ModeData {
   meta: ModeMeta;
@@ -23,9 +29,9 @@ export interface ModeData {
   weather: Record<string, WeatherDef>;
   units: UnitsDef;
   labels: Record<string, LocalizedText>;
-  /** Strict schemas for these arrive in stages 2–4. */
-  buildings: unknown;
-  research: unknown;
+  buildings: Record<string, BuildingDef>;
+  research: Record<string, ResearchTierDef>;
+  /** Strict schemas for these arrive in stages 3–4. */
   battle: unknown;
   merchants: unknown;
   edicts: unknown;
