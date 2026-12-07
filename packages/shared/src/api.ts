@@ -100,3 +100,16 @@ export const CommandBodySchema = z.object({ command: CommandSchema, expectedRoun
 export const ExpectedRoundSchema = z.object({ expectedRound: z.number().int().min(0) });
 
 export type WsMessage = { type: "campaign-updated"; campaignId: string; round: number };
+
+/** What a player sees after entering an invite code, before choosing faction and color. */
+export interface InvitePreview {
+  id: string;
+  name: string;
+  modeId: string;
+  status: CampaignStatus;
+  playerCount: number;
+  joinedCount: number;
+  allowDuplicateFactions: boolean;
+  takenFactions: string[];
+  takenColors: string[];
+}

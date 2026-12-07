@@ -34,6 +34,12 @@ export function errorText(e: unknown, t: TFunction): string {
         return t("auth.emailTaken");
       case "TOO_MANY_ATTEMPTS":
         return t("auth.locked");
+      case "UNKNOWN_INVITE":
+        return t("join.unknown");
+      case "ALREADY_STARTED":
+        return t("join.notInSetup");
+      case "CAMPAIGN_FULL":
+        return t("join.full");
       case "BANNED":
         return t("auth.banned");
       case "INVALID_RESET_TOKEN":

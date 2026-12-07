@@ -63,6 +63,16 @@ describe("campaigns", () => {
     expect((await join(t.app, brand, c2.inviteCode, "humans_1", "#5b8fd1")).statusCode).toBe(200);
   });
 
+  it("previews an invite with the taken factions and colors", async () => {
+    const c = await createCampaign(t.app, host);
+    await join(t.app, anna, c.inviteCode, "humans_1", "#e8545b");
+    const res = await t.app.inject({ method: "GET", url: `/api/v1/campaigns/invite/${c.inviteCode.toLowerCase()}`, headers: auth(brand) });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ id: c.id, name: "Siege of the Ashen Vale", modeId: "crowns-and-blades", status: "setup", joinedCount: 1, takenFactions: ["humans_1"], takenColors: ["#e8545b"], allowDuplicateFactions: false });
+    expect(res.json().inviteCode).toBeUndefined();
+    expect((await t.app.inject({ method: "GET", url: "/api/v1/campaigns/invite/ZZZZ-ZZZZ", headers: auth(brand) })).statusCode).toBe(404);
+  });
+
   it("refuses a taken color and unknown invite codes", async () => {
     const c = await createCampaign(t.app, host);
     await join(t.app, anna, c.inviteCode, "humans_1", "#e8545b");

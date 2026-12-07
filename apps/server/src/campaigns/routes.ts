@@ -1,5 +1,5 @@
 import { createGame, encodeMapKey, endRound, applyCommand, modeSummary, projectFor, RuleError, type GameState } from "@warforge/engine";
-import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema } from "@warforge/shared";
+import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { AppDeps } from "../app.js";
@@ -83,6 +83,25 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       user.id, user.id,
     );
     return { hosted: hosted.map((r) => summary(db, r, user.id)), joined: joined.map((r) => summary(db, r, user.id)) };
+  });
+
+  app.get<{ Params: { code: string } }>("/campaigns/invite/:code", async (req): Promise<InvitePreview> => {
+    requireUser(req);
+    const row = db.get<CampaignRow>("SELECT * FROM campaigns WHERE invite_code = ?", req.params.code.trim().toUpperCase());
+    if (!row) throw new HttpError(404, "UNKNOWN_INVITE", "No campaign with this invite code");
+    const ms = members(db, row.id);
+    const s = settingsOf(row);
+    return {
+      id: row.id,
+      name: row.name,
+      modeId: row.mode_id,
+      status: row.status,
+      playerCount: s.playerCount,
+      joinedCount: ms.length,
+      allowDuplicateFactions: s.allowDuplicateFactions,
+      takenFactions: [...new Set(ms.map((m) => m.factionId))],
+      takenColors: ms.map((m) => m.color.toLowerCase()),
+    };
   });
 
   app.get<{ Params: { id: string } }>("/campaigns/:id", async (req) => {

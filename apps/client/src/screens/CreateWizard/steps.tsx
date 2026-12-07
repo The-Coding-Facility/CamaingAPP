@@ -1,0 +1,212 @@
+import { TERRAIN_WEIGHT_KEYS } from "@warforge/engine";
+import type { ModeSummary } from "@warforge/shared";
+import { useTranslation } from "react-i18next";
+import { Button } from "../../components/Button.js";
+import { FieldGrid, NumberField, SelectField, TextField } from "../../components/Fields.js";
+import { Toggle } from "../../components/Toggle.js";
+import { PLAYER_COLORS } from "../../state/colors.js";
+import { useLocalized } from "../../state/localized.js";
+import { keyParams, type FieldError, type Toggles, type WizardState } from "./state.js";
+
+export interface StepProps {
+  s: WizardState;
+  set(patch: Partial<WizardState>): void;
+  errors: Record<string, FieldError>;
+  modes: ModeSummary[];
+  mode: ModeSummary | undefined;
+  local: boolean;
+  chooseMode(id: string): void;
+}
+
+function useErr(errors: Record<string, FieldError>) {
+  const { t } = useTranslation();
+  return (k: string) => (errors[k] ? t(errors[k]!.key, errors[k]!.params ?? {}) : null);
+}
+
+export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const name = s.name.trim();
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <TextField label={t("wizard.name")} value={s.name} maxLength={60} onChange={(name) => set({ name })} hint={t("wizard.nameHint")} error={name.length > 0 && errors.name ? t("wizard.nameHint") : null} />
+      <div>
+        <p className="wf-label">{t("wizard.mode")}</p>
+        <div role="radiogroup" aria-label={t("wizard.mode")} style={{ display: "grid", gap: 10 }}>
+          {modes.map((m) => (
+            <label key={m.id} className="wf-panel" style={{ display: "flex", gap: 12, alignItems: "center", cursor: "pointer", outline: s.modeId === m.id ? "2px solid var(--wf-accent)" : undefined }}>
+              <input type="radio" name="mode" checked={s.modeId === m.id} onChange={() => chooseMode(m.id)} style={{ accentColor: "var(--wf-accent)" }} />
+              <span style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
+                <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 18 }}>{loc(m.name)}</strong>
+                <span className="wf-muted" style={{ fontSize: 13 }}>
+                  v{m.version} · {t("wizard.factionCount", { count: m.factions.length })}
+                </span>
+              </span>
+              {m.wip && (
+                <span className="wf-badge" style={{ color: "var(--wf-warn)" }}>
+                  {t("wizard.wip")}
+                </span>
+              )}
+            </label>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const TOGGLES: (keyof Toggles)[] = ["fogOfWar", "visibleBattles", "randomSpawn", "allowDuplicateFactions", "lockManualDice", "randomEvents", "teams", "advancedDiplomacy"];
+const HINTS: Partial<Record<keyof Toggles, string>> = { fogOfWar: "wizard.fogOfWarHint", lockManualDice: "wizard.lockManualDiceHint" };
+
+export function StepRules({ s, set, errors, local }: StepProps) {
+  const { t } = useTranslation();
+  const err = useErr(errors);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <FieldGrid>
+        {!local && <NumberField label={t("wizard.playerCount")} value={s.playerCount} min={1} max={25} onChange={(playerCount) => set({ playerCount })} error={err("playerCount")} />}
+        <NumberField label={t("wizard.apPerRound")} value={s.apPerRound} min={1} max={10} onChange={(apPerRound) => set({ apPerRound })} error={err("apPerRound")} />
+        <NumberField label={t("wizard.maxAp")} value={s.maxAp} min={1} max={30} onChange={(maxAp) => set({ maxAp })} error={err("maxAp")} />
+        <NumberField label={t("wizard.startingGold")} value={s.startingGold} min={0} onChange={(startingGold) => set({ startingGold })} error={err("startingGold")} />
+        <NumberField label={t("wizard.merchantThreshold")} value={s.merchantThreshold} min={0} onChange={(merchantThreshold) => set({ merchantThreshold })} error={err("merchantThreshold")} hint={t("wizard.merchantHint")} />
+      </FieldGrid>
+      <FieldGrid>
+        <SelectField label={t("wizard.victory")} value={s.victory} onChange={(victory) => set({ victory })} options={(["annihilation", "domination", "roundLimit", "host"] as const).map((v) => ({ value: v, label: t(`wizard.victory_${v}`) }))} />
+        <SelectField label={t("wizard.campaignTheme")} value={s.campaignTheme} onChange={(campaignTheme) => set({ campaignTheme })} options={(["player", "fantasy", "scifi"] as const).map((v) => ({ value: v, label: t(`wizard.theme_${v}`) }))} />
+        <SelectField
+          label={t("wizard.startVariant")}
+          value={s.startVariant}
+          onChange={(startVariant) => set({ startVariant })}
+          options={[
+            { value: "castle", label: t("wizard.start_castle") },
+            { value: "wagon", label: t("wizard.start_wagon"), disabled: true },
+          ]}
+        />
+      </FieldGrid>
+      <div>
+        {TOGGLES.map((k) => (
+          <Toggle key={k} label={t(`wizard.${k}`)} hint={HINTS[k] ? t(HINTS[k]!) : undefined} checked={s[k]} onChange={(v) => set({ [k]: v } as Partial<WizardState>)} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function StepMapKey({ s, set, errors }: StepProps) {
+  const { t } = useTranslation();
+  const err = useErr(errors);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <TextField label={t("wizard.mapKeyLabel")} mono value={s.mapKey} placeholder="MAP-XXXXX-XXXXX-XXXXX-XXXXX" onChange={(mapKey) => set({ mapKey })} hint={t("wizard.mapKeyHint")} error={err("mapKey")} />
+      {keyParams(s.mapKey) && (
+        <p className="wf-badge" role="status">
+          {t("wizard.mapKeyLocked")}
+        </p>
+      )}
+    </div>
+  );
+}
+
+export function StepLabels({ s, set, mode }: StepProps) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <p className="wf-muted" style={{ margin: 0 }}>
+        {t("wizard.labelsHint")}
+      </p>
+      <FieldGrid>
+        {Object.entries(mode?.labels ?? {}).map(([key, def]) => (
+          <TextField key={key} label={loc(def)} placeholder={loc(def)} maxLength={40} value={s.labels[key] ?? ""} onChange={(v) => set({ labels: { ...s.labels, [key]: v } })} />
+        ))}
+      </FieldGrid>
+    </div>
+  );
+}
+
+export function StepMap({ s, set, errors, mode }: StepProps) {
+  const { t } = useTranslation();
+  const err = useErr(errors);
+  const locked = keyParams(s.mapKey);
+  const m = locked ?? s.map;
+  const shown = new Set(mode?.wizard ?? ["hexCount", "rivers", "ruins", "camps", "weights"]);
+  const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
+  const setMap = (patch: Partial<WizardState["map"]>) => set({ map: { ...s.map, ...patch } });
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      {locked && (
+        <p className="wf-badge" role="status">
+          {t("wizard.mapKeyLocked")}
+        </p>
+      )}
+      <FieldGrid>
+        {shown.has("hexCount") && <NumberField label={t("wizard.hexCount")} value={m.hexCount} min={min} max={max} disabled={!!locked} onChange={(hexCount) => setMap({ hexCount })} error={err("hexCount")} hint={t("wizard.rangeError", { min, max })} />}
+        {shown.has("rivers") && <NumberField label={t("wizard.rivers")} value={m.rivers} min={0} max={15} disabled={!!locked} onChange={(rivers) => setMap({ rivers })} error={err("rivers")} />}
+      </FieldGrid>
+      <div>
+        {shown.has("ruins") && <Toggle label={t("wizard.ruins")} checked={m.ruins} onChange={(ruins) => !locked && setMap({ ruins })} />}
+        {shown.has("camps") && <Toggle label={t("wizard.camps")} checked={m.camps} onChange={(camps) => !locked && setMap({ camps })} />}
+      </div>
+      {shown.has("weights") && (
+        <fieldset style={{ border: 0, padding: 0, margin: 0 }} disabled={!!locked}>
+          <legend className="wf-label">{t("wizard.weights")}</legend>
+          <p className="wf-muted" style={{ margin: "0 0 8px", fontSize: 13 }}>
+            {t("wizard.weightHint")}
+          </p>
+          {TERRAIN_WEIGHT_KEYS.map((k) => (
+            <label key={k} style={{ display: "grid", gridTemplateColumns: "120px 1fr 36px", alignItems: "center", gap: 10, minHeight: 40 }}>
+              <span>{t(`terrain.${k}`)}</span>
+              <input type="range" min={0} max={31} value={m.weights[k]} onChange={(e) => setMap({ weights: { ...s.map.weights, [k]: Number(e.target.value) } })} style={{ accentColor: "var(--wf-accent)" }} />
+              <span className="wf-mono" style={{ textAlign: "right" }}>
+                {m.weights[k]}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </div>
+  );
+}
+
+export function StepPlayers({ s, set, errors, mode }: StepProps) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const err = useErr(errors);
+  const factions = mode?.factions ?? [];
+  const update = (i: number, patch: Partial<WizardState["players"][number]>) => set({ players: s.players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
+  const add = () => {
+    const usedColors = new Set(s.players.map((p) => p.color));
+    const usedFactions = new Set(s.players.map((p) => p.factionId));
+    set({
+      players: [...s.players, { name: "", factionId: factions.find((f) => !usedFactions.has(f.id))?.id ?? factions[0]?.id ?? "", color: PLAYER_COLORS.find((c) => !usedColors.has(c)) ?? PLAYER_COLORS[0] }],
+    });
+  };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <p className="wf-muted" style={{ margin: 0 }}>
+        {t("wizard.playersHint")}
+      </p>
+      {s.players.map((p, i) => (
+        <div key={i} className="wf-panel" style={{ display: "grid", gap: 10 }}>
+          <TextField label={`${t("wizard.playerName")} ${i + 1}`} value={p.name} placeholder={t("wizard.playerNameDefault", { n: i + 1 })} maxLength={32} onChange={(name) => update(i, { name })} />
+          <SelectField label={t("wizard.faction")} value={p.factionId} onChange={(factionId) => update(i, { factionId })} options={factions.map((f) => ({ value: f.id, label: loc(f.name) }))} />
+          <div role="radiogroup" aria-label={`${t("wizard.color")} ${i + 1}`} style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+            {PLAYER_COLORS.map((c) => (
+              <label key={c} style={{ cursor: "pointer" }}>
+                <input type="radio" name={`color-${i}`} aria-label={c} checked={p.color === c} onChange={() => update(i, { color: c })} style={{ position: "absolute", opacity: 0, width: 1, height: 1 }} />
+                <span aria-hidden="true" style={{ display: "block", width: 30, height: 30, borderRadius: "50%", background: c, boxShadow: p.color === c ? "0 0 0 3px var(--wf-surface), 0 0 0 5px var(--wf-accent)" : "inset 0 0 0 1px rgba(0,0,0,.3)" }} />
+              </label>
+            ))}
+          </div>
+          {s.players.length > 2 && (
+            <Button variant="ghost" onClick={() => set({ players: s.players.filter((_, j) => j !== i) })}>
+              {t("wizard.removePlayer")}
+            </Button>
+          )}
+        </div>
+      ))}
+      {s.players.length < 8 && <Button onClick={add}>{t("wizard.addPlayer")}</Button>}
+      {["names", "factions", "colors", "count"].map((k) => err(k) && <p key={k} className="wf-error">{err(k)}</p>)}
+    </div>
+  );
+}

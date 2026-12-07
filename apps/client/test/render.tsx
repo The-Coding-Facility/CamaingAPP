@@ -44,6 +44,7 @@ export function fakeBackend(user: User | null, over: Partial<Backend> = {}): Bac
     listCampaigns: async () => ({ hosted: [], joined: [] }),
     getCampaign: unused,
     createCampaign: unused,
+    previewInvite: unused,
     joinCampaign: unused,
     startCampaign: unused,
     getView: unused,

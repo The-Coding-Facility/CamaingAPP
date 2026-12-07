@@ -7,6 +7,9 @@ import { loadBundledModes } from "./backend/bundled-modes.js";
 import { BackendProvider, useBackendOrNull } from "./backend/context.js";
 import { createLocalBackend } from "./backend/local.js";
 import { checkServer } from "./backend/remote.js";
+import { CampaignList } from "./screens/CampaignList.js";
+import { CreateWizard } from "./screens/CreateWizard/index.js";
+import { JoinScreen } from "./screens/JoinScreen.js";
 import { LoginScreen } from "./screens/LoginScreen.js";
 import { MainMenu } from "./screens/MainMenu.js";
 import { RegisterScreen } from "./screens/RegisterScreen.js";
@@ -66,6 +69,9 @@ function Gate() {
     <Routes>
       <Route path="/" element={<MainMenu />} />
       <Route path="/reset" element={<ResetScreen />} />
+      <Route path="/campaigns" element={<CampaignList />} />
+      <Route path="/new" element={<CreateWizard />} />
+      <Route path="/join" element={<JoinScreen />} />
       <Route path="*" element={<MainMenu />} />
     </Routes>
   );

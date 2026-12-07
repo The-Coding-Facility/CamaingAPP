@@ -1,5 +1,5 @@
 import type { Command, PlayerView } from "@warforge/engine";
-import type { CampaignDetail, CampaignSettings, CampaignSummary, ModeSummary, UserDto } from "@warforge/shared";
+import type { CampaignDetail, CampaignSettings, CampaignSummary, InvitePreview, ModeSummary, UserDto } from "@warforge/shared";
 
 export type User = UserDto;
 
@@ -55,6 +55,8 @@ export interface Backend {
   listCampaigns(): Promise<{ hosted: CampaignSummary[]; joined: CampaignSummary[] }>;
   getCampaign(id: string): Promise<CampaignDetail>;
   createCampaign(input: CreateCampaignInput): Promise<CampaignSummary>;
+  /** Looks up an invite code: campaign name plus taken factions and colors. */
+  previewInvite(code: string): Promise<InvitePreview>;
   joinCampaign(input: JoinCampaignInput): Promise<CampaignSummary>;
   startCampaign(id: string, expectedRound: number): Promise<void>;
   /** `viewAs`: "player" = the host's own seat (remote); a player id (local Pass&Play / Test mode). */

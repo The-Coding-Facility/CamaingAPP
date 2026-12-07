@@ -93,6 +93,9 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       await localDb.put(rec);
       return summary(rec);
     },
+    previewInvite: async () => {
+      throw new ApiError(400, "LOCAL_NO_JOIN", "Test mode campaigns cannot be joined from another device");
+    },
     joinCampaign: async () => {
       throw new ApiError(400, "LOCAL_NO_JOIN", "Test mode campaigns cannot be joined from another device");
     },

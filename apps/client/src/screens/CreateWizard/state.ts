@@ -1,0 +1,169 @@
+import { decodeMapKey, encodeMapKey, MAP_KEY_PATTERN, TERRAIN_WEIGHT_KEYS, type MapParams, type TerrainWeightKey } from "@warforge/engine";
+import type { CampaignSettings, ModeSummary } from "@warforge/shared";
+import type { CreateCampaignInput, LocalPlayerInput } from "../../backend/types.js";
+import { PLAYER_COLORS } from "../../state/colors.js";
+
+export type StepId = "details" | "rules" | "mapKey" | "labels" | "map" | "players";
+
+export interface MapState {
+  hexCount: number;
+  rivers: number;
+  ruins: boolean;
+  camps: boolean;
+  weights: Record<TerrainWeightKey, number>;
+}
+
+export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visibleBattles" | "randomSpawn" | "teams" | "advancedDiplomacy" | "allowDuplicateFactions" | "lockManualDice">;
+
+export interface WizardState extends Toggles {
+  name: string;
+  modeId: string;
+  playerCount: number;
+  apPerRound: number;
+  maxAp: number;
+  startingGold: number;
+  merchantThreshold: number;
+  victory: CampaignSettings["victory"];
+  campaignTheme: CampaignSettings["campaignTheme"];
+  startVariant: CampaignSettings["startVariant"];
+  mapKey: string;
+  labels: Record<string, string>;
+  map: MapState;
+  players: LocalPlayerInput[];
+}
+
+/** An error to show: an i18n key plus its parameters. */
+export interface FieldError {
+  key: string;
+  params?: Record<string, number | string>;
+}
+
+export function stepsFor(local: boolean): StepId[] {
+  return local ? ["details", "rules", "mapKey", "labels", "map", "players"] : ["details", "rules", "mapKey", "labels", "map"];
+}
+
+function mapFromMode(mode?: ModeSummary): MapState {
+  const d = mode?.mapgenDefaults;
+  const weights = Object.fromEntries(TERRAIN_WEIGHT_KEYS.map((k) => [k, d?.weights?.[k] ?? 0])) as Record<TerrainWeightKey, number>;
+  return { hexCount: d?.hexCount ?? 50, rivers: d?.rivers ?? 2, ruins: d?.ruins ?? true, camps: d?.camps ?? false, weights };
+}
+
+function defaultPlayers(mode?: ModeSummary): LocalPlayerInput[] {
+  const factions = mode?.factions ?? [];
+  return [0, 1].map((i) => ({ name: "", factionId: factions[i]?.id ?? "", color: PLAYER_COLORS[i]! }));
+}
+
+export function initialState(mode?: ModeSummary): WizardState {
+  return {
+    name: "",
+    modeId: mode?.id ?? "",
+    playerCount: 4,
+    apPerRound: mode?.defaults.apPerRound ?? 3,
+    maxAp: mode?.defaults.maxAp ?? 6,
+    startingGold: mode?.defaults.startingGold ?? 500,
+    merchantThreshold: mode?.defaults.merchantThreshold ?? 800,
+    victory: "annihilation",
+    campaignTheme: "player",
+    startVariant: "castle",
+    fogOfWar: true,
+    randomEvents: false,
+    visibleBattles: true,
+    randomSpawn: false,
+    teams: false,
+    advancedDiplomacy: false,
+    allowDuplicateFactions: false,
+    lockManualDice: false,
+    mapKey: "",
+    labels: {},
+    map: mapFromMode(mode),
+    players: defaultPlayers(mode),
+  };
+}
+
+/** Switching the mode resets everything that comes from the mode. */
+export function withMode(s: WizardState, mode: ModeSummary): WizardState {
+  const fresh = initialState(mode);
+  return { ...fresh, name: s.name };
+}
+
+/** The map parameters a valid key stands for, or null (empty or invalid key). */
+export function keyParams(mapKey: string): MapParams | null {
+  const k = mapKey.trim().toUpperCase();
+  if (!k || !MAP_KEY_PATTERN.test(k)) return null;
+  try {
+    return decodeMapKey(k);
+  } catch {
+    return null;
+  }
+}
+
+const int = (v: number, min: number, max: number): FieldError | null => (Number.isInteger(v) && v >= min && v <= max ? null : { key: "wizard.rangeError", params: { min, max } });
+
+export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | undefined, local: boolean): Record<string, FieldError> {
+  const e: Record<string, FieldError | null> = {};
+  if (step === "details") {
+    const n = s.name.trim().length;
+    e.name = n >= 3 && n <= 60 ? null : { key: "wizard.nameHint" };
+    e.modeId = mode ? null : { key: "wizard.mode" };
+  }
+  if (step === "rules") {
+    if (!local) e.playerCount = int(s.playerCount, 1, 25);
+    e.apPerRound = int(s.apPerRound, 1, 10);
+    e.maxAp = int(s.maxAp, 1, 30) ?? (s.maxAp < s.apPerRound ? { key: "wizard.maxApError" } : null);
+    e.startingGold = int(s.startingGold, 0, 1_000_000);
+    e.merchantThreshold = int(s.merchantThreshold, 0, 1_000_000);
+  }
+  if (step === "mapKey") {
+    e.mapKey = s.mapKey.trim() === "" || keyParams(s.mapKey) ? null : { key: "wizard.mapKeyError" };
+  }
+  if (step === "labels") {
+    for (const [k, v] of Object.entries(s.labels)) e[`label.${k}`] = v.length <= 40 ? null : { key: "wizard.rangeError", params: { min: 0, max: 40 } };
+  }
+  if (step === "map" && !keyParams(s.mapKey)) {
+    const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
+    e.hexCount = int(s.map.hexCount, min, max);
+    e.rivers = int(s.map.rivers, 0, 15);
+    for (const k of TERRAIN_WEIGHT_KEYS) e[`w.${k}`] = int(s.map.weights[k], 0, 31);
+  }
+  if (step === "players") {
+    const ps = s.players;
+    e.count = ps.length >= 2 && ps.length <= 8 ? null : { key: "wizard.playersHint" };
+    e.names = ps.every((p) => p.name.trim()) ? null : { key: "wizard.nameRequired" };
+    e.factions = s.allowDuplicateFactions || new Set(ps.map((p) => p.factionId)).size === ps.length ? null : { key: "wizard.duplicateFaction" };
+    e.colors = new Set(ps.map((p) => p.color)).size === ps.length ? null : { key: "wizard.duplicateColor" };
+  }
+  return Object.fromEntries(Object.entries(e).filter(([, v]) => v)) as Record<string, FieldError>;
+}
+
+/** Builds what the backend needs. A new map key is drawn from the map step with a fresh random seed. */
+export function buildInput(s: WizardState, local: boolean, seed: number): CreateCampaignInput {
+  const key = s.mapKey.trim().toUpperCase();
+  const mapKey = keyParams(key) ? key : encodeMapKey({ seed, ...s.map });
+  const labels = Object.fromEntries(Object.entries(s.labels).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
+  const settings: CampaignSettings = {
+    playerCount: local ? s.players.length : s.playerCount,
+    apPerRound: s.apPerRound,
+    maxAp: s.maxAp,
+    startingGold: s.startingGold,
+    fogOfWar: s.fogOfWar,
+    randomEvents: s.randomEvents,
+    visibleBattles: s.visibleBattles,
+    randomSpawn: s.randomSpawn,
+    teams: s.teams,
+    advancedDiplomacy: s.advancedDiplomacy,
+    allowDuplicateFactions: s.allowDuplicateFactions,
+    lockManualDice: s.lockManualDice,
+    merchantThreshold: s.merchantThreshold,
+    campaignTheme: s.campaignTheme,
+    startVariant: s.startVariant,
+    victory: s.victory,
+    mapKey,
+    labels,
+  };
+  return {
+    name: s.name.trim(),
+    modeId: s.modeId,
+    settings,
+    ...(local ? { localPlayers: s.players.map((p) => ({ ...p, name: p.name.trim() })) } : {}),
+  };
+}

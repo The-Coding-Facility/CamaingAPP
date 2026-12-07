@@ -98,6 +98,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     listCampaigns: () => call("GET", "/campaigns"),
     getCampaign: (id) => call("GET", `/campaigns/${encodeURIComponent(id)}`),
     createCampaign: (input) => call("POST", "/campaigns", input),
+    previewInvite: (code) => call("GET", `/campaigns/invite/${encodeURIComponent(code.trim().toUpperCase())}`),
     joinCampaign: (input) => call("POST", "/campaigns/join", input),
     startCampaign: async (id, expectedRound) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/start`, { expectedRound })),
     getView: (id, viewAs) => call("GET", `/campaigns/${encodeURIComponent(id)}/view${viewAs ? `?as=${encodeURIComponent(viewAs)}` : ""}`),
