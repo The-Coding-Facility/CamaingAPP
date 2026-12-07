@@ -1,2 +1,30 @@
-# Filled in task 5.
-{}
+# ─────────────────────────────────────────────────────────────────────────────
+# Realm edicts (stage 4). Two tabs: interventions (one-off, cooldown) and decrees (lasting).
+#   cost       resources and AP to issue
+#   cooldown   rounds until it can be used again
+#   upkeep     decrees only: prestige per round while active
+#   faction    rituals only available to that faction
+# All values TEMPORARY (ideas from the Trello cards).
+# ─────────────────────────────────────────────────────────────────────────────
+interventions:
+  quarantine: { name: { en: Quarantine, de: Quarantäne }, cost: { prestige: 10, ap: 1 }, cooldown: 3, text: { en: "Infected fields stop producing and infected armies cannot move, but the disease stops spreading.", de: "Verseuchte Felder produzieren nicht, verseuchte Armeen können sich nicht bewegen, aber die Seuche breitet sich nicht aus." } }
+  distribute_medicine: { name: { en: Distribute medicine, de: Arznei verteilen }, cost: { prestige: 5, herbs: 10, ap: 1 }, costGrowthPerUse: 5, cooldown: 1, text: { en: Removes disease from a field. Gets more expensive each time., de: Entfernt eine Seuche von einem Feld. Wird mit jeder Nutzung teurer. } }
+  special_taxes: { name: { en: Special taxes, de: Sondersteuern }, cost: { ap: 1 }, cooldown: 4, text: { en: "+300 gold now, -10 % production for 3 rounds.", de: "+300 Gold sofort, -10 % Produktion für 3 Runden." } }
+  harvest_aid: { name: { en: Harvest aid, de: Erntehilfe }, cost: { gold: 200, ap: 1 }, cooldown: 3, text: { en: +60 food now., de: +60 Nahrung sofort. } }
+  conscription: { name: { en: Conscription, de: Wehrpflicht }, cost: { population: 10, ap: 1 }, cooldown: 5, text: { en: A unit of recruits appears at the capital at once., de: Eine Einheit Rekruten erscheint sofort am Hauptgebäude. } }
+  send_spies: { name: { en: Send spies, de: Spione aussenden }, cost: { gold: 150, ap: 1 }, cooldown: 3, discoveryChancePct: 25, text: { en: See a realm for 2 rounds. Discovery worsens relations., de: Sicht auf ein Reich für 2 Runden. Bei Entdeckung verschlechtert sich die Diplomatie. } }
+  propaganda: { name: { en: Propaganda, de: Propaganda }, cost: { gold: 200, ap: 1 }, cooldown: 3, text: { en: +10 prestige., de: +10 Ansehen. } }
+  road_building: { name: { en: Road building, de: Straßenbau }, cost: { stone: 40, wood: 40, ap: 1 }, cooldown: 4, text: { en: Roads cost half for 3 rounds., de: Straßen kosten 3 Runden lang die Hälfte. } }
+rituals:
+  spread_plague: { name: { en: Spread plague, de: Seuche verbreiten }, faction: chaos_3, cost: { faction_resource: 5, ap: 1 }, cooldown: 3, text: { en: Infects a neighboring field., de: Verseucht ein Nachbarfeld. } }
+  mutated_harvest: { name: { en: Mutated harvest, de: Mutierte Ernte }, faction: chaos_3, cost: { faction_resource: 3, ap: 1 }, cooldown: 4, text: { en: "+40 food, small chance of disease.", de: "+40 Nahrung, kleine Chance auf Krankheit." } }
+  great_awakening: { name: { en: Great awakening, de: Große Erweckung }, faction: undead_1, cost: { faction_resource: 20, ap: 1 }, cooldown: 6, text: { en: A destroyed unit returns., de: Eine vernichtete Einheit kehrt zurück. } }
+  open_tomb: { name: { en: Open the tomb, de: Grab öffnen }, faction: undead_1, cost: { faction_resource: 10, ap: 1 }, cooldown: 4, text: { en: Raises skeleton recruits at once., de: Erzeugt sofort Skelett-Rekruten. } }
+  realm_edict: { name: { en: Realm edict, de: Reichsedikt }, faction: humans_3, cost: { prestige: 20, ap: 1 }, cooldown: 5, text: { en: +20 % production in all towns for 2 rounds., de: +20 % Produktion in allen Städten für 2 Runden. } }
+  rally: { name: { en: Rally, de: Kriegsschrei }, faction: orcs, cost: { faction_resource: 10, ap: 1 }, cooldown: 6, text: { en: "All armies +1 move and attack, then exhausted for 1 round.", de: "Alle Armeen +1 Bewegung und Angriff, danach 1 Runde erschöpft." } }
+  blood_tax: { name: { en: Blood tax, de: Blutsteuer }, faction: undead_2, cost: { population: 5, ap: 1 }, cooldown: 3, text: { en: +250 gold., de: +250 Gold. } }
+decrees:
+  tax_reform: { name: { en: Tax reform, de: Steuerreform }, upkeep: { prestige: 2 }, text: { en: +15 % gold income., de: +15 % Goldeinkommen. } }
+  trade_promotion: { name: { en: Trade promotion, de: Handelsförderung }, upkeep: { prestige: 2 }, text: { en: Market prices 5 % in your favor., de: Marktpreise 5 % zu deinen Gunsten. } }
+  martial_law: { name: { en: Martial law, de: Kriegsrecht }, upkeep: { prestige: 3 }, text: { en: "+1 tactical advantage on own fields, -10 % production.", de: "+1 taktischer Vorteil auf eigenen Feldern, -10 % Produktion." } }
+disease: { productionPenaltyPct: 50, spreadChancePct: 25 }

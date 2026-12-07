@@ -1,2 +1,203 @@
-# Filled in task 5.
-{}
+# ─────────────────────────────────────────────────────────────────────────────
+# Research tree — costs are exact from the design document's research charts.
+#   <tier>.requires        capital level needed before this tier can be researched
+#   <tier>.groups          groups of nodes; `exclusive: true` = only one node of the group
+#   <node>.cost            research points
+#   <node>.unlocks         what the node makes available (building:, extension:, capital:,
+#                          treaty:, ability:, branch:, faction:, road)
+# Research completes at the start of the next round.
+# ─────────────────────────────────────────────────────────────────────────────
+foundational_1:
+  name: { en: "Foundations I", de: "Grundlagenforschung I" }
+  requires: fortified_city
+  groups:
+    agriculture:
+      name: { en: "Agriculture", de: "Landwirtschaft" }
+      nodes:
+        f1_a: { name: { en: "Farm", de: "Hof" }, cost: 100, unlocks: ["building:farm"] }
+        f1_b: { name: { en: "Large field", de: "Gro\u00dfes Feld" }, cost: 75, unlocks: ["extension:large_field"] }
+        f1_c: { name: { en: "Orchard", de: "Obstplantage" }, cost: 50, unlocks: ["extension:orchard"] }
+        f1_d: { name: { en: "Mill", de: "M\u00fchle" }, cost: 50, unlocks: ["extension:windmill"] }
+    administration:
+      name: { en: "Administration", de: "Verwaltung" }
+      nodes:
+        f1_e: { name: { en: "Housing", de: "Wohnh\u00e4user" }, cost: 25, unlocks: ["extension:housing"] }
+        f1_f: { name: { en: "Market", de: "Markt" }, cost: 75, unlocks: ["extension:market"] }
+        f1_g: { name: { en: "Trade agreement", de: "Handelsvertrag" }, cost: 25, unlocks: ["treaty:trade_agreement"] }
+        f1_h: { name: { en: "Peace treaty", de: "Friedensvertrag" }, cost: 25, unlocks: ["treaty:peace_treaty"] }
+    economy:
+      name: { en: "Economy", de: "Wirtschaft" }
+      nodes:
+        f1_i: { name: { en: "Mine", de: "Mine" }, cost: 100, unlocks: ["building:mine"] }
+        f1_j: { name: { en: "Quarry", de: "Steinbruch" }, cost: 25, unlocks: ["extension:quarry"] }
+        f1_k: { name: { en: "Lumber camp", de: "Holzf\u00e4llerlager" }, cost: 50, unlocks: ["building:lumber_camp"] }
+        f1_l: { name: { en: "Sawmill", de: "S\u00e4gem\u00fchle" }, cost: 50, unlocks: ["extension:sawmill"] }
+    construction:
+      name: { en: "Construction", de: "Bauwesen" }
+      nodes:
+        f1_m: { name: { en: "Embassy", de: "Botschaft" }, cost: 50, unlocks: ["building:embassy"] }
+        f1_n: { name: { en: "Castle", de: "Burg" }, cost: 200, unlocks: ["capital:castle"] }
+        f1_o: { name: { en: "Outpost", de: "Vorposten" }, cost: 100, unlocks: ["building:outpost"] }
+        f1_p: { name: { en: "Watchtower", de: "Wachturm" }, cost: 25, unlocks: ["extension:watchtower"] }
+foundational_2:
+  name: { en: "Foundations II", de: "Grundlagenforschung II" }
+  requires: castle
+  groups:
+    metallurgy:
+      name: { en: "Metallurgy", de: "Metallurgie" }
+      nodes:
+        f2_a: { name: { en: "Smithy and tools", de: "Schmiede und Werkzeuge" }, cost: 300, unlocks: ["building:smithy"] }
+        f2_b: { name: { en: "Iron mine", de: "Eisenmine" }, cost: 150, unlocks: ["extension:iron_mine"] }
+        f2_c: { name: { en: "Rail network", de: "Gleisnetzwerk" }, cost: 100, unlocks: ["extension:rail_network"] }
+        f2_d: { name: { en: "Mint", de: "M\u00fcnzpr\u00e4gerei" }, cost: 300, unlocks: ["extension:mint"] }
+    architecture:
+      name: { en: "Architecture", de: "Architektur" }
+      nodes:
+        f2_e: { name: { en: "Great Castle", de: "Gro\u00dfburg" }, cost: 500, unlocks: ["capital:great_castle"] }
+        f2_f: { name: { en: "Mage guild", de: "Magiergilde" }, cost: 150, unlocks: ["building:mage_guild"] }
+        f2_g: { name: { en: "Academy", de: "Akademie" }, cost: 500, unlocks: ["building:academy"] }
+        f2_h: { name: { en: "Roads", de: "Stra\u00dfen" }, cost: 100, unlocks: ["road"] }
+    economy_2:
+      name: { en: "Economy II", de: "Wirtschaft II" }
+      nodes:
+        f2_i: { name: { en: "Charcoal kiln", de: "K\u00f6hlerei" }, cost: 100, unlocks: ["extension:charcoal_kiln"] }
+        f2_j: { name: { en: "Blast furnace", de: "Hochofen" }, cost: 150, unlocks: ["extension:blast_furnace"] }
+        f2_k: { name: { en: "Livestock", de: "Viehzucht" }, cost: 250, unlocks: ["extension:livestock"] }
+        f2_l: { name: { en: "Storage yard", de: "Lagerplatz" }, cost: 100, unlocks: ["extension:storage_yard"] }
+    science:
+      name: { en: "Science", de: "Wissenschaft" }
+      nodes:
+        f2_m: { name: { en: "Test lab", de: "Testlabor" }, cost: 200, unlocks: ["building:laboratory"] }
+        f2_n: { name: { en: "Questionable lab", de: "Fragw\u00fcrdiges Labor" }, cost: 400, unlocks: ["extension:questionable_lab"] }
+        f2_o: { name: { en: "Long-term study lab", de: "Labor f\u00fcr Langzeitstudien" }, cost: 200, unlocks: ["extension:long_term_lab"] }
+        f2_p: { name: { en: "Test-subject breeding", de: "Probandenzucht" }, cost: 100, unlocks: ["extension:test_subject_breeding"] }
+    folk_economy:
+      name: { en: "Folk economy", de: "Volkswirtschaft" }
+      nodes:
+        f2_q: { name: { en: "Inn", de: "Schenke" }, cost: 100, unlocks: ["extension:inn"] }
+        f2_r: { name: { en: "Tavern", de: "Taverne" }, cost: 200, unlocks: ["building:tavern"] }
+        f2_s: { name: { en: "Rumor mill", de: "Ger\u00fcchtek\u00fcche" }, cost: 200, unlocks: ["extension:rumor_mill"] }
+        f2_t: { name: { en: "Brewery", de: "Brauerei" }, cost: 150, unlocks: ["extension:brewery"] }
+    military:
+      name: { en: "Military", de: "Milit\u00e4r" }
+      nodes:
+        f2_u: { name: { en: "Drill ground", de: "Exerzierplatz" }, cost: 150, unlocks: ["extension:drill_ground"] }
+        f2_v: { name: { en: "Stables", de: "Stallung" }, cost: 200, unlocks: ["extension:stables"] }
+        f2_w: { name: { en: "Monster pens", de: "Monsterzwinger" }, cost: 200, unlocks: ["extension:monster_pens"] }
+foundational_3:
+  name: { en: "Foundations III", de: "Grundlagenforschung III" }
+  requires: great_castle
+  groups:
+    industry:
+      name: { en: "Industry", de: "Industrie" }
+      nodes:
+        f3_a: { name: { en: "Industrial quarter", de: "Industrieviertel" }, cost: 150, unlocks: ["extension:industrial_quarter"] }
+        f3_b: { name: { en: "Manufactory", de: "Manufaktur" }, cost: 500, unlocks: ["building:manufactory"] }
+        f3_c: { name: { en: "Light manufactory", de: "Manufaktur (leicht)" }, cost: 150, unlocks: ["extension:light_manufactory"] }
+        f3_d: { name: { en: "Heavy manufactory", de: "Manufaktur (schwer)" }, cost: 200, unlocks: ["extension:heavy_manufactory"] }
+    science_2:
+      name: { en: "Science II", de: "Wissenschaft II" }
+      nodes:
+        f3_e: { name: { en: "Library", de: "Bibliothek" }, cost: 200, unlocks: ["extension:library"] }
+        f3_f: { name: { en: "Archaeological expedition team", de: "Arch\u00e4ologisches Expeditionsteam" }, cost: 400, unlocks: ["extension:expedition_team"] }
+        f3_g: { name: { en: "Faction building", de: "Fraktionsgeb\u00e4ude" }, cost: 500, unlocks: ["faction:building"] }
+        f3_h: { name: { en: "Faction abilities", de: "Fraktionsf\u00e4higkeiten" }, cost: 1000, unlocks: ["faction:abilities"] }
+    military_2:
+      name: { en: "Military II", de: "Milit\u00e4r II" }
+      nodes:
+        f3_i: { name: { en: "Weaponsmith", de: "Waffenschmied" }, cost: 250, unlocks: ["extension:weaponsmith"] }
+        f3_j: { name: { en: "Armorer", de: "R\u00fcstungsschmied" }, cost: 250, unlocks: ["extension:armorer"] }
+        f3_k: { name: { en: "Fletcher", de: "Pfeilmacher" }, cost: 250, unlocks: ["extension:fletcher"] }
+        f3_l: { name: { en: "Siege works", de: "Belagerungswerke" }, cost: 300, unlocks: ["extension:siege_works"] }
+    high_culture:
+      name: { en: "High culture", de: "Hochkultur" }
+      nodes:
+        f3_m: { name: { en: "Grand building site", de: "Gro\u00dfbauplatz" }, cost: 500, unlocks: ["building:grand_site"] }
+        f3_n: { name: { en: "Temple", de: "Tempel" }, cost: 150, unlocks: ["extension:temple"] }
+        f3_o: { name: { en: "Blood pact", de: "Blutpakt" }, cost: 150, unlocks: ["treaty:blood_pact"] }
+        f3_p: { name: { en: "Palisades", de: "Palisaden" }, cost: 150, unlocks: ["extension:palisades"] }
+    magic:
+      name: { en: "Magic", de: "Magie" }
+      nodes:
+        f3_q: { name: { en: "Herb garden", de: "Kr\u00e4utergarten" }, cost: 400, unlocks: ["extension:herb_garden"] }
+        f3_r: { name: { en: "Alchemy lab", de: "Alchemielabor" }, cost: 200, unlocks: ["extension:alchemy_lab"] }
+        f3_s: { name: { en: "Sleeping chamber", de: "Schlafkammer" }, cost: 750, unlocks: ["extension:sleeping_chamber"] }
+    economy_3:
+      name: { en: "Economy III", de: "Wirtschaft III" }
+      nodes:
+        f3_t: { name: { en: "Deep shaft", de: "Tiefenschacht" }, cost: 400, unlocks: ["extension:deep_shaft"] }
+        f3_u: { name: { en: "Gem mine", de: "Edelsteinmine" }, cost: 500, unlocks: ["extension:gem_mine"] }
+        f3_v: { name: { en: "Paper maker", de: "Papiermacher" }, cost: 250, unlocks: ["extension:paper_maker"] }
+    applied_sciences:
+      name: { en: "Applied sciences", de: "Angewandte Wissenschaften" }
+      exclusive: true
+      nodes:
+        f3_w: { name: { en: "Art of War", de: "Kriegskunst" }, cost: 1200, unlocks: ["branch:war", "capital:fortress"] }
+        f3_x: { name: { en: "Economic Miracle", de: "Wirtschaftswunder" }, cost: 1200, unlocks: ["branch:economy", "capital:residence"] }
+        f3_y: { name: { en: "Union Power", de: "Unionsmacht" }, cost: 1200, unlocks: ["branch:union", "capital:principality_seat"] }
+war_1:
+  name: { en: "Art of War I", de: "Kriegskunst I" }
+  requires: fortress
+  groups:
+    military_3:
+      name: { en: "Military III", de: "Milit\u00e4r III" }
+      nodes:
+        war_1_a: { name: { en: "Mass-produced weapons", de: "Waffen-Massenproduktion" }, cost: 1000, unlocks: ["ability:mass_weapons"] }
+        war_1_b: { name: { en: "Mass-produced armor", de: "R\u00fcstungs-Massenproduktion" }, cost: 1000, unlocks: ["ability:mass_armor"] }
+        war_1_c: { name: { en: "Mass-produced arrows", de: "Pfeil-Massenproduktion" }, cost: 1000, unlocks: ["ability:mass_arrows"] }
+        war_1_d: { name: { en: "War Fortress", de: "Kriegsfestung" }, cost: 1500, unlocks: ["capital:war_fortress"] }
+war_2:
+  name: { en: "Art of War II", de: "Kriegskunst II" }
+  requires: war_fortress
+  groups:
+    military_4:
+      name: { en: "Military IV", de: "Milit\u00e4r IV" }
+      nodes:
+        war_2_a: { name: { en: "Last Will", de: "Letzter Wille" }, cost: 1000, unlocks: ["ability:last_will"] }
+        war_2_b: { name: { en: "Forced March", de: "Gewaltenmarsch" }, cost: 1000, unlocks: ["ability:forced_march"] }
+        war_2_c: { name: { en: "Iron Supply", de: "Eisen-Nachschub" }, cost: 500, unlocks: ["ability:iron_supply"] }
+        war_2_d: { name: { en: "Citadel", de: "Zitadelle" }, cost: 2000, unlocks: ["capital:citadel"] }
+economy_1:
+  name: { en: "Economic Miracle I", de: "Wirtschaftswunder I" }
+  requires: residence
+  groups:
+    economy_4:
+      name: { en: "Economy IV", de: "Wirtschaft IV" }
+      nodes:
+        economy_1_a: { name: { en: "Diversion", de: "Umleitung" }, cost: 1000, unlocks: ["ability:diversion"] }
+        economy_1_b: { name: { en: "Royal Interest", de: "K\u00f6nigliches Interesse" }, cost: 1000, unlocks: ["ability:royal_interest"] }
+        economy_1_c: { name: { en: "Emergency Rations", de: "Notrationen" }, cost: 1000, unlocks: ["ability:emergency_rations"] }
+        economy_1_d: { name: { en: "Ch\u00e2teau", de: "Schloss" }, cost: 1500, unlocks: ["capital:chateau"] }
+economy_2:
+  name: { en: "Economic Miracle II", de: "Wirtschaftswunder II" }
+  requires: chateau
+  groups:
+    economy_5:
+      name: { en: "Economy V", de: "Wirtschaft V" }
+      nodes:
+        economy_2_a: { name: { en: "Market Influence", de: "Marktbeeinflussung" }, cost: 1000, unlocks: ["ability:market_influence"] }
+        economy_2_b: { name: { en: "Support of the Working Class", de: "F\u00f6rderung der Arbeiterklasse" }, cost: 1000, unlocks: ["ability:working_class"] }
+        economy_2_c: { name: { en: "Heavy Goods", de: "Schwere G\u00fcter" }, cost: 500, unlocks: ["ability:heavy_goods"] }
+        economy_2_d: { name: { en: "Royal Palace", de: "K\u00f6nigspalast" }, cost: 2000, unlocks: ["capital:royal_palace"] }
+union_1:
+  name: { en: "Union Power I", de: "Unionsmacht I" }
+  requires: principality_seat
+  groups:
+    administration_2:
+      name: { en: "Administration II", de: "Verwaltung II" }
+      nodes:
+        union_1_a: { name: { en: "Supply Diversion", de: "Versorgungsumleitung" }, cost: 1000, unlocks: ["ability:supply_diversion"] }
+        union_1_b: { name: { en: "Spy Network", de: "Spionagenetzwerk" }, cost: 1000, unlocks: ["ability:spy_network"] }
+        union_1_c: { name: { en: "Diplomatic Ambition", de: "Diplomatisches Bestreben" }, cost: 1000, unlocks: ["ability:diplomatic_ambition"] }
+        union_1_d: { name: { en: "Royal Court", de: "K\u00f6nigshof" }, cost: 1500, unlocks: ["capital:royal_court"] }
+union_2:
+  name: { en: "Union Power II", de: "Unionsmacht II" }
+  requires: royal_court
+  groups:
+    administration_3:
+      name: { en: "Administration III", de: "Verwaltung III" }
+      nodes:
+        union_2_a: { name: { en: "Ceasefire", de: "Waffenstillstand" }, cost: 1000, unlocks: ["ability:ceasefire"] }
+        union_2_b: { name: { en: "Spread Rumors", de: "Ger\u00fcchte verbreiten" }, cost: 1000, unlocks: ["ability:spread_rumors"] }
+        union_2_c: { name: { en: "Knowledge is Power", de: "Wissen ist Macht" }, cost: 500, unlocks: ["ability:knowledge_is_power"] }
+        union_2_d: { name: { en: "Imperial Residence", de: "Kaiserliche Residenz" }, cost: 2000, unlocks: ["capital:imperial_residence"] }

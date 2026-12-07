@@ -1,2 +1,55 @@
-# Filled in task 5.
-{}
+# ─────────────────────────────────────────────────────────────────────────────
+# Battles (rules arrive with stage 3 — military). Points = gold value of the forces.
+#   fieldSizes         minimum table size and terrain pieces by total points of the battle
+#   tacticalAdvantage  what the side with the higher net advantage may do
+#   retreat            AP cost to retreat before a battle
+#   reinforcement      own units within this many fields join a defense (repeat attack within
+#                      `repeatWithinRounds` rounds: `repeatRange`)
+#   rewards / plunder  per battle
+#   injuries           fallen characters (D3, then 2D6 on 2–3) and fallen units (D6)
+# ─────────────────────────────────────────────────────────────────────────────
+fieldSizes:
+  - { maxPoints: 499, size: "30x30", terrain: 2 }
+  - { maxPoints: 750, size: "30x44", terrain: 4 }
+  - { maxPoints: 2250, size: "44x60", terrain: 8 }
+  - { maxPoints: null, size: "44x90", terrain: 12 }
+tacticalAdvantage:
+  - { min: 1, text: { en: Choose the table side., de: Spielfeldseite bestimmen. } }
+  - { min: 2, text: { en: Choose who deploys first., de: Bestimmen, wer zuerst aufstellt. } }
+  - { min: 3, text: { en: "Place one small extra terrain piece (not in the enemy deployment zone).", de: "Ein kleines Geländestück zusätzlich aufstellen (nicht in der feindlichen Aufstellungszone)." } }
+  - { min: 4, text: { en: One reroll., de: Einen Wurf wiederholen. } }
+retreat: { attackerAp: 1, defenderAp: 0 }
+reinforcement: { range: 3, repeatWithinRounds: 3, repeatRange: 6 } # repeat values TEMPORARY (Trello)
+unavailableRoundsBelowHalf: 2 # TEMPORARY (Trello)
+rewards:
+  goldPerDestroyedEnemyUnit: 10
+  winnerGold: 10
+  winnerPrestige: 5
+plunder: { perKilledCharacter: 20, perKilledUnit: 10, perDecimatedUnit: 5 }
+takeOverOrPlunder: # TEMPORARY (Trello idea)
+  takeOverControl: 0
+  plunderShareOfBuildCostPct: 25
+neutralCamp: { points: 400 } # TEMPORARY
+injuries:
+  character:
+    d3:
+      - { roll: 1, text: { en: Unconscious — no lasting effect., de: Ohnmächtig — keine Folgen. } }
+      - { roll: 2, text: { en: Flesh wound — roll 2D6., de: Fleischwunde — 2W6 würfeln. }, rollTwoD6: true }
+      - { roll: 3, text: { en: Mortal wound — roll 2D6., de: Tödliche Verletzung — 2W6 würfeln. }, rollTwoD6: true }
+    twoD6:
+      2: { text: { en: Dead., de: Tot. } }
+      3: { text: { en: "Forged in pain: returns the round after next with +1 experience (max 1).", de: "Aus Schmerz geschmiedet: kommt übernächste Runde mit +1 Erfahrung zurück (max. 1)." } }
+      4: { text: { en: "Eye injury: BS -1 for 3 rounds.", de: "Augenverletzung: BF -1 für 3 Runden." }, rounds: 3 }
+      5: { text: { en: "Hand injury: WS -1.", de: "Handverletzung: KG -1." }, rounds: 3 } # rounds TEMPORARY
+      6: { text: { en: "Foot injury: M -2.", de: "Fußverletzung: B -2." }, rounds: 3 } # rounds TEMPORARY
+      7: { text: { en: "Open fracture: S -1.", de: "Offener Bruch: S -1." }, rounds: 3 } # rounds TEMPORARY
+      8: { text: { en: "Head injury: I -1.", de: "Kopfverletzung: I -1." }, rounds: 3 } # rounds TEMPORARY
+      9: { text: { en: "Shock: Ld -1.", de: "Schock: MW -1." }, rounds: 3 } # rounds TEMPORARY
+      10: { text: { en: "Bleeding: -25 % wounds.", de: "Blutung: -25 % Lebenspunkte." }, rounds: 3 } # rounds TEMPORARY
+      11: { text: { en: "Severe bleeding: -50 % wounds.", de: "Schwere Blutung: -50 % Lebenspunkte." }, rounds: 3 } # rounds TEMPORARY
+      12: { text: { en: "Barely survived: -75 % wounds.", de: "Knapp überlebt: -75 % Lebenspunkte." }, rounds: 3 } # rounds TEMPORARY
+  unit: # TEMPORARY — the design document names a D6 table but gives no values
+    d6:
+      - { rolls: [1, 2], text: { en: Destroyed., de: Vernichtet. } }
+      - { rolls: [3, 4], text: { en: "Survives at half strength, unavailable for 2 rounds.", de: "Überlebt mit halber Stärke, 2 Runden nicht einsatzbereit." } }
+      - { rolls: [5, 6], text: { en: "Regroups at full strength after 1 round.", de: "Sammelt sich nach 1 Runde mit voller Stärke." } }

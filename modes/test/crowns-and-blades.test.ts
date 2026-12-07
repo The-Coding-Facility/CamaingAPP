@@ -79,3 +79,54 @@ describe("Crowns and Blades core data", () => {
     }
   });
 });
+
+type Node = { name: { en: string; de: string }; cost: number; unlocks: string[] };
+type Tier = { requires: string; groups: Record<string, { exclusive?: boolean; nodes: Record<string, Node> }> };
+
+function findNode(research: Record<string, Tier>, id: string): Node | undefined {
+  for (const tier of Object.values(research)) for (const g of Object.values(tier.groups)) if (g.nodes[id]) return g.nodes[id];
+  return undefined;
+}
+
+describe("Crowns and Blades remaining data", () => {
+  it("starts foundational research at the fortified city", () => {
+    const research = load().research as Record<string, Tier>;
+    expect(research.foundational_1!.requires).toBe("fortified_city");
+    expect(research.foundational_2!.requires).toBe("castle");
+    expect(research.foundational_3!.requires).toBe("great_castle");
+  });
+  it.each([
+    ["f1_a", 100], ["f1_b", 75], ["f1_n", 200], ["f2_a", 300], ["f2_e", 500], ["f2_w", 200],
+    ["f3_g", 500], ["f3_h", 1000], ["f3_s", 750], ["f3_w", 1200], ["war_1_d", 1500], ["war_2_d", 2000],
+    ["economy_2_c", 500], ["union_1_d", 1500], ["union_2_d", 2000],
+  ])("research node %s costs %d", (id, cost) => {
+    expect(findNode(load().research as Record<string, Tier>, id)?.cost).toBe(cost);
+  });
+  it("makes the applied-sciences choice exclusive", () => {
+    const research = load().research as Record<string, Tier>;
+    expect(research.foundational_3!.groups.applied_sciences!.exclusive).toBe(true);
+  });
+  it("sizes battlefields by points", () => {
+    const battle = load().battle as { fieldSizes: unknown };
+    expect(battle.fieldSizes).toEqual([
+      { maxPoints: 499, size: "30x30", terrain: 2 },
+      { maxPoints: 750, size: "30x44", terrain: 4 },
+      { maxPoints: 2250, size: "44x60", terrain: 8 },
+      { maxPoints: null, size: "44x90", terrain: 12 },
+    ]);
+  });
+  it("has the fallen-character tables", () => {
+    const battle = load().battle as { injuries: { character: { d3: unknown[]; twoD6: Record<string, unknown> } } };
+    expect(battle.injuries.character.d3).toHaveLength(3);
+    expect(Object.keys(battle.injuries.character.twoD6).map(Number).sort((a, b) => a - b)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  });
+  it("prices the farm as in the design document", () => {
+    const farm = (load().buildings as Record<string, { cost: unknown; upkeep: unknown; effect: { foodPerYear: number } }>).farm!;
+    expect(farm.cost).toEqual({ gold: 500, wood: 200 });
+    expect(farm.upkeep).toEqual({ population: 4 });
+    expect(farm.effect.foodPerYear).toBe(60);
+  });
+  it("brings a merchant from 800 points", () => {
+    expect((load().merchants as { threshold: number }).threshold).toBe(800);
+  });
+});

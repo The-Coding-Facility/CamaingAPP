@@ -1,2 +1,27 @@
-# Filled in task 5.
-{}
+# ─────────────────────────────────────────────────────────────────────────────
+# Merchants appear to the winner of a battle with at least `threshold` total points
+# (hosts can change the threshold per campaign). Type is random; draws and losers get none.
+#   A  resources at half the world market price, up to 4 offers, each at most 10 times
+#   B  the host's own item list (import/export as a template file, editable any time,
+#      changes apply at the next round start)
+#   C  two offers of prestige / research points at half price
+# ─────────────────────────────────────────────────────────────────────────────
+threshold: 800
+types:
+  A:
+    name: { en: Resource trader, de: Rohstoffhändler }
+    goods: [food, wood, iron_ore, iron, gold_ore, stone, herbs, charcoal, planks]
+    priceFactor: 0.5
+    maxOffers: 4
+    maxPerOffer: 10
+  B:
+    name: { en: Wandering curiosities, de: Wandernder Kuriositätenhändler }
+    hostList: true
+  C:
+    name: { en: Court agent, de: Hofagent }
+    goods: [prestige, research_points]
+    priceFactor: 0.5
+    offers: 2
+basePrices: # TEMPORARY — prestige and research points have no world market price
+  prestige: 30
+  research_points: 20

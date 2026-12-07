@@ -1,2 +1,234 @@
-# Filled in task 5.
-{}
+# ─────────────────────────────────────────────────────────────────────────────
+# Buildings and extensions (rules arrive with stage 2 — economy)
+#   keywords   Researchable (needs research) · Farm (farm building) · Staffed (needs workers;
+#              can be switched off, then produces nothing and frees its workers)
+#   cost       one-time cost in resources
+#   upkeep     ongoing cost; population = workers; foodPerRound etc. = per round
+#   buildTime  rounds until finished (terrain modifiers apply)
+#   effect     what it does: foodPerYear (harvest in the first autumn round), produces /
+#              consumes per round, populationCap, productionBonusPct, visionRange …
+#   requires   research node id from research.yaml (null = available from the start)
+#   slot       false = needs no building slot
+# Only the Farm has final values from the design document; everything else is TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+capital:
+  name: { en: Capital, de: Hauptgebäude }
+  slot: false
+  levels: # TEMPORARY values
+    fortified_city: { name: { en: Fortified City, de: Befestigte Großstadt }, cost: {}, populationCap: 30, researchPerRound: 10, goldMax: 5000 }
+    castle: { name: { en: Castle, de: Burg }, cost: { gold: 1500, stone: 300, prestige: 20 }, populationCap: 50, researchPerRound: 15, goldMax: null, note: { en: "Treasury: unlimited gold.", de: "Schatzkammer: unbegrenzt Gold." } }
+    great_castle: { name: { en: Great Castle, de: Großburg }, cost: { gold: 3000, stone: 600, prestige: 40 }, populationCap: 80, researchPerRound: 25, goldMax: null, note: { en: "Engineering office: foundational research.", de: "Ingenieursbüro: Grundlagenforschung." } }
+    fortress: { name: { en: Fortress, de: Festung }, branch: war, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 100, researchPerRound: 30, goldMax: null }
+    war_fortress: { name: { en: War Fortress, de: Kriegsfestung }, branch: war, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 120, researchPerRound: 35, goldMax: null }
+    citadel: { name: { en: Citadel, de: Zitadelle }, branch: war, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 150, researchPerRound: 40, goldMax: null }
+    residence: { name: { en: Residence, de: Residenz }, branch: economy, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 110, researchPerRound: 30, goldMax: null }
+    chateau: { name: { en: Château, de: Schloss }, branch: economy, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 140, researchPerRound: 35, goldMax: null }
+    royal_palace: { name: { en: Royal Palace, de: Königspalast }, branch: economy, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 180, researchPerRound: 40, goldMax: null }
+    principality_seat: { name: { en: Principality Seat, de: Fürstensitz }, branch: union, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 100, researchPerRound: 35, goldMax: null }
+    royal_court: { name: { en: Royal Court, de: Königshof }, branch: union, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 120, researchPerRound: 40, goldMax: null }
+    imperial_residence: { name: { en: Imperial Residence, de: Kaiserliche Residenz }, branch: union, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 150, researchPerRound: 50, goldMax: null }
+
+settlement:
+  name: { en: Settlement, de: Siedlung }
+  slot: false
+  keywords: []
+  cost: {}
+  upkeep: { foodPerRound: 10 } # TEMPORARY (Trello)
+  buildTime: 0
+  effect: { populationCap: 5 } # TEMPORARY (Trello)
+  requires: null
+  extensions:
+    housing: { name: { en: Housing, de: Wohnhäuser }, cost: { gold: 200, wood: 100 }, upkeep: { foodPerRound: 20 }, effect: { populationCap: 10 }, requires: f1_e } # TEMPORARY
+    market: { name: { en: Market, de: Markt }, cost: { gold: 300, wood: 100 }, upkeep: { population: 2 }, effect: { goldPerRound: 30 }, requires: f1_f } # TEMPORARY
+    storage_yard: { name: { en: Storage yard, de: Lagerplatz }, cost: { gold: 200, wood: 150 }, upkeep: {}, effect: { storageBonusPct: 25 }, requires: f2_l } # TEMPORARY
+    industrial_quarter: { name: { en: Industrial quarter, de: Industrieviertel }, cost: { gold: 600, stone: 200 }, upkeep: { population: 4 }, effect: { productionBonusPct: 25, populationCap: 6 }, requires: f3_a } # TEMPORARY (Trello)
+
+farm:
+  name: { en: Farm, de: Hof }
+  keywords: [Researchable, Farm, Staffed]
+  cost: { gold: 500, wood: 200 }
+  upkeep: { population: 4 }
+  buildTime: 1 # TEMPORARY
+  effect: { foodPerYear: 60 }
+  requires: f1_a
+  extensions:
+    orchard: { name: { en: Orchard, de: Obstplantage }, keywords: [Researchable, Farm], cost: { gold: 100, wood: 100 }, upkeep: {}, effect: { foodPerYear: 20 }, requires: f1_c }
+    large_field: { name: { en: Large field, de: Großes Feld }, keywords: [Researchable, Farm, Staffed], cost: { gold: 200 }, upkeep: { population: 2 }, effect: { foodPerYear: 60 }, requires: f1_b }
+    windmill: { name: { en: Windmill, de: Windmühle }, keywords: [Researchable, Farm], cost: { gold: 100, stone: 50, wood: 50 }, upkeep: { population: 1 }, effect: { farmOutputBonusPct: 25 }, requires: f1_d }
+    livestock: { name: { en: Livestock, de: Viehzucht }, keywords: [Researchable, Farm], cost: { gold: 100, wood: 100 }, upkeep: { foodPerRound: 2 }, effect: { foodPerYear: 40, prestigePerYear: 4 }, requires: f2_k }
+
+lumber_camp:
+  name: { en: Lumber camp, de: Holzfällerlager }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 300 } # TEMPORARY
+  upkeep: { population: 4 }
+  buildTime: 1 # TEMPORARY
+  effect: { produces: { wood: 20 } } # TEMPORARY
+  requires: f1_k
+  extensions: # TEMPORARY
+    charcoal_kiln: { name: { en: Charcoal kiln, de: Köhlerei }, cost: { gold: 150, stone: 30 }, upkeep: { population: 1 }, effect: { consumes: { wood: 4 }, produces: { charcoal: 2 } }, requires: f2_i }
+    paper_maker: { name: { en: Paper maker, de: Papiermacher }, cost: { gold: 200 }, upkeep: { population: 1 }, effect: { consumes: { wood: 3 }, produces: { parchment: 2 } }, requires: f3_v }
+    sawmill: { name: { en: Sawmill, de: Sägemühle }, cost: { gold: 200, stone: 30 }, upkeep: { population: 1 }, effect: { consumes: { wood: 4 }, produces: { planks: 3 } }, requires: f1_l }
+
+mine:
+  name: { en: Mine, de: Mine }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 400, wood: 100 } # TEMPORARY
+  upkeep: { population: 4 }
+  buildTime: 2 # TEMPORARY
+  effect: { produces: { stone: 5 } } # TEMPORARY
+  requires: f1_i
+  extensions: # TEMPORARY
+    quarry: { name: { en: Quarry, de: Steinbruch }, cost: { gold: 150 }, upkeep: { population: 2 }, effect: { produces: { stone: 10 } }, requires: f1_j }
+    iron_mine: { name: { en: Iron mine, de: Eisenmine }, cost: { gold: 250, wood: 50 }, upkeep: { population: 2 }, effect: { produces: { iron_ore: 6 } }, requires: f2_b }
+    gold_mine: { name: { en: Gold mine, de: Goldmine }, cost: { gold: 400, wood: 50 }, upkeep: { population: 2 }, effect: { produces: { gold_ore: 3 } }, requires: f2_b }
+    rail_network: { name: { en: Rail network, de: Gleisnetzwerk }, cost: { gold: 300, iron: 20 }, upkeep: {}, effect: { workersPerMineBuilding: -1 }, requires: f2_c }
+    gem_mine: { name: { en: Gem mine, de: Edelsteinmine }, cost: { gold: 600 }, upkeep: { population: 2 }, effect: { produces: { gems: 1 }, prestigePerRound: 1 }, requires: f3_u }
+    deep_shaft: { name: { en: Deep shaft, de: Tiefenschacht }, cost: { gold: 500, wood: 100 }, upkeep: { population: 2 }, effect: { mineOutputBonusPct: 50, collapseChancePct: 5 }, requires: f3_t }
+
+smithy:
+  name: { en: Smithy, de: Schmiede }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 500, stone: 100 } # TEMPORARY
+  upkeep: { population: 4 }
+  buildTime: 2 # TEMPORARY
+  effect: { consumes: { wood: 1, iron_ore: 3 }, produces: { iron: 3 } } # Trello
+  requires: f2_a
+  extensions: # TEMPORARY
+    weaponsmith: { name: { en: Weaponsmith, de: Waffenschmied }, cost: { gold: 300 }, upkeep: { population: 1 }, effect: { consumes: { iron: 2, charcoal: 1 }, produces: { weapons: 2 } }, requires: f3_i }
+    armorer: { name: { en: Armorer, de: Rüstungsschmied }, cost: { gold: 300 }, upkeep: { population: 1 }, effect: { consumes: { iron: 2, charcoal: 1 }, produces: { armor: 2 } }, requires: f3_j }
+    fletcher: { name: { en: Fletcher, de: Pfeilmacher }, cost: { gold: 200 }, upkeep: { population: 1 }, effect: { consumes: { wood: 2, iron: 1 }, produces: { arrows: 20 } }, requires: f3_k }
+    mint: { name: { en: Mint, de: Münzpräger }, cost: { gold: 600, stone: 100 }, upkeep: { population: 1 }, effect: { consumes: { wood: 1, gold_ore: 1 }, produces: { gold: 250 } }, requires: f2_d } # Trello
+    blast_furnace: { name: { en: Blast furnace, de: Hochofen }, cost: { gold: 400, stone: 150 }, upkeep: { population: 1 }, effect: { consumes: { wood: 1, iron_ore: 1 }, produces: { iron: 2 } }, requires: f2_j } # Trello
+
+outpost:
+  name: { en: Outpost, de: Außenposten }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 400, wood: 100 } # TEMPORARY
+  upkeep: { population: 2 }
+  buildTime: 1 # TEMPORARY
+  effect: { recruitment: true }
+  requires: f1_o
+  extensions: # TEMPORARY
+    drill_ground: { name: { en: Drill ground, de: Exerzierplatz }, cost: { gold: 200 }, upkeep: {}, effect: { unitLimit: { infantry: 2 } }, requires: f2_u }
+    stables: { name: { en: Stables, de: Stallungen }, cost: { gold: 250, wood: 100 }, upkeep: { foodPerRound: 5 }, effect: { unitLimit: { cavalry: 2 } }, requires: f2_v }
+    siege_works: { name: { en: Siege works, de: Belagerungswerkstatt }, cost: { gold: 400, wood: 150 }, upkeep: {}, effect: { unitLimit: { siege_engine: 1 } }, requires: f3_l }
+    monster_pens: { name: { en: Monster pens, de: Monsterzwinger }, cost: { gold: 400, stone: 100 }, upkeep: { foodPerRound: 10 }, effect: { unitLimit: { monster: 1 } }, requires: f2_w }
+    watchtower: { name: { en: Watchtower, de: Wachturm }, cost: { gold: 150, wood: 80 }, upkeep: {}, effect: { visionRange: 4, deploymentBonus: true }, requires: f1_p }
+    palisades: { name: { en: Palisades, de: Palisaden }, cost: { gold: 150, wood: 150 }, upkeep: {}, effect: { tacticalAdvantageDefender: 1 }, requires: f3_p }
+
+mage_guild:
+  name: { en: Mage guild, de: Magiergilde }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 600, stone: 100, parchment: 20 } # TEMPORARY
+  upkeep: { population: 2 }
+  buildTime: 2 # TEMPORARY
+  effect: { unitLimit: { mage: 1 } }
+  requires: f2_f
+  extensions: # TEMPORARY
+    library: { name: { en: Library, de: Bibliothek }, cost: { gold: 300, parchment: 30 }, upkeep: {}, effect: { unitLimit: { mage: 1 }, researchPerRound: 5 }, requires: f3_e }
+    herb_garden: { name: { en: Herb garden, de: Kräutergarten }, cost: { gold: 200 }, upkeep: { population: 1 }, effect: { produces: { herbs: 6 }, healingRateBonusPct: 25 }, requires: f3_q }
+    expedition_team: { name: { en: Archaeological expedition team, de: Archäologisches Expeditionsteam }, cost: { gold: 500 }, upkeep: { population: 2 }, effect: { magicItems: 2, findEnemyItemsAfterBattle: true }, requires: f3_f }
+    temple: { name: { en: Temple, de: Tempel }, cost: { gold: 400, stone: 150 }, upkeep: {}, effect: { prestigePerRound: 1 }, requires: f3_n }
+    alchemy_lab: { name: { en: Alchemy lab, de: Alchemielabor }, cost: { gold: 400 }, upkeep: { population: 1 }, effect: { consumes: { herbs: 4 }, produces: { potions: 1 } }, requires: f3_r }
+    sleeping_chamber: { name: { en: Sleeping chamber, de: Schlafkammer }, cost: { gold: 800 }, upkeep: {}, effect: { healingRateBonusPct: 50 }, requires: f3_s }
+
+academy:
+  name: { en: Academy, de: Akademie }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 800, stone: 200, parchment: 30 } # TEMPORARY (T1–T4 levels later)
+  upkeep: { population: 2 }
+  buildTime: 2 # TEMPORARY
+  effect: { researchPerRound: 10 }
+  requires: f2_g
+  extensions: # TEMPORARY (Trello ideas)
+    university: { name: { en: University, de: Universität }, cost: { gold: 600 }, upkeep: { population: 2 }, effect: { researchPerRound: 10 }, requires: f2_g }
+    cartographers: { name: { en: Cartographers, de: Kartographen }, cost: { gold: 300, parchment: 20 }, upkeep: {}, effect: { armyVisionBonus: 1 }, requires: f2_g }
+    military_academy: { name: { en: Military academy, de: Militärakademie }, cost: { gold: 500 }, upkeep: {}, effect: { charactersStartForged: true }, requires: f2_g }
+    engineering_school: { name: { en: Engineering school, de: Ingenieursschule }, cost: { gold: 500 }, upkeep: {}, effect: { siegeEngineCostPct: -20 }, requires: f2_g }
+
+tavern:
+  name: { en: Tavern, de: Taverne }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 300, wood: 100 } # TEMPORARY
+  upkeep: { population: 1 }
+  buildTime: 1 # TEMPORARY
+  effect: { goldPerRound: 10 }
+  requires: f2_r
+  extensions: # TEMPORARY
+    inn: { name: { en: Inn, de: Schenke }, cost: { gold: 150 }, upkeep: {}, effect: { prestigePerRound: 1 }, requires: f2_q }
+    mercenary_camp: { name: { en: Mercenary camp, de: Söldnerlager }, cost: { gold: 400 }, upkeep: {}, effect: { mercenaries: true, recruitTimeDelta: -1 }, requires: f2_r }
+    rumor_mill: { name: { en: Rumor mill, de: Gerüchteküche }, cost: { gold: 250 }, upkeep: {}, effect: { revealEnemyArmiesRange: 2 }, requires: f2_s }
+    brewery: { name: { en: Brewery, de: Brauerei }, cost: { gold: 200, wood: 50 }, upkeep: { population: 1, foodPerRound: 5 }, effect: { goldPerRound: 25 }, requires: f2_t }
+
+manufactory:
+  name: { en: Manufactory, de: Manufaktur }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 700, stone: 150 } # TEMPORARY
+  upkeep: { population: 3 }
+  buildTime: 2 # TEMPORARY
+  effect: {}
+  requires: f3_b
+  extensions: # TEMPORARY
+    light_manufactory: { name: { en: Light manufactory, de: Leichte Manufaktur }, cost: { gold: 300 }, upkeep: { population: 2 }, effect: { consumes: { wood: 4, stone: 4 }, produces: { furniture: 1, sculptures: 1 } }, requires: f3_c }
+    heavy_manufactory: { name: { en: Heavy manufactory, de: Schwere Manufaktur }, cost: { gold: 400 }, upkeep: { population: 2 }, effect: { consumes: { iron: 3 }, produces: { ironware: 1 } }, requires: f3_d }
+
+embassy:
+  name: { en: Embassy, de: Botschaft }
+  slot: false
+  keywords: [Researchable]
+  cost: { gold: 500 } # TEMPORARY
+  upkeep: { population: 1 } # TEMPORARY
+  buildTime: 1 # TEMPORARY
+  effect: { onlyInForeignTerritory: true, requiresNegotiations: true }
+  requires: f1_m
+  extensions: # TEMPORARY
+    spy_network: { name: { en: Spy network, de: Spionagenetz }, cost: { gold: 400 }, upkeep: {}, effect: { visionIntoRealm: true }, requires: union_1_b }
+    trade_agreement: { name: { en: Trade agreement, de: Handelsvertrag }, cost: { gold: 100 }, upkeep: {}, effect: { treaty: trade_agreement }, requires: f1_g }
+    peace_treaty: { name: { en: Peace treaty, de: Friedensvertrag }, cost: { gold: 100 }, upkeep: {}, effect: { treaty: peace_treaty }, requires: f1_h }
+    alliance: { name: { en: Alliance, de: Bündnis }, cost: { gold: 300 }, upkeep: {}, effect: { treaty: alliance }, requires: f1_h }
+    blood_pact: { name: { en: Blood pact, de: Blutpakt }, cost: { gold: 600 }, upkeep: {}, effect: { treaty: blood_pact }, requires: f3_o }
+
+laboratory:
+  name: { en: Laboratory, de: Labor }
+  keywords: [Researchable, Staffed]
+  cost: { gold: 500 } # TEMPORARY
+  upkeep: { population: 2 }
+  buildTime: 2 # TEMPORARY
+  effect: { researchPerRound: 5 } # TEMPORARY
+  requires: f2_m
+  extensions: # TEMPORARY
+    questionable_lab: { name: { en: Questionable lab, de: Fragwürdiges Labor }, cost: { gold: 400 }, upkeep: {}, effect: { researchPerRound: 10, accidentChancePct: 10 }, requires: f2_n }
+    long_term_lab: { name: { en: Long-term study lab, de: Labor für Langzeitstudien }, cost: { gold: 300 }, upkeep: {}, effect: { researchPerRoundGrowing: 1 }, requires: f2_o }
+    test_subject_breeding: { name: { en: Test-subject breeding, de: Probandenzucht }, cost: { gold: 200 }, upkeep: { foodPerRound: 5 }, effect: { researchPerRound: 3 }, requires: f2_p }
+
+grand_site:
+  name: { en: Grand building site, de: Großbauplatz }
+  keywords: [Researchable]
+  cost: { gold: 1000, stone: 300 } # TEMPORARY
+  upkeep: {}
+  buildTime: 3 # TEMPORARY
+  effect: { extraSlots: 1 } # TEMPORARY
+  requires: f3_m
+  extensions: {}
+
+faction_building:
+  name: { en: Faction building, de: Fraktionsgebäude }
+  keywords: [Researchable]
+  cost: { gold: 1500, stone: 300 } # TEMPORARY
+  upkeep: {}
+  buildTime: 3 # TEMPORARY
+  effect: { factionSpecific: true }
+  requires: f3_g
+  extensions: {}
+
+road:
+  name: { en: Road, de: Straße }
+  slot: false
+  keywords: [Researchable]
+  cost: { stone: 20, wood: 10 } # TEMPORARY
+  upkeep: {}
+  buildTime: 0
+  effect: { road: true }
+  requires: f2_h
+  extensions: {}
