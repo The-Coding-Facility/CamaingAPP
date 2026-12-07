@@ -1,0 +1,28 @@
+# War-Forge server configuration (/etc/warforge/config.yaml).
+# After changes: sudo systemctl restart warforge
+
+server:
+  # The server only listens locally; Caddy serves HTTPS to the internet.
+  host: 127.0.0.1
+  port: 8080
+  # Address players open in the browser and enter in the apps. Used in password-reset e-mails.
+  publicUrl: @PUBLIC_URL@
+
+paths:
+  data: @DATA@
+  modes: @OPT@/modes
+  public: @OPT@/app/public
+
+# E-mail for password resets. Easiest: sudo warforge configure-mail
+mail:
+  enabled: false
+  host: ""
+  port: 587
+  secure: false
+  user: ""
+  password: ""
+  from: "War-Forge <noreply@localhost>"
+
+security:
+  # How long a login stays valid.
+  sessionDays: 30

@@ -1,0 +1,9 @@
+# Caddy web server for War-Forge: HTTPS certificates are fetched and renewed automatically.
+{
+	email @ACME_EMAIL@
+}
+
+@SITE@ {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:@PORT@
+}

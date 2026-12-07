@@ -1,11 +1,13 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { parseDocument } from "yaml";
 import { loadMode } from "@warforge/modes";
 import { VERSION } from "./app.js";
 import { hashPassword } from "./auth/passwords.js";
 import { newId } from "./auth/sessions.js";
 import { loadConfig } from "./config.js";
 import { openDb } from "./db.js";
+import { createMailer } from "./mail.js";
 
 export interface CliIo {
   log(line: string): void;
@@ -17,7 +19,11 @@ function flags(args: string[]): { positional: string[]; opts: Record<string, str
   const opts: Record<string, string> = {};
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
-    if (a.startsWith("--")) opts[a.slice(2)] = args[++i] ?? "";
+    if (a.startsWith("--")) {
+      // A flag followed by another flag (or nothing) is a switch, e.g. --disable.
+      const next = args[i + 1];
+      opts[a.slice(2)] = next === undefined || next.startsWith("--") ? "true" : args[++i]!;
+    }
     else positional.push(a);
   }
   return { positional, opts };
@@ -29,6 +35,9 @@ const USAGE = `warforge-cli <command>
   reset-password <e-mail> --password <new password>
   validate-modes [modes folder]
   backup <target file>
+  configure-mail --host <smtp host> --port <port> --secure <true|false> --user <user> --password <password> --from "<Name <address>>"
+  configure-mail --disable
+  test-mail <to>
 Common option: --config <config.yaml>`;
 
 /** Entry point of the server CLI. Returns the process exit code. */
@@ -118,6 +127,47 @@ export async function runCli(argv: string[], io: CliIo = console): Promise<numbe
       d.close();
       io.log(`Backup written to ${target}`);
       return 0;
+    }
+
+    case "configure-mail": {
+      const file = opts.config ?? process.env.WARFORGE_CONFIG ?? "/etc/warforge/config.yaml";
+      const doc = parseDocument(existsSync(file) ? readFileSync(file, "utf8") : "");
+      if (opts.disable === "true") {
+        doc.setIn(["mail", "enabled"], false);
+      } else {
+        const missing = ["host", "port", "from"].filter((k) => !opts[k]);
+        const port = Number(opts.port);
+        if (missing.length || !Number.isInteger(port) || port < 1 || port > 65535) {
+          io.error(`configure-mail needs ${missing.length ? missing.map((m) => `--${m}`).join(", ") : "a valid --port"}`);
+          return 2;
+        }
+        const secure = opts.secure === undefined ? port === 465 : opts.secure === "true";
+        for (const [k, v] of Object.entries({ enabled: true, host: opts.host!, port, secure, user: opts.user ?? "", password: opts.password ?? "", from: opts.from! })) doc.setIn(["mail", k], v);
+      }
+      writeFileSync(file, doc.toString(), { mode: 0o640 });
+      io.log(`Mail settings saved in ${file}. Restart the server: sudo systemctl restart warforge`);
+      return 0;
+    }
+
+    case "test-mail": {
+      const to = positional[0];
+      if (!to) {
+        io.error("test-mail needs an e-mail address");
+        return 2;
+      }
+      const cfg = config();
+      if (!cfg.mail.enabled) {
+        io.error("Mail is not configured. Run: sudo warforge configure-mail");
+        return 1;
+      }
+      try {
+        await createMailer(cfg.mail).send(to, "War-Forge test mail", "If you can read this, War-Forge can send e-mails (password resets work).");
+        io.log(`Test mail sent to ${to}.`);
+        return 0;
+      } catch (e) {
+        io.error(`Sending failed: ${e instanceof Error ? e.message : String(e)}`);
+        return 1;
+      }
     }
 
     default:

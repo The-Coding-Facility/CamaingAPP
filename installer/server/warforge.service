@@ -1,0 +1,22 @@
+[Unit]
+Description=War-Forge campaign server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=warforge
+Group=warforge
+WorkingDirectory=@DATA@
+ExecStart=@OPT@/bin/node --disable-warning=ExperimentalWarning @OPT@/app/server.js --config @ETC@/config.yaml
+Environment=NODE_ENV=production
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+ReadWritePaths=@DATA@
+
+[Install]
+WantedBy=multi-user.target

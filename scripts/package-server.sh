@@ -5,7 +5,8 @@
 #     bin/caddy     Caddy web server (HTTPS), pinned release
 #     app/          server.js, cli.js, public/ (web app)
 #     modes/        editable game modes (YAML)
-#     installer/    install.sh, update.sh, uninstall.sh, templates
+#     installer/    install.sh, update.sh, warforge command, service and config templates
+#     install.sh    shortcut for installer/install.sh
 #     VERSION
 # Output: dist/warforge-server-linux-x64.tar.gz
 set -euo pipefail
@@ -53,7 +54,13 @@ for dir in modes/*/; do
   cp "$dir"*.yaml "$OUT/modes/$name/"
 done
 [ -f modes/README.md ] && cp modes/README.md "$OUT/modes/"
-if [ -d installer ]; then cp -r installer "$OUT/installer"; chmod 755 "$OUT"/installer/*.sh 2>/dev/null || true; fi
+cp -r installer/server "$OUT/installer"
+rm -f "$OUT/installer/test-install.sh"
+chmod 755 "$OUT"/installer/*.sh "$OUT/installer/warforge"
+# Convenience entry point: sudo ./install.sh
+# shellcheck disable=SC2016 # written literally into the package
+printf '#!/usr/bin/env bash\nexec bash "$(dirname "$0")/installer/install.sh" "$@"\n' > "$OUT/install.sh"
+chmod 755 "$OUT/install.sh"
 echo "$VERSION" > "$OUT/VERSION"
 echo "node ${NODE_VERSION}, caddy ${CADDY_VERSION}" > "$OUT/COMPONENTS"
 

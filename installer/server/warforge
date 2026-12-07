@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# War-Forge server command (installed as /usr/local/bin/warforge).
+set -euo pipefail
+
+PREFIX="@PREFIX@"
+OPT="$PREFIX/opt/warforge"
+DATA="$PREFIX/var/lib/warforge"
+ETC="$PREFIX/etc/warforge"
+KEEP_BACKUPS=14
+
+cli() { "$OPT/bin/node" --disable-warning=ExperimentalWarning "$OPT/app/cli.js" "$@" --config "$ETC/config.yaml"; }
+need_root() { [ "$(id -u)" = 0 ] || { echo "Please run with sudo: sudo warforge $*" >&2; exit 1; }; }
+as_service_user() { # runs a command as user warforge when called by root on a real system
+  if [ "$(id -u)" = 0 ] && id warforge > /dev/null 2>&1 && [ -z "$PREFIX" ]; then runuser -u warforge -- "$@"; else "$@"; fi
+}
+
+usage() {
+  cat <<USAGE
+Usage: warforge <command>
+
+  status                 Services and health check
+  logs                   Follow the server and HTTPS logs (Ctrl+C to stop)
+  update <package.tar.gz>  Install a new version (backup first, keeps config, data and modes)
+  backup                 Save a copy of the database to $DATA/backups
+  restore <file>         Replace the database with a backup (the current one is saved first)
+  configure-mail         Set up e-mail (SMTP) for password resets, then send a test mail
+  reset-password <email> Set a new password for an account
+  validate-modes         Check the game mode files in $OPT/modes
+  version                Show the installed version
+USAGE
+}
+
+cmd="${1:-}"
+[ $# -gt 0 ] && shift
+case "$cmd" in
+  status)
+    systemctl --no-pager status warforge warforge-caddy | sed -n '1,4p;/Active:/p' || true
+    if curl -fsS "http://127.0.0.1:8080/api/v1/health" > /dev/null 2>&1; then echo "Health: OK"; else echo "Health: not answering"; fi
+    ;;
+  logs)
+    journalctl -u warforge -u warforge-caddy -n 100 -f
+    ;;
+  update)
+    need_root update
+    [ -f "${1:-}" ] || { echo "Usage: sudo warforge update <warforge-server-linux-x64.tar.gz>" >&2; exit 2; }
+    exec bash "$OPT/installer/update.sh" "$1"
+    ;;
+  backup)
+    mkdir -p "$DATA/backups"
+    target="$DATA/backups/warforge-$(date +%Y%m%d-%H%M%S).db"
+    as_service_user "$OPT/bin/node" --disable-warning=ExperimentalWarning "$OPT/app/cli.js" backup "$target" --config "$ETC/config.yaml"
+    # keep the newest $KEEP_BACKUPS files
+    find "$DATA/backups" -maxdepth 1 -name 'warforge-*.db' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP_BACKUPS + 1)) | cut -d' ' -f2- | xargs -r rm -f
+    ;;
+  restore)
+    need_root restore
+    file="${1:-}"
+    [ -f "$file" ] || { echo "Usage: sudo warforge restore <backup.db>  (backups: $DATA/backups)" >&2; exit 2; }
+    read -r -p "Replace the current database with $file? Everyone's latest changes since that backup are lost. [y/N]: " yn
+    [ "${yn,,}" = "y" ] || exit 1
+    systemctl stop warforge
+    cp "$DATA/warforge.db" "$DATA/backups/before-restore-$(date +%Y%m%d-%H%M%S).db"
+    rm -f "$DATA/warforge.db-wal" "$DATA/warforge.db-shm"
+    cp "$file" "$DATA/warforge.db"
+    chown warforge:warforge "$DATA/warforge.db"
+    systemctl start warforge
+    echo "Restored. The previous database was saved in $DATA/backups."
+    ;;
+  configure-mail)
+    need_root configure-mail
+    echo "E-mail is used for password resets. Your mail provider shows these values (often called SMTP or outgoing mail)."
+    read -r -p "SMTP host (e.g. smtp.example.com): " host
+    read -r -p "Port (465 = SSL/TLS, 587 = STARTTLS) [587]: " port
+    port="${port:-587}"
+    read -r -p "User name (often the full e-mail address): " user
+    read -r -s -p "Password: " pass; echo
+    read -r -p "Sender [War-Forge <$user>]: " from
+    from="${from:-War-Forge <$user>}"
+    secure=false; [ "$port" = 465 ] && secure=true
+    cli configure-mail --host "$host" --port "$port" --secure "$secure" --user "$user" --password "$pass" --from "$from"
+    chown root:warforge "$ETC/config.yaml" 2> /dev/null || true
+    systemctl restart warforge
+    read -r -p "Send a test mail to: " to
+    [ -n "$to" ] && cli test-mail "$to"
+    ;;
+  reset-password)
+    need_root reset-password
+    email="${1:-}"
+    [ -n "$email" ] || { echo "Usage: sudo warforge reset-password <email>" >&2; exit 2; }
+    read -r -s -p "New password (at least 8 characters): " pw; echo
+    as_service_user "$OPT/bin/node" --disable-warning=ExperimentalWarning "$OPT/app/cli.js" reset-password "$email" --password "$pw" --config "$ETC/config.yaml"
+    ;;
+  validate-modes)
+    cli validate-modes "$OPT/modes"
+    ;;
+  version)
+    cat "$OPT/VERSION"
+    ;;
+  "" | -h | --help | help)
+    usage
+    ;;
+  *)
+    echo "Unknown command: $cmd" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

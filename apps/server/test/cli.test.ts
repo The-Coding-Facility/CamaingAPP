@@ -80,6 +80,36 @@ describe("cli", () => {
   });
 });
 
+describe("cli mail setup", () => {
+  it("writes the SMTP settings into the config and keeps the rest", async () => {
+    const cfg = tempConfig();
+    writeFileSync(cfg, `# War-Forge config\nserver:\n  publicUrl: https://campaign.example.com\n${readFileSync(cfg, "utf8")}`);
+    const { io: o } = io();
+    const code = await runCli(["configure-mail", "--host", "smtp.example.com", "--port", "465", "--secure", "true", "--user", "noreply@example.com", "--password", "p4ss word", "--from", "War-Forge <noreply@example.com>", "--config", cfg], o);
+    expect(code).toBe(0);
+    const config = loadConfig(cfg);
+    expect(config.mail).toEqual({ enabled: true, host: "smtp.example.com", port: 465, secure: true, user: "noreply@example.com", password: "p4ss word", from: "War-Forge <noreply@example.com>" });
+    expect(config.server.publicUrl).toBe("https://campaign.example.com");
+    expect(readFileSync(cfg, "utf8")).toContain("# War-Forge config");
+    expect(await runCli(["configure-mail", "--disable", "--config", cfg], o)).toBe(0);
+    expect(loadConfig(cfg).mail.enabled).toBe(false);
+  });
+
+  it("refuses incomplete SMTP settings", async () => {
+    const cfg = tempConfig();
+    const { out, io: o } = io();
+    expect(await runCli(["configure-mail", "--host", "smtp.example.com", "--config", cfg], o)).toBe(2);
+    expect(out.join("\n")).toMatch(/--from/);
+  });
+
+  it("explains that test mail needs mail to be switched on", async () => {
+    const cfg = tempConfig();
+    const { out, io: o } = io();
+    expect(await runCli(["test-mail", "me@example.com", "--config", cfg], o)).toBe(1);
+    expect(out.join("\n")).toMatch(/not configured/i);
+  });
+});
+
 describe("static client hosting", () => {
   it("serves the client and falls back to index.html for app routes", async () => {
     const pub = mkdtempSync(join(tmpdir(), "wf-pub-"));

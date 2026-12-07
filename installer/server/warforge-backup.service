@@ -1,0 +1,8 @@
+[Unit]
+Description=War-Forge daily database backup
+
+[Service]
+Type=oneshot
+User=warforge
+Group=warforge
+ExecStart=@BIN@ backup

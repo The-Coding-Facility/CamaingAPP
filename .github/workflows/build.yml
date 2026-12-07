@@ -22,6 +22,11 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - run: npm run check
+      - name: Installer test and shellcheck
+        run: |
+          pip install --quiet shellcheck-py
+          shellcheck installer/server/*.sh installer/server/warforge scripts/package-server.sh
+          bash installer/server/test-install.sh
 
   server-package:
     name: Server package (Linux)
