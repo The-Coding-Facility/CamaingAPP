@@ -1,0 +1,561 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Theme tokens. Two looks, switched by <html data-theme="…">.
+   Fantasy: a leather-bound book with parchment pages, ink and wax seals.
+   Sci-Fi: a tactical HUD overlay with red alert accents and ice-blue data.
+   Inspiration only — no protected symbols, logos or fonts.
+   ------------------------------------------------------------------ */
+
+:root,
+html[data-theme="scifi"] {
+  --wf-bg: #07080b;
+  --wf-surface: #10121a;
+  --wf-surface-2: #161a26;
+  --wf-line: rgba(255, 59, 71, 0.45);
+  --wf-line-soft: rgba(139, 148, 165, 0.25);
+  --wf-text: #e8ecf2;
+  --wf-text-2: #9aa3b2;
+  --wf-text-3: #8b94a5;
+  --wf-accent: #ff3b47;
+  --wf-accent-strong: #c81e2b;
+  --wf-accent-ink: #ffffff;
+  --wf-info: #7fe3ff;
+  --wf-good: #4fdc8a;
+  --wf-warn: #ffb547;
+  --wf-enemy: #7fa8ff;
+  --wf-font-display: "Chakra Petch", "Segoe UI", sans-serif;
+  --wf-font-body: "Inter", system-ui, sans-serif;
+  --wf-font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --wf-radius: 0px;
+  --wf-cut: 10px;
+  --wf-focus: 0 0 0 2px #07080b, 0 0 0 4px #7fe3ff;
+  color-scheme: dark;
+}
+
+html[data-theme="fantasy"] {
+  --wf-bg: #2a160f;
+  --wf-surface: #f2e7cc;
+  --wf-surface-2: #efe2c4;
+  --wf-line: rgba(91, 67, 48, 0.45);
+  --wf-line-soft: rgba(91, 67, 48, 0.25);
+  --wf-text: #2b1b10;
+  --wf-text-2: #5b4330;
+  --wf-text-3: #6b543e;
+  --wf-accent: #8e1b1b;
+  --wf-accent-strong: #5e0f0f;
+  --wf-accent-ink: #f2e1b8;
+  --wf-info: #a87b2a;
+  --wf-good: #3d6b42;
+  --wf-warn: #a87b2a;
+  --wf-enemy: #2d3e63;
+  --wf-gold: #a87b2a;
+  --wf-gold-2: #c9a24f;
+  --wf-font-display: "Cinzel", Georgia, serif;
+  --wf-font-body: "EB Garamond", Georgia, serif;
+  --wf-font-mono: "EB Garamond", Georgia, serif;
+  --wf-radius: 4px;
+  --wf-cut: 0px;
+  --wf-focus: 0 0 0 2px #f2e7cc, 0 0 0 4px #8e1b1b;
+  color-scheme: light;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--wf-bg);
+  color: var(--wf-text);
+  font-family: var(--wf-font-body);
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+html[data-theme="fantasy"] body {
+  font-size: 17px;
+}
+
+a {
+  color: var(--wf-accent);
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--wf-focus);
+}
+
+/* ---------- Layout ---------- */
+
+.wf-app {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+
+/* The page area: a parchment page in Fantasy, a HUD frame in Sci-Fi. */
+.wf-page {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 18px 96px;
+  box-sizing: border-box;
+}
+
+html[data-theme="fantasy"] .wf-page {
+  margin: 14px auto;
+  width: calc(100% - 28px);
+  border-radius: 4px 8px 8px 4px;
+  background:
+    radial-gradient(60% 40% at 80% 15%, rgba(160, 110, 50, 0.16), transparent 70%),
+    radial-gradient(50% 30% at 15% 85%, rgba(150, 100, 45, 0.18), transparent 70%),
+    linear-gradient(90deg, #d9c49b 0%, #efe2c4 7%, #f2e7cc 60%, #e6d4ad 100%);
+  box-shadow:
+    inset 10px 0 18px rgba(80, 50, 20, 0.35),
+    inset -2px 0 0 #cdb78c,
+    inset -4px 0 0 #e9dcbc,
+    inset -6px 0 0 #cdb78c,
+    0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="scifi"] .wf-page::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--wf-accent), var(--wf-accent)) top left / 14px 1px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) top left / 1px 14px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) top right / 14px 1px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) top right / 1px 14px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) bottom left / 14px 1px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) bottom left / 1px 14px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) bottom right / 14px 1px no-repeat,
+    linear-gradient(var(--wf-accent), var(--wf-accent)) bottom right / 1px 14px no-repeat;
+  opacity: 0.7;
+}
+
+/* ---------- Typography ---------- */
+
+.wf-title {
+  margin: 0;
+  font-family: var(--wf-font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+}
+
+html[data-theme="scifi"] .wf-title {
+  text-transform: uppercase;
+  text-shadow: 0 0 18px rgba(255, 59, 71, 0.45);
+}
+
+.wf-kicker {
+  font-family: var(--wf-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--wf-info);
+}
+
+html[data-theme="fantasy"] .wf-kicker {
+  font-family: var(--wf-font-display);
+  color: var(--wf-accent);
+}
+
+.wf-muted {
+  color: var(--wf-text-2);
+}
+
+html[data-theme="fantasy"] .wf-muted {
+  font-style: italic;
+}
+
+.wf-mono {
+  font-family: var(--wf-font-mono);
+}
+
+/* ---------- Panels ---------- */
+
+.wf-panel {
+  position: relative;
+  padding: 14px 16px;
+  border: 1px solid var(--wf-line-soft);
+  background: var(--wf-surface);
+}
+
+html[data-theme="scifi"] .wf-panel {
+  background: linear-gradient(180deg, rgba(22, 26, 38, 0.92), rgba(16, 18, 26, 0.92));
+  border-color: rgba(255, 59, 71, 0.3);
+  clip-path: polygon(var(--wf-cut) 0, 100% 0, 100% calc(100% - var(--wf-cut)), calc(100% - var(--wf-cut)) 100%, 0 100%, 0 var(--wf-cut));
+}
+
+html[data-theme="fantasy"] .wf-panel {
+  background: rgba(255, 248, 228, 0.55);
+  border-color: rgba(91, 67, 48, 0.35);
+  border-radius: var(--wf-radius);
+}
+
+/* ---------- Buttons ---------- */
+
+.wf-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1px solid var(--wf-line);
+  background: transparent;
+  color: var(--wf-text);
+  font-family: var(--wf-font-display);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, filter 0.2s ease, background 0.2s ease;
+}
+
+.wf-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+html[data-theme="scifi"] .wf-btn {
+  text-transform: uppercase;
+  background: rgba(16, 18, 26, 0.85);
+  clip-path: polygon(var(--wf-cut) 0, 100% 0, 100% calc(100% - var(--wf-cut)), calc(100% - var(--wf-cut)) 100%, 0 100%, 0 var(--wf-cut));
+}
+
+html[data-theme="scifi"] .wf-btn:hover:not(:disabled) {
+  filter: drop-shadow(0 0 10px rgba(255, 59, 71, 0.55));
+}
+
+html[data-theme="scifi"] .wf-btn:active:not(:disabled) {
+  filter: brightness(1.7);
+}
+
+html[data-theme="scifi"] .wf-btn-primary {
+  background: linear-gradient(90deg, rgba(255, 59, 71, 0.85), rgba(200, 30, 43, 0.85));
+  border-color: #ff3b47;
+  color: #fff;
+}
+
+html[data-theme="fantasy"] .wf-btn {
+  border-radius: var(--wf-radius);
+  background: rgba(255, 248, 228, 0.5);
+  letter-spacing: 0.12em;
+}
+
+html[data-theme="fantasy"] .wf-btn:hover:not(:disabled) {
+  transform: translateX(2px);
+}
+
+/* Fantasy primary action = red wax seal ribbon */
+html[data-theme="fantasy"] .wf-btn-primary {
+  border: 0;
+  color: #f2e1b8;
+  background: radial-gradient(circle at 35% 30%, #c0352e, #8e1b1b 60%, #5e0f0f);
+  box-shadow: 0 2px 4px rgba(60, 20, 10, 0.5), inset 0 0 0 3px rgba(94, 15, 15, 0.6);
+  border-radius: 24px;
+}
+
+.wf-btn-ghost {
+  border-color: transparent;
+  background: transparent !important;
+}
+
+.wf-btn-block {
+  width: 100%;
+}
+
+/* Round wax seal / round HUD icon button */
+.wf-seal {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+
+html[data-theme="fantasy"] .wf-seal {
+  border: 0;
+  background: radial-gradient(circle at 35% 30%, #c0352e, #8e1b1b 60%, #5e0f0f);
+  box-shadow: 0 2px 4px rgba(60, 20, 10, 0.5), inset 0 0 0 4px rgba(94, 15, 15, 0.6);
+  color: #f2e1b8;
+}
+
+html[data-theme="scifi"] .wf-seal {
+  clip-path: none;
+  border-color: rgba(127, 227, 255, 0.45);
+  color: var(--wf-info);
+}
+
+/* ---------- Inputs ---------- */
+
+.wf-label {
+  display: block;
+  margin: 0 0 6px;
+  font-family: var(--wf-font-mono);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--wf-text-2);
+}
+
+html[data-theme="fantasy"] .wf-label {
+  font-family: var(--wf-font-display);
+  color: var(--wf-text-3);
+}
+
+.wf-input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1px solid var(--wf-line-soft);
+  background: rgba(7, 8, 11, 0.6);
+  color: var(--wf-text);
+  font: inherit;
+  font-size: 16px;
+}
+
+html[data-theme="fantasy"] .wf-input {
+  background: rgba(255, 252, 240, 0.7);
+  border-color: rgba(91, 67, 48, 0.4);
+  border-radius: var(--wf-radius);
+}
+
+.wf-input:focus {
+  outline: none;
+  border-color: var(--wf-info);
+}
+
+html[data-theme="fantasy"] .wf-input:focus {
+  border-color: var(--wf-accent);
+}
+
+.wf-input[aria-invalid="true"] {
+  border-color: var(--wf-accent);
+}
+
+.wf-error {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--wf-accent);
+}
+
+html[data-theme="scifi"] .wf-error {
+  font-family: var(--wf-font-mono);
+  font-size: 12px;
+}
+
+/* ---------- Rows, badges, tabs ---------- */
+
+.wf-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 8px 6px;
+  border-bottom: 1px solid var(--wf-line-soft);
+  color: var(--wf-text);
+}
+
+.wf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  font-family: var(--wf-font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+  color: var(--wf-info);
+}
+
+html[data-theme="fantasy"] .wf-badge {
+  font-family: var(--wf-font-display);
+  color: var(--wf-accent);
+  border-radius: 3px;
+}
+
+.wf-tabs {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  border-top: 1px solid var(--wf-line);
+  background: rgba(7, 8, 11, 0.94);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+html[data-theme="fantasy"] .wf-tabs {
+  background: linear-gradient(#3a1f14, #2a160f);
+  border-top: 2px solid #a87b2a;
+}
+
+.wf-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 58px;
+  border: 0;
+  background: transparent;
+  color: var(--wf-text-3);
+  font-family: var(--wf-font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.wf-tab[aria-selected="true"] {
+  color: var(--wf-accent);
+}
+
+html[data-theme="fantasy"] .wf-tab {
+  color: #d9c49b;
+  font-family: var(--wf-font-display);
+}
+
+html[data-theme="fantasy"] .wf-tab[aria-selected="true"] {
+  color: #f2e1b8;
+  background: radial-gradient(60% 80% at 50% 100%, rgba(201, 162, 79, 0.25), transparent);
+}
+
+/* ---------- Press feedback ----------
+   Sci-Fi: target-lock brackets snap in and a red flash zaps the control.
+   Fantasy: a short ink blot behind the control. Added by ThemeProvider. */
+
+html[data-theme="scifi"] .wf-lock::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(#7fe3ff, #7fe3ff) top left / 14px 2px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) top left / 2px 14px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) top right / 14px 2px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) top right / 2px 14px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) bottom left / 14px 2px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) bottom left / 2px 14px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) bottom right / 14px 2px no-repeat,
+    linear-gradient(#7fe3ff, #7fe3ff) bottom right / 2px 14px no-repeat;
+  animation: wf-lock 0.55s ease-out both;
+}
+
+html[data-theme="scifi"] .wf-lock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: #ff3b47;
+  animation: wf-zap 0.35s ease-out both;
+}
+
+html[data-theme="fantasy"] .wf-lock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: rgba(142, 27, 27, 0.14);
+  animation: wf-zap 0.4s ease-out both;
+}
+
+@keyframes wf-lock {
+  0% { transform: scale(1.25); opacity: 0; }
+  25% { opacity: 1; }
+  40% { opacity: 0.2; }
+  55% { opacity: 1; }
+  70% { opacity: 0.3; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes wf-zap {
+  0% { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+@keyframes wf-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+@keyframes wf-ink-in {
+  from { opacity: 0; filter: blur(3px); }
+  to { opacity: 1; filter: none; }
+}
+
+@keyframes wf-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes wf-glitch {
+  0%, 100% { transform: none; opacity: 1; }
+  10% { transform: translateX(-3px); opacity: 0.6; }
+  12% { transform: translateX(3px); }
+  14% { transform: none; opacity: 1; }
+  60% { opacity: 1; }
+  62% { opacity: 0.4; }
+  64% { opacity: 1; }
+}
+
+.wf-enter {
+  animation: wf-fade-up 0.6s ease both;
+}
+
+html[data-theme="fantasy"] .wf-enter {
+  animation: wf-ink-in 0.8s ease both;
+}
+
+.wf-blink {
+  animation: wf-blink 1.4s steps(2) infinite;
+}
+
+.wf-glitch {
+  animation: wf-glitch 2.4s 0.6s ease-in-out both;
+}
+
+/* ---------- Battle mode: bigger targets for the gaming table ---------- */
+
+html[data-battle="true"] .wf-btn,
+html[data-battle="true"] .wf-input {
+  min-height: 60px;
+  font-size: 18px;
+}
+
+html[data-battle="true"] .wf-tab {
+  min-height: 70px;
+  font-size: 12px;
+}
+
+/* ---------- Reduced motion ---------- */
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}

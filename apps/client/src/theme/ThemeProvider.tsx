@@ -1,0 +1,74 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useSettings } from "../state/settings.js";
+import { resolveTheme, type CampaignTheme, type ThemeId } from "./resolve.js";
+
+interface ThemeCtx {
+  theme: ThemeId;
+  reduceMotion: boolean;
+  setCampaignTheme(t: CampaignTheme | undefined): void;
+}
+
+const Ctx = createContext<ThemeCtx>({ theme: "scifi", reduceMotion: false, setCampaignTheme: () => undefined });
+
+function usePrefersReducedMotion(): boolean {
+  const query = "(prefers-reduced-motion: reduce)";
+  const [reduced, setReduced] = useState(() => typeof matchMedia === "function" && matchMedia(query).matches);
+  useEffect(() => {
+    if (typeof matchMedia !== "function") return;
+    const mq = matchMedia(query);
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+  return reduced;
+}
+
+/** Applies the active theme to <html> and adds press feedback (lock flash / ink blot) to buttons and links. */
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const userTheme = useSettings((s) => s.theme);
+  const reduceSetting = useSettings((s) => s.reduceMotion);
+  const battle = useSettings((s) => s.battleMode);
+  const prefersReduced = usePrefersReducedMotion();
+  const [campaignTheme, setCampaignTheme] = useState<CampaignTheme | undefined>();
+  const theme = resolveTheme(userTheme, campaignTheme);
+  const reduceMotion = reduceSetting || prefersReduced;
+
+  useEffect(() => {
+    const html = document.documentElement;
+    html.dataset.theme = theme;
+    html.dataset.motion = reduceMotion ? "reduced" : "full";
+    html.dataset.battle = String(battle);
+  }, [theme, reduceMotion, battle]);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    const onDown = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.("button, a, [data-press]") as HTMLElement | null;
+      if (!el || (el as HTMLButtonElement).disabled) return;
+      if (getComputedStyle(el).position === "static") el.style.position = "relative";
+      el.classList.remove("wf-lock");
+      void el.offsetWidth; // restart the animation
+      el.classList.add("wf-lock");
+      window.setTimeout(() => el.classList.remove("wf-lock"), 600);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [reduceMotion]);
+
+  const value = useMemo(() => ({ theme, reduceMotion, setCampaignTheme }), [theme, reduceMotion]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}
+
+export function useTheme(): ThemeCtx {
+  return useContext(Ctx);
+}
+
+/** Inside a campaign: applies the host's campaign theme while mounted. */
+export function CampaignThemeScope({ theme, children }: { theme: CampaignTheme | undefined; children: ReactNode }) {
+  const { setCampaignTheme } = useTheme();
+  useEffect(() => {
+    setCampaignTheme(theme);
+    return () => setCampaignTheme(undefined);
+  }, [theme, setCampaignTheme]);
+  return <>{children}</>;
+}

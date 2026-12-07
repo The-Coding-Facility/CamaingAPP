@@ -1,0 +1,58 @@
+import type { Command, PlayerView } from "@warforge/engine";
+import type { CampaignDetail, CampaignSettings, CampaignSummary, ModeSummary, UserDto } from "@warforge/shared";
+
+export type User = UserDto;
+
+export interface RegisterInput {
+  email: string;
+  password: string;
+  displayName: string;
+}
+
+export interface CreateCampaignInput {
+  name: string;
+  modeId: string;
+  settings: CampaignSettings;
+}
+
+export interface JoinCampaignInput {
+  inviteCode: string;
+  factionId: string;
+  color: string;
+}
+
+/** Error from the server or the local engine, with a stable machine code. */
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
+/** Everything the screens need; implemented by the server client and by the offline Test mode. */
+export interface Backend {
+  kind: "remote" | "local";
+  me(): Promise<User | null>;
+  register(input: RegisterInput): Promise<User>;
+  login(email: string, password: string): Promise<User>;
+  logout(): Promise<void>;
+  requestReset(email: string): Promise<void>;
+  listModes(): Promise<ModeSummary[]>;
+  listCampaigns(): Promise<{ hosted: CampaignSummary[]; joined: CampaignSummary[] }>;
+  getCampaign(id: string): Promise<CampaignDetail>;
+  createCampaign(input: CreateCampaignInput): Promise<CampaignSummary>;
+  joinCampaign(input: JoinCampaignInput): Promise<CampaignSummary>;
+  startCampaign(id: string, expectedRound: number): Promise<void>;
+  /** `viewAs`: "player" = the host's own seat (remote); a player id (local Pass&Play / Test mode). */
+  getView(id: string, viewAs?: string): Promise<PlayerView>;
+  sendCommand(id: string, command: Command, expectedRound: number, actAs?: string): Promise<PlayerView>;
+  nextRound(id: string, expectedRound: number): Promise<void>;
+  archiveCampaign(id: string): Promise<void>;
+  deleteCampaign(id: string): Promise<void>;
+  /** Calls `cb` whenever the campaign changes. Returns an unsubscribe function. */
+  subscribe(id: string, cb: () => void): () => void;
+}
