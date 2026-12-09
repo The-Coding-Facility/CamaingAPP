@@ -16,7 +16,3 @@ economy:
   capitalUpgradeTime: 1
   harvestSeason: autumn
   market: { stepPct: 2, driftPct: 10 }
-startForces:
-  - name: { en: Vanguard, de: Vorhut }
-    characters: 1
-    units: 2

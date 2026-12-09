@@ -60,9 +60,10 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     capital.ownerId = p.id;
     capital.controlBy[p.id] = 100;
     capital.buildings = [{ id: newBuildingId(state), typeId: "capital", level: "fortified_city", extensions: [] }];
-    mode.rules.startForces.forEach((sf, n) => {
+    mode.units.startForces.forEach((sf, n) => {
       const id = `${p.id}-f${n + 1}`;
-      state.forces[id] = { id, ownerId: p.id, name: tx(sf.name, "en"), fieldId: capital.id, characters: sf.characters, units: sf.units, plannedPath: [], movesThisRound: 0 };
+      const characters = sf.soldiers.filter((x) => x.kind === "character").length;
+      state.forces[id] = { id, ownerId: p.id, name: tx(sf.name, "en"), fieldId: capital.id, characters, units: sf.soldiers.length - characters, plannedPath: [], movesThisRound: 0 };
     });
   });
   for (const p of players) updateExplored(state, mode, p.id);

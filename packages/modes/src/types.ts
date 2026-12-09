@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { BuildingSchema, FactionSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
+import type { BattleSchema, BuildingSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
 import type { LocalizedText } from "./text.js";
 
 export type ModeMeta = z.infer<typeof ModeMetaSchema>;
@@ -17,9 +17,12 @@ export type CapitalLevelDef = NonNullable<BuildingDef["levels"]>[string];
 export type EffectDef = BuildingDef["effect"];
 export type ResearchTierDef = z.infer<typeof ResearchTierSchema>;
 export type ResearchNodeDef = z.infer<typeof ResearchNodeSchema>;
+export type BattleDef = z.infer<typeof BattleSchema>;
+export type MerchantsDef = z.infer<typeof MerchantsSchema>;
+export type SupplyGoodDef = UnitsDef["supply"]["goods"][string];
 
 /** Shape version of ModeData. Campaign snapshots of an older format are refreshed from the mode files. */
-export const MODE_DATA_FORMAT = 2;
+export const MODE_DATA_FORMAT = 3;
 
 /** True when a stored mode snapshot can be used by this app version. */
 export const isCurrentModeFormat = (data: { format?: unknown }): boolean => data.format === MODE_DATA_FORMAT;
@@ -38,9 +41,9 @@ export interface ModeData {
   labels: Record<string, LocalizedText>;
   buildings: Record<string, BuildingDef>;
   research: Record<string, ResearchTierDef>;
-  /** Strict schemas for these arrive in stages 3–4. */
-  battle: unknown;
-  merchants: unknown;
+  battle: BattleDef;
+  merchants: MerchantsDef;
+  /** Strict schemas for these arrive in stage 4. */
   edicts: unknown;
   abilities: unknown;
   events: unknown;

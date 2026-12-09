@@ -26,7 +26,7 @@ describe("createGame", () => {
   it("places the start forces at each capital", () => {
     for (const p of PLAYERS) {
       const forces = Object.values(game.forces).filter((f) => f.ownerId === p.id);
-      expect(forces).toHaveLength(mode.rules.startForces.length);
+      expect(forces).toHaveLength(mode.units.startForces.length);
       const capital = Object.values(game.fields).find((f) => f.ownerId === p.id)!;
       expect(forces[0]!.fieldId).toBe(capital.id);
       expect(forces[0]!.plannedPath).toEqual([]);

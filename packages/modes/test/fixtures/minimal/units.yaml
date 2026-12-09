@@ -1,2 +1,12 @@
 types:
-  infantry: { name: { en: Infantry, de: Infanterie } }
+  character: { name: { en: Character, de: Charakter }, baseLimit: 2 }
+  infantry: { name: { en: Infantry, de: Infanterie }, baseLimit: 2 }
+population: { character: 1, perTenModels: 4, minPerUnit: 4 }
+recruitment: { goldPerRound: 100, minRounds: 1 }
+supply:
+  streakForBonus: 3
+  goods: {}
+startForces:
+  - name: { en: Guard, de: Wache }
+    soldiers:
+      - { kind: unit, name: Guards, typeId: infantry, models: 10, points: 100 }

@@ -1,1 +1,6 @@
-{}
+threshold: 800
+types:
+  A: { name: { en: Trader, de: Händler }, goods: [], priceFactor: 0.5, maxOffers: 4, maxPerOffer: 10 }
+  B: { name: { en: Curiosities, de: Kuriositäten }, hostList: true }
+  C: { name: { en: Agent, de: Agent }, goods: [], priceFactor: 0.5, offers: 2 }
+basePrices: {}

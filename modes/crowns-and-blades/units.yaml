@@ -1,11 +1,65 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Unit types used in recruitment (limits and costs arrive with stage 3).
-#   shape  how a lone unit of this type is drawn on the map
+# Armies: unit types, limits, population cost, recruitment, supply and start forces.
+#   types         unit types of the recruit form
+#     shape       how a lone soldier of this type is drawn on the map (default: circle)
+#     baseLimit   how many soldiers of this type a player may have without buildings;
+#                 buildings add more with `effect: { unitLimit: { <type>: n } }`
+#   population    a character costs `character` population; a unit costs `perTenModels`
+#                 per full 10 models, at least `minPerUnit` (33 models → 12)
+#   recruitment   time = 1 round per started `goldPerRound` gold (99 → 1, 350 → 4), at least `minRounds`
+#   supply.goods  goods an army can be supplied with each round, per character / per model of a unit /
+#                 per siege engine, and the bonus shown after `streakForBonus` rounds in a row
+#   startForces   forces every player starts with at the capital
 # ─────────────────────────────────────────────────────────────────────────────
 types:
-  character: { name: { en: Character, de: Charakter }, shape: circle }
-  infantry: { name: { en: Infantry, de: Infanterie } }
-  cavalry: { name: { en: Cavalry, de: Kavallerie } }
-  monster: { name: { en: Monster, de: Monster } }
-  mage: { name: { en: Mage, de: Magier } }
-  siege_engine: { name: { en: Siege engine, de: Belagerungsgerät } }
+  character: { name: { en: Character, de: Charakter }, shape: circle, baseLimit: 3 } # baseLimit TEMPORARY
+  infantry: { name: { en: Infantry, de: Infanterie }, baseLimit: 4 } # TEMPORARY
+  cavalry: { name: { en: Cavalry, de: Kavallerie }, baseLimit: 1 } # TEMPORARY
+  monster: { name: { en: Monster, de: Monster }, baseLimit: 0 } # TEMPORARY
+  mage: { name: { en: Mage, de: Magier }, baseLimit: 0 } # TEMPORARY
+  siege_engine: { name: { en: Siege engine, de: Belagerungsgerät }, baseLimit: 0 } # TEMPORARY
+
+population: { character: 1, perTenModels: 4, minPerUnit: 4 } # minPerUnit TEMPORARY
+
+recruitment: { goldPerRound: 100, minRounds: 1 }
+
+supply:
+  streakForBonus: 3
+  goods:
+    arrows:
+      name: { en: Arrows, de: Pfeile }
+      character: 4
+      perModel: 2
+      siege: 15
+      bonus: { en: Supplied with arrows, de: Mit Pfeilen versorgt }
+    armor:
+      name: { en: Armor, de: Rüstungen }
+      character: 15
+      perModel: 8
+      siege: 4
+      bonus: { en: Supplied with armor, de: Mit Rüstungen versorgt }
+    weapons:
+      name: { en: Weapons, de: Waffen }
+      character: 15
+      perModel: 8
+      siege: 8
+      bonus: { en: Supplied with weapons, de: Mit Waffen versorgt }
+    herbs:
+      name: { en: Herbs, de: Kräuter }
+      character: 15
+      perModel: 8
+      siege: 4
+      bonus: { en: "Herbal treatment: one reroll on a wound roll", de: "Kräuterbehandlung: ein Wundwurf darf wiederholt werden" }
+    potions: # TEMPORARY — the design document names the effect but no amounts
+      name: { en: Potions, de: Tränke }
+      character: 1
+      perModel: 0.1
+      siege: 0
+      bonus: { en: "Potions: wounds heal twice as fast", de: "Tränke: Wunden heilen doppelt so schnell" }
+
+startForces: # TEMPORARY
+  - name: { en: Vanguard, de: Vorhut }
+    soldiers:
+      - { kind: character, name: Captain, typeId: infantry, models: 1, points: 80 }
+      - { kind: unit, name: Spearmen, typeId: infantry, models: 20, points: 120 }
+      - { kind: unit, name: Archers, typeId: infantry, models: 10, points: 90 }

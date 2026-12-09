@@ -17,11 +17,21 @@ types:
   B:
     name: { en: Wandering curiosities, de: Wandernder Kuriositätenhändler }
     hostList: true
+    maxOffers: 3 # TEMPORARY
   C:
     name: { en: Court agent, de: Hofagent }
     goods: [prestige, research_points]
     priceFactor: 0.5
     offers: 2
+    maxPerOffer: 10 # TEMPORARY
 basePrices: # TEMPORARY — prestige and research points have no world market price
   prestige: 30
   research_points: 20
+items: # TEMPORARY — example list for type B; the host's own list (import/export) arrives with the host tools
+  #   cost     gold          chance   % chance to be offered each time
+  #   equippableFor  unit types that may carry it (empty = everyone)
+  - { name: Banner of the Old Keep, cost: 120, chance: 30, description: "+1 Leadership for the unit carrying it.", equippableFor: [] }
+  - { name: Runed whetstone, cost: 60, chance: 50, description: "Re-roll one failed to-wound roll per battle.", equippableFor: [infantry, cavalry] }
+  - { name: Healing salve, cost: 40, chance: 60, description: "Heals one wound after the battle.", equippableFor: [] }
+  - { name: Warhorse barding, cost: 150, chance: 20, description: "+1 armour save.", equippableFor: [cavalry] }
+  - { name: Spyglass, cost: 80, chance: 40, description: "Choose deployment after seeing the enemy's.", equippableFor: [] }

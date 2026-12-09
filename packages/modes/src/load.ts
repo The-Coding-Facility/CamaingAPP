@@ -82,6 +82,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
   }
 
   errors.push(...economyCrossChecks(values, parsed));
+  errors.push(...militaryCrossChecks(values, parsed));
 
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
@@ -102,8 +103,8 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     labels: v.labels as ModeData["labels"],
     buildings: v.buildings as ModeData["buildings"],
     research: v.research as ModeData["research"],
-    battle: v.battle,
-    merchants: v.merchants,
+    battle: v.battle as ModeData["battle"],
+    merchants: v.merchants as ModeData["merchants"],
     edicts: v.edicts,
     abilities: v.abilities,
     events: v.events,
@@ -112,6 +113,45 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
 }
 
 const UPKEEP_KEYS = new Set(["population", "foodPerRound", "goldPerRound"]);
+
+/** Unit types and goods named in units.yaml, buildings.yaml and merchants.yaml must exist. */
+function militaryCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed: Partial<Record<ModeFileName, Parsed>>): ModeError[] {
+  const errors: ModeError[] = [];
+  const units = values.units as ModeData["units"] | undefined;
+  const resources = values.resources as ModeData["resources"] | undefined;
+  if (!units || !resources) return errors;
+  const uErr = (path: (string | number)[], message: string) => errors.push({ file: "units.yaml", line: lineOf(parsed.units!, path), path: path.join("."), message });
+  for (const good of Object.keys(units.supply.goods)) if (!resources[good]) uErr(["supply", "goods", good], `Unknown resource "${good}"`);
+  units.startForces.forEach((f, i) =>
+    f.soldiers.forEach((sd, j) => {
+      if (!units.types[sd.typeId] || sd.typeId === "character") uErr(["startForces", i, "soldiers", j, "typeId"], `Unknown unit type "${sd.typeId}"`);
+    }),
+  );
+  const buildings = values.buildings as ModeData["buildings"] | undefined;
+  if (buildings) {
+    const check = (path: (string | number)[], effect: Record<string, unknown>) => {
+      const limits = effect.unitLimit;
+      if (limits && typeof limits === "object") {
+        for (const type of Object.keys(limits)) {
+          if (!units.types[type]) errors.push({ file: "buildings.yaml", line: lineOf(parsed.buildings!, [...path, "unitLimit", type]), path: [...path, "unitLimit", type].join("."), message: `Unknown unit type "${type}"` });
+        }
+      }
+    };
+    for (const [id, b] of Object.entries(buildings)) {
+      check([id, "effect"], b.effect);
+      for (const [eid, e] of Object.entries(b.extensions)) check([id, "extensions", eid, "effect"], e.effect);
+    }
+  }
+  const merchants = values.merchants as ModeData["merchants"] | undefined;
+  if (merchants) {
+    for (const [type, list] of [["A", merchants.types.A.goods], ["C", merchants.types.C.goods]] as const) {
+      list.forEach((good, i) => {
+        if (!resources[good]) errors.push({ file: "merchants.yaml", line: lineOf(parsed.merchants!, ["types", type, "goods", i]), path: `types.${type}.goods.${i}`, message: `Unknown resource "${good}"` });
+      });
+    }
+  }
+  return errors;
+}
 
 /** Links between buildings.yaml, research.yaml and resources.yaml must point at things that exist. */
 function economyCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed: Partial<Record<ModeFileName, Parsed>>): ModeError[] {

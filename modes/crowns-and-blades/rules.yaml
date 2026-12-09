@@ -13,7 +13,6 @@
 #   vision      how many fields far you can see
 #   startingGold  default for the campaign wizard
 #   economy     population, food, building and market rules (stage 2)
-#   startForces   forces every player starts with at the capital
 # ─────────────────────────────────────────────────────────────────────────────
 ap: { perRound: 3, max: 6 }
 move:
@@ -46,7 +45,3 @@ economy:
   market:
     stepPct: 2 # each bought unit raises, each sold unit lowers the price by this %
     driftPct: 10 # each round prices move this % of the gap back toward the start price
-startForces: # TEMPORARY
-  - name: { en: Vanguard, de: Vorhut }
-    characters: 1
-    units: 2

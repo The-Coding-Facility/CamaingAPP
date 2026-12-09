@@ -45,7 +45,6 @@ export const RulesSchema = z
         market: z.object({ stepPct: nonNeg, driftPct: z.number().min(0).max(100) }).strict(),
       })
       .strict(),
-    startForces: z.array(z.object({ name: LocalizedTextSchema, characters: z.number().int().min(0), units: z.number().int().min(0) }).strict()),
   })
   .strict();
 
@@ -108,7 +107,7 @@ export const FactionSchema = z
   .object({
     name: LocalizedTextSchema,
     resource: LocalizedTextSchema,
-    traits: z.array(z.object({ id: z.string(), text: LocalizedTextSchema }).strict()),
+    traits: z.array(z.object({ id: z.string(), text: LocalizedTextSchema, effects: z.record(z.string(), z.union([z.number(), z.boolean()])).default({}) }).strict()),
   })
   .strict();
 
@@ -127,8 +126,66 @@ export const WeatherSchema = z
   })
   .strict();
 
+const SoldierTemplateSchema = z
+  .object({ kind: z.enum(["character", "unit"]), name: z.string().min(1), typeId: z.string(), models: z.number().int().min(1), points: z.number().int().min(0) })
+  .strict();
+
 export const UnitsSchema = z
-  .object({ types: z.record(z.string(), z.object({ name: LocalizedTextSchema, shape: z.string().optional() }).strict()) })
+  .object({
+    types: z.record(z.string(), z.object({ name: LocalizedTextSchema, shape: z.string().optional(), baseLimit: z.number().int().min(0) }).strict()),
+    population: z.object({ character: nonNeg, perTenModels: nonNeg, minPerUnit: nonNeg }).strict(),
+    recruitment: z.object({ goldPerRound: z.number().positive(), minRounds: z.number().int().min(1) }).strict(),
+    supply: z
+      .object({
+        streakForBonus: z.number().int().min(1),
+        goods: z.record(z.string(), z.object({ name: LocalizedTextSchema, character: nonNeg, perModel: nonNeg, siege: nonNeg, bonus: LocalizedTextSchema }).strict()),
+      })
+      .strict(),
+    startForces: z.array(z.object({ name: LocalizedTextSchema, soldiers: z.array(SoldierTemplateSchema).min(1) }).strict()),
+  })
+  .strict();
+
+const roll2d6Keys = z.enum(["2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"]);
+export const BattleSchema = z
+  .object({
+    fieldSizes: z.array(z.object({ maxPoints: nonNeg.nullable(), size: z.string(), terrain: z.number().int().min(0) }).strict()).min(1),
+    tacticalAdvantage: z.array(z.object({ min: z.number().int(), text: LocalizedTextSchema }).strict()),
+    retreat: z.object({ attackerAp: nonNeg, defenderAp: nonNeg }).strict(),
+    reinforcement: z.object({ range: z.number().int().min(0), repeatWithinRounds: z.number().int().min(0), repeatRange: z.number().int().min(0) }).strict(),
+    unavailableRoundsBelowHalf: z.number().int().min(0),
+    rewards: z.object({ goldPerDestroyedEnemyUnit: nonNeg, winnerGold: nonNeg, winnerPrestige: nonNeg }).strict(),
+    plunder: z.object({ perKilledCharacter: nonNeg, perKilledUnit: nonNeg, perDecimatedUnit: nonNeg }).strict(),
+    takeOverOrPlunder: z.object({ takeOverControl: nonNeg, plunderShareOfBuildCostPct: nonNeg }).strict(),
+    neutralCamp: z.object({ points: nonNeg }).strict(),
+    injuries: z
+      .object({
+        character: z
+          .object({
+            d3: z.array(z.object({ roll: z.number().int().min(1).max(3), text: LocalizedTextSchema, rollTwoD6: z.boolean().default(false) }).strict()).length(3),
+            twoD6: z.record(roll2d6Keys, z.object({ text: LocalizedTextSchema, rounds: z.number().int().min(0).optional() }).strict()),
+          })
+          .strict(),
+        unit: z.object({ d6: z.array(z.object({ rolls: z.array(z.number().int().min(1).max(6)), text: LocalizedTextSchema }).strict()).length(3) }).strict(),
+      })
+      .strict(),
+  })
+  .strict();
+
+export const MerchantsSchema = z
+  .object({
+    threshold: nonNeg,
+    types: z
+      .object({
+        A: z.object({ name: LocalizedTextSchema, goods: z.array(z.string()), priceFactor: nonNeg, maxOffers: z.number().int().min(1), maxPerOffer: z.number().int().min(1) }).strict(),
+        B: z.object({ name: LocalizedTextSchema, hostList: z.boolean(), maxOffers: z.number().int().min(1).default(3) }).strict(),
+        C: z.object({ name: LocalizedTextSchema, goods: z.array(z.string()), priceFactor: nonNeg, offers: z.number().int().min(1), maxPerOffer: z.number().int().min(1).default(10) }).strict(),
+      })
+      .strict(),
+    basePrices: z.record(z.string(), nonNeg),
+    items: z
+      .array(z.object({ name: z.string().min(1), cost: nonNeg, chance: z.number().min(0).max(100), description: z.string().default(""), equippableFor: z.array(z.string()).default([]) }).strict())
+      .default([]),
+  })
   .strict();
 
 const amounts = z.record(z.string(), z.number());
@@ -203,8 +260,8 @@ export const FILE_SCHEMAS = {
   factions: z.record(z.string(), FactionSchema),
   seasons: z.array(SeasonSchema).length(4),
   weather: z.record(z.string(), WeatherSchema),
-  battle: Later,
-  merchants: Later,
+  battle: BattleSchema,
+  merchants: MerchantsSchema,
   edicts: Later,
   abilities: Later,
   events: Later,

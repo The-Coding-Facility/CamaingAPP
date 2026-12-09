@@ -15,7 +15,7 @@ fieldSizes:
   - { maxPoints: null, size: "44x90", terrain: 12 }
 tacticalAdvantage:
   - { min: 1, text: { en: Choose the table side., de: Spielfeldseite bestimmen. } }
-  - { min: 2, text: { en: Choose who deploys first., de: Bestimmen, wer zuerst aufstellt. } }
+  - { min: 2, text: { en: Choose who deploys first., de: "Bestimmen, wer zuerst aufstellt." } }
   - { min: 3, text: { en: "Place one small extra terrain piece (not in the enemy deployment zone).", de: "Ein kleines Geländestück zusätzlich aufstellen (nicht in der feindlichen Aufstellungszone)." } }
   - { min: 4, text: { en: One reroll., de: Einen Wurf wiederholen. } }
 retreat: { attackerAp: 1, defenderAp: 0 }
