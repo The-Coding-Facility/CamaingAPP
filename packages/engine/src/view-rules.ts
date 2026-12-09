@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { recruitBlocker, recruitRounds, type NewSoldier } from "./army-commands.js";
 import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, slotsOf, tradeQuote, type TradeQuote } from "./economy-commands.js";
 import type { PlayerView } from "./project.js";
 import type { BuildingInstance, FieldId, GameState } from "./types.js";
@@ -25,7 +26,10 @@ function stateOfView(view: PlayerView): { state: GameState; actor: string } {
     } as GameState["fields"][string];
   }
   const players = view.me ? { [actor]: view.me } : {};
-  return { state: { fields, fieldOrder: view.fields.map((f) => f.id), players } as unknown as GameState, actor };
+  const forces = Object.fromEntries(view.forces.filter((f) => f.ownerId === actor && f.soldiers).map((f) => [f.id, { id: f.id, ownerId: f.ownerId, name: f.name ?? "", fieldId: f.fieldId, soldiers: f.soldiers!, plannedPath: f.plannedPath ?? [], movesThisRound: f.movesThisRound ?? 0, supply: f.supply ?? {} }]));
+  const recruitments = view.me?.recruitments ?? [];
+  const merges = view.me?.merges ?? [];
+  return { state: { fields, fieldOrder: view.fields.map((f) => f.id), players, forces, recruitments, merges } as unknown as GameState, actor };
 }
 
 /** Why the viewer cannot build `buildingId` on the field (null = possible). */
@@ -68,4 +72,17 @@ export function viewTradeQuote(view: PlayerView, mode: ModeData, resourceId: str
   const price = view.market.prices[resourceId] ?? def.market.start;
   const influence = side === "sell" && view.me && hasAbility(view.me, mode, "market_influence") ? 4 : 0;
   return tradeQuote(price, def.market, amount, side, mode.rules.economy.market.stepPct, influence);
+}
+
+/** Why the viewer cannot recruit this soldier at this site (null = possible). Same checks as the command. */
+export function viewRecruitBlocker(view: PlayerView, mode: ModeData, fieldId: FieldId, siteId: string, soldier: NewSoldier): string | null {
+  const { state, actor } = stateOfView(view);
+  if (!view.me) return "NOT_A_SITE";
+  return recruitBlocker(state, mode, actor, fieldId, siteId, soldier);
+}
+
+/** Rounds a recruitment would take for the viewer. */
+export function viewRecruitRounds(view: PlayerView, mode: ModeData, soldier: Pick<NewSoldier, "kind" | "typeId" | "points">): number {
+  const { state, actor } = stateOfView(view);
+  return recruitRounds(state, mode, actor, soldier);
 }

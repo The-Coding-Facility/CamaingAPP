@@ -62,7 +62,7 @@ export function decide(state: GameState, mode: ModeData, b: Battle, result: Batt
 }
 
 /** Who may choose take over / plunder: the winning attacker on another player's claimed field. */
-function choiceNeeded(state: GameState, b: Battle): boolean {
+export function choiceNeeded(state: GameState, b: Battle): boolean {
   const w = b.result?.winner;
   if (!w || w === "draw" || w === "neutral") return false;
   const owner = state.fields[b.fieldId]!.ownerId;

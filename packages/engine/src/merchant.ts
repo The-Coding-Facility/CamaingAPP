@@ -16,10 +16,10 @@ function pickSome<T>(state: GameState, list: T[], n: number): T[] {
  * A merchant for the winner of a big battle (spec §9.18): random type A (resources at half market price),
  * B (item list, only when it has items) or C (prestige / research points at half price). Expires when the next round ends.
  */
-export function offerMerchant(state: GameState, mode: ModeData, playerId: PlayerId, events: GameEvent[]): MerchantOffer {
+export function offerMerchant(state: GameState, mode: ModeData, playerId: PlayerId, events: GameEvent[], only?: MerchantOffer["type"]): MerchantOffer {
   const m = mode.merchants;
   const types: MerchantOffer["type"][] = ["A", ...(m.items.length > 0 ? (["B"] as const) : []), "C"];
-  const type = types[nextInt(state.rng, 0, types.length - 1)]!;
+  const type = only ?? types[nextInt(state.rng, 0, types.length - 1)]!;
   const lines: MerchantLine[] = [];
   const priceOf = (res: string, factor: number) => Math.max(1, Math.round((state.market[res] ?? m.basePrices[res] ?? mode.resources[res]?.market?.start ?? 10) * factor));
   if (type === "A") {
