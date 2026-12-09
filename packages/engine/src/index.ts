@@ -21,3 +21,6 @@ export * from "./army.js";
 export * from "./army-commands.js";
 export * from "./round-army.js";
 export * from "./battle.js";
+export * from "./battle-commands.js";
+export * from "./host-commands.js";
+export * from "./merchant.js";

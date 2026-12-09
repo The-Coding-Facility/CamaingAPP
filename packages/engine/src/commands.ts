@@ -1,5 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { applyArmyCommand, ARMY_COMMANDS, forceIsMerging, type ArmyCommand } from "./army-commands.js";
+import { applyBattleCommand, BATTLE_COMMANDS, type BattleCommand } from "./battle-commands.js";
+import { merchantBuy } from "./merchant.js";
 import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./economy-commands.js";
 import { RuleError } from "./errors.js";
 import { distance } from "./hex.js";
@@ -13,8 +15,13 @@ export type Command =
   | { type: "cancelMove"; forceId: ForceId }
   | { type: "claimField"; fieldId: FieldId }
   | { type: "setReady"; ready: boolean }
+  | { type: "merchantBuy"; offerId: string; lineId: string; amount: number }
   | EconomyCommand
-  | ArmyCommand;
+  | ArmyCommand
+  | BattleCommand;
+
+/** Commands a player may give while battles are fought (intermission). */
+const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
 
 function viewersOf(state: GameState, mode: ModeData, fieldId: FieldId): PlayerId[] {
   return Object.keys(state.players).filter((p) => visibleFieldIds(state, mode, p).has(fieldId));
@@ -25,7 +32,10 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
   const state = structuredClone(migrateState(input, mode));
   const player = state.players[actor];
   if (!player) throw new RuleError("NOT_A_PLAYER");
-  if (state.phase !== "orders") throw new RuleError("PHASE", "Orders can only be given during the orders phase");
+  if (state.phase === "ended") throw new RuleError("PHASE", "The campaign has ended");
+  if (state.phase === "intermission" ? !INTERMISSION_COMMANDS.has(cmd.type) : BATTLE_COMMANDS.has(cmd.type)) {
+    throw new RuleError("PHASE", state.phase === "intermission" ? "Only battle orders while battles are fought" : "There is no battle to fight");
+  }
   const events: GameEvent[] = [];
 
   switch (cmd.type) {
@@ -83,8 +93,13 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       player.ready = cmd.ready;
       break;
     }
+    case "merchantBuy": {
+      merchantBuy(state, actor, cmd.offerId, cmd.lineId, cmd.amount, events);
+      break;
+    }
     default: {
-      if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
+      if (BATTLE_COMMANDS.has(cmd.type)) applyBattleCommand(state, mode, actor, cmd as BattleCommand, events);
+      else if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
       else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);
       else throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));
     }

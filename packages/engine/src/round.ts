@@ -2,6 +2,7 @@ import { getModeLogic, type ModeData } from "@warforge/modes";
 import { axialKey, neighbors } from "./hex.js";
 import { rollWeather, seasonOf } from "./season.js";
 import { openBattles, resolveMoves } from "./battle.js";
+import { expireMerchants } from "./merchant.js";
 import { RuleError } from "./errors.js";
 import type { GameEvent, GameState } from "./types.js";
 import { migrateState } from "./migrate.js";
@@ -97,6 +98,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   const oldSeason = seasonOf(state.round, mode).id;
   state.phase = "orders";
   state.battles = [];
+  expireMerchants(state);
   gainControl(state, mode);
   runEconomy(state, mode, events);
   runArmy(state, mode, events);

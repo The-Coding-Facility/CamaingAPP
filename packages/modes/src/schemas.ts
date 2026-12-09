@@ -157,7 +157,7 @@ export const BattleSchema = z
     rewards: z.object({ goldPerDestroyedEnemyUnit: nonNeg, winnerGold: nonNeg, winnerPrestige: nonNeg }).strict(),
     plunder: z.object({ perKilledCharacter: nonNeg, perKilledUnit: nonNeg, perDecimatedUnit: nonNeg }).strict(),
     takeOverOrPlunder: z.object({ takeOverControl: nonNeg, plunderShareOfBuildCostPct: nonNeg }).strict(),
-    neutralCamp: z.object({ points: nonNeg }).strict(),
+    neutralCamp: z.object({ points: nonNeg, plunder: nonNeg }).strict(),
     injuries: z
       .object({
         character: z

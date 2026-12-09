@@ -30,7 +30,7 @@ plunder: { perKilledCharacter: 20, perKilledUnit: 10, perDecimatedUnit: 5 }
 takeOverOrPlunder: # TEMPORARY (Trello idea)
   takeOverControl: 0
   plunderShareOfBuildCostPct: 25
-neutralCamp: { points: 400 } # TEMPORARY
+neutralCamp: { points: 400, plunder: 40 } # TEMPORARY
 injuries:
   character:
     d3:

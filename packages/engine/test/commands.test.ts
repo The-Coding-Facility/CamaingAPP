@@ -129,9 +129,10 @@ describe("setReady", () => {
   it("marks the player ready", () => {
     expect(applyCommand(fixtureGame(), mode, "A", { type: "setReady", ready: true }).state.players.A!.ready).toBe(true);
   });
-  it("only works in the orders phase", () => {
+  it("is allowed while battles are fought, unlike orders", () => {
     const g = fixtureGame();
     g.phase = "intermission";
-    expect(code(() => applyCommand(g, mode, "A", { type: "setReady", ready: true }))).toBe("PHASE");
+    expect(applyCommand(g, mode, "A", { type: "setReady", ready: true }).state.players.A!.ready).toBe(true);
+    expect(code(() => applyCommand(g, mode, "A", { type: "planMove", forceId: "a1", to: "1,0" }))).toBe("PHASE");
   });
 });

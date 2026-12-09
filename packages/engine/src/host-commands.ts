@@ -1,0 +1,89 @@
+import type { ModeData } from "@warforge/modes";
+import { chooseFieldFate, cleanOutcomes, decide, findBattle, rollFate } from "./battle-commands.js";
+import { RuleError } from "./errors.js";
+import { migrateState } from "./migrate.js";
+import type { BattleReport, GameEvent, GameState, Gear, Outcome, Soldier, Wound } from "./types.js";
+
+/** Fields of a soldier the host may change (spec §8: edit armies → player notified). */
+export interface SoldierPatch {
+  name?: string;
+  heroType?: string;
+  typeId?: string;
+  models?: number;
+  points?: number;
+  equipment?: Gear[];
+  skills?: Gear[];
+  notes?: string;
+  wounds?: Wound[];
+  unavailableRounds?: number;
+  experience?: number;
+}
+
+export type HostCommand =
+  | { type: "decideBattle"; battleId: string; winner: string; outcomes: Record<string, Outcome> }
+  | { type: "rollFate"; battleId: string; soldierId: string; value?: number }
+  | { type: "battleChoice"; battleId: string; choice: "takeOver" | "plunder" }
+  | { type: "editSoldier"; forceId: string; soldierId: string; patch: SoldierPatch }
+  | { type: "removeSoldier"; forceId: string; soldierId: string };
+
+function soldierOf(state: GameState, forceId: string, soldierId: string): { force: GameState["forces"][string]; soldier: Soldier } {
+  const force = state.forces[forceId];
+  const soldier = force?.soldiers.find((s) => s.id === soldierId);
+  if (!force || !soldier) throw new RuleError("UNKNOWN_SOLDIER");
+  return { force, soldier };
+}
+
+/** Applies a host command (any phase). Never mutates `input`; throws RuleError. */
+export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostCommand): { state: GameState; events: GameEvent[] } {
+  const state = structuredClone(migrateState(input, mode));
+  const events: GameEvent[] = [];
+  switch (cmd.type) {
+    case "decideBattle": {
+      const b = findBattle(state, cmd.battleId);
+      if (b.status === "resolved") throw new RuleError("ALREADY_DECIDED");
+      const winners = [...b.sides.filter((s) => !s.retreated).map((s) => s.playerId), "draw"];
+      if (!winners.includes(cmd.winner)) throw new RuleError("BAD_WINNER");
+      decide(state, mode, b, { winner: cmd.winner as BattleReport["winner"], outcomes: cleanOutcomes(state, b, cmd.outcomes) }, events);
+      break;
+    }
+    case "rollFate": {
+      rollFate(state, mode, findBattle(state, cmd.battleId), cmd.soldierId, cmd.value, events);
+      break;
+    }
+    case "battleChoice": {
+      chooseFieldFate(state, mode, findBattle(state, cmd.battleId), cmd.choice, events);
+      break;
+    }
+    case "editSoldier": {
+      const { force, soldier } = soldierOf(state, cmd.forceId, cmd.soldierId);
+      const p = cmd.patch;
+      if (p.typeId !== undefined && (!mode.units.types[p.typeId] || p.typeId === "character")) throw new RuleError("UNKNOWN_TYPE");
+      if (p.models !== undefined && (!Number.isInteger(p.models) || p.models < 1 || (soldier.kind === "character" && p.models !== 1))) throw new RuleError("BAD_SOLDIER");
+      if (p.points !== undefined && (!Number.isInteger(p.points) || p.points < 0)) throw new RuleError("BAD_SOLDIER");
+      if (p.name !== undefined) {
+        const name = p.name.trim();
+        const taken = Object.values(state.forces).some((f) => f.ownerId === force.ownerId && f.soldiers.some((s) => s.id !== soldier.id && s.name.trim().toLowerCase() === name.toLowerCase()));
+        if (!name || taken) throw new RuleError("NAME_TAKEN");
+        soldier.name = name;
+      }
+      for (const key of ["heroType", "typeId", "models", "points", "equipment", "skills", "notes", "wounds", "experience"] as const) {
+        if (p[key] !== undefined) (soldier as unknown as Record<string, unknown>)[key] = structuredClone(p[key]);
+      }
+      if (p.unavailableRounds !== undefined) {
+        if (p.unavailableRounds > 0) soldier.unavailableRounds = p.unavailableRounds;
+        else delete soldier.unavailableRounds;
+      }
+      events.push({ round: state.round, kind: "soldierEdited", visibleTo: [force.ownerId], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name } });
+      break;
+    }
+    case "removeSoldier": {
+      const { force, soldier } = soldierOf(state, cmd.forceId, cmd.soldierId);
+      force.soldiers = force.soldiers.filter((s) => s.id !== soldier.id);
+      if (force.soldiers.length === 0) delete state.forces[force.id];
+      events.push({ round: state.round, kind: "soldierRemoved", visibleTo: [force.ownerId], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name } });
+      break;
+    }
+  }
+  state.log.push(...events);
+  return { state, events };
+}
