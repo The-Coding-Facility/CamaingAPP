@@ -1,8 +1,9 @@
 import type { ModeData } from "@warforge/modes";
+import { forceShape } from "./army.js";
 import { capitalOf, economyOf, type Economy } from "./economy.js";
 import { migrateState, startPrices } from "./migrate.js";
 import { seasonOf } from "./season.js";
-import type { BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, PlayerId, PlayerState } from "./types.js";
+import type { BuildingInstance, FieldId, FieldState, GameEvent, GameState, PlayerId, PlayerState } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
 
 export type FieldStage = "natural" | "claimed" | "built" | "full";
@@ -81,11 +82,6 @@ export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
   return "built";
 }
 
-export function forceShape(f: Pick<ForceState, "characters" | "units">): ForceView["shape"] {
-  if (f.characters > 0 && f.units > 0) return "square";
-  if (f.characters === 0 && f.units > 1) return "triangle";
-  return "circle";
-}
 
 export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | "host"): PlayerView {
   const state = migrateState(input, mode);
@@ -118,9 +114,9 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         ownerId: f.ownerId,
         name: own ? f.name : null,
         fieldId: f.fieldId,
-        shape: forceShape(f),
-        characters: own ? f.characters : null,
-        units: own ? f.units : null,
+        shape: forceShape(f.soldiers),
+        characters: own ? f.soldiers.filter((s) => s.kind === "character").length : null,
+        units: own ? f.soldiers.filter((s) => s.kind === "unit").length : null,
         plannedPath: own ? [...f.plannedPath] : null,
         movesThisRound: own ? f.movesThisRound : null,
       };

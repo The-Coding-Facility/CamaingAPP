@@ -16,7 +16,7 @@ function loneUnitGame(): { game: GameState; fieldId: string } {
   const far = Object.values(game.fields).find((f) => distance(f, cap) === 6)!;
   for (const f of Object.values(game.forces)) if (f.ownerId === "A") delete game.forces[f.id];
   for (const f of Object.values(game.fields)) if (f.ownerId === "A") f.ownerId = null;
-  game.forces.lone = { id: "lone", ownerId: "A", name: "Scouts", fieldId: far.id, characters: 0, units: 1, plannedPath: [], movesThisRound: 0 };
+  game.forces.lone = { id: "lone", ownerId: "A", name: "Scouts", fieldId: far.id, soldiers: [{ id: "s-lone", kind: "unit", name: "Scouts", typeId: "infantry", models: 10, points: 50, equipment: [], skills: [], wounds: [] }], plannedPath: [], movesThisRound: 0, supply: {} };
   return { game, fieldId: far.id };
 }
 
@@ -29,7 +29,7 @@ describe("vision", () => {
   });
   it("lets an army (with a character) see 2 fields far", () => {
     const { game, fieldId } = loneUnitGame();
-    game.forces.lone!.characters = 1;
+    game.forces.lone!.soldiers.push({ id: "s-cap", kind: "character", name: "Scout captain", typeId: "infantry", models: 1, points: 40, equipment: [], skills: [], wounds: [] });
     const center = game.fields[fieldId]!;
     const seen = visibleFieldIds(game, mode, "A");
     for (const f of Object.values(game.fields)) expect(seen.has(f.id)).toBe(distance(f, center) <= 2);

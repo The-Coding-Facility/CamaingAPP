@@ -17,3 +17,4 @@ export * from "./migrate.js";
 export * from "./economy-commands.js";
 export * from "./round-economy.js";
 export * from "./view-rules.js";
+export * from "./army.js";

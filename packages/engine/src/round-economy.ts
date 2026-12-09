@@ -1,6 +1,8 @@
 import type { ModeData } from "@warforge/modes";
 import { hasAbility } from "./economy-commands.js";
 import { capitalOf, economyOf } from "./economy.js";
+import { armyPopulation, traitEffect } from "./army.js";
+import { nextInt } from "./rng.js";
 import { seasonOf } from "./season.js";
 import type { GameEvent, GameState, PlayerState } from "./types.js";
 
@@ -101,13 +103,27 @@ function grow(state: GameState, mode: ModeData, p: PlayerState, spring: boolean,
   if (!starving) {
     if (pop < cap) {
       p.growthTimer += 1;
-      if (p.growthTimer >= (spring ? rules.growthEveryRoundsSpring : rules.growthEveryRounds)) {
+      const factionEvery = traitEffect(state, mode, p.id, "growthEveryRounds");
+      if (p.growthTimer >= (factionEvery > 0 ? factionEvery : spring ? rules.growthEveryRoundsSpring : rules.growthEveryRounds)) {
         p.resources.population = pop + 1;
         p.growthTimer = 0;
       }
     } else p.growthTimer = 0;
   }
   if ((p.resources.population ?? 0) > cap) p.resources.population = cap;
+}
+
+/** Over the cap (spec §9.8): when the army needs more people than there are, random units (never characters) leave. */
+function trimArmy(state: GameState, mode: ModeData, p: PlayerState, events: GameEvent[]): void {
+  const pop = p.resources.population ?? 0;
+  while (armyPopulation(state, mode, p.id) > pop) {
+    const units = Object.values(state.forces).flatMap((f) => (f.ownerId === p.id ? f.soldiers.filter((s) => s.kind === "unit").map((s) => ({ f, s })) : []));
+    if (units.length === 0) return;
+    const pick = units[nextInt(state.rng, 0, units.length - 1)]!;
+    pick.f.soldiers = pick.f.soldiers.filter((s) => s.id !== pick.s.id);
+    if (pick.f.soldiers.length === 0) delete state.forces[pick.f.id];
+    events.push({ round: state.round, kind: "unitDisbanded", visibleTo: [p.id], data: { forceId: pick.f.id, soldierId: pick.s.id, name: pick.s.name } });
+  }
 }
 
 /** Storage limits: resources with a max (prestige, gems, plunder) and the capital's gold max. */
@@ -139,6 +155,7 @@ export function runEconomy(state: GameState, mode: ModeData, events: GameEvent[]
     else p.starvingRounds = 0;
     progress(state, p, events);
     grow(state, mode, p, season === "spring", starving);
+    trimArmy(state, mode, p, events);
   }
   if (harvestNow) state.harvestWeather = 0;
 }

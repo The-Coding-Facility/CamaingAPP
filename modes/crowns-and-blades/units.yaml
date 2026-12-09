@@ -61,5 +61,5 @@ startForces: # TEMPORARY
   - name: { en: Vanguard, de: Vorhut }
     soldiers:
       - { kind: character, name: Captain, typeId: infantry, models: 1, points: 80 }
-      - { kind: unit, name: Spearmen, typeId: infantry, models: 20, points: 120 }
+      - { kind: unit, name: Spearmen, typeId: infantry, models: 10, points: 80 }
       - { kind: unit, name: Archers, typeId: infantry, models: 10, points: 90 }

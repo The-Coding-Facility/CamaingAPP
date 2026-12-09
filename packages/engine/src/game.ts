@@ -6,6 +6,7 @@ import { decodeMapKey } from "./mapkey.js";
 import { createRng, nextInt } from "./rng.js";
 import { rollWeather } from "./season.js";
 import type { GameState, PlayerState } from "./types.js";
+import { newId } from "./army.js";
 import { newBuildingId, startPrices } from "./migrate.js";
 import { updateExplored } from "./vision.js";
 
@@ -35,7 +36,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   }
 
   const state: GameState = {
-    version: 2,
+    version: 3,
     seq: 0,
     market: startPrices(mode),
     modeId: mode.meta.id,
@@ -48,13 +49,18 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     fieldOrder: fields.map((f) => f.id),
     players: {},
     forces: {},
+    recruitments: [],
+    merges: [],
+    battles: [],
+    merchants: [],
+    lastAttacked: {},
     log: [{ round: 1, kind: "gameStarted", visibleTo: "all", data: {} }],
   };
 
   players.forEach((p, i) => {
     const resources = Object.fromEntries(Object.entries(mode.resources).map(([id, r]) => [id, r.start]));
     resources.gold = settings.startingGold;
-    const player: PlayerState = { ...p, ap: settings.apPerRound, resources, ready: false, eliminated: false, explored: [], research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0 };
+    const player: PlayerState = { ...p, ap: settings.apPerRound, resources, ready: false, eliminated: false, explored: [], research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0, items: [] };
     state.players[p.id] = player;
     const capital = state.fields[spawns[order[i]!]!]!;
     capital.ownerId = p.id;
@@ -62,8 +68,8 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     capital.buildings = [{ id: newBuildingId(state), typeId: "capital", level: "fortified_city", extensions: [] }];
     mode.units.startForces.forEach((sf, n) => {
       const id = `${p.id}-f${n + 1}`;
-      const characters = sf.soldiers.filter((x) => x.kind === "character").length;
-      state.forces[id] = { id, ownerId: p.id, name: tx(sf.name, "en"), fieldId: capital.id, characters, units: sf.soldiers.length - characters, plannedPath: [], movesThisRound: 0 };
+      const soldiers = sf.soldiers.map((t) => ({ id: newId(state, "s"), kind: t.kind, name: t.name, typeId: t.typeId, models: t.models, points: t.points, equipment: [], skills: [], wounds: [] }));
+      state.forces[id] = { id, ownerId: p.id, name: tx(sf.name, "en"), fieldId: capital.id, soldiers, plannedPath: [], movesThisRound: 0, supply: {} };
     });
   });
   for (const p of players) updateExplored(state, mode, p.id);

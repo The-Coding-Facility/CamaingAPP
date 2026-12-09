@@ -8,6 +8,7 @@ import { PLAYERS, crowns, fixtureGame, settings } from "./helpers.js";
 /** Player A owns 0,0 (capital) and 1,0 (settlement), with buildings placed directly. */
 function owned(build: (s: GameState) => void = () => undefined): GameState {
   const s = migrateState(fixtureGame(), crowns());
+  s.forces = {}; // armies take population; these tests look at buildings only
   s.fields["0,0"]!.ownerId = "A";
   s.fields["0,0"]!.buildings = [{ id: "cap", typeId: "capital", level: "fortified_city", extensions: [] }];
   s.fields["1,0"]!.ownerId = "A";
@@ -20,13 +21,13 @@ describe("economy calculator", () => {
   it("starts a new game with population, food, research income and market prices", () => {
     const mode = crowns();
     const s = createGame({ mode, settings: settings({ playerCount: 2 }), players: PLAYERS.slice(0, 2) });
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
     expect(s.market.food).toBe(10);
     expect(s.players.A!.research).toEqual({ done: [], pending: [] });
     const capital = Object.values(s.fields).find((f) => f.ownerId === "A")!.buildings[0]!;
     expect(capital.id).toMatch(/^b\d+$/);
     const e = economyOf(s, mode, "A");
-    expect(e.population).toMatchObject({ total: 20, cap: 30, workers: 0, idle: 20 });
+    expect(e.population).toMatchObject({ total: 20, cap: 30, workers: 0, army: 9, idle: 11 });
     expect(e.researchPerRound).toBe(10);
     expect(e.perRound.research_points!.net).toBe(10);
     expect(e.perRound.food!.net).toBe(-20);
@@ -78,7 +79,7 @@ describe("economy calculator", () => {
     const s = migrateState(old, crowns());
     expect(s).not.toBe(old);
     expect(old.version).toBe(1);
-    expect(s.version).toBe(2);
+    expect(s.version).toBe(3);
     expect(s.fields["0,0"]!.buildings[0]!.id).toMatch(/^b\d+$/);
     expect(s.players.A!).toMatchObject({ research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0 });
     expect(s.players.A!.resources.population).toBe(20);

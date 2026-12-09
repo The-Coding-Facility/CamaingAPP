@@ -9,6 +9,7 @@ const mode = crowns();
 /** A: capital at 0,0, settlement at 1,0; B owns nothing. Round and population configurable. */
 function game(opts: { round?: number; pop?: number; food?: number; build?: (s: GameState) => void } = {}): GameState {
   const s = migrateState(fixtureGame({ round: opts.round ?? 1 }), mode);
+  s.forces = {}; // armies take population; these tests look at buildings only
   s.fields["0,0"]!.ownerId = "A";
   s.fields["0,0"]!.buildings = [{ id: "cap", typeId: "capital", level: "fortified_city", extensions: [] }];
   s.fields["1,0"]!.ownerId = "A";

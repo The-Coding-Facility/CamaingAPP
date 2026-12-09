@@ -1,3 +1,4 @@
+import { armyPopulation, traitEffect } from "./army.js";
 import type { BuildingDef, EffectDef, ExtensionDef, ModeData } from "@warforge/modes";
 import type { BuildingInstance, FieldId, GameState, PlayerId } from "./types.js";
 
@@ -128,6 +129,8 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const level = capital ? mode.buildings.capital?.levels?.[capital.inst.level ?? ""] : undefined;
   const parts = partsOf(state, mode, pid);
   const workingClass = hasAbility(state, mode, pid, "working_class");
+  const trait = (key: string) => traitEffect(state, mode, pid, key);
+  const traits = { production: trait("productionPct"), farm: trait("farmOutputPct"), industry: trait("industryOutputPct"), food: trait("foodConsumptionPct"), noFood: trait("noFood") > 0 };
 
   // Worker needs with modifiers.
   for (const p of parts) {
@@ -138,7 +141,7 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   }
 
   const total = player.resources.population ?? 0;
-  const army = 0; // armies cost population from stage 3 on
+  const army = armyPopulation(state, mode, pid);
   let available = Math.max(0, total - army);
   const units: UnitStatus[] = [];
   const active: Part[] = [];
@@ -192,9 +195,10 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   for (const p of active) {
     const sameField = active.filter((q) => q.fieldId === p.fieldId);
     const sameInst = sameField.filter((q) => q.inst.id === p.inst.id);
-    let pct = bonus(sameField, "productionBonusPct");
-    if (p.def.keywords.includes("Farm") || p.inst.typeId === "farm") pct += bonus(sameInst, "farmOutputBonusPct");
+    let pct = bonus(sameField, "productionBonusPct") + traits.production;
+    if (p.def.keywords.includes("Farm") || p.inst.typeId === "farm") pct += bonus(sameInst, "farmOutputBonusPct") + traits.farm;
     if (p.inst.typeId === "mine") pct += bonus(sameInst, "mineOutputBonusPct");
+    if (p.inst.typeId === "mine" || p.inst.typeId === "smithy") pct += traits.industry;
     const boost = (v: number) => Math.floor(v * (1 + pct / 100));
     const e = p.def.effect as Record<string, unknown>;
     const out: PartOutput = { fieldId: p.fieldId, instanceId: p.inst.id, key: p.key, produces: {}, consumes: {} };
@@ -222,7 +226,7 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     add(flows, "gold", "in", { label: "royal_interest", amount: Math.floor(gold * 0.1) });
   }
 
-  const foodForPopulation = Math.ceil(total * rules.foodPerPopulation);
+  const foodForPopulation = traits.noFood ? 0 : Math.ceil(total * rules.foodPerPopulation * (1 + traits.food / 100));
   add(flows, "food", "out", { label: "population", amount: foodForPopulation });
 
   const cap =

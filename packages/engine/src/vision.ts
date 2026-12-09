@@ -14,7 +14,7 @@ export function visibleFieldIds(state: GameState, mode: ModeData, playerId: Play
   const sources: { field: FieldState; range: number }[] = [];
   for (const force of Object.values(state.forces)) {
     if (force.ownerId !== playerId) continue;
-    sources.push({ field: state.fields[force.fieldId]!, range: force.characters > 0 ? v.army : v.unit });
+    sources.push({ field: state.fields[force.fieldId]!, range: force.soldiers.some((s) => s.kind === "character") ? v.army : v.unit });
   }
   for (const f of all) {
     if (f.ownerId !== playerId) continue;
