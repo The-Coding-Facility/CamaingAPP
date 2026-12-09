@@ -73,10 +73,10 @@ describe("planMove rules", () => {
   it("refuses other players' forces", () => {
     expect(code(() => applyCommand(fixtureGame(), mode, "A", { type: "planMove", forceId: "b1", to: "2,0" }))).toBe("NOT_YOUR_FORCE");
   });
-  it("refuses moves onto a visible enemy force until battles arrive", () => {
+  it("allows marching onto a visible enemy force (that is an attack)", () => {
     const g = fixtureGame({ ap: 20 });
     g.forces.b1!.fieldId = "1,0";
-    expect(code(() => applyCommand(g, mode, "A", { type: "planMove", forceId: "a1", to: "1,0" }))).toBe("ENEMY_TERRITORY");
+    expect(applyCommand(g, mode, "A", { type: "planMove", forceId: "a1", to: "1,0" }).state.forces.a1!.plannedPath).toEqual(["1,0"]);
   });
   it("refunds exactly the last step on cancel", () => {
     const g = fixtureGame({ ap: 20, round: 4 });

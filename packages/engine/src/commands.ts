@@ -41,12 +41,6 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       if (distance(from, to) !== 1) throw new RuleError("NOT_ADJACENT");
       if (!mode.terrain[to.terrain]?.passable) throw new RuleError("IMPASSABLE");
       if ((player.resources.gold ?? 0) < 0) throw new RuleError("NEGATIVE_GOLD", "Armies cannot move while gold is negative");
-      const visible = visibleFieldIds(state, mode, actor);
-      if (visible.has(to.id)) {
-        const enemyField = to.ownerId !== null && to.ownerId !== actor;
-        const enemyForce = Object.values(state.forces).some((f) => f.ownerId !== actor && f.fieldId === to.id);
-        if (enemyField || enemyForce) throw new RuleError("ENEMY_TERRITORY", "Battles arrive in a later update");
-      }
       const cost = moveCost(state, mode, force, fromId, to.id);
       if (cost > player.ap) throw new RuleError("NOT_ENOUGH_AP");
       player.ap -= cost;

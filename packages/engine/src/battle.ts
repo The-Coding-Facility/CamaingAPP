@@ -1,0 +1,161 @@
+import { tx, type ModeData } from "@warforge/modes";
+import { forcePoints, newId, traitEffect } from "./army.js";
+import { distance } from "./hex.js";
+import { nextInt } from "./rng.js";
+import type { Battle, BattleSide, FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
+
+/** Battles of the current round that still need results, rolls or a choice. */
+export const openBattles = (state: GameState) => state.battles.filter((b) => b.status !== "resolved");
+
+interface Clash {
+  fieldId: FieldId;
+  /** Forces that stopped to attack this field, with the field they stand on. */
+  movers: Map<ForceId, FieldId>;
+}
+
+/**
+ * Step 1 of the round (spec §9.5): planned marches run step by step. A step into a field with a foreign
+ * force (standing there or arriving at the same step), into an enemy-claimed field or into a neutral camp
+ * stops the force and starts a battle there. All other steps (peaceful moves) are applied.
+ */
+export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent[]): void {
+  const pos = new Map<ForceId, FieldId>(Object.values(state.forces).map((f) => [f.id, f.fieldId]));
+  const stopped = new Set<ForceId>();
+  const clashes: Clash[] = [];
+  const clashAt = (fieldId: FieldId) => {
+    let c = clashes.find((x) => x.fieldId === fieldId);
+    if (!c) clashes.push((c = { fieldId, movers: new Map() }));
+    return c;
+  };
+  const maxLen = Math.max(0, ...Object.values(state.forces).map((f) => f.plannedPath.length));
+  for (let k = 0; k < maxLen; k++) {
+    const proposals = Object.values(state.forces).filter((f) => !stopped.has(f.id) && f.plannedPath[k] !== undefined);
+    const fighting = new Set<ForceId>();
+    for (const f of proposals) {
+      const target = f.plannedPath[k]!;
+      const field = state.fields[target]!;
+      const standing = Object.values(state.forces).some((g) => g.ownerId !== f.ownerId && pos.get(g.id) === target);
+      const arriving = proposals.some((g) => g.ownerId !== f.ownerId && g.plannedPath[k] === target);
+      const enemyField = field.ownerId !== null && field.ownerId !== f.ownerId;
+      const camp = field.camp && field.ownerId === null;
+      if (standing || arriving || enemyField || camp) fighting.add(f.id);
+    }
+    for (const f of proposals) {
+      if (fighting.has(f.id)) {
+        stopped.add(f.id);
+        clashAt(f.plannedPath[k]!).movers.set(f.id, pos.get(f.id)!);
+      } else pos.set(f.id, f.plannedPath[k]!);
+    }
+  }
+  for (const f of Object.values(state.forces)) {
+    f.fieldId = pos.get(f.id)!;
+    f.plannedPath = [];
+    f.movesThisRound = 0;
+  }
+  const used = new Set<ForceId>();
+  for (const c of clashes) {
+    const battle = createBattle(state, mode, c, used);
+    if (!battle) continue;
+    state.battles.push(battle);
+    const players = battle.sides.flatMap((s) => (s.playerId === "neutral" ? [] : [s.playerId]));
+    events.push({ round: state.round, kind: "battle", visibleTo: "all", data: { battleId: battle.id, fieldId: battle.fieldId, players } });
+  }
+}
+
+/** Builds the battle for one clash; forces already fighting elsewhere this round are left out. Null when nobody attacks. */
+function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<ForceId>): Battle | null {
+  const field = state.fields[clash.fieldId]!;
+  const movers = [...clash.movers.keys()].filter((id) => !used.has(id));
+  if (movers.length === 0) return null;
+  const moverOwners = new Set(movers.map((id) => state.forces[id]!.ownerId));
+  // Forces standing on the field that belong to someone other than at least one mover.
+  const standing = Object.values(state.forces)
+    .filter((f) => f.fieldId === clash.fieldId && !used.has(f.id) && !clash.movers.has(f.id))
+    .filter((f) => [...moverOwners].some((o) => o !== f.ownerId))
+    .map((f) => f.id);
+  const byPlayer = new Map<PlayerId, ForceId[]>();
+  for (const id of [...movers, ...standing]) {
+    const owner = state.forces[id]!.ownerId;
+    byPlayer.set(owner, [...(byPlayer.get(owner) ?? []), id]);
+  }
+
+  const points = (ids: ForceId[]) => ids.reduce((s, id) => s + forcePoints(state.forces[id]!), 0);
+  const from = (ids: ForceId[]) => Object.fromEntries(ids.filter((id) => clash.movers.has(id)).map((id) => [id, clash.movers.get(id)!]));
+  const sides: BattleSide[] = [];
+  let neutralPoints: number | undefined;
+
+  if (field.ownerId !== null) {
+    // Claimed field: the owner defends, with reinforcements (spec §9.13).
+    const owner = field.ownerId;
+    const b = mode.battle.reinforcement;
+    const recent = (state.lastAttacked[field.id] ?? -Infinity) >= state.round - b.repeatWithinRounds;
+    const range = recent ? b.repeatRange : b.range;
+    const defenders = new Set(byPlayer.get(owner) ?? []);
+    for (const f of Object.values(state.forces)) {
+      if (f.ownerId !== owner || used.has(f.id) || defenders.has(f.id) || clash.movers.has(f.id)) continue;
+      const at = state.fields[f.fieldId]!;
+      if (at.ownerId === owner && distance(at, field) <= range) defenders.add(f.id);
+    }
+    byPlayer.delete(owner);
+    if (byPlayer.size === 0) return null;
+    sides.push({ playerId: owner, role: "defender", forceIds: [...defenders], from: from([...defenders]), points: points([...defenders]) });
+    for (const [pid, ids] of byPlayer) sides.push({ playerId: pid, role: "attacker", forceIds: ids, from: from(ids), points: points(ids) });
+    state.lastAttacked[field.id] = state.round;
+  } else if (field.camp && byPlayer.size === 1) {
+    neutralPoints = mode.battle.neutralCamp.points;
+    sides.push({ playerId: "neutral", role: "defender", forceIds: [], from: {}, points: neutralPoints });
+    for (const [pid, ids] of byPlayer) sides.push({ playerId: pid, role: "attacker", forceIds: ids, from: from(ids), points: points(ids) });
+  } else {
+    // Neutral field: the smallest side defends (tie → random), everybody else attacks.
+    if (byPlayer.size < 2) return null;
+    const entries = [...byPlayer.entries()].map(([pid, ids]) => ({ pid, ids, pts: points(ids) }));
+    const min = Math.min(...entries.map((e) => e.pts));
+    const smallest = entries.filter((e) => e.pts === min);
+    const defender = smallest[smallest.length > 1 ? nextInt(state.rng, 0, smallest.length - 1) : 0]!.pid;
+    for (const e of entries) sides.push({ playerId: e.pid, role: e.pid === defender ? "defender" : "attacker", forceIds: e.ids, from: from(e.ids), points: e.pts });
+    sides.sort((a, b) => (a.role === b.role ? 0 : a.role === "defender" ? -1 : 1));
+  }
+  for (const s of sides) for (const id of s.forceIds) used.add(id);
+  return { id: newId(state, "x"), round: state.round, fieldId: field.id, sides, ...(neutralPoints !== undefined ? { neutralPoints } : {}), reports: {}, fates: {}, status: "open" };
+}
+
+export interface BattleInfo {
+  totalPoints: number;
+  size: string;
+  terrainPieces: number;
+  /** Per player: own modifiers, net against the strongest opponent, what that allows. */
+  advantage: Record<string, { score: number; net: number; texts: string[] }>;
+}
+
+/** Battlefield size, terrain pieces and tactical advantage (spec §9.14). Texts in English; the client localizes from the mode. */
+export function battleInfo(state: GameState, mode: ModeData, battle: Battle): BattleInfo {
+  const totalPoints = battle.sides.reduce((s, x) => s + x.points, 0);
+  const band = mode.battle.fieldSizes.find((f) => f.maxPoints === null || totalPoints <= f.maxPoints) ?? mode.battle.fieldSizes.at(-1)!;
+  const field = state.fields[battle.fieldId]!;
+  const score = new Map<string, number>();
+  for (const side of battle.sides) {
+    let v = 0;
+    if (side.playerId !== "neutral") {
+      const p = state.players[side.playerId]!;
+      if (side.role === "attacker") v += traitEffect(state, mode, p.id, "tacticalAdvantageAttack");
+      if (side.role === "defender" && field.ownerId === p.id) {
+        for (const inst of field.buildings) {
+          if (inst.roundsLeft) continue;
+          const def = mode.buildings[inst.typeId];
+          const effects = [def?.effect, ...inst.extensions.map((e) => def?.extensions[e]?.effect)];
+          for (const e of effects) v += Number((e as Record<string, unknown> | undefined)?.tacticalAdvantageDefender ?? 0);
+        }
+      }
+      if (p.starvingRounds > 0) v += mode.battle.hungerAdvantage;
+    }
+    score.set(side.playerId, v);
+  }
+  const advantage: BattleInfo["advantage"] = {};
+  for (const side of battle.sides) {
+    const own = score.get(side.playerId)!;
+    const others = battle.sides.filter((x) => x.playerId !== side.playerId).map((x) => score.get(x.playerId)!);
+    const net = own - (others.length ? Math.max(...others) : 0);
+    advantage[side.playerId] = { score: own, net, texts: mode.battle.tacticalAdvantage.filter((t) => t.min <= net).map((t) => tx(t.text, "en")) };
+  }
+  return { totalPoints, size: band.size, terrainPieces: band.terrain, advantage };
+}

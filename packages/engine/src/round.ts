@@ -1,41 +1,13 @@
 import { getModeLogic, type ModeData } from "@warforge/modes";
 import { axialKey, neighbors } from "./hex.js";
 import { rollWeather, seasonOf } from "./season.js";
-import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
+import { openBattles, resolveMoves } from "./battle.js";
+import { RuleError } from "./errors.js";
+import type { GameEvent, GameState } from "./types.js";
 import { migrateState } from "./migrate.js";
 import { runArmy } from "./round-army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
 import { updateExplored } from "./vision.js";
-
-/** Executes planned marches step by step; a step into a field with (or receiving) a foreign force stops. */
-function executeMoves(state: GameState, events: GameEvent[]): void {
-  const pos = new Map<ForceId, FieldId>(Object.values(state.forces).map((f) => [f.id, f.fieldId]));
-  const stopped = new Set<ForceId>();
-  const maxLen = Math.max(0, ...Object.values(state.forces).map((f) => f.plannedPath.length));
-  for (let k = 0; k < maxLen; k++) {
-    const proposals = Object.values(state.forces).filter((f) => !stopped.has(f.id) && f.plannedPath[k] !== undefined);
-    const blocked = new Map<ForceId, Set<PlayerId>>();
-    for (const f of proposals) {
-      const target = f.plannedPath[k]!;
-      const others = new Set<PlayerId>();
-      for (const g of Object.values(state.forces)) if (g.ownerId !== f.ownerId && pos.get(g.id) === target) others.add(g.ownerId);
-      for (const g of proposals) if (g.ownerId !== f.ownerId && g.plannedPath[k] === target) others.add(g.ownerId);
-      if (others.size > 0) blocked.set(f.id, others);
-    }
-    for (const f of proposals) {
-      const others = blocked.get(f.id);
-      if (others) {
-        stopped.add(f.id);
-        events.push({ round: state.round, kind: "moveBlocked", visibleTo: [f.ownerId, ...others], data: { forceId: f.id, at: pos.get(f.id), target: f.plannedPath[k] } });
-      } else pos.set(f.id, f.plannedPath[k]!);
-    }
-  }
-  for (const f of Object.values(state.forces)) {
-    f.fieldId = pos.get(f.id)!;
-    f.plannedPath = [];
-    f.movesThisRound = 0;
-  }
-}
 
 function gainControl(state: GameState, mode: ModeData): void {
   const step = mode.rules.control.perRound;
@@ -94,13 +66,37 @@ function applySeasonChange(state: GameState, mode: ModeData, season: string, eve
   }
 }
 
-/** Ends the current round (stage-1 pipeline, spec §9.5). Never mutates `input`. */
+/**
+ * Ends the current round (spec §9.5). Never mutates `input`.
+ * In the orders phase marches are resolved first; if that starts battles the round pauses in the
+ * intermission phase. Called again in the intermission (all battles resolved) it finishes the round.
+ */
 export function endRound(input: GameState, mode: ModeData): { state: GameState; events: GameEvent[] } {
   const state = structuredClone(migrateState(input, mode));
   const events: GameEvent[] = [];
-  const oldSeason = seasonOf(state.round, mode).id;
+  if (state.phase === "ended") throw new RuleError("PHASE", "The campaign has ended");
+  if (state.phase === "orders") {
+    resolveMoves(state, mode, events);
+    if (openBattles(state).length > 0) {
+      state.phase = "intermission";
+      for (const p of Object.values(state.players)) p.ready = false;
+      events.push({ round: state.round, kind: "intermission", visibleTo: "all", data: { battles: state.battles.length } });
+      state.log.push(...events);
+      return { state, events };
+    }
+  } else if (openBattles(state).length > 0) {
+    throw new RuleError("BATTLES_OPEN", "Every battle needs a result first");
+  }
+  finishRound(state, mode, events);
+  state.log.push(...events);
+  return { state, events };
+}
 
-  executeMoves(state, events);
+/** Steps 4–11 of the round, run exactly once per round. */
+function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): void {
+  const oldSeason = seasonOf(state.round, mode).id;
+  state.phase = "orders";
+  state.battles = [];
   gainControl(state, mode);
   runEconomy(state, mode, events);
   runArmy(state, mode, events);
@@ -121,6 +117,4 @@ export function endRound(input: GameState, mode: ModeData): { state: GameState; 
   state.weather.next = rollWeather(state, mode);
   for (const id of Object.keys(state.players)) updateExplored(state, mode, id);
   events.push({ round: state.round, kind: "roundStarted", visibleTo: "all", data: { round: state.round, season: newSeason, weather: state.weather.current } });
-  state.log.push(...events);
-  return { state, events };
 }

@@ -150,6 +150,7 @@ export const BattleSchema = z
   .object({
     fieldSizes: z.array(z.object({ maxPoints: nonNeg.nullable(), size: z.string(), terrain: z.number().int().min(0) }).strict()).min(1),
     tacticalAdvantage: z.array(z.object({ min: z.number().int(), text: LocalizedTextSchema }).strict()),
+    hungerAdvantage: z.number().int(),
     retreat: z.object({ attackerAp: nonNeg, defenderAp: nonNeg }).strict(),
     reinforcement: z.object({ range: z.number().int().min(0), repeatWithinRounds: z.number().int().min(0), repeatRange: z.number().int().min(0) }).strict(),
     unavailableRoundsBelowHalf: z.number().int().min(0),

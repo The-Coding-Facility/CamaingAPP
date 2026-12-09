@@ -18,6 +18,7 @@ tacticalAdvantage:
   - { min: 2, text: { en: Choose who deploys first., de: "Bestimmen, wer zuerst aufstellt." } }
   - { min: 3, text: { en: "Place one small extra terrain piece (not in the enemy deployment zone).", de: "Ein kleines Geländestück zusätzlich aufstellen (nicht in der feindlichen Aufstellungszone)." } }
   - { min: 4, text: { en: One reroll., de: Einen Wurf wiederholen. } }
+hungerAdvantage: -2
 retreat: { attackerAp: 1, defenderAp: 0 }
 reinforcement: { range: 3, repeatWithinRounds: 3, repeatRange: 6 } # repeat values TEMPORARY (Trello)
 unavailableRoundsBelowHalf: 2 # TEMPORARY (Trello)

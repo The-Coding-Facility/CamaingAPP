@@ -2,6 +2,7 @@
 # Battles (rules arrive with stage 3 — military). Points = gold value of the forces.
 #   fieldSizes         minimum table size and terrain pieces by total points of the battle
 #   tacticalAdvantage  what the side with the higher net advantage may do
+#   hungerAdvantage    added to the advantage of every side whose realm is starving
 #   retreat            AP cost to retreat before a battle
 #   reinforcement      own units within this many fields join a defense (repeat attack within
 #                      `repeatWithinRounds` rounds: `repeatRange`)
@@ -18,6 +19,7 @@ tacticalAdvantage:
   - { min: 2, text: { en: Choose who deploys first., de: "Bestimmen, wer zuerst aufstellt." } }
   - { min: 3, text: { en: "Place one small extra terrain piece (not in the enemy deployment zone).", de: "Ein kleines Geländestück zusätzlich aufstellen (nicht in der feindlichen Aufstellungszone)." } }
   - { min: 4, text: { en: One reroll., de: Einen Wurf wiederholen. } }
+hungerAdvantage: -2 # tactical advantage of a starving realm
 retreat: { attackerAp: 1, defenderAp: 0 }
 reinforcement: { range: 3, repeatWithinRounds: 3, repeatRange: 6 } # repeat values TEMPORARY (Trello)
 unavailableRoundsBelowHalf: 2 # TEMPORARY (Trello)

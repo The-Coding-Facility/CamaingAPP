@@ -18,7 +18,7 @@ describe("endRound", () => {
     expect(next.forces.a1!.movesThisRound).toBe(0);
   });
 
-  it("stops two players marching into the same empty field", () => {
+  it("turns two players marching into the same empty field into a battle there", () => {
     let s = fixtureGame({ ap: 6 });
     s.forces.b1!.fieldId = "2,0";
     s = plan(s, "A", "a1", "1,0");
@@ -26,7 +26,8 @@ describe("endRound", () => {
     const res = endRound(s, mode);
     expect(res.state.forces.a1!.fieldId).toBe("0,0");
     expect(res.state.forces.b1!.fieldId).toBe("2,0");
-    expect(res.events.filter((e) => e.kind === "moveBlocked")).toHaveLength(2);
+    expect(res.state.phase).toBe("intermission");
+    expect(res.state.battles.map((b) => b.fieldId)).toEqual(["1,0"]);
   });
 
   it("stops a march into a field held by another player's force", () => {
