@@ -18,3 +18,5 @@ export * from "./economy-commands.js";
 export * from "./round-economy.js";
 export * from "./view-rules.js";
 export * from "./army.js";
+export * from "./army-commands.js";
+export * from "./round-army.js";

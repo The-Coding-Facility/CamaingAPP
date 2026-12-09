@@ -90,6 +90,20 @@ export const JoinCampaignSchema = z.object({
   color: z.string().regex(/^#[0-9a-fA-F]{6}$/).transform((c) => c.toLowerCase()),
 });
 
+const GearSchema = z.object({ name: z.string().trim().min(1).max(60), description: z.string().max(500) });
+export const NewSoldierSchema = z.object({
+  kind: z.enum(["character", "unit"]),
+  name: z.string().trim().min(1).max(60),
+  typeId: z.string(),
+  heroType: z.string().max(60).optional(),
+  models: z.number().int().min(1).max(1000),
+  points: z.number().int().min(0).max(100000),
+  equipment: z.array(GearSchema).max(20),
+  skills: z.array(GearSchema).max(20),
+  notes: z.string().max(1000).optional(),
+});
+const ids = z.array(z.string()).min(1).max(200);
+
 export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("planMove"), forceId: z.string(), to: z.string() }),
   z.object({ type: z.literal("cancelMove"), forceId: z.string() }),
@@ -103,6 +117,13 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("research"), nodeId: z.string() }),
   z.object({ type: z.literal("road"), fieldId: z.string(), build: z.boolean() }),
   z.object({ type: z.literal("trade"), resourceId: z.string(), amount: z.number().int().min(1).max(100000), side: z.enum(["buy", "sell"]) }),
+  z.object({ type: z.literal("recruit"), fieldId: z.string(), siteId: z.string(), soldier: NewSoldierSchema }),
+  z.object({ type: z.literal("cancelRecruit"), recruitmentId: z.string() }),
+  z.object({ type: z.literal("split"), forceId: z.string(), soldierIds: ids, name: z.string().trim().min(1).max(60) }),
+  z.object({ type: z.literal("merge"), fieldId: z.string(), soldierIds: ids, name: z.string().trim().min(1).max(60) }),
+  z.object({ type: z.literal("cancelMerge"), mergeId: z.string() }),
+  z.object({ type: z.literal("setSupply"), forceId: z.string(), good: z.string(), on: z.boolean() }),
+  z.object({ type: z.literal("renameForce"), forceId: z.string(), name: z.string().trim().min(1).max(60) }),
 ]);
 export const CommandBodySchema = z.object({ command: CommandSchema, expectedRound: z.number().int().min(0) });
 export const ExpectedRoundSchema = z.object({ expectedRound: z.number().int().min(0) });

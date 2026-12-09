@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { applyArmyCommand, ARMY_COMMANDS, forceIsMerging, type ArmyCommand } from "./army-commands.js";
 import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./economy-commands.js";
 import { RuleError } from "./errors.js";
 import { distance } from "./hex.js";
@@ -12,7 +13,8 @@ export type Command =
   | { type: "cancelMove"; forceId: ForceId }
   | { type: "claimField"; fieldId: FieldId }
   | { type: "setReady"; ready: boolean }
-  | EconomyCommand;
+  | EconomyCommand
+  | ArmyCommand;
 
 function viewersOf(state: GameState, mode: ModeData, fieldId: FieldId): PlayerId[] {
   return Object.keys(state.players).filter((p) => visibleFieldIds(state, mode, p).has(fieldId));
@@ -31,6 +33,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       const force = state.forces[cmd.forceId];
       if (!force) throw new RuleError("UNKNOWN_FORCE");
       if (force.ownerId !== actor) throw new RuleError("NOT_YOUR_FORCE");
+      if (forceIsMerging(state, force.id)) throw new RuleError("MERGING", "This force is merging this round");
       const to = state.fields[cmd.to];
       if (!to) throw new RuleError("UNKNOWN_FIELD");
       const fromId = force.plannedPath.at(-1) ?? force.fieldId;
@@ -87,8 +90,9 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       break;
     }
     default: {
-      if (!ECONOMY_COMMANDS.has(cmd.type)) throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));
-      applyEconomyCommand(state, mode, actor, cmd, events);
+      if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
+      else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);
+      else throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));
     }
   }
   state.log.push(...events);

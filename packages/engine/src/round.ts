@@ -3,6 +3,7 @@ import { axialKey, neighbors } from "./hex.js";
 import { rollWeather, seasonOf } from "./season.js";
 import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 import { migrateState } from "./migrate.js";
+import { runArmy } from "./round-army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
 import { updateExplored } from "./vision.js";
 
@@ -102,6 +103,7 @@ export function endRound(input: GameState, mode: ModeData): { state: GameState; 
   executeMoves(state, events);
   gainControl(state, mode);
   runEconomy(state, mode, events);
+  runArmy(state, mode, events);
   payPrestige(state, mode);
   finishEconomy(state, mode);
   for (const p of Object.values(state.players)) {
