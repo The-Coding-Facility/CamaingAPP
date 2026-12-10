@@ -54,9 +54,12 @@ function heal(state: GameState, mode: ModeData, events: GameEvent[]): void {
     if (!bonusOf.has(pid)) bonusOf.set(pid, playerEffect(state, mode, pid, "healingRateBonusPct"));
     const speed = (1 + (bonusOf.get(pid) ?? 0) / 100) * (supplyBonus(mode, force, "potions") ? 2 : 1);
     for (const s of force.soldiers) {
-      if (s.unavailableRounds) {
+      if (s.unavailableRounds && s.outSince !== state.round) {
         s.unavailableRounds -= 1;
-        if (s.unavailableRounds <= 0) delete s.unavailableRounds;
+        if (s.unavailableRounds <= 0) {
+          delete s.unavailableRounds;
+          delete s.outSince;
+        }
       }
       for (const w of s.wounds) {
         if (w.roundsLeft == null) continue;

@@ -14,9 +14,10 @@ interface Props {
   busy: boolean;
   error: string | null;
   onCommand(cmd: Command): void;
+  onRecruitAt?(site: { fieldId: string; siteId: string }): void;
 }
 
-export function AtlasTab({ view, mode, canAct, busy, error, onCommand }: Props) {
+export function AtlasTab({ view, mode, canAct, busy, error, onCommand, onRecruitAt }: Props) {
   const { t } = useTranslation();
   const [atlasView, setAtlasView] = useState<AtlasView>("normal");
   const [selected, setSelected] = useState<string | null>(null);
@@ -60,7 +61,7 @@ export function AtlasTab({ view, mode, canAct, busy, error, onCommand }: Props) 
       )}
       <HexMap view={view} mode={mode} atlasView={atlasView} me={me} selected={selected} onSelect={select} />
       {field ? (
-        <FieldSheet field={field} view={view} mode={mode} activeForce={activeForce} canAct={canAct} busy={busy} error={error} onCommand={onCommand} onBuild={setBuildOn} />
+        <FieldSheet field={field} view={view} mode={mode} activeForce={activeForce} canAct={canAct} busy={busy} error={error} onCommand={onCommand} onBuild={setBuildOn} onRecruitAt={onRecruitAt} />
       ) : (
         <p className="wf-muted" style={{ textAlign: "center", fontSize: 14 }}>
           {t("campaign.tapHint")}

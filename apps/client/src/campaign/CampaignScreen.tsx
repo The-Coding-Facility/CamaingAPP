@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
-import type { Command } from "@warforge/engine";
+import type { Command, HostCommand } from "@warforge/engine";
 import { useBackend } from "../backend/context.js";
 import { ApiError } from "../backend/types.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
@@ -11,6 +11,7 @@ import { useLocalized } from "../state/localized.js";
 import { errorText } from "../state/session.js";
 import { PageTransition } from "../theme/PageTransition.js";
 import { CampaignThemeScope } from "../theme/ThemeProvider.js";
+import { ArmiesTab } from "./ArmiesTab.js";
 import { AtlasTab } from "./AtlasTab.js";
 import { EconomyTab } from "./EconomyTab.js";
 import { MarketTab } from "./MarketTab.js";
@@ -28,7 +29,7 @@ export function CampaignRoute() {
   return <CampaignScreen id={id ?? ""} />;
 }
 
-/** One campaign: Overview · Atlas · Economy · Research · Market · Players (host) · Settings; phones put the last four behind "More". */
+/** One campaign: Overview · Atlas · Armies · Economy · Research · Market · Players (host) · Settings; phones put the last four behind "More". */
 export function CampaignScreen({ id }: { id: string }) {
   const { t } = useTranslation();
   const loc = useLocalized();
@@ -64,7 +65,7 @@ export function CampaignScreen({ id }: { id: string }) {
     [backend, id, k, qc],
   );
 
-  const tabs: TabId[] = started ? ["overview", "atlas", "economy", "research", "market", ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
   const extraTabs: TabId[] = started ? ["research", "market", "players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
@@ -98,6 +99,16 @@ export function CampaignScreen({ id }: { id: string }) {
       const v = await backend.sendCommand(id, cmd, view!.round, actAs);
       qc.setQueryData(viewKey, v);
     });
+  const onHostCommand = (cmd: HostCommand) =>
+    run(async () => {
+      await backend.sendHostCommand(id, cmd, view!.round);
+      await refresh();
+    });
+  const [recruitAt, setRecruitAt] = useState<{ fieldId: string; siteId: string } | null>(null);
+  const onRecruitAt = (site: { fieldId: string; siteId: string }) => {
+    setRecruitAt(site);
+    changeTab("armies");
+  };
   const onNextRound = () =>
     run(async () => {
       await backend.nextRound(id, view!.round);
@@ -155,7 +166,10 @@ export function CampaignScreen({ id }: { id: string }) {
                     <p style={{ margin: 0 }}>{t("campaign.notStarted")}</p>
                   </section>
                 ))}
-              {current === "atlas" && view && mode && <AtlasTab view={view} mode={mode} canAct={canAct} busy={busy} error={error} onCommand={onCommand} />}
+              {current === "atlas" && view && mode && <AtlasTab view={view} mode={mode} canAct={canAct} busy={busy} error={error} onCommand={onCommand} onRecruitAt={onRecruitAt} />}
+              {current === "armies" && view && mode && (
+                <ArmiesTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} recruitAt={recruitAt} onRecruitShown={() => setRecruitAt(null)} />
+              )}
               {current === "economy" && view && mode && (
                 <EconomyTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenPlayer={k === "local" && view.isHost ? (pid) => setViewAs(pid) : undefined} />
               )}

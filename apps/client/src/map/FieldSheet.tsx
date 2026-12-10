@@ -17,10 +17,12 @@ interface Props {
   onCommand(cmd: Command): void;
   /** Opens the build panel for one of the viewer's own fields. */
   onBuild?(fieldId: string): void;
+  /** Opens the recruit form for a site on this field. */
+  onRecruitAt?(site: { fieldId: string; siteId: string }): void;
 }
 
 /** Details of the tapped field and the orders that are possible there. */
-export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand, onBuild }: Props) {
+export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand, onBuild, onRecruitAt }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const me = view.me;
@@ -36,6 +38,8 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
   const control = field.control ?? 0;
   const capital = field.buildings?.some((b) => b.typeId === "capital");
   const settlement = field.buildings?.some((b) => b.typeId === "settlement");
+  const site = me?.recruitSites.find((x) => x.fieldId === field.id && !x.busy) ?? null;
+  const hostile = (field.ownerId !== null && field.ownerId !== "unknown" && field.ownerId !== me?.id) || field.camp === true || forcesHereHostile(view, field.id, me?.id);
 
   return (
     <section className="wf-panel wf-enter" aria-label={t("campaign.field", { q: field.q, r: field.r })} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
@@ -67,6 +71,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
           {f.name ?? t("campaign.army")}
           {f.units !== null && ` · ${t("campaign.units", { count: f.units })}`}
           {f.characters !== null && ` · ${t("campaign.characters", { count: f.characters })}`}
+          {f.points !== null && ` · ${t("army.points", { n: f.points })}`}
           {f.plannedPath && f.plannedPath.length > 0 && ` · ${t("campaign.planned", { n: f.plannedPath.length })}`}
         </p>
       ))}
@@ -75,12 +80,17 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {cost !== null && activeForce && (
           <Button variant="primary" disabled={busy || (me?.ap ?? 0) < cost} onClick={() => onCommand({ type: "planMove", forceId: activeForce.id, to: field.id })}>
-            {t("campaign.moveHere", { ap: cost })}
+            {hostile ? t("campaign.attackHere", { ap: cost }) : t("campaign.moveHere", { ap: cost })}
           </Button>
         )}
         {canAct && onBuild && field.ownerId === me?.id && (
           <Button disabled={busy} onClick={() => onBuild(field.id)}>
             {t("economy.buildHere")}
+          </Button>
+        )}
+        {canAct && onRecruitAt && site && (
+          <Button disabled={busy} onClick={() => onRecruitAt({ fieldId: site.fieldId, siteId: site.siteId })}>
+            {t("army.recruitHere")}
           </Button>
         )}
         {canClaimHere && (
@@ -97,4 +107,9 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
       <ErrorBanner message={error} />
     </section>
   );
+}
+
+/** True when another player's force stands on the field. */
+function forcesHereHostile(view: PlayerView, fieldId: string, me: string | undefined): boolean {
+  return view.forces.some((f) => f.fieldId === fieldId && f.ownerId !== me);
 }

@@ -92,6 +92,8 @@ export interface Soldier {
   notes?: string;
   /** Rounds this soldier cannot fight (below half strength, regrouping, forged in pain). */
   unavailableRounds?: number;
+  /** Round in which that started (that round's end does not count). */
+  outSince?: number;
   wounds: Wound[];
   experience?: number;
 }

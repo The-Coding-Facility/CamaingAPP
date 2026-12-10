@@ -120,7 +120,11 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
     const { side, force, soldier } = found;
     const t = tally(side.playerId);
     const fate = b.fates[id];
-    if (outcome === "belowHalf") soldier.unavailableRounds = cfg.unavailableRoundsBelowHalf + 1;
+    const out = (rounds: number) => {
+      soldier.unavailableRounds = rounds;
+      soldier.outSince = state.round;
+    };
+    if (outcome === "belowHalf") out(cfg.unavailableRoundsBelowHalf);
     if (outcome === "destroyed") {
       t.destroyed += 1;
       const idx = d6.findIndex((e) => e.rolls.includes(fate?.first ?? 1));
@@ -130,8 +134,8 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
       } else if (idx === 1) {
         t.decimated += 1;
         soldier.models = Math.ceil(soldier.models / 2);
-        soldier.unavailableRounds = cfg.unavailableRoundsBelowHalf + 1;
-      } else soldier.unavailableRounds = 2; // regroups after 1 round
+        out(cfg.unavailableRoundsBelowHalf);
+      } else out(1); // regroups after 1 round
     }
     if (outcome === "fallen" && fate?.first !== undefined) {
       const entry = cfg.injuries.character.d3.find((e) => e.roll === fate.first);
@@ -141,7 +145,7 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
           t.characters += 1;
           removeSoldier(force, id);
         } else if (roll === 3) {
-          soldier.unavailableRounds = 3; // returns the round after next
+          out(2); // returns the round after next
           soldier.experience = Math.min(1, (soldier.experience ?? 0) + 1);
         } else {
           const rounds = cfg.injuries.character.twoD6[String(roll) as keyof typeof cfg.injuries.character.twoD6]?.rounds;

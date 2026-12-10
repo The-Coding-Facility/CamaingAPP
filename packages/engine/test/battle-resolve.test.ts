@@ -29,7 +29,12 @@ function battleGame(prepare?: (s: GameState) => void): GameState {
   s.forces.b1!.soldiers = [soldier("bC", "character", 100), soldier("bU1"), soldier("bU2")];
   s.forces.b1!.fieldId = "2,0";
   s.forces.a1!.fieldId = "1,0";
-  for (const p of ["A", "B"]) Object.assign(s.players[p]!.resources, { population: 40, food: 500, gold: 100, prestige: 10, plunder: 0 });
+  for (const p of ["A", "B"]) Object.assign(s.players[p]!.resources, { population: 30, food: 500, gold: 100, prestige: 10, plunder: 0 });
+  // Capitals keep the population cap up when the round ends.
+  s.fields["-3,0"]!.ownerId = "A";
+  s.fields["-3,0"]!.buildings = [{ id: "capA", typeId: "capital", level: "fortified_city", extensions: [] }];
+  s.fields["3,-3"]!.ownerId = "B";
+  s.fields["3,-3"]!.buildings = [{ id: "capB", typeId: "capital", level: "fortified_city", extensions: [] }];
   prepare?.(s);
   s = run(s, "A", { type: "planMove", forceId: "a1", to: "2,0" });
   return endRound(s, mode).state;
@@ -82,7 +87,9 @@ describe("dice and injuries", () => {
     const b = Object.values(s.forces).flatMap((f) => f.soldiers);
     expect(b.find((x) => x.id === "bC")).toBeUndefined();
     expect(b.find((x) => x.id === "bU1")).toBeUndefined();
-    expect(b.find((x) => x.id === "bU2")).toMatchObject({ models: 5, unavailableRounds: 3 });
+    expect(b.find((x) => x.id === "bU2")).toMatchObject({ models: 5, unavailableRounds: 2, outSince: 4 });
+    const later = endRound(s, mode).state;
+    expect(Object.values(later.forces).flatMap((f) => f.soldiers).find((x) => x.id === "bU2")!.unavailableRounds).toBe(2);
   });
 
   it("rolls on the server when no value is given and refuses manual values when locked", () => {

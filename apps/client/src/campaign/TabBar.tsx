@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Sheet } from "../components/Sheet.js";
 
-export type TabId = "overview" | "atlas" | "economy" | "research" | "market" | "players" | "settings";
+export type TabId = "overview" | "atlas" | "armies" | "economy" | "research" | "market" | "players" | "settings";
 
 interface Props {
   tabs: TabId[];
@@ -61,6 +61,7 @@ function TabIcon({ id }: { id: TabId | "more" }) {
   const p = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
   if (id === "overview") return <svg {...p}><path d="M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z" /></svg>;
   if (id === "atlas") return <svg {...p}><path d="m12 3 7.8 4.5v9L12 21l-7.8-4.5v-9z" /><path d="M12 12 4.2 7.5M12 12l7.8-4.5M12 12v9" /></svg>;
+  if (id === "armies") return <svg {...p}><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z" /><path d="M9 12l2 2 4-4" /></svg>;
   if (id === "economy") return <svg {...p}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>;
   if (id === "research") return <svg {...p}><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3" /><path d="M7.5 15h9" /></svg>;
   if (id === "market") return <svg {...p}><path d="M3 9h18l-1.5-5h-15zM5 9v11h14V9M9 20v-6h6v6" /></svg>;
