@@ -1,6 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { newId } from "./army.js";
 import { playerEffect } from "./army-commands.js";
+import { hostile } from "./diplomacy.js";
 import { hasAbility } from "./economy-commands.js";
 import type { ForceState, GameEvent, GameState } from "./types.js";
 
@@ -52,7 +53,10 @@ function heal(state: GameState, mode: ModeData, events: GameEvent[]): void {
   for (const force of Object.values(state.forces)) {
     const pid = force.ownerId;
     if (!bonusOf.has(pid)) bonusOf.set(pid, playerEffect(state, mode, pid, "healingRateBonusPct"));
-    const speed = (1 + (bonusOf.get(pid) ?? 0) / 100) * (supplyBonus(mode, force, "potions") ? 2 : 1);
+    // In enemy land (a realm without a peace or alliance treaty) wounds heal slower, unless the realm has Supply Diversion.
+    const owner = state.fields[force.fieldId]?.ownerId;
+    const abroad = !!owner && hostile(state, mode, pid, owner) && !hasAbility(state.players[pid]!, mode, "supply_diversion");
+    const speed = (1 + (bonusOf.get(pid) ?? 0) / 100) * (supplyBonus(mode, force, "potions") ? 2 : 1) * (abroad ? mode.rules.abilities.enemyLandHealingPct / 100 : 1);
     for (const s of force.soldiers) {
       if (s.unavailableRounds && s.outSince !== state.round) {
         s.unavailableRounds -= 1;

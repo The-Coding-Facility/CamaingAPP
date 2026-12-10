@@ -1,6 +1,6 @@
 import type { ModeData } from "@warforge/modes";
 import { recruitBlocker, recruitRounds, type NewSoldier } from "./army-commands.js";
-import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, slotsOf, tradeQuote, tradeTotal, type TradeQuote } from "./economy-commands.js";
+import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, researchTradeQuote, slotsOf, tradeQuote, tradeTotal, type TradeQuote } from "./economy-commands.js";
 import type { PlayerView } from "./project.js";
 import type { BuildingInstance, FieldId, GameState } from "./types.js";
 
@@ -66,7 +66,8 @@ export function viewCapitalUpgradeBlocker(view: PlayerView, mode: ModeData, leve
 }
 
 /** What a market trade would cost or bring the viewer right now (null = not tradable). Same math as the trade command. */
-export function viewTradeQuote(view: PlayerView, mode: ModeData, resourceId: string, amount: number, side: "buy" | "sell"): TradeQuote | null {
+export function viewTradeQuote(view: PlayerView, mode: ModeData, resourceId: string, amount: number, side: "buy" | "sell", pay: "gold" | "research_points" = "gold"): TradeQuote | null {
+  if (pay === "research_points") return side === "buy" ? researchTradeQuote(mode, view.market.prices[resourceId], resourceId, amount, view.me?.mods?.marketPct ?? 0) : null;
   const def = mode.resources[resourceId];
   if (!def?.market) return null;
   const price = view.market.prices[resourceId] ?? def.market.start;

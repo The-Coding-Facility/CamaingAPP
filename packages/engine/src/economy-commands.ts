@@ -14,7 +14,7 @@ export type EconomyCommand =
   | { type: "upgradeCapital"; level: string }
   | { type: "research"; nodeId: string }
   | { type: "road"; fieldId: FieldId; build: boolean }
-  | { type: "trade"; resourceId: string; amount: number; side: "buy" | "sell" };
+  | { type: "trade"; resourceId: string; amount: number; side: "buy" | "sell"; pay?: "gold" | "research_points" };
 
 export const ECONOMY_COMMANDS = new Set<EconomyCommand["type"]>(["build", "extend", "demolish", "setStaffed", "upgradeCapital", "research", "road", "trade"]);
 
@@ -86,9 +86,36 @@ export function slotsOf(state: GameState, mode: ModeData, fieldId: FieldId): { t
 }
 
 /** Rounds to build on this field: (build time + terrain delta) × terrain multiplier, rounded up, at least 0. */
-export function buildRounds(mode: ModeData, terrain: string, base: number): number {
+export function buildRounds(mode: ModeData, terrain: string, base: number, diplomaticAmbition = false): number {
   const t = mode.terrain[terrain];
-  return Math.max(0, Math.ceil((base + (t?.buildTimeDelta ?? 0)) * (t?.buildTimeMultiplier ?? 1)));
+  // Diplomatic Ambition: diplomatic buildings (the embassy) take one round less.
+  const rounds = Math.max(0, Math.ceil((base + (t?.buildTimeDelta ?? 0)) * (t?.buildTimeMultiplier ?? 1)));
+  return diplomaticAmbition ? Math.max(0, rounds - 1) : rounds;
+}
+
+/** Iron Supply, Heavy Goods, Knowledge is Power: goods the realm may buy with research points. */
+export function researchPayable(mode: ModeData, p: PlayerState, resourceId: string): boolean {
+  if (resourceId === "iron") return hasAbility(p, mode, "iron_supply");
+  if (resourceId === "prestige") return hasAbility(p, mode, "knowledge_is_power");
+  const def = mode.resources[resourceId];
+  return !!def?.market && def.saleOnly && hasAbility(p, mode, "heavy_goods");
+}
+
+/**
+ * Research points a purchase costs: prestige at a fixed price, market goods at their gold quote converted
+ * with `researchPointsPerGold` (null = not tradable).
+ */
+export function researchTradeQuote(mode: ModeData, price: number | undefined, resourceId: string, amount: number, marketPct: number): TradeQuote | null {
+  const rules = mode.rules.abilities;
+  if (resourceId === "prestige") {
+    const unitPrices = Array.from({ length: amount }, () => rules.prestigeResearchPrice);
+    return { unitPrices, total: amount * rules.prestigeResearchPrice, endPrice: 0 };
+  }
+  const def = mode.resources[resourceId];
+  if (!def?.market) return null;
+  const q = tradeQuote(price ?? def.market.start, def.market, amount, "buy", mode.rules.economy.market.stepPct);
+  const total = tradeTotal(q.total, "buy", marketPct);
+  return { ...q, unitPrices: q.unitPrices.map((x) => Math.ceil(x * rules.researchPointsPerGold)), total: Math.ceil(total * rules.researchPointsPerGold) };
 }
 
 /** Why `buildingId` cannot be built on the field right now (null = possible). Used by the command and the build panel. */
@@ -181,7 +208,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const def = mode.buildings[cmd.buildingId]!;
       pay(p, def.cost);
       const field = state.fields[cmd.fieldId]!;
-      const rounds = buildRounds(mode, field.terrain, def.buildTime);
+      const rounds = buildRounds(mode, field.terrain, def.buildTime, cmd.buildingId === "embassy" && hasAbility(p, mode, "diplomatic_ambition"));
       field.buildings.push({ id: newBuildingId(state), typeId: cmd.buildingId, extensions: [], ...(rounds > 0 ? { roundsLeft: rounds } : {}) });
       break;
     }
@@ -253,10 +280,19 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
     }
     case "trade": {
       if (marketBarred(state, actor)) throw new RuleError("MARKET_BARRED", "Rumors keep you off the world market");
+      if (!Number.isInteger(cmd.amount) || cmd.amount < 1) throw new RuleError("BAD_AMOUNT");
+      if (cmd.pay === "research_points") {
+        if (cmd.side !== "buy" || !researchPayable(mode, p, cmd.resourceId)) throw new RuleError("ABILITY_LOCKED", "Research the matching ability first");
+        const q = researchTradeQuote(mode, state.market[cmd.resourceId], cmd.resourceId, cmd.amount, realmMods(state, mode, actor).marketPct)!;
+        if ((p.resources.research_points ?? 0) < q.total) throw new RuleError("NOT_ENOUGH_RESOURCES");
+        p.resources.research_points = (p.resources.research_points ?? 0) - q.total;
+        p.resources[cmd.resourceId] = (p.resources[cmd.resourceId] ?? 0) + cmd.amount;
+        if (mode.resources[cmd.resourceId]?.market) state.market[cmd.resourceId] = q.endPrice;
+        break;
+      }
       const def = mode.resources[cmd.resourceId];
       if (!def?.market) throw new RuleError("NOT_TRADABLE");
       if (cmd.side === "buy" && def.saleOnly) throw new RuleError("SALE_ONLY");
-      if (!Number.isInteger(cmd.amount) || cmd.amount < 1) throw new RuleError("BAD_AMOUNT");
       const price = state.market[cmd.resourceId] ?? def.market.start;
       const influence = cmd.side === "sell" && hasAbility(p, mode, "market_influence") ? 4 : 0;
       const q = tradeQuote(price, def.market, cmd.amount, cmd.side, mode.rules.economy.market.stepPct, influence);
@@ -265,6 +301,12 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
         if ((p.resources.gold ?? 0) < q.total) throw new RuleError("NOT_ENOUGH_GOLD");
         p.resources.gold = (p.resources.gold ?? 0) - q.total;
         p.resources[cmd.resourceId] = (p.resources[cmd.resourceId] ?? 0) + cmd.amount;
+        // Diversion: part of the gold other realms spend on the market flows to the holders.
+        const holders = Object.values(state.players).filter((o) => o.id !== actor && !o.eliminated && hasAbility(o, mode, "diversion"));
+        if (holders.length > 0) {
+          const share = Math.floor((q.total * mode.rules.abilities.diversionPct) / 100 / holders.length);
+          for (const o of holders) o.resources.gold = (o.resources.gold ?? 0) + share;
+        }
       } else {
         if ((p.resources[cmd.resourceId] ?? 0) < cmd.amount) throw new RuleError("NOT_ENOUGH_RESOURCES");
         p.resources[cmd.resourceId] = (p.resources[cmd.resourceId] ?? 0) - cmd.amount;

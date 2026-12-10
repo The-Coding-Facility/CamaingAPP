@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { knowsAbility } from "./abilities.js";
 import { partnersOf } from "./diplomacy.js";
 import { distance } from "./hex.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
@@ -17,6 +18,12 @@ export function visibleFieldIds(state: GameState, mode: ModeData, playerId: Play
   if (!state.settings.fogOfWar) return new Set(all.map((f) => f.id));
   const seen = ownVision(state, mode, playerId);
   for (const partner of partnersOf(state, mode, playerId, "sharedVision")) for (const id of ownVision(state, mode, partner)) seen.add(id);
+  // Spy Network: other realms' land close to the own land.
+  if (knowsAbility(state, mode, playerId, "spy_network")) {
+    const own = all.filter((f) => f.ownerId === playerId);
+    const range = mode.rules.abilities.spyNetworkRange;
+    for (const f of all) if (f.ownerId && f.ownerId !== playerId && own.some((o) => distance(o, f) <= range)) seen.add(f.id);
+  }
   // Spies see the watched realm's fields.
   const watched = new Set((state.players[playerId]?.spying ?? []).filter((x) => x.untilRound >= state.round).map((x) => x.playerId));
   if (watched.size > 0) for (const f of all) if (f.ownerId && watched.has(f.ownerId)) seen.add(f.id);
