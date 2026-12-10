@@ -86,6 +86,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     settings: () => call("GET", "/admin/settings"),
     saveSettings: (patch) => call("PUT", "/admin/settings", patch),
     modes: () => call("GET", "/admin/modes"),
+    listContent: (kind) => call("GET", `/admin/content/${kind}`),
     saveContent: (kind, item) => call("PUT", `/admin/content/${kind}/${enc(item.id)}`, item),
     deleteContent: (kind, id) => call("DELETE", `/admin/content/${kind}/${enc(id)}`),
   };

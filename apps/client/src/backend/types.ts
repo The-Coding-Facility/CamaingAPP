@@ -22,6 +22,8 @@ export interface AdminApi {
   settings(): Promise<AdminSettings>;
   saveSettings(patch: Partial<AdminSettings>): Promise<AdminSettings>;
   modes(): Promise<AdminModeInfo[]>;
+  /** Every item of a kind, inactive announcements included. */
+  listContent<K extends ContentKind>(kind: K): Promise<ContentItem<K>[]>;
   saveContent<K extends ContentKind>(kind: K, item: ContentItem<K>): Promise<void>;
   deleteContent(kind: ContentKind, id: string): Promise<void>;
 }

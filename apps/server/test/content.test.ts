@@ -63,3 +63,12 @@ describe("content", () => {
     expect((r.body as unknown as { welcome: unknown }).welcome).toEqual({ en: "Welcome, commander!", de: "Willkommen, Feldherr!" });
   });
 });
+
+describe("admin content lists", () => {
+  it("lists every announcement for the admin, inactive ones too", async () => {
+    const base = { text: { en: "Old news", de: "Alte Nachricht" }, createdAt: "2026-12-10T10:00:00.000Z", audience: "all" };
+    await put(admin, "announcements", { id: "old", ...base, active: false });
+    expect((await t.app.inject({ method: "GET", url: "/api/v1/admin/content/announcements", headers: auth(admin) })).json().map((a: { id: string }) => a.id)).toEqual(["old"]);
+    expect((await t.app.inject({ method: "GET", url: "/api/v1/admin/content/announcements", headers: auth(user) })).statusCode).toBe(403);
+  });
+});

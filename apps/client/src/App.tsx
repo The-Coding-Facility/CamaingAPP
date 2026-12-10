@@ -11,6 +11,7 @@ import { CampaignRoute } from "./campaign/CampaignScreen.js";
 import { CampaignList } from "./screens/CampaignList.js";
 import { CreateWizard } from "./screens/CreateWizard/index.js";
 import { FieldManual } from "./screens/FieldManual.js";
+import { Command } from "./screens/Command/index.js";
 import { JoinScreen } from "./screens/JoinScreen.js";
 import { LoginScreen } from "./screens/LoginScreen.js";
 import { MainMenu } from "./screens/MainMenu.js";
@@ -79,6 +80,7 @@ export function Gate() {
       <Route path="/join" element={<JoinScreen />} />
       <Route path="/c/:id" element={<CampaignRoute />} />
       <Route path="/manual" element={<FieldManual />} />
+      <Route path="/command" element={<Command />} />
       <Route path="*" element={<MainMenu />} />
     </Routes>
   );
