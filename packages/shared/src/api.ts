@@ -103,6 +103,7 @@ export const NewSoldierSchema = z.object({
   notes: z.string().max(1000).optional(),
 });
 const ids = z.array(z.string()).min(1).max(200);
+const OutcomesSchema = z.record(z.string(), z.enum(["survived", "belowHalf", "destroyed", "fallen"]));
 
 export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("planMove"), forceId: z.string(), to: z.string() }),
@@ -124,7 +125,41 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("cancelMerge"), mergeId: z.string() }),
   z.object({ type: z.literal("setSupply"), forceId: z.string(), good: z.string(), on: z.boolean() }),
   z.object({ type: z.literal("renameForce"), forceId: z.string(), name: z.string().trim().min(1).max(60) }),
+  z.object({ type: z.literal("retreat"), battleId: z.string() }),
+  z.object({ type: z.literal("reportBattle"), battleId: z.string(), winner: z.string(), outcomes: OutcomesSchema }),
+  z.object({ type: z.literal("rollFate"), battleId: z.string(), soldierId: z.string(), value: z.number().int().optional() }),
+  z.object({ type: z.literal("battleChoice"), battleId: z.string(), choice: z.enum(["takeOver", "plunder"]) }),
+  z.object({ type: z.literal("merchantBuy"), offerId: z.string(), lineId: z.string(), amount: z.number().int().min(1).max(1000) }),
 ]);
+
+const WoundSchema = z.object({ text: z.string().max(40), roll: z.number().int(), roundsLeft: z.number().int().min(0).nullable() });
+export const HostCommandSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("decideBattle"), battleId: z.string(), winner: z.string(), outcomes: OutcomesSchema }),
+  z.object({ type: z.literal("rollFate"), battleId: z.string(), soldierId: z.string(), value: z.number().int().optional() }),
+  z.object({ type: z.literal("battleChoice"), battleId: z.string(), choice: z.enum(["takeOver", "plunder"]) }),
+  z.object({
+    type: z.literal("editSoldier"),
+    forceId: z.string(),
+    soldierId: z.string(),
+    patch: z
+      .object({
+        name: z.string().trim().min(1).max(60),
+        heroType: z.string().max(60),
+        typeId: z.string(),
+        models: z.number().int().min(1).max(1000),
+        points: z.number().int().min(0).max(100000),
+        equipment: z.array(GearSchema).max(20),
+        skills: z.array(GearSchema).max(20),
+        notes: z.string().max(1000),
+        wounds: z.array(WoundSchema).max(20),
+        unavailableRounds: z.number().int().min(0).max(99),
+        experience: z.number().int().min(0).max(99),
+      })
+      .partial(),
+  }),
+  z.object({ type: z.literal("removeSoldier"), forceId: z.string(), soldierId: z.string() }),
+]);
+export const HostCommandBodySchema = z.object({ command: HostCommandSchema, expectedRound: z.number().int().min(0) });
 export const CommandBodySchema = z.object({ command: CommandSchema, expectedRound: z.number().int().min(0) });
 export const ExpectedRoundSchema = z.object({ expectedRound: z.number().int().min(0) });
 

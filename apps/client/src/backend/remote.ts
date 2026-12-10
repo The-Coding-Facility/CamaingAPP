@@ -104,6 +104,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     getView: (id, viewAs) => call("GET", `/campaigns/${encodeURIComponent(id)}/view${viewAs ? `?as=${encodeURIComponent(viewAs)}` : ""}`),
     getModeData: (id) => call("GET", `/campaigns/${encodeURIComponent(id)}/mode`),
     sendCommand: (id, command, expectedRound) => call("POST", `/campaigns/${encodeURIComponent(id)}/commands`, { command, expectedRound }),
+    sendHostCommand: (id, command, expectedRound) => call("POST", `/campaigns/${encodeURIComponent(id)}/host-commands`, { command, expectedRound }),
     nextRound: async (id, expectedRound) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/next-round`, { expectedRound })),
     archiveCampaign: async (id) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/archive`)),
     deleteCampaign: async (id) => void (await call("DELETE", `/campaigns/${encodeURIComponent(id)}`)),

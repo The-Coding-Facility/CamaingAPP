@@ -1,6 +1,6 @@
-import { createGame, encodeMapKey, endRound, applyCommand, modeSummary, projectFor, RuleError, type GameState } from "@warforge/engine";
+import { createGame, encodeMapKey, endRound, applyCommand, applyHostCommand, modeSummary, projectFor, RuleError, type GameState } from "@warforge/engine";
 import { isCurrentModeFormat } from "@warforge/modes";
-import { CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
+import { HostCommandBodySchema, CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { AppDeps } from "../app.js";
@@ -200,6 +200,22 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     });
   });
 
+  app.post<{ Params: { id: string } }>("/campaigns/:id/host-commands", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(HostCommandBodySchema, req.body);
+    return lock.run(req.params.id, () => {
+      const row = load(req.params.id);
+      if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can do this");
+      if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
+      checkRound(row, body.expectedRound);
+      const mode = modeFor(row);
+      const { state } = ruleErrors(() => applyHostCommand(stateOf(row)!, mode, body.command));
+      save(row, state, false);
+      notify(row, state.round);
+      return projectFor(state, mode, "host");
+    });
+  });
+
   app.post<{ Params: { id: string } }>("/campaigns/:id/next-round", async (req) => {
     const user = requireUser(req);
     const body = parseBody(ExpectedRoundSchema, req.body);
@@ -209,8 +225,10 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(row, body.expectedRound);
       const mode = modeFor(row);
-      const { state } = ruleErrors(() => endRound(stateOf(row)!, mode));
-      save(row, state, true);
+      const before = stateOf(row)!;
+      const { state } = ruleErrors(() => endRound(before, mode));
+      // Only a new round gets a snapshot; a round paused for battles keeps its number.
+      save(row, state, state.round !== before.round);
       notify(row, state.round);
       return projectFor(state, mode, "host");
     });

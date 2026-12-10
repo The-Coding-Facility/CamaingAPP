@@ -1,4 +1,4 @@
-import type { Command, PlayerView } from "@warforge/engine";
+import type { Command, HostCommand, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import type { CampaignDetail, CampaignSettings, CampaignSummary, InvitePreview, ModeSummary, UserDto } from "@warforge/shared";
 
@@ -65,6 +65,8 @@ export interface Backend {
   /** The game data the campaign was created with (terrain, resources, rules). */
   getModeData(id: string): Promise<ModeData>;
   sendCommand(id: string, command: Command, expectedRound: number, actAs?: string): Promise<PlayerView>;
+  /** Host-only actions (battle decisions, dice for anyone, roster edits). Returns the host's view. */
+  sendHostCommand(id: string, command: HostCommand, expectedRound: number): Promise<PlayerView>;
   nextRound(id: string, expectedRound: number): Promise<void>;
   archiveCampaign(id: string): Promise<void>;
   deleteCampaign(id: string): Promise<void>;

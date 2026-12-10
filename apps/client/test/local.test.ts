@@ -127,4 +127,33 @@ describe("local backend (Test mode)", () => {
     expect((await b.getModeData(c.id)).rules.economy).toBeDefined();
     await b.deleteCampaign(c.id);
   });
+
+  it("lets the host edit armies and fights battles on this device", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "Skirmish", modeId: "crowns-and-blades", settings, localPlayers: players });
+    const [p1, p2] = (await b.getCampaign(c.id)).members.map((m) => m.playerId!);
+    const v1 = await b.getView(c.id, p1!);
+    const own = v1.forces.find((f) => f.ownerId === p1)!;
+    const edited = await b.sendHostCommand(c.id, { type: "editSoldier", forceId: own.id, soldierId: own.soldiers![0]!.id, patch: { notes: "Veteran" } }, 1);
+    expect(edited.forces.find((f) => f.id === own.id)!.soldiers![0]!.notes).toBe("Veteran");
+
+    // Put p2's force next to p1's force on p2's own field, then attack it.
+    const rec = (await localDb.get(c.id))!;
+    const st = rec.state;
+    const a = st.fields[own.fieldId]!;
+    const target = Object.values(st.fields).find((f) => !f.ownerId && Math.max(Math.abs(f.q - a.q), Math.abs(f.r - a.r), Math.abs(f.q + f.r - a.q - a.r)) === 1)!;
+    target.ownerId = p2!;
+    target.terrain = "plains";
+    Object.values(st.forces).find((f) => f.ownerId === p2)!.fieldId = target.id;
+    await localDb.put(rec);
+    await b.sendCommand(c.id, { type: "planMove", forceId: own.id, to: target.id }, 1, p1);
+    await b.nextRound(c.id, 1);
+    const war = await b.getView(c.id, "host");
+    expect(war.phase).toBe("intermission");
+    expect(war.round).toBe(1);
+    await b.sendHostCommand(c.id, { type: "decideBattle", battleId: war.battles[0]!.id, winner: p2!, outcomes: {} }, 1);
+    await b.nextRound(c.id, 1);
+    expect((await b.getView(c.id, "host")).round).toBe(2);
+    await b.deleteCampaign(c.id);
+  });
 });

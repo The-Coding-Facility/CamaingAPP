@@ -1,4 +1,4 @@
-import { applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, RuleError } from "@warforge/engine";
+import { applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, RuleError } from "@warforge/engine";
 import { isCurrentModeFormat, type ModeData } from "@warforge/modes";
 import type { CampaignDetail, CampaignSummary } from "@warforge/shared";
 import { localDb, type LocalCampaignRecord } from "./local-db.js";
@@ -121,6 +121,15 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       r.state = state;
       await save(r);
       return projectFor(state, r.modeSnapshot, actAs);
+    },
+    async sendHostCommand(id, command, expectedRound) {
+      const r = await load(id);
+      if (r.status !== "active") throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
+      checkRound(r, expectedRound);
+      const { state } = rules(() => applyHostCommand(r.state, r.modeSnapshot, command));
+      r.state = state;
+      await save(r);
+      return projectFor(state, r.modeSnapshot, "host");
     },
     async nextRound(id, expectedRound) {
       const r = await load(id);

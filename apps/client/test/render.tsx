@@ -50,6 +50,7 @@ export function fakeBackend(user: User | null, over: Partial<Backend> = {}): Bac
     getView: unused,
     getModeData: unused,
     sendCommand: unused,
+    sendHostCommand: unused,
     nextRound: unused,
     archiveCampaign: unused,
     deleteCampaign: unused,
