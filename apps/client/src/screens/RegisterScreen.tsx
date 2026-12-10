@@ -5,6 +5,7 @@ import { useBackend } from "../backend/context.js";
 import { Button } from "../components/Button.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
 import { errorText, useSetMe } from "../state/session.js";
+import { useWelcome } from "../state/welcome.js";
 import { AuthLayout, Field } from "./AuthLayout.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -33,7 +34,9 @@ export function RegisterScreen() {
     setBusy(true);
     setError(null);
     try {
-      setMe(await backend.register({ displayName: f.displayName.trim(), email: f.email.trim(), password: f.password }));
+      const { welcome, ...user } = await backend.register({ displayName: f.displayName.trim(), email: f.email.trim(), password: f.password });
+      useWelcome.getState().show(welcome);
+      setMe(user);
     } catch (err) {
       setError(errorText(err, t));
     } finally {

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import type { InvitePreview } from "@warforge/shared";
 import { useBackend } from "../backend/context.js";
 import { Button } from "../components/Button.js";
@@ -28,7 +28,9 @@ export function JoinScreen() {
   const navigate = useNavigate();
   const loc = useLocalized();
   const modes = useQuery({ queryKey: ["modes", backend.kind], queryFn: () => backend.listModes() });
-  const [code, setCode] = useState("");
+  const [params] = useSearchParams();
+  // An invitation opens this screen with its code (…/join?code=ABCD-EFGH).
+  const [code, setCode] = useState(() => formatInviteCode(params.get("code") ?? ""));
   const [preview, setPreview] = useState<InvitePreview | null>(null);
   const [factionId, setFactionId] = useState("");
   const [color, setColor] = useState("");

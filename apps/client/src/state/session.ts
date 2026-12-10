@@ -48,7 +48,22 @@ export function errorText(e: unknown, t: TFunction): string {
         return t("errors.unauthorized");
       case "FORBIDDEN":
       case "HOST_ONLY":
+      case "ADMIN_ONLY":
         return t("errors.forbidden");
+      case "NO_SUCH_USER":
+        return t("social.noSuchUser");
+      case "AMBIGUOUS_NAME":
+        return t("social.ambiguous");
+      case "SELF":
+        return t("social.self");
+      case "NOT_A_FRIEND":
+        return t("social.notAFriend");
+      case "NOT_IN_SETUP":
+        return t("join.notInSetup");
+      case "ALREADY_MEMBER":
+        return t("social.alreadyMember");
+      case "SERVER_ONLY":
+        return t("menu.serverOnly");
       default: {
         const rule = `rules.${e.code}`;
         return t(rule) !== rule ? t(rule) : e.message || t("errors.generic");

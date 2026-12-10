@@ -6,6 +6,8 @@ import { Link } from "react-router";
 import { APP_VERSION, type CampaignSummary } from "@warforge/shared";
 import { useBackend } from "../backend/context.js";
 import { BookIcon, ChevronIcon, Crest, CrownIcon, GearIcon, ShieldIcon, SwordsIcon } from "../components/Icons.js";
+import { FeedbackButton } from "../components/FeedbackSheet.js";
+import { Announcements, Invitations, useContent } from "../components/MenuNotices.js";
 import { SettingsSheet } from "../components/SettingsSheet.js";
 import { Tile } from "../components/Tile.js";
 import { useMe } from "../state/session.js";
@@ -78,17 +80,27 @@ function ContinueCard({ campaign }: { campaign: CampaignSummary | undefined }) {
   );
 }
 
+/** The admin's version text, or the app version. */
+function useVersionText(): string {
+  return useContent()?.versionText ?? APP_VERSION;
+}
+
+/** Settings bottom-left, version in the middle, language and feedback bottom-right. */
 function BottomBar({ onSettings }: { onSettings(): void }) {
   const { t } = useTranslation();
+  const version = useVersionText();
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 22 }}>
       <button type="button" className="wf-btn wf-seal" aria-label={t("menu.settings")} onClick={onSettings}>
         <GearIcon />
       </button>
       <span aria-hidden="true" className="wf-muted" style={{ fontSize: 13 }}>
-        — {APP_VERSION} —
+        — {version} —
       </span>
-      <LanguagePill />
+      <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <LanguagePill />
+        <FeedbackButton page="menu" />
+      </span>
     </div>
   );
 }
@@ -126,6 +138,8 @@ function FantasyMenu({ onSettings }: { onSettings(): void }) {
           <circle cx="90" cy="7" r="2" fill="#8e1b1b" stroke="none" />
         </svg>
       </header>
+      <Announcements />
+      <Invitations />
       <nav className="wf-enter" style={{ paddingTop: 14, animationDelay: showCover ? "1.2s" : ".1s" }}>
         <p style={{ margin: "0 0 6px", fontFamily: "var(--wf-font-display)", fontSize: 13, letterSpacing: ".3em", color: "var(--wf-accent)", textAlign: "center" }}>{t("menu.contents").toUpperCase()}</p>
         {entries.map((e, i) => (
@@ -157,6 +171,7 @@ function SciFiMenu({ onSettings }: { onSettings(): void }) {
   const backend = useBackend();
   const entries = useEntries();
   const latest = useLatestCampaign();
+  const versionText = useContent()?.versionText;
   return (
     <main className="wf-page">
       <header className="wf-enter" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 10, paddingTop: 30 }}>
@@ -174,12 +189,14 @@ function SciFiMenu({ onSettings }: { onSettings(): void }) {
         </div>
         <p className="wf-mono" style={{ margin: 0, fontSize: 11, letterSpacing: ".3em", color: "var(--wf-info)", textTransform: "uppercase", textAlign: "center" }}>{t("app.scifiSubtitle")}</p>
         <p className="wf-mono" style={{ margin: 0, fontSize: 10, letterSpacing: ".2em", color: "var(--wf-text-3)" }}>
-          {t("app.build").toUpperCase()} {APP_VERSION}{" "}
+          {versionText ?? `${t("app.build").toUpperCase()} ${APP_VERSION}`}{" "}
           <span className="wf-blink" style={{ color: backend.kind === "local" ? "var(--wf-warn)" : "var(--wf-good)" }}>
             ● {(backend.kind === "local" ? t("start.testBadge") : t("app.online")).toUpperCase()}
           </span>
         </p>
       </header>
+      <Announcements />
+      <Invitations />
       <nav style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, paddingTop: 24 }}>
         {entries.map((e, i) => (
           <div key={e.key} className="wf-enter" style={{ animationDelay: `${0.1 + i * 0.08}s` }}>

@@ -23,7 +23,8 @@
     "round": "Round",
     "language": "Language",
     "english": "English",
-    "german": "German"
+    "german": "German",
+    "gotIt": "Got it"
   },
   "errors": {
     "generic": "Something went wrong. Please try again.",
@@ -95,7 +96,12 @@
     "comingSoon": "Coming in a later update",
     "serverOnly": "Needs a server",
     "allCampaigns": "All campaigns",
-    "noCampaign": "No running campaign yet"
+    "noCampaign": "No running campaign yet",
+    "announcement": "Announcement",
+    "dismiss": "Dismiss",
+    "invitations": "Invitations",
+    "invitedBy": "{{host}} invites you to {{campaign}}",
+    "welcome": "Welcome"
   },
   "settings": {
     "title": "Settings",
@@ -120,7 +126,9 @@
     "changeServer": "Change server",
     "testModeActive": "Test mode — everything is stored on this device",
     "loggedInAs": "Logged in as",
-    "display": "Display"
+    "display": "Display",
+    "tab_general": "General",
+    "tab_social": "Social"
   },
   "status": {
     "setup": "Waiting for players",
@@ -1049,6 +1057,32 @@
   },
   "feedback": {
     "bug": "Bug",
-    "idea": "Idea"
+    "idea": "Idea",
+    "open": "Ideas & bugs",
+    "title": "Ideas & bugs",
+    "kind": "What is it?",
+    "bugHint": "Something does not work",
+    "ideaHint": "Something could be better",
+    "message": "Your message",
+    "send": "Send",
+    "thanks": "Thank you! Your message has arrived."
+  },
+  "social": {
+    "intro": "Add the people you play with. As a host you can then invite them to a new campaign.",
+    "name": "Friend's name",
+    "email": "Friend's e-mail",
+    "add": "Add friend",
+    "friends": "Friends",
+    "none": "No friends yet.",
+    "remove": "Remove",
+    "noSuchUser": "No player has this name.",
+    "ambiguous": "Several players have this name. Please enter your friend's e-mail.",
+    "self": "That is you.",
+    "notAFriend": "Add this player as a friend first.",
+    "alreadyMember": "This player is already in the campaign.",
+    "inviteTitle": "Invite a friend",
+    "noFriendsToInvite": "No friends to invite. Add friends in Settings → Social.",
+    "invite": "Invite",
+    "invited": "Invited"
   }
 }

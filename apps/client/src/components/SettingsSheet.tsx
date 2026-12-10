@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { APP_VERSION } from "@warforge/shared";
 import { useBackendOrNull } from "../backend/context.js";
@@ -8,6 +8,7 @@ import { useSettings, type Tutorials } from "../state/settings.js";
 import type { ThemeId } from "../theme/resolve.js";
 import { Button } from "./Button.js";
 import { Sheet } from "./Sheet.js";
+import { SocialPanel } from "./SocialPanel.js";
 import { Toggle } from "./Toggle.js";
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -43,6 +44,8 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
   const me = useMe().data;
   const backend = useBackendOrNull();
   const qc = useQueryClient();
+  const [tab, setTab] = useState<"general" | "social">("general");
+  const social = !!me && backend?.kind === "remote";
 
   const logout = async () => {
     await backend?.logout();
@@ -55,8 +58,8 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
     onClose();
   };
 
-  return (
-    <Sheet open={open} title={t("settings.title")} onClose={onClose}>
+  const general = (
+    <>
       {me && backend?.kind === "remote" && (
         <Section title={t("settings.account")}>
           <p style={{ margin: "0 0 8px" }}>
@@ -108,6 +111,21 @@ export function SettingsSheet({ open, onClose }: { open: boolean; onClose(): voi
           War-Forge · {t("settings.version")} {APP_VERSION}
         </p>
       </Section>
+    </>
+  );
+
+  return (
+    <Sheet open={open} title={t("settings.title")} onClose={onClose}>
+      {social && (
+        <div role="tablist" aria-label={t("settings.title")} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+          {(["general", "social"] as const).map((k) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} className={`wf-btn${tab === k ? " wf-btn-primary" : ""}`} onClick={() => setTab(k)}>
+              {t(`settings.tab_${k}`)}
+            </button>
+          ))}
+        </div>
+      )}
+      {social && tab === "social" ? <SocialPanel /> : general}
     </Sheet>
   );
 }

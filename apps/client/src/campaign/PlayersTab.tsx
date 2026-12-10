@@ -1,3 +1,5 @@
+import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { HostCommand, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
@@ -5,7 +7,10 @@ import type { CampaignDetail } from "@warforge/shared";
 import { Button } from "../components/Button.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
+import { friendsKey } from "../components/SocialPanel.js";
+import { useBackend } from "../backend/context.js";
 import { useLocalized } from "../state/localized.js";
+import { errorText } from "../state/session.js";
 import { HostTools } from "./HostTools.js";
 
 interface Props {
@@ -71,6 +76,7 @@ export function PlayersTab({ detail, view, mode, busy, error, onStart, onHostCom
         </ul>
       </section>
       {detail.isHost && view?.isHost && mode && onHostCommand && detail.status !== "setup" && <HostTools view={view} mode={mode} busy={busy} onHostCommand={onHostCommand} />}
+      {detail.status === "setup" && detail.isHost && <InviteFriends detail={detail} />}
       {detail.status === "setup" && detail.isHost && (
         <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <p className="wf-muted" style={{ margin: 0, fontSize: 14 }}>
@@ -83,5 +89,54 @@ export function PlayersTab({ detail, view, mode, busy, error, onStart, onHostCom
         </section>
       )}
     </div>
+  );
+}
+
+/** Host, server campaigns in setup: invite friends; they see the invitation in their main menu. */
+function InviteFriends({ detail }: { detail: CampaignDetail }) {
+  const { t } = useTranslation();
+  const backend = useBackend();
+  const remote = backend.kind === "remote";
+  const friends = useQuery({ queryKey: friendsKey(backend.kind), queryFn: () => backend.friends(), enabled: remote });
+  const [invited, setInvited] = useState<string[]>([]);
+  const [error, setError] = useState<string | null>(null);
+  if (!remote) return null;
+  const members = new Set(detail.members.map((m) => m.userId));
+  const open = (friends.data ?? []).filter((f) => !members.has(f.id));
+  const invite = async (userId: string) => {
+    setError(null);
+    try {
+      await backend.inviteFriend(detail.id, userId);
+      setInvited((list) => [...list, userId]);
+    } catch (e) {
+      setError(errorText(e, t));
+    }
+  };
+  return (
+    <section aria-label={t("social.inviteTitle")} className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <h3 className="wf-kicker" style={{ margin: 0 }}>
+        {t("social.inviteTitle")}
+      </h3>
+      {friends.data && open.length === 0 && (
+        <p className="wf-muted" style={{ margin: 0, fontSize: 14 }}>
+          {t("social.noFriendsToInvite")}
+        </p>
+      )}
+      <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
+        {open.map((f) => (
+          <li key={f.id} className="wf-row" aria-label={f.displayName}>
+            <strong style={{ flex: 1 }}>{f.displayName}</strong>
+            {invited.includes(f.id) ? (
+              <span className="wf-mono" style={{ fontSize: 13, color: "var(--wf-good)" }}>
+                {t("social.invited")}
+              </span>
+            ) : (
+              <Button onClick={() => void invite(f.id)}>{t("social.invite")}</Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <ErrorBanner message={error} />
+    </section>
   );
 }

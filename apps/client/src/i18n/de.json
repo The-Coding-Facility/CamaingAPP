@@ -23,7 +23,8 @@
     "round": "Runde",
     "language": "Sprache",
     "english": "Englisch",
-    "german": "Deutsch"
+    "german": "Deutsch",
+    "gotIt": "Verstanden"
   },
   "errors": {
     "generic": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
@@ -95,7 +96,12 @@
     "comingSoon": "Kommt in einem späteren Update",
     "serverOnly": "Braucht einen Server",
     "allCampaigns": "Alle Kampagnen",
-    "noCampaign": "Noch keine laufende Kampagne"
+    "noCampaign": "Noch keine laufende Kampagne",
+    "announcement": "Ankündigung",
+    "dismiss": "Schließen",
+    "invitations": "Einladungen",
+    "invitedBy": "{{host}} lädt dich zu {{campaign}} ein",
+    "welcome": "Willkommen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -120,7 +126,9 @@
     "changeServer": "Server wechseln",
     "testModeActive": "Testmodus – alles wird auf diesem Gerät gespeichert",
     "loggedInAs": "Angemeldet als",
-    "display": "Anzeige"
+    "display": "Anzeige",
+    "tab_general": "Allgemein",
+    "tab_social": "Freunde"
   },
   "status": {
     "setup": "Wartet auf Spieler",
@@ -1049,6 +1057,32 @@
   },
   "feedback": {
     "bug": "Fehler",
-    "idea": "Idee"
+    "idea": "Idee",
+    "open": "Ideen & Fehler",
+    "title": "Ideen & Fehler",
+    "kind": "Was ist es?",
+    "bugHint": "Etwas funktioniert nicht",
+    "ideaHint": "Etwas könnte besser sein",
+    "message": "Deine Nachricht",
+    "send": "Senden",
+    "thanks": "Danke! Deine Nachricht ist angekommen."
+  },
+  "social": {
+    "intro": "Füge die Leute hinzu, mit denen du spielst. Als Spielleiter kannst du sie dann in eine neue Kampagne einladen.",
+    "name": "Name deines Freundes",
+    "email": "E-Mail deines Freundes",
+    "add": "Freund hinzufügen",
+    "friends": "Freunde",
+    "none": "Noch keine Freunde.",
+    "remove": "Entfernen",
+    "noSuchUser": "Kein Spieler hat diesen Namen.",
+    "ambiguous": "Mehrere Spieler haben diesen Namen. Bitte gib die E-Mail deines Freundes ein.",
+    "self": "Das bist du.",
+    "notAFriend": "Füge diesen Spieler zuerst als Freund hinzu.",
+    "alreadyMember": "Dieser Spieler ist schon in der Kampagne.",
+    "inviteTitle": "Freund einladen",
+    "noFriendsToInvite": "Keine Freunde zum Einladen. Füge Freunde unter Einstellungen → Freunde hinzu.",
+    "invite": "Einladen",
+    "invited": "Eingeladen"
   }
 }

@@ -8,6 +8,7 @@ import { BackendProvider, useBackendOrNull } from "./backend/context.js";
 import { createLocalBackend } from "./backend/local.js";
 import { checkServer } from "./backend/remote.js";
 import { CampaignRoute } from "./campaign/CampaignScreen.js";
+import { WelcomeSheet } from "./components/MenuNotices.js";
 import { CampaignList } from "./screens/CampaignList.js";
 import { CreateWizard } from "./screens/CreateWizard/index.js";
 import { FieldManual } from "./screens/FieldManual.js";
@@ -72,17 +73,20 @@ export function Gate() {
       </Routes>
     );
   return (
-    <Routes>
-      <Route path="/" element={<MainMenu />} />
-      <Route path="/reset" element={<ResetScreen />} />
-      <Route path="/campaigns" element={<CampaignList />} />
-      <Route path="/new" element={<CreateWizard />} />
-      <Route path="/join" element={<JoinScreen />} />
-      <Route path="/c/:id" element={<CampaignRoute />} />
-      <Route path="/manual" element={<FieldManual />} />
-      <Route path="/command" element={<Command />} />
-      <Route path="*" element={<MainMenu />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<MainMenu />} />
+        <Route path="/reset" element={<ResetScreen />} />
+        <Route path="/campaigns" element={<CampaignList />} />
+        <Route path="/new" element={<CreateWizard />} />
+        <Route path="/join" element={<JoinScreen />} />
+        <Route path="/c/:id" element={<CampaignRoute />} />
+        <Route path="/manual" element={<FieldManual />} />
+        <Route path="/command" element={<Command />} />
+        <Route path="*" element={<MainMenu />} />
+      </Routes>
+      <WelcomeSheet />
+    </>
   );
 }
 

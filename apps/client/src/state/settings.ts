@@ -17,6 +17,8 @@ export interface SettingsState {
   token: string | null;
   /** "remote" talks to a server, "local" is the offline Test mode on this device. */
   backendKind: "remote" | "local" | null;
+  /** Announcements the player closed on this device. */
+  dismissedAnnouncements: string[];
   set(patch: Partial<Omit<SettingsState, "set">>): void;
 }
 
@@ -65,6 +67,7 @@ export const useSettings = create<SettingsState>()(
       serverUrl: null,
       token: null,
       backendKind: null,
+      dismissedAnnouncements: [],
       set: (patch) => set(patch),
     }),
     {
