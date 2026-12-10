@@ -58,7 +58,7 @@ export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
 const TOGGLES: (keyof Toggles)[] = ["fogOfWar", "visibleBattles", "randomSpawn", "allowDuplicateFactions", "lockManualDice", "randomEvents", "teams", "advancedDiplomacy", "inactiveHost"];
 const HINTS: Partial<Record<keyof Toggles, string>> = { fogOfWar: "wizard.fogOfWarHint", lockManualDice: "wizard.lockManualDiceHint", inactiveHost: "wizard.inactiveHostHint" };
 
-export function StepRules({ s, set, errors, local }: StepProps) {
+export function StepRules({ s, set, errors, local, mode }: StepProps) {
   const { t } = useTranslation();
   const err = useErr(errors);
   return (
@@ -89,7 +89,34 @@ export function StepRules({ s, set, errors, local }: StepProps) {
         {TOGGLES.map((k) => (
           <Toggle key={k} label={t(`wizard.${k}`)} hint={HINTS[k] ? t(HINTS[k]!) : undefined} checked={s[k]} onChange={(v) => set({ [k]: v } as Partial<WizardState>)} />
         ))}
+        {(mode?.missions?.length ?? 0) > 0 && (
+          <Toggle label={t("wizard.startMissions")} hint={t("wizard.startMissionsHint")} checked={s.startMissions.enabled} onChange={(enabled) => set({ startMissions: { ...s.startMissions, enabled } })} />
+        )}
       </div>
+      {s.startMissions.enabled && mode?.missions && <MissionPicker s={s} set={set} missions={mode.missions} error={err("missions")} choicesError={err("missionChoices")} />}
+    </div>
+  );
+}
+
+/** Start missions: which ones are on offer (all by default) and how many each player chooses from. */
+function MissionPicker({ s, set, missions, error, choicesError }: { s: WizardState; set(p: Partial<WizardState>): void; missions: NonNullable<ModeSummary["missions"]>; error: string | null; choicesError: string | null }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const sm = s.startMissions;
+  const toggle = (id: string, on: boolean) => set({ startMissions: { ...sm, left: on ? sm.left.filter((x) => x !== id) : [...sm.left, id] } });
+  return (
+    <div className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <NumberField label={t("wizard.missionChoices")} value={sm.choices} min={2} max={4} onChange={(choices) => set({ startMissions: { ...sm, choices } })} error={choicesError} />
+      <fieldset style={{ border: 0, padding: 0, margin: 0, display: "grid", gap: 4, gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))" }} aria-label={t("wizard.missionsOffered")}>
+        <legend className="wf-kicker" style={{ marginBottom: 6 }}>{t("wizard.missionsOffered")}</legend>
+        {missions.map((m) => (
+          <label key={m.id} style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", minHeight: 36 }}>
+            <input type="checkbox" checked={!sm.left.includes(m.id)} onChange={(e) => toggle(m.id, e.target.checked)} style={{ accentColor: "var(--wf-accent)", width: 18, height: 18 }} />
+            {loc(m.name)}
+          </label>
+        ))}
+      </fieldset>
+      {error && <p style={{ margin: 0, color: "var(--wf-accent)" }}>{error}</p>}
     </div>
   );
 }

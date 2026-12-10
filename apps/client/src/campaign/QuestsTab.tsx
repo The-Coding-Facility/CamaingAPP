@@ -1,25 +1,30 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { HostCommand, PlayerView, Quest, QuestInput } from "@warforge/engine";
+import type { Command, HostCommand, PlayerView, Quest, QuestInput } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { useLocalized } from "../state/localized.js";
 import { amountsText, resourceName } from "./economy-text.js";
+import { MissionChoice, MissionsOverview } from "./MissionChoice.js";
 
 interface Props {
   view: PlayerView;
   mode: ModeData;
+  canAct?: boolean;
   busy: boolean;
+  onCommand?(cmd: Command): void;
   onHostCommand(cmd: HostCommand): void;
 }
 
 /** Quests (spec §9.21): the host writes them; players see theirs and the public ones. Empty fields stay hidden. */
-export function QuestsTab({ view, mode, busy, onHostCommand }: Props) {
+export function QuestsTab({ view, mode, canAct = false, busy, onCommand = () => undefined, onHostCommand }: Props) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState<Quest | null>(null);
   const quests = [...view.quests].sort((a, b) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <MissionChoice view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
+      <MissionsOverview view={view} mode={mode} />
       {view.isHost && <QuestForm key={editing?.id ?? "new"} view={view} mode={mode} busy={busy} quest={editing} onSave={(quest) => { onHostCommand({ type: "saveQuest", quest }); setEditing(null); }} />}
       {quests.length === 0 && <p className="wf-muted">{t("realm.quests.none")}</p>}
       {quests.map((q) => (
@@ -40,14 +45,20 @@ function QuestCard({ q, view, mode, busy, onEdit, onResolve }: { q: Quest; view:
         {value}
       </p>
     ) : null;
+  // A start mission shows the mode's texts in the reader's language.
+  const mission = q.missionId ? mode.missions[q.missionId] : undefined;
+  const name = mission ? loc(mission.name) : q.name;
+  const story = mission ? loc(mission.story) : q.story;
+  const objective = mission ? loc(mission.objective) : q.objective;
   return (
-    <article className="wf-panel" aria-label={q.name} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+    <article className="wf-panel" aria-label={name} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
       <div style={{ display: "flex", gap: 8, alignItems: "baseline" }}>
-        <strong style={{ fontFamily: "var(--wf-font-display)" }}>{q.name}</strong>
+        <strong style={{ fontFamily: "var(--wf-font-display)" }}>{name}</strong>
+        {mission && <span className="wf-tag">{t("missions.badge")}</span>}
         <span className="wf-kicker" style={{ marginLeft: "auto" }}>{t(`realm.quests.status_${q.status}`)}</span>
       </div>
-      {q.story && <p style={{ margin: 0, fontStyle: "italic" }}>{q.story}</p>}
-      {q.objective && <p style={{ margin: 0 }}>{q.objective}</p>}
+      {story && <p style={{ margin: 0, fontStyle: "italic" }}>{story}</p>}
+      {objective && <p style={{ margin: 0 }}>{objective}</p>}
       {row(t("realm.quests.reward"), amountsText(mode, loc, q.reward))}
       {row(t("realm.quests.penalty"), amountsText(mode, loc, q.penalty))}
       {row(t("realm.quests.participants"), names(q.participants))}

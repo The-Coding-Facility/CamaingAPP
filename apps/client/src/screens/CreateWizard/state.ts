@@ -34,6 +34,8 @@ export interface WizardState extends Toggles {
   players: LocalPlayerInput[];
   /** Test mode: players take turns on the device (with optional PINs) instead of switching freely. */
   passAndPlay: boolean;
+  /** Start missions: on/off, the missions NOT offered (all others are), how many each player chooses from. */
+  startMissions: { enabled: boolean; left: string[]; choices: number };
 }
 
 /** An error to show: an i18n key plus its parameters. */
@@ -85,6 +87,7 @@ export function initialState(mode?: ModeSummary): WizardState {
     map: mapFromMode(mode),
     players: defaultPlayers(mode),
     passAndPlay: false,
+    startMissions: { enabled: false, left: [], choices: 3 },
   };
 }
 
@@ -122,6 +125,11 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
     e.merchantThreshold = int(s.merchantThreshold, 0, 1_000_000);
     if (s.victory === "domination") e.dominationPct = int(s.dominationPct, 10, 100);
     if (s.victory === "roundLimit") e.roundLimit = int(s.roundLimit, 1, 500);
+    if (s.startMissions.enabled) {
+      e.missionChoices = int(s.startMissions.choices, 2, 4);
+      const all = mode?.missions ?? [];
+      e.missions = all.length > 0 && all.every((m) => s.startMissions.left.includes(m.id)) ? { key: "wizard.missionsNone" } : null;
+    }
   }
   if (step === "mapKey") {
     e.mapKey = s.mapKey.trim() === "" || keyParams(s.mapKey) ? null : { key: "wizard.mapKeyError" };
@@ -147,7 +155,13 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
 }
 
 /** Builds what the backend needs. A new map key is drawn from the map step with a fresh random seed. */
-export function buildInput(s: WizardState, local: boolean, seed: number): CreateCampaignInput {
+/** The missions offered: [] means "all of them" (also for missions added to the mode later). */
+function offeredMissions(s: WizardState, mode?: ModeSummary): string[] {
+  if (s.startMissions.left.length === 0) return [];
+  return (mode?.missions ?? []).map((m) => m.id).filter((id) => !s.startMissions.left.includes(id));
+}
+
+export function buildInput(s: WizardState, local: boolean, seed: number, mode?: ModeSummary): CreateCampaignInput {
   const key = s.mapKey.trim().toUpperCase();
   const mapKey = keyParams(key) ? key : encodeMapKey({ seed, ...s.map });
   const labels = Object.fromEntries(Object.entries(s.labels).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
@@ -173,6 +187,7 @@ export function buildInput(s: WizardState, local: boolean, seed: number): Create
     inactiveHost: s.inactiveHost,
     mapKey,
     labels,
+    ...(s.startMissions.enabled ? { startMissions: { enabled: true, offered: offeredMissions(s, mode), choices: s.startMissions.choices } } : {}),
   };
   return {
     name: s.name.trim(),

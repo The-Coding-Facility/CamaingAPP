@@ -71,7 +71,7 @@ export function CreateWizard() {
     setBusy(true);
     setError(null);
     try {
-      const c = await backend.createCampaign(buildInput(s, local, randomSeed()));
+      const c = await backend.createCampaign(buildInput(s, local, randomSeed(), mode));
       navigate(`/c/${c.id}`, { replace: true });
     } catch (e) {
       setError(errorText(e, t));

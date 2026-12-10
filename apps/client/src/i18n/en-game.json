@@ -538,7 +538,12 @@
     "passAndPlayHint": "Everyone plays on this device; the device goes round, turn by turn.",
     "pin": "PIN (optional) for player",
     "pinHint": "Four digits that guard this player's turn.",
-    "pinError": "A PIN has exactly four digits."
+    "pinError": "A PIN has exactly four digits.",
+    "startMissions": "Start missions",
+    "startMissionsHint": "Every realm secretly picks one goal at the start; you decide whether it was reached.",
+    "missionChoices": "Each player chooses from",
+    "missionsOffered": "Missions on offer",
+    "missionsNone": "Offer at least one mission."
   },
   "army": {
     "forces": "Forces",
@@ -971,5 +976,17 @@
     "rumorBy": "{{target}} is off the world market until round {{round}}.",
     "ceasefireOnYou": "Ceasefire: you may not enter {{by}}'s land until round {{round}}.",
     "ceasefireBy": "Ceasefire: {{target}} may not enter your land until round {{round}}."
+  },
+  "missions": {
+    "choose": "Choose your start mission",
+    "chooseHint": "Pick one goal for your realm. Only you and the host see it; the host decides whether you reached it.",
+    "pick": "Choose {{name}}",
+    "confirm": "{{name}} becomes your start mission. Only you and the host see it, and you cannot change it later.",
+    "rounds_one": "{{count}} round",
+    "rounds_other": "{{count}} rounds",
+    "noLimit": "no time limit",
+    "title": "Start missions",
+    "stillChoosing": "still choosing",
+    "badge": "Start mission"
   }
 }

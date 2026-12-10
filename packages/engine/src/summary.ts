@@ -20,5 +20,6 @@ export function modeSummary(mode: ModeData): ModeSummary {
       startingGold: mode.rules.startingGold,
       merchantThreshold: (mode.merchants as { threshold?: number } | null)?.threshold ?? 800,
     },
+    missions: Object.entries(mode.missions).map(([id, m]) => ({ id, name: m.name })),
   };
 }

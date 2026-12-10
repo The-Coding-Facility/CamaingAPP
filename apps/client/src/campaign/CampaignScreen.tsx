@@ -255,7 +255,7 @@ export function CampaignScreen({ id }: { id: string }) {
             <div style={{ paddingBottom: 8 }}>
               {current === "overview" &&
                 (view && mode ? (
-                  <OverviewTab view={view} mode={mode} />
+                  <OverviewTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
                 ) : (
                   <section className="wf-panel">
                     <p style={{ margin: 0 }}>{t("campaign.notStarted")}</p>
@@ -274,7 +274,7 @@ export function CampaignScreen({ id }: { id: string }) {
               {current === "edicts" && view && mode && <EdictsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "diplomacy" && view && mode && <DiplomacyTab view={view} mode={mode} settings={detail.settings} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "messages" && view && <MessagesTab view={view} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
-              {current === "quests" && view && mode && <QuestsTab view={view} mode={mode} busy={busy} onHostCommand={onHostCommand} />}
+              {current === "quests" && view && mode && <QuestsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "events" && view && mode && <EventsTab view={view} mode={mode} />}
               {current === "logs" && view && mode && <LogsTab view={view} mode={mode} />}
               {current === "calendar" && view && <CalendarTab view={view} busy={busy} draft={calendarDraft} onDraftUsed={clearDraft} onCommand={onCommand} onHostCommand={onHostCommand} />}

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { PlayerView } from "@warforge/engine";
+import type { Command, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { CopyButton } from "../components/CopyButton.js";
 import { useLocalized } from "../state/localized.js";
 import { fmt, signed } from "./economy-text.js";
 import { eventText } from "./event-text.js";
+import { MissionChoice } from "./MissionChoice.js";
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -20,7 +21,7 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 
 
 /** Overview (spec §8): players, round, fields, readiness, resources with forecast, research levels, season and weather, map key. */
-export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }) {
+export function OverviewTab({ view, mode, canAct = false, busy = false, onCommand = () => undefined }: { view: PlayerView; mode: ModeData; canAct?: boolean; busy?: boolean; onCommand?(cmd: Command): void }) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const me = view.me?.id ?? null;
@@ -35,6 +36,7 @@ export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }
 
   return (
     <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+      <MissionChoice view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
       <Card title={t("campaign.activePlayers")}>
         <p className="wf-title" style={{ fontSize: 28 }}>
           {active}/{view.players.length}

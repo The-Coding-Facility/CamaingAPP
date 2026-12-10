@@ -538,7 +538,12 @@
     "passAndPlayHint": "Alle spielen an diesem Gerät; es geht reihum, Zug für Zug.",
     "pin": "PIN (freiwillig) für Spieler",
     "pinHint": "Vier Ziffern, die den Zug dieses Spielers schützen.",
-    "pinError": "Eine PIN hat genau vier Ziffern."
+    "pinError": "Eine PIN hat genau vier Ziffern.",
+    "startMissions": "Startmissionen",
+    "startMissionsHint": "Jedes Reich wählt zu Beginn geheim ein Ziel; du entscheidest, ob es erreicht wurde.",
+    "missionChoices": "Jeder Spieler wählt aus",
+    "missionsOffered": "Angebotene Missionen",
+    "missionsNone": "Biete mindestens eine Mission an."
   },
   "army": {
     "forces": "Truppen",
@@ -971,5 +976,17 @@
     "rumorBy": "{{target}} ist bis Runde {{round}} vom Weltmarkt ausgeschlossen.",
     "ceasefireOnYou": "Waffenstillstand: Du darfst bis Runde {{round}} nicht in das Land von {{by}}.",
     "ceasefireBy": "Waffenstillstand: {{target}} darf bis Runde {{round}} nicht in dein Land."
+  },
+  "missions": {
+    "choose": "Wähle deine Startmission",
+    "chooseHint": "Wähle ein Ziel für dein Reich. Nur du und der Spielleiter sehen es; der Spielleiter entscheidet, ob du es erreicht hast.",
+    "pick": "{{name}} wählen",
+    "confirm": "{{name}} wird deine Startmission. Nur du und der Spielleiter sehen sie, und du kannst sie später nicht ändern.",
+    "rounds_one": "{{count}} Runde",
+    "rounds_other": "{{count}} Runden",
+    "noLimit": "ohne Zeitlimit",
+    "title": "Startmissionen",
+    "stillChoosing": "wählt noch",
+    "badge": "Startmission"
   }
 }

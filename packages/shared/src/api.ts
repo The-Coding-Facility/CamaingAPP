@@ -47,6 +47,8 @@ export interface ModeSummary {
   mapgenDefaults: { hexCount: number; rivers: number; ruins: boolean; camps: boolean; weights: Record<string, number> };
   mapgenLimits: { hexCount: [number, number] };
   defaults: { apPerRound: number; maxAp: number; startingGold: number; merchantThreshold: number };
+  /** Start missions the host can offer (absent for older servers). */
+  missions?: { id: string; name: LocalizedTextDto }[];
 }
 
 export type CampaignStatus = "setup" | "active" | "ended" | "archived";
