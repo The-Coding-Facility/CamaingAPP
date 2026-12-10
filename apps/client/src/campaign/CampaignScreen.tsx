@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import type { Command, HostCommand } from "@warforge/engine";
@@ -16,6 +16,9 @@ import { BattleWindow } from "./BattleWindow.js";
 import { AtlasTab } from "./AtlasTab.js";
 import { EconomyTab } from "./EconomyTab.js";
 import { EdictsTab } from "./EdictsTab.js";
+import { CalendarTab, type AppointmentDraft } from "./CalendarTab.js";
+import { DiplomacyTab } from "./DiplomacyTab.js";
+import { MessagesTab } from "./MessagesTab.js";
 import { MarketTab } from "./MarketTab.js";
 import { ResearchTab } from "./ResearchTab.js";
 import { OverviewTab } from "./OverviewTab.js";
@@ -67,7 +70,7 @@ export function CampaignScreen({ id }: { id: string }) {
     [backend, id, k, qc],
   );
 
-  const realmTabs: TabId[] = ["edicts"];
+  const realmTabs: TabId[] = ["edicts", "diplomacy", "messages", "calendar"];
   const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
   const extraTabs: TabId[] = started ? ["research", "market", ...realmTabs, "players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
@@ -108,6 +111,8 @@ export function CampaignScreen({ id }: { id: string }) {
       await refresh();
     });
   const [battlesOpen, setBattlesOpen] = useState(false);
+  const [calendarDraft, setCalendarDraft] = useState<AppointmentDraft | null>(null);
+  const clearDraft = useCallback(() => setCalendarDraft(null), []);
   const [recruitAt, setRecruitAt] = useState<{ fieldId: string; siteId: string } | null>(null);
   const onRecruitAt = (site: { fieldId: string; siteId: string }) => {
     setRecruitAt(site);
@@ -189,6 +194,9 @@ export function CampaignScreen({ id }: { id: string }) {
               {current === "research" && view && mode && <ResearchTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} canBuyFromMerchant={!!view.me && detail.status === "active" && view.phase !== "ended"} busy={busy} onCommand={onCommand} />}
               {current === "edicts" && view && mode && <EdictsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
+              {current === "diplomacy" && view && mode && <DiplomacyTab view={view} mode={mode} settings={detail.settings} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
+              {current === "messages" && view && <MessagesTab view={view} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
+              {current === "calendar" && view && <CalendarTab view={view} busy={busy} draft={calendarDraft} onDraftUsed={clearDraft} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
               {current === "settings" && (
                 <SettingsTab
@@ -213,6 +221,12 @@ export function CampaignScreen({ id }: { id: string }) {
             onClose={() => setBattlesOpen(false)}
             onCommand={onCommand}
             onHostCommand={onHostCommand}
+            onSchedule={(b) => {
+              const field = view.fields.find((f) => f.id === b.fieldId);
+              setCalendarDraft({ title: t("realm.calendar.battleTitle", { q: field?.q, r: field?.r }), invitees: [...b.playerIds, "host"], battleId: b.id });
+              setBattlesOpen(false);
+              changeTab("calendar");
+            }}
           />
         )}
       </div>

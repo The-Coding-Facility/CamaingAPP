@@ -18,12 +18,14 @@ interface Props {
   onClose(): void;
   onCommand(cmd: Command): void;
   onHostCommand(cmd: HostCommand): void;
+  /** Puts the battle into the calendar (spec §9.22). */
+  onSchedule?(b: BattleView): void;
 }
 
 const totalOf = (b: BattleView) => b.info?.totalPoints ?? Number.MAX_SAFE_INTEGER;
 
 /** All battles of the round, smallest to largest (spec §8 "Battles" window, §9.14). Minimizable: closing keeps the pill. */
-export function BattleWindow({ open, view, mode, busy, lockManualDice, canFight, onClose, onCommand, onHostCommand }: Props) {
+export function BattleWindow({ open, view, mode, busy, lockManualDice, canFight, onClose, onCommand, onHostCommand, onSchedule }: Props) {
   const { t } = useTranslation();
   const battles = [...view.battles].sort((a, b) => totalOf(a) - totalOf(b));
   return (
@@ -31,7 +33,14 @@ export function BattleWindow({ open, view, mode, busy, lockManualDice, canFight,
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {battles.length === 0 && <p className="wf-muted">{t("battle.empty")}</p>}
         {battles.map((b) => (
-          <BattleCard key={b.id} b={b} view={view} mode={mode} busy={busy} lockManualDice={lockManualDice} canFight={canFight} onCommand={onCommand} onHostCommand={onHostCommand} />
+          <div key={b.id} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <BattleCard b={b} view={view} mode={mode} busy={busy} lockManualDice={lockManualDice} canFight={canFight} onCommand={onCommand} onHostCommand={onHostCommand} />
+            {onSchedule && !b.limited && b.status !== "resolved" && (
+              <Button variant="ghost" style={{ alignSelf: "flex-end" }} onClick={() => onSchedule(b)}>
+                {t("realm.calendar.schedule")}
+              </Button>
+            )}
+          </div>
         ))}
         <Button variant="ghost" onClick={onClose}>
           {t("battle.minimize")}

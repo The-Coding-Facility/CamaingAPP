@@ -931,3 +931,9 @@ html[data-theme="scifi"] .wf-tag-plague {
     animation: none;
   }
 }
+.wf-appt-declined {
+  border-left: 4px solid var(--wf-accent);
+}
+.wf-appt-agreed {
+  border-left: 4px solid var(--wf-good);
+}
