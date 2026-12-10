@@ -2,6 +2,7 @@ import type { ModeData } from "@warforge/modes";
 import { traitEffect } from "./army.js";
 import { RuleError } from "./errors.js";
 import { neighbors, axialKey } from "./hex.js";
+import { battleWatchers } from "./battle.js";
 import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
 import type { Battle, BattleReport, BattleSide, ForceState, GameEvent, GameState, Outcome, PlayerId, Soldier } from "./types.js";
@@ -195,7 +196,7 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
       field.ownerId = null;
       field.controlBy = { [winner]: cfg.takeOverOrPlunder.takeOverControl };
       field.buildings = field.buildings.filter((x) => x.typeId !== "capital" && x.typeId !== "settlement");
-      events.push({ round: state.round, kind: "fieldTakenOver", visibleTo: "all", data: { fieldId: field.id, from: old, by: winner } });
+      events.push({ round: state.round, kind: "fieldTakenOver", visibleTo: battleWatchers(state, mode, field.id, involved(b)), data: { fieldId: field.id, from: old, by: winner } });
     }
     if (winnerSide.role === "attacker") {
       for (const side of b.sides) {

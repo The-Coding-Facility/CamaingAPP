@@ -2,7 +2,15 @@ import { tx, type ModeData } from "@warforge/modes";
 import { forcePoints, newId, traitEffect } from "./army.js";
 import { distance } from "./hex.js";
 import { nextInt } from "./rng.js";
+import { visibleFieldIds } from "./vision.js";
 import type { Battle, BattleSide, FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
+
+/** Who learns about a battle: everybody when battles are public, otherwise those involved and those who can see the field. */
+export function battleWatchers(state: GameState, mode: ModeData, fieldId: FieldId, involved: PlayerId[]): PlayerId[] | "all" {
+  if (state.settings.visibleBattles) return "all";
+  const seen = Object.keys(state.players).filter((p) => visibleFieldIds(state, mode, p).has(fieldId));
+  return [...new Set([...involved, ...seen])];
+}
 
 /** Battles of the current round that still need results, rolls or a choice. */
 export const openBattles = (state: GameState) => state.battles.filter((b) => b.status !== "resolved");
@@ -58,7 +66,7 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
     if (!battle) continue;
     state.battles.push(battle);
     const players = battle.sides.flatMap((s) => (s.playerId === "neutral" ? [] : [s.playerId]));
-    events.push({ round: state.round, kind: "battle", visibleTo: "all", data: { battleId: battle.id, fieldId: battle.fieldId, players } });
+    events.push({ round: state.round, kind: "battle", visibleTo: battleWatchers(state, mode, battle.fieldId, players), data: { battleId: battle.id, fieldId: battle.fieldId, players } });
   }
 }
 

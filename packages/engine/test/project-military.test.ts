@@ -77,4 +77,15 @@ describe("military in views", () => {
     expect(viewRecruitBlocker(v, mode, "0,0", "cap", soldier)).toBe("SITE_BUSY");
     expect(viewRecruitRounds(v, mode, soldier)).toBe(3);
   });
+
+  it("keeps a far-away battle out of the event log unless battles are visible to all", () => {
+    const s = game();
+    s.players.D = { ...structuredClone(s.players.B!), id: "D", name: "Dorn", factionId: "rats" };
+    const v = projectFor(s, mode, "D");
+    expect(v.log.some((e) => e.kind === "battle")).toBe(false);
+    expect(v.battles).toEqual([]);
+    const open = structuredClone(s);
+    open.settings.visibleBattles = true;
+    expect(projectFor(open, mode, "D").battles).toHaveLength(1);
+  });
 });
