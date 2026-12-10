@@ -19,6 +19,11 @@ import { EdictsTab } from "./EdictsTab.js";
 import { CalendarTab, type AppointmentDraft } from "./CalendarTab.js";
 import { DiplomacyTab } from "./DiplomacyTab.js";
 import { MessagesTab } from "./MessagesTab.js";
+import { EventsTab } from "./EventsTab.js";
+import { LogsTab } from "./LogsTab.js";
+import { NotificationBell, useNotifications } from "./NotificationBell.js";
+import { QuestsTab } from "./QuestsTab.js";
+import { VictoryBanner } from "./VictoryBanner.js";
 import { MarketTab } from "./MarketTab.js";
 import { ResearchTab } from "./ResearchTab.js";
 import { OverviewTab } from "./OverviewTab.js";
@@ -70,16 +75,21 @@ export function CampaignScreen({ id }: { id: string }) {
     [backend, id, k, qc],
   );
 
-  const realmTabs: TabId[] = ["edicts", "diplomacy", "messages", "calendar"];
+  const realmTabs: TabId[] = ["edicts", "diplomacy", "messages", "calendar", "quests", "events", "logs"];
   const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
   const extraTabs: TabId[] = started ? ["research", "market", ...realmTabs, "players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
   const [dir, setDir] = useState<"forward" | "back">("forward");
+  const notes = useNotifications(id, view);
   const changeTab = (next: TabId) => {
     setDir(tabs.indexOf(next) >= tabs.indexOf(current) ? "forward" : "back");
     setTab(next);
   };
+  useEffect(() => {
+    if (current === "events" || current === "logs") notes.markLog();
+    if (current === "messages") notes.markMessages();
+  }, [current, notes.newLog, notes.newMessages]);
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -160,7 +170,17 @@ export function CampaignScreen({ id }: { id: string }) {
     <CampaignThemeScope theme={detail.settings.campaignTheme}>
       <div className="wf-campaign">
         <main className="wf-page" style={{ paddingBottom: 24 }}>
-          <ScreenHeader title={detail.name} kicker={`${loc(mode?.meta.name) || detail.modeId} · ${t("list.players", { joined: detail.joinedCount, total: detail.playerCount })}`} right={mainAction} />
+          <ScreenHeader
+            title={detail.name}
+            kicker={`${loc(mode?.meta.name) || detail.modeId} · ${t("list.players", { joined: detail.joinedCount, total: detail.playerCount })}`}
+            right={
+              <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <NotificationBell count={notes.newLog + notes.newMessages} onOpen={() => changeTab(notes.newLog > 0 || notes.newMessages === 0 ? "events" : "messages")} />
+                {mainAction}
+              </div>
+            }
+          />
+          {view && <VictoryBanner view={view} />}
           {options.length > 1 && started && (
             <div style={{ marginBottom: 10 }}>
               <ViewAsSwitcher options={options} value={viewAs} onChange={setViewAs} />
@@ -196,6 +216,9 @@ export function CampaignScreen({ id }: { id: string }) {
               {current === "edicts" && view && mode && <EdictsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "diplomacy" && view && mode && <DiplomacyTab view={view} mode={mode} settings={detail.settings} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "messages" && view && <MessagesTab view={view} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
+              {current === "quests" && view && mode && <QuestsTab view={view} mode={mode} busy={busy} onHostCommand={onHostCommand} />}
+              {current === "events" && view && mode && <EventsTab view={view} mode={mode} />}
+              {current === "logs" && view && mode && <LogsTab view={view} mode={mode} />}
               {current === "calendar" && view && <CalendarTab view={view} busy={busy} draft={calendarDraft} onDraftUsed={clearDraft} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
               {current === "settings" && (

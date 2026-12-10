@@ -1,11 +1,11 @@
-import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { GameEvent, PlayerView } from "@warforge/engine";
+import type { PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { CopyButton } from "../components/CopyButton.js";
 import { useLocalized } from "../state/localized.js";
 import { fmt, signed } from "./economy-text.js";
+import { eventText } from "./event-text.js";
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -18,11 +18,6 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function eventText(e: GameEvent, names: Record<string, string>, t: TFunction): string {
-  const player = names[(e.data.playerId as string) ?? ""] ?? "";
-  const key = `campaign.ev_${e.kind}`;
-  return t(t(key) !== key ? key : "campaign.ev_other", { player, round: String(e.data.round ?? e.round), kind: e.kind, name: String(e.data.name ?? ""), n: String(e.data.battles ?? "") });
-}
 
 /** Overview (spec §8): players, round, fields, readiness, resources with forecast, research levels, season and weather, map key. */
 export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }) {
@@ -140,7 +135,7 @@ export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }
                 <span className="wf-mono" style={{ fontSize: 11, color: "var(--wf-text-3)" }}>
                   R{e.round}{" "}
                 </span>
-                {eventText(e, names, t)}
+                {eventText(e, view, mode, loc, t)}
               </li>
             ))}
           </ul>

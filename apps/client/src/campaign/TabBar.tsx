@@ -12,6 +12,9 @@ interface Props {
   onChange(t: TabId): void;
 }
 
+/** i18n key of a tab's label ("events" is taken by the overview card). */
+const tabLabel = (id: TabId) => (id === "events" ? "campaign.events_tab" : `campaign.${id}`);
+
 /** Bottom tab bar on phones (with a "More" sheet), top tabs on wide screens (CSS). */
 export function TabBar({ tabs, extra = [], current, onChange }: Props) {
   const { t } = useTranslation();
@@ -23,7 +26,7 @@ export function TabBar({ tabs, extra = [], current, onChange }: Props) {
         {tabs.map((id) => (
           <button key={id} type="button" role="tab" className={hidden.includes(id) ? "wf-tab wf-tab-extra" : "wf-tab"} aria-selected={current === id} onClick={() => onChange(id)}>
             <TabIcon id={id} />
-            {t(`campaign.${id}`)}
+            {t(tabLabel(id))}
           </button>
         ))}
         {hidden.length > 0 && (
@@ -48,7 +51,7 @@ export function TabBar({ tabs, extra = [], current, onChange }: Props) {
               }}
             >
               <TabIcon id={id} />
-              {t(`campaign.${id}`)}
+              {t(tabLabel(id))}
             </button>
           ))}
         </div>
