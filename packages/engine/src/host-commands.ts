@@ -3,6 +3,8 @@ import { chooseFieldFate, cleanOutcomes, decide, findBattle, rollFate } from "./
 import { RuleError } from "./errors.js";
 import { triggerCatastrophe } from "./events.js";
 import { createOffer, treatyBlocker } from "./diplomacy.js";
+import { resolveQuest, saveQuest, type QuestInput } from "./quests.js";
+import { applySocialCommand, SOCIAL_COMMANDS, type SocialCommand } from "./social.js";
 import { migrateState } from "./migrate.js";
 import type { BattleReport, GameEvent, GameState, Gear, Outcome, Soldier, TreatyKind, Wound } from "./types.js";
 
@@ -29,7 +31,10 @@ export type HostCommand =
   | { type: "removeSoldier"; forceId: string; soldierId: string }
   | { type: "triggerCatastrophe"; catastropheId: string; fieldIds?: string[] }
   | { type: "createOffer"; from: string; to: string; kind: TreatyKind }
-  | { type: "setTeam"; playerId: string; team: string | null };
+  | { type: "setTeam"; playerId: string; team: string | null }
+  | { type: "saveQuest"; quest: QuestInput }
+  | { type: "resolveQuest"; questId: string; status: "done" | "failed" }
+  | SocialCommand;
 
 function soldierOf(state: GameState, forceId: string, soldierId: string): { force: GameState["forces"][string]; soldier: Soldier } {
   const force = state.forces[forceId];
@@ -88,6 +93,13 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       events.push({ round: state.round, kind: "soldierRemoved", visibleTo: [force.ownerId], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name } });
       break;
     }
+    case "sendMessage":
+    case "proposeAppointment":
+    case "answerAppointment":
+    case "counterAppointment":
+    case "deleteAppointment":
+      if (SOCIAL_COMMANDS.has(cmd.type)) applySocialCommand(state, "host", cmd, events);
+      break;
     case "triggerCatastrophe":
       triggerCatastrophe(state, mode, cmd.catastropheId, cmd.fieldIds, events);
       break;
@@ -97,6 +109,12 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       createOffer(state, mode, { from: cmd.from, to: cmd.to, kind: cmd.kind, byHost: true }, events);
       break;
     }
+    case "saveQuest":
+      saveQuest(state, cmd.quest, events);
+      break;
+    case "resolveQuest":
+      resolveQuest(state, cmd.questId, cmd.status, events);
+      break;
     case "setTeam": {
       const p = state.players[cmd.playerId];
       if (!p) throw new RuleError("UNKNOWN_PLAYER");

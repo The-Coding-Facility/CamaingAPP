@@ -6,6 +6,7 @@ import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./ec
 import { applyDiplomacyCommand, DIPLOMACY_COMMANDS, relation, type DiplomacyCommand } from "./diplomacy.js";
 import { applyEdictCommand, EDICT_COMMANDS, type EdictCommand } from "./edicts.js";
 import { realmMods } from "./realm.js";
+import { applySocialCommand, SOCIAL_COMMANDS, type SocialCommand } from "./social.js";
 import { RuleError } from "./errors.js";
 import { distance } from "./hex.js";
 import { migrateState, newBuildingId } from "./migrate.js";
@@ -23,7 +24,8 @@ export type Command =
   | ArmyCommand
   | BattleCommand
   | EdictCommand
-  | DiplomacyCommand;
+  | DiplomacyCommand
+  | SocialCommand;
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -37,6 +39,12 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
   const state = structuredClone(migrateState(input, mode));
   const player = state.players[actor];
   if (!player) throw new RuleError("NOT_A_PLAYER");
+  if (SOCIAL_COMMANDS.has(cmd.type)) {
+    const events: GameEvent[] = [];
+    applySocialCommand(state, actor, cmd as SocialCommand, events);
+    state.log.push(...events);
+    return { state, events };
+  }
   if (state.phase === "ended") throw new RuleError("PHASE", "The campaign has ended");
   if (state.phase === "intermission" ? !INTERMISSION_COMMANDS.has(cmd.type) : BATTLE_COMMANDS.has(cmd.type)) {
     throw new RuleError("PHASE", state.phase === "intermission" ? "Only battle orders while battles are fought" : "There is no battle to fight");
