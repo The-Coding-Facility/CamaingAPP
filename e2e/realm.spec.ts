@@ -49,7 +49,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
       await expect(page.getByRole("article", { name: "The lost relic" })).toBeVisible();
       await shot(page, `${tag}-quest`);
       await page.getByRole("button", { name: "Next round" }).click();
-      await expect(page.getByText(/Round 2 ·/)).toBeVisible();
+      await expect(page.getByText(/Round 2 ·/).first()).toBeVisible();
 
       // Brand accepts the pact and reads the message.
       await seat(page, "Brand");

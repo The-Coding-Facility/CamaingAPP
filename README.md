@@ -8,7 +8,7 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.4.0
+## What is in version 0.5.0
 
 | Version | Contents |
 |---|---|
@@ -16,8 +16,9 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 | 0.2.0 — Economy | population and growth, food and hunger, buildings and extensions with build times, workers and staffing switches, production per round and harvests, capital upgrades, research tree with branches, world market with moving prices; Economy, Research and Market tabs; host sees every realm |
 | 0.3.0 — Military | armies with characters and units (points, models, equipment, skills, wounds), recruitment at the capital and outposts, merge and split, supply with bonuses, battles from marches with an intermission, retreat, result reports, server or manual dice (host can lock manual entry), injuries, rewards and plunder, take over or plunder of enemy fields, merchants, tactical advantage, faction traits; Armies tab and battle window; host edits armies |
 | 0.4.0 — Realm & host tools | realms start without an army and with 400 research points; edicts (interventions, faction rituals, decrees with upkeep), disease and quarantine, random events and catastrophes, diplomacy (offers that travel a round, non-aggression pact, trade agreement with deliveries and swaps, peace treaty, alliance with shared vision and passage, blood pact, teams), quests, direct messages, proclamations and prayers, calendar with counter-proposals and battles to schedule, events and a filterable chronicle with an economy chart, notifications, e-mail for new rounds, battles and appointment reminders, inactive host, victory (annihilation, domination, round limit, host decision) with spectators; host tools for resources, announcements, catastrophes, removing players and live settings |
+| 0.5.0 — Shell & polish | Field Manual (searchable handbook, roadmap pin board and timeline, update notes); Command for admins (users: ban, unban, log out; campaigns: open, archive, delete; ideas & bugs; Field Manual and tutorial editor; version text, welcome message, announcements, mode WIP flags and mode file errors); feedback button; announcements; friends and campaign invitations; welcome message after registering; tips on every page (first time, always or off); Pass & Play in Test mode with a hand-over screen and optional PINs; synthesized sound effects; battle mode keeps the screen on; round banner, counting numbers and rolling dice; faster first start on phones (screens, game texts, German and the offline engine load on demand); complete German |
 
-Campaigns saved by 0.1.0, 0.2.0 or 0.3.0 open in 0.4.0: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 to 0.4.0 open in 0.5.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 

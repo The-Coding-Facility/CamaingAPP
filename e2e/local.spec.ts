@@ -12,7 +12,10 @@ for (const theme of ["scifi", "fantasy"] as const) {
 
     await page.getByRole("link", { name: /Start campaign/ }).click();
     await page.getByLabel("Campaign name").fill("Kitchen Table War");
-    for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
+    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Next" }).click();
+    // A fixed map: with a random one the capital may have no neighbour that costs 1 AP.
+    await page.getByLabel("Map key").fill("MAP-20000-00GS2-HWYAE-G4M88");
+    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Next" }).click();
     await page.getByLabel("Name 1").fill("Anna");
     await page.getByLabel("Name 2").fill("Brand");
     await shot(page, `local-${theme}-players`);
@@ -25,7 +28,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await recruitAtCapital(page, "Spearmen");
     await page.getByRole("combobox").selectOption({ label: "Host" });
     await page.getByRole("button", { name: "Next round" }).click();
-    await expect(page.getByText(/Round 2 ·/)).toBeVisible();
+    await expect(page.getByText(/Round 2 ·/).first()).toBeVisible();
 
     await page.getByRole("combobox").selectOption({ label: "Anna" });
     await openTab(page, "Atlas");
@@ -36,7 +39,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
 
     await page.getByRole("combobox").selectOption({ label: "Host" });
     await page.getByRole("button", { name: "Next round" }).click();
-    await expect(page.getByText(/Round 3 ·/)).toBeVisible();
+    await expect(page.getByText(/Round 3 ·/).first()).toBeVisible();
     await page.getByRole("tab", { name: "Overview" }).click();
     await page.waitForTimeout(900);
     await shot(page, `local-${theme}-overview`);

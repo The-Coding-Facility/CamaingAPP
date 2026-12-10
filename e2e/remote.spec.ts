@@ -75,7 +75,7 @@ for (const [i, layout] of [
     // No start army: Anna recruits her first unit; it stands at the capital next round.
     await recruitAtCapital(anna, "Spearmen");
     await host.getByRole("button", { name: "Next round" }).click();
-    await expect(anna.getByText(/Round 2 ·/)).toBeVisible();
+    await expect(anna.getByText(/Round 2 ·/).first()).toBeVisible();
     await openTab(anna, "Atlas");
     await moveNextToCapital(anna);
     await expectAp(anna, 5);
@@ -84,7 +84,7 @@ for (const [i, layout] of [
     await shot(anna, `remote-${i}-atlas`);
 
     await host.getByRole("button", { name: "Next round" }).click();
-    await expect(anna.getByText(/Round 3 ·/)).toBeVisible();
+    await expect(anna.getByText(/Round 3 ·/).first()).toBeVisible();
     await shot(host, `remote-${i}-host`);
     await anna.getByRole("tab", { name: "Overview" }).click();
     await anna.waitForTimeout(900);

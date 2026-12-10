@@ -87,7 +87,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
 
       await seat(page, "Host");
       await page.getByRole("button", { name: "Next round" }).click();
-      await expect(page.getByText(/Round 2 ·/)).toBeVisible();
+      await expect(page.getByText(/Round 2 ·/).first()).toBeVisible();
       await seat(page, "Anna");
       await openTab(page, "Armies");
       await expect(page.getByRole("heading", { name: /Pikes/ })).toBeVisible();
@@ -127,7 +127,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
 
       await seat(page, "Host");
       await page.getByRole("button", { name: "Finish round" }).click();
-      await expect(page.getByText(/Round 3 ·/)).toBeVisible();
+      await expect(page.getByText(/Round 3 ·/).first()).toBeVisible();
     });
   }
 }
