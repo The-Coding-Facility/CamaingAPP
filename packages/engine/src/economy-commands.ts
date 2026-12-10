@@ -1,3 +1,4 @@
+import { realmMods } from "./realm.js";
 import type { ModeData } from "@warforge/modes";
 import { capitalOf, nodeUnlocks } from "./economy.js";
 import { RuleError } from "./errors.js";
@@ -41,6 +42,12 @@ export function tradeQuote(price: number, market: { min: number; max: number; st
     p = clamp(p * (side === "buy" ? 1 + stepPct / 100 : 1 - stepPct / 100));
   }
   return { unitPrices, total: unitPrices.reduce((s, x) => s + x, 0), endPrice: p };
+}
+
+/** A trade's total with the realm's market modifier (positive = better for the realm). */
+export function tradeTotal(total: number, side: "buy" | "sell", marketPct: number): number {
+  if (!marketPct) return total;
+  return Math.round(total * (side === "buy" ? 1 - marketPct / 100 : 1 + marketPct / 100));
 }
 
 const has = (p: PlayerState, unlock: string, mode: ModeData) => p.research.done.some((n) => nodeUnlocks(mode, n).includes(unlock));
@@ -237,7 +244,8 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       if (cmd.build) {
         if (!has(p, "road", mode)) throw new RuleError("RESEARCH_REQUIRED");
         if (field.road) throw new RuleError("ALREADY_BUILT");
-        pay(p, mode.buildings.road?.cost ?? {});
+        const roadPct = realmMods(state, mode, actor).roadCostPct;
+        pay(p, Object.fromEntries(Object.entries(mode.buildings.road?.cost ?? {}).map(([k, v]) => [k, Math.ceil(v * (1 + roadPct / 100))])));
         field.road = true;
       } else field.road = false;
       break;
@@ -250,6 +258,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const price = state.market[cmd.resourceId] ?? def.market.start;
       const influence = cmd.side === "sell" && hasAbility(p, mode, "market_influence") ? 4 : 0;
       const q = tradeQuote(price, def.market, cmd.amount, cmd.side, mode.rules.economy.market.stepPct, influence);
+      q.total = tradeTotal(q.total, cmd.side, realmMods(state, mode, actor).marketPct);
       if (cmd.side === "buy") {
         if ((p.resources.gold ?? 0) < q.total) throw new RuleError("NOT_ENOUGH_GOLD");
         p.resources.gold = (p.resources.gold ?? 0) - q.total;

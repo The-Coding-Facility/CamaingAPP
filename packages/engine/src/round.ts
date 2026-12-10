@@ -8,6 +8,8 @@ import type { GameEvent, GameState } from "./types.js";
 import { migrateState } from "./migrate.js";
 import { runArmy } from "./round-army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
+import { payDecrees } from "./edicts.js";
+import { expireRealmEffects, spreadDisease } from "./realm.js";
 import { updateExplored } from "./vision.js";
 
 function gainControl(state: GameState, mode: ModeData): void {
@@ -103,7 +105,9 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   runEconomy(state, mode, events);
   runArmy(state, mode, events);
   payPrestige(state, mode);
+  payDecrees(state, mode, events);
   finishEconomy(state, mode);
+  spreadDisease(state, mode, events);
   for (const p of Object.values(state.players)) {
     p.ap = Math.min(state.settings.maxAp, p.ap + state.settings.apPerRound);
     p.ready = false;
@@ -117,6 +121,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   }
   state.weather.current = state.weather.next;
   state.weather.next = rollWeather(state, mode);
+  expireRealmEffects(state);
   for (const id of Object.keys(state.players)) updateExplored(state, mode, id);
   events.push({ round: state.round, kind: "roundStarted", visibleTo: "all", data: { round: state.round, season: newSeason, weather: state.weather.current } });
 }

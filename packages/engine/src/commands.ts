@@ -3,6 +3,8 @@ import { applyArmyCommand, ARMY_COMMANDS, forceIsMerging, type ArmyCommand } fro
 import { applyBattleCommand, BATTLE_COMMANDS, type BattleCommand } from "./battle-commands.js";
 import { merchantBuy } from "./merchant.js";
 import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./economy-commands.js";
+import { applyEdictCommand, EDICT_COMMANDS, type EdictCommand } from "./edicts.js";
+import { realmMods } from "./realm.js";
 import { RuleError } from "./errors.js";
 import { distance } from "./hex.js";
 import { migrateState, newBuildingId } from "./migrate.js";
@@ -18,7 +20,8 @@ export type Command =
   | { type: "merchantBuy"; offerId: string; lineId: string; amount: number }
   | EconomyCommand
   | ArmyCommand
-  | BattleCommand;
+  | BattleCommand
+  | EdictCommand;
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -44,6 +47,9 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       if (!force) throw new RuleError("UNKNOWN_FORCE");
       if (force.ownerId !== actor) throw new RuleError("NOT_YOUR_FORCE");
       if (forceIsMerging(state, force.id)) throw new RuleError("MERGING", "This force is merging this round");
+      const mods = realmMods(state, mode, actor);
+      if (mods.noMove > 0) throw new RuleError("EXHAUSTED", "Your forces are exhausted this round");
+      if (force.infected && mods.quarantine > 0) throw new RuleError("QUARANTINE", "Infected forces cannot move under quarantine");
       const to = state.fields[cmd.to];
       if (!to) throw new RuleError("UNKNOWN_FIELD");
       const fromId = force.plannedPath.at(-1) ?? force.fieldId;
@@ -99,6 +105,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     default: {
       if (BATTLE_COMMANDS.has(cmd.type)) applyBattleCommand(state, mode, actor, cmd as BattleCommand, events);
+      else if (EDICT_COMMANDS.has(cmd.type)) applyEdictCommand(state, mode, actor, cmd as EdictCommand, events);
       else if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
       else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);
       else throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));

@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { realmMods } from "./realm.js";
 import { seasonOf } from "./season.js";
 import type { FieldId, ForceState, GameState } from "./types.js";
 
@@ -10,6 +11,8 @@ import type { FieldId, ForceState, GameState } from "./types.js";
 export function moveCost(state: GameState, mode: ModeData, force: ForceState, from: FieldId, to: FieldId, moveIndex?: number): number {
   const rules = mode.rules.move;
   const n = moveIndex ?? force.movesThisRound + 1;
+  // Rally and similar effects: the first `extraMove` moves of each force cost nothing.
+  if (n <= realmMods(state, mode, force.ownerId).extraMove) return 0;
   const a = state.fields[from]!;
   const b = state.fields[to]!;
   let cost = n > 1 && a.road && b.road ? rules.roadFollowUpCost : n;

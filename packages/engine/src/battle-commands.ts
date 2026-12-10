@@ -111,7 +111,10 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
   };
   const d6 = cfg.injuries.unit.d6;
   const removeSoldier = (force: ForceState, id: string) => {
+    const gone = force.soldiers.find((s) => s.id === id);
     force.soldiers = force.soldiers.filter((s) => s.id !== id);
+    const owner = state.players[force.ownerId];
+    if (gone && owner) owner.fallen = [...(owner.fallen ?? []), structuredClone(gone)].slice(-20);
   };
 
   // Losses and injuries.

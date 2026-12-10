@@ -3,6 +3,7 @@ import { forcePoints, newId, traitEffect } from "./army.js";
 import { distance } from "./hex.js";
 import { nextInt } from "./rng.js";
 import { visibleFieldIds } from "./vision.js";
+import { realmMods } from "./realm.js";
 import type { Battle, BattleSide, FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 
 /** Who learns about a battle: everybody when battles are public, otherwise those involved and those who can see the field. */
@@ -156,6 +157,7 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
         }
       }
       if (p.starvingRounds > 0) v += mode.battle.hungerAdvantage;
+      if (field.ownerId === p.id) v += realmMods(state, mode, p.id).tacticalHome;
     }
     score.set(side.playerId, v);
   }

@@ -24,6 +24,9 @@ export function visibleFieldIds(state: GameState, mode: ModeData, playerId: Play
   }
   const seen = new Set<FieldId>();
   for (const f of all) if (sources.some((s) => distance(s.field, f) <= s.range)) seen.add(f.id);
+  // Spies see the watched realm's fields.
+  const watched = new Set((state.players[playerId]?.spying ?? []).filter((x) => x.untilRound >= state.round).map((x) => x.playerId));
+  if (watched.size > 0) for (const f of all) if (f.ownerId && watched.has(f.ownerId)) seen.add(f.id);
   return seen;
 }
 
