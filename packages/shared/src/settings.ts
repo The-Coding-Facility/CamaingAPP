@@ -27,6 +27,8 @@ export const CampaignSettingsSchema = z
     roundLimit: z.number().int().min(1).max(500).default(36),
     /** The round advances by itself when every player is ready (spec §8). */
     inactiveHost: z.boolean().default(false),
+    /** Start missions (spec §9.21): which missions are offered (empty = all) and how many each player chooses from. */
+    startMissions: z.object({ enabled: z.boolean(), offered: z.array(z.string()), choices: z.number().int().min(2).max(4) }).strict().optional(),
     mapKey: z.string().refine((k) => k === "" || MAP_KEY.test(k.toUpperCase()), "Invalid map key"),
     labels: z.record(z.string(), z.string().max(40)),
   })

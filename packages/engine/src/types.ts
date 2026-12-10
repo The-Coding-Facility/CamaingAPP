@@ -280,6 +280,8 @@ export interface Quest {
   /** Players see it from this round on. */
   showFromRound: number;
   status: "open" | "done" | "failed";
+  /** Set for a start mission: its texts come from the mode (both languages). */
+  missionId?: string;
 }
 
 export type Speaker = PlayerId | "host";
@@ -343,6 +345,8 @@ export interface GameState {
   winners: PlayerId[];
   /** Spread Rumors (no world market) and Ceasefire (no entering the caster's land), active up to untilRound. */
   bans: Ban[];
+  /** Start missions: what each player was offered and what they picked (secret). */
+  missions: { offers: Record<PlayerId, string[]>; chosen: Record<PlayerId, string> };
 }
 
 export interface Ban {

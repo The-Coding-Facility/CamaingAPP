@@ -24,3 +24,11 @@ describe("CampaignSettingsSchema", () => {
     expect(CampaignSettingsSchema.safeParse({ ...valid, mapKey: "MAP-01234-56789-ABCDE-FGHJK" }).success).toBe(true);
   });
 });
+
+describe("start missions setting", () => {
+  it("is optional and checks how many missions each player chooses from", () => {
+    expect(CampaignSettingsSchema.safeParse({ ...valid, startMissions: { enabled: true, offered: [], choices: 3 } }).success).toBe(true);
+    expect(CampaignSettingsSchema.safeParse({ ...valid, startMissions: { enabled: true, offered: [], choices: 5 } }).success).toBe(false);
+    expect(CampaignSettingsSchema.safeParse({ ...valid, startMissions: { enabled: true, offered: [], choices: 1 } }).success).toBe(false);
+  });
+});

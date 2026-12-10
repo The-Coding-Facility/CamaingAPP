@@ -1,6 +1,7 @@
 import { newId } from "./army.js";
 import { RuleError } from "./errors.js";
-import type { GameEvent, GameState, Quest } from "./types.js";
+import type { ModeData } from "@warforge/modes";
+import type { GameEvent, GameState, PlayerId, Quest } from "./types.js";
 
 /** A quest as the host writes it; `immediately` shows it this round, otherwise from the next. */
 export type QuestInput = Omit<Quest, "id" | "status" | "showFromRound"> & { id?: string; immediately: boolean };
@@ -66,4 +67,28 @@ export function expireQuests(state: GameState, events: GameEvent[]): void {
 /** Start of a round: quests shown from now on are announced. */
 export function announceQuests(state: GameState, events: GameEvent[]): void {
   for (const q of state.quests) if (q.status === "open" && q.showFromRound === state.round) events.push({ round: state.round, kind: "questAdded", visibleTo: audience(q), data: { questId: q.id, name: q.name } });
+}
+
+/** A player picks one of the start missions offered to them; it becomes their secret quest. Mutates `state`. */
+export function chooseMission(state: GameState, mode: ModeData, actor: PlayerId, missionId: string, events: GameEvent[]): void {
+  const def = mode.missions[missionId];
+  if (!def || !(state.missions.offers[actor] ?? []).includes(missionId)) throw new RuleError("NOT_OFFERED", "This mission was not offered to you");
+  if (state.missions.chosen[actor]) throw new RuleError("ALREADY_CHOSEN", "You already chose your mission");
+  state.missions.chosen[actor] = missionId;
+  const q: Quest = {
+    id: newId(state, "q"),
+    name: def.name.en,
+    story: def.story.en,
+    objective: def.objective.en,
+    reward: { ...def.reward },
+    penalty: { ...def.penalty },
+    participants: [actor],
+    visibleTo: [actor],
+    deadlineRound: def.deadlineRounds === null ? null : state.round + def.deadlineRounds - 1,
+    showFromRound: state.round,
+    status: "open",
+    missionId,
+  };
+  state.quests.push(q);
+  events.push({ round: state.round, kind: "missionChosen", visibleTo: [actor], data: { questId: q.id, missionId } });
 }

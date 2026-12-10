@@ -53,6 +53,8 @@ export type MeView = PlayerState & {
   mods: Mods;
   /** Researched abilities (spec §9.12). */
   abilities: AbilityOption[];
+  /** Start missions to choose from (null when none were offered or one was chosen). */
+  missionOffers: string[] | null;
 };
 
 export interface EdictOption {
@@ -154,6 +156,8 @@ export interface PlayerView {
   winners: PlayerId[];
   /** Rumors and ceasefires the viewer cast or is hit by (the host sees all). */
   bans: Ban[];
+  /** Start missions of all players (host only). */
+  missions: GameState["missions"] | null;
 }
 
 export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
@@ -252,6 +256,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         }),
         mods: realmMods(state, mode, viewer),
         abilities: abilitiesOf(state, mode, viewer),
+        missionOffers: state.missions.offers[viewer] && !state.missions.chosen[viewer] ? [...state.missions.offers[viewer]!] : null,
       }
     : null;
 
@@ -323,5 +328,6 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     appointments,
     winners: [...state.winners],
     bans: structuredClone(state.bans.filter((b) => isHost || b.by === viewer || b.target === viewer)),
+    missions: isHost ? structuredClone(state.missions) : null,
   };
 }

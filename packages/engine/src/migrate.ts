@@ -73,6 +73,7 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
 function addAbilities(state: GameState): GameState {
   for (const p of Object.values(state.players)) p.abilityCooldowns ??= {};
   state.bans ??= [];
+  state.missions ??= { offers: {}, chosen: {} };
   state.version = 5;
   return state;
 }

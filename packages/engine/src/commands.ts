@@ -14,6 +14,7 @@ import { migrateState, newBuildingId } from "./migrate.js";
 import { moveCost } from "./movement.js";
 import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 import { updateExplored, visibleFieldIds } from "./vision.js";
+import { chooseMission } from "./quests.js";
 
 export type Command =
   | { type: "planMove"; forceId: ForceId; to: FieldId }
@@ -27,7 +28,8 @@ export type Command =
   | EdictCommand
   | DiplomacyCommand
   | SocialCommand
-  | AbilityCommand;
+  | AbilityCommand
+  | { type: "chooseMission"; missionId: string };
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -131,6 +133,10 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     case "setReady": {
       player.ready = cmd.ready;
+      break;
+    }
+    case "chooseMission": {
+      chooseMission(state, mode, actor, cmd.missionId, events);
       break;
     }
     case "merchantBuy": {

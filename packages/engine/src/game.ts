@@ -61,6 +61,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     appointments: [],
     winners: [],
     bans: [],
+    missions: { offers: {}, chosen: {} },
   };
 
   players.forEach((p, i) => {
@@ -80,7 +81,40 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     });
   });
   for (const p of players) updateExplored(state, mode, p.id);
+  state.missions.offers = offerMissions(mode, settings, players, rng);
   state.weather.current = rollWeather(state, mode);
   state.weather.next = rollWeather(state, mode);
   return state;
+}
+
+/**
+ * Start missions: each player gets `choices` different missions from the host's list (empty = all).
+ * Missions are dealt from a shuffled deck so players share none until the deck runs out.
+ */
+function offerMissions(mode: ModeData, settings: CampaignSettings, players: NewPlayer[], rng: ReturnType<typeof createRng>): Record<string, string[]> {
+  const sm = settings.startMissions;
+  if (!sm?.enabled) return {};
+  const pool = (sm.offered.length > 0 ? sm.offered : Object.keys(mode.missions)).filter((id) => mode.missions[id]);
+  if (pool.length === 0) return {};
+  const shuffled = () => {
+    const deck = [...pool];
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = nextInt(rng, 0, i);
+      [deck[i], deck[j]] = [deck[j]!, deck[i]!];
+    }
+    return deck;
+  };
+  let deck = shuffled();
+  const offers: Record<string, string[]> = {};
+  for (const p of players) {
+    const mine: string[] = [];
+    const want = Math.min(sm.choices, pool.length);
+    while (mine.length < want) {
+      if (deck.length === 0) deck = shuffled().filter((id) => !mine.includes(id));
+      const next = deck.shift()!;
+      if (!mine.includes(next)) mine.push(next);
+    }
+    offers[p.id] = mine;
+  }
+  return offers;
 }
