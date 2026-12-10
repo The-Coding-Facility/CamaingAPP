@@ -9,6 +9,7 @@ import type { ServerConfig } from "./config.js";
 import type { Db } from "./db.js";
 import { HttpError } from "./errors.js";
 import type { Mailer } from "./mail.js";
+import { startReminders } from "./campaigns/reminders.js";
 import type { ModesService } from "./modes-service.js";
 import { registerCampaignRoutes } from "./campaigns/routes.js";
 import { Hub } from "./ws.js";
@@ -33,7 +34,11 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
 
   const hub = new Hub(deps.db);
   hub.attach(app.server);
-  app.addHook("onClose", async () => hub.close());
+  const stopReminders = startReminders(deps.db, deps.mail);
+  app.addHook("onClose", async () => {
+    stopReminders();
+    hub.close();
+  });
 
   app.addHook("onRequest", async (req) => {
     const header = req.headers.authorization;

@@ -1,6 +1,6 @@
-import { createGame, encodeMapKey, endRound, applyCommand, applyHostCommand, modeSummary, projectFor, RuleError, type GameState } from "@warforge/engine";
+import { advanceWithoutHost, createGame, encodeMapKey, endRound, applyCommand, applyHostCommand, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
 import { isCurrentModeFormat } from "@warforge/modes";
-import { HostCommandBodySchema, CommandBodySchema, CreateCampaignSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
+import { HostCommandBodySchema, CommandBodySchema, CreateCampaignSchema, EmailNotificationsSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
 import { randomInt } from "node:crypto";
 import type { FastifyInstance, FastifyRequest } from "fastify";
 import type { AppDeps } from "../app.js";
@@ -10,6 +10,7 @@ import { KeyedMutex } from "../mutex.js";
 import { parseBody } from "../validate.js";
 import type { Hub } from "../ws.js";
 import { newInviteCode, newPlayerId } from "./invite.js";
+import { mailChanges } from "./notify.js";
 import { detail, members, modeOf, settingsOf, stateOf, summary, type CampaignRow } from "./repo.js";
 
 
@@ -32,12 +33,15 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     if (!isHost && !me) throw new HttpError(403, "FORBIDDEN", "You are not part of this campaign");
     return { isHost, playerId: me?.playerId ?? null };
   };
-  const save = (row: CampaignRow, state: GameState, snapshot: boolean) => {
+  const save = (row: CampaignRow, state: GameState, snapshot: boolean, before: GameState | null = null) => {
     const now = new Date().toISOString();
+    // A victory ends the campaign; the host's setting changes live in the state.
+    if (state.phase === "ended" && row.status === "active") row.status = "ended";
     db.transaction(() => {
-      db.run("UPDATE campaigns SET state_json = ?, round = ?, status = ?, updated_at = ? WHERE id = ?", JSON.stringify(state), state.round, row.status, now, row.id);
+      db.run("UPDATE campaigns SET state_json = ?, round = ?, status = ?, settings_json = ?, updated_at = ? WHERE id = ?", JSON.stringify(state), state.round, row.status, JSON.stringify({ ...settingsOf(row), ...state.settings }), now, row.id);
       if (snapshot) db.run("INSERT OR REPLACE INTO round_snapshots (campaign_id, round, state_json, created_at) VALUES (?, ?, ?, ?)", row.id, state.round, JSON.stringify(state), now);
     });
+    mailChanges(db, deps.mail, row, before, state, deps.config.server.publicUrl);
   };
   /** The campaign's mode snapshot; one saved by an older app version is replaced with the current mode files. */
   const modeFor = (row: CampaignRow) => {
@@ -160,7 +164,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
         createGame({ mode, settings: settingsOf(row), players: ms.map((m) => ({ id: m.playerId, name: m.displayName, factionId: m.factionId, color: m.color })) }),
       );
       row.status = "active";
-      save(row, state, true);
+      save(row, state, true, null);
       notify(row, state.round);
       return detail(db, load(row.id), user.id);
     });
@@ -190,11 +194,16 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       const row = load(req.params.id);
       const { playerId } = access(row, user.id);
       if (!playerId) throw new HttpError(403, "PLAYERS_ONLY", "Only players give orders");
-      if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
+      // After the end only chat and the calendar go on.
+      const open = row.status === "active" || (row.status === "ended" && SOCIAL_COMMANDS.has(body.command.type));
+      if (!open) throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(row, body.expectedRound);
       const mode = modeFor(row);
-      const { state } = ruleErrors(() => applyCommand(stateOf(row)!, mode, playerId, body.command));
-      save(row, state, false);
+      const before = stateOf(row)!;
+      let { state } = ruleErrors(() => applyCommand(before, mode, playerId, body.command));
+      // Inactive host: the last Ready ends the round (spec §8).
+      if (state.settings.inactiveHost && state.phase !== "ended" && readyToAdvance(state)) state = ruleErrors(() => advanceWithoutHost(state, mode)).state;
+      save(row, state, state.round !== before.round, before);
       notify(row, state.round);
       return projectFor(state, mode, playerId);
     });
@@ -209,9 +218,14 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(row, body.expectedRound);
       const mode = modeFor(row);
-      const { state } = ruleErrors(() => applyHostCommand(stateOf(row)!, mode, body.command));
-      save(row, state, false);
-      notify(row, state.round);
+      const before = stateOf(row)!;
+      const { state } = ruleErrors(() => applyHostCommand(before, mode, body.command));
+      const cmd = body.command;
+      const removed = cmd.type === "removePlayer" ? members(db, row.id).find((m) => m.playerId === cmd.playerId) : undefined;
+      const targets = [row.host_user_id, ...members(db, row.id).map((m) => m.userId)];
+      if (removed) db.run("DELETE FROM memberships WHERE campaign_id = ? AND user_id = ?", row.id, removed.userId);
+      save(row, state, false, before);
+      hub.notify(targets, { type: "campaign-updated", campaignId: row.id, round: state.round });
       return projectFor(state, mode, "host");
     });
   });
@@ -228,10 +242,19 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       const before = stateOf(row)!;
       const { state } = ruleErrors(() => endRound(before, mode));
       // Only a new round gets a snapshot; a round paused for battles keeps its number.
-      save(row, state, state.round !== before.round);
+      save(row, state, state.round !== before.round, before);
       notify(row, state.round);
       return projectFor(state, mode, "host");
     });
+  });
+
+  app.put<{ Params: { id: string } }>("/campaigns/:id/notifications", async (req) => {
+    const user = requireUser(req);
+    const body = parseBody(EmailNotificationsSchema, req.body);
+    const row = load(req.params.id);
+    if (!members(db, row.id).some((m) => m.userId === user.id)) throw new HttpError(403, "PLAYERS_ONLY", "Only players get e-mail notifications");
+    db.run("UPDATE memberships SET email_notifications = ? WHERE campaign_id = ? AND user_id = ?", body.email ? 1 : 0, row.id, user.id);
+    return detail(db, load(row.id), user.id);
   });
 
   app.post<{ Params: { id: string } }>("/campaigns/:id/archive", async (req) => {

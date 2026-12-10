@@ -75,6 +75,8 @@ export type CampaignDetail = CampaignSummary & {
   myPlayerId: string | null;
   /** Only for the host. */
   inviteCode?: string;
+  /** The member's own e-mail notification setting (server campaigns only). */
+  emailNotifications?: boolean;
 };
 
 export const CreateCampaignSchema = z.object({
@@ -103,6 +105,18 @@ export const NewSoldierSchema = z.object({
   notes: z.string().max(1000).optional(),
 });
 const ids = z.array(z.string()).min(1).max(200);
+const goods = z.record(z.string(), z.number().int().min(0).max(1_000_000));
+const speaker = z.string().min(1).max(60);
+const TreatyKindSchema = z.enum(["non_aggression", "trade_agreement", "peace_treaty", "alliance", "blood_pact"]);
+const isoDate = z.string().max(40);
+/** Chat and calendar commands, for players and the host. */
+const SOCIAL = [
+  z.object({ type: z.literal("sendMessage"), channel: z.enum(["direct", "proclamation", "prayer"]), to: speaker.optional(), text: z.string().max(1000) }),
+  z.object({ type: z.literal("proposeAppointment"), title: z.string().max(100), at: isoDate, invitees: z.array(speaker).min(1).max(30), battleId: z.string().optional() }),
+  z.object({ type: z.literal("answerAppointment"), appointmentId: z.string(), answer: z.enum(["accepted", "declined"]) }),
+  z.object({ type: z.literal("counterAppointment"), appointmentId: z.string(), at: isoDate }),
+  z.object({ type: z.literal("deleteAppointment"), appointmentId: z.string() }),
+] as const;
 const OutcomesSchema = z.record(z.string(), z.enum(["survived", "belowHalf", "destroyed", "fallen"]));
 
 export const CommandSchema = z.discriminatedUnion("type", [
@@ -130,6 +144,15 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("rollFate"), battleId: z.string(), soldierId: z.string(), value: z.number().int().optional() }),
   z.object({ type: z.literal("battleChoice"), battleId: z.string(), choice: z.enum(["takeOver", "plunder"]) }),
   z.object({ type: z.literal("merchantBuy"), offerId: z.string(), lineId: z.string(), amount: z.number().int().min(1).max(1000) }),
+  z.object({ type: z.literal("issueEdict"), edictId: z.string(), fieldId: z.string().optional(), targetPlayerId: z.string().optional(), soldierId: z.string().optional() }),
+  z.object({ type: z.literal("setDecree"), decreeId: z.string(), on: z.boolean() }),
+  z.object({ type: z.literal("proposeTreaty"), to: z.string(), kind: TreatyKindSchema }),
+  z.object({ type: z.literal("proposeSwap"), to: z.string(), give: goods, get: goods }),
+  z.object({ type: z.literal("answerOffer"), offerId: z.string(), accept: z.boolean() }),
+  z.object({ type: z.literal("withdrawOffer"), offerId: z.string() }),
+  z.object({ type: z.literal("cancelTreaty"), treatyId: z.string() }),
+  z.object({ type: z.literal("sendResources"), to: z.string(), resources: goods }),
+  ...SOCIAL,
 ]);
 
 const WoundSchema = z.object({ text: z.string().max(40), roll: z.number().int(), roundsLeft: z.number().int().min(0).nullable() });
@@ -158,7 +181,33 @@ export const HostCommandSchema = z.discriminatedUnion("type", [
       .partial(),
   }),
   z.object({ type: z.literal("removeSoldier"), forceId: z.string(), soldierId: z.string() }),
+  z.object({ type: z.literal("triggerCatastrophe"), catastropheId: z.string(), fieldIds: z.array(z.string()).max(200).optional() }),
+  z.object({ type: z.literal("createOffer"), from: z.string(), to: z.string(), kind: TreatyKindSchema }),
+  z.object({ type: z.literal("setTeam"), playerId: z.string(), team: z.string().max(40).nullable() }),
+  z.object({
+    type: z.literal("saveQuest"),
+    quest: z.object({
+      id: z.string().optional(),
+      name: z.string().max(100),
+      story: z.string().max(4000),
+      objective: z.string().max(1000),
+      reward: goods,
+      penalty: goods,
+      participants: z.array(z.string()).max(30),
+      visibleTo: z.union([z.literal("all"), z.array(z.string()).max(30)]),
+      deadlineRound: z.number().int().min(1).nullable(),
+      immediately: z.boolean(),
+    }),
+  }),
+  z.object({ type: z.literal("resolveQuest"), questId: z.string(), status: z.enum(["done", "failed"]) }),
+  z.object({ type: z.literal("setResources"), playerId: z.string(), resources: goods }),
+  z.object({ type: z.literal("announce"), to: z.union([z.literal("all"), z.array(z.string()).min(1).max(30)]), text: z.string().max(1000) }),
+  z.object({ type: z.literal("removePlayer"), playerId: z.string() }),
+  z.object({ type: z.literal("updateSettings"), patch: z.object({ inactiveHost: z.boolean(), lockManualDice: z.boolean(), randomEvents: z.boolean(), visibleBattles: z.boolean() }).partial() }),
+  z.object({ type: z.literal("endCampaign"), winners: z.array(z.string()).max(30) }),
+  ...SOCIAL,
 ]);
+export const EmailNotificationsSchema = z.object({ email: z.boolean() });
 export const HostCommandBodySchema = z.object({ command: HostCommandSchema, expectedRound: z.number().int().min(0) });
 export const CommandBodySchema = z.object({ command: CommandSchema, expectedRound: z.number().int().min(0) });
 export const ExpectedRoundSchema = z.object({ expectedRound: z.number().int().min(0) });

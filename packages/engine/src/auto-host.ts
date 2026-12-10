@@ -2,6 +2,7 @@ import type { ModeData } from "@warforge/modes";
 import { battleInfo, openBattles } from "./battle.js";
 import { chooseFieldFate, choiceNeeded, decide, rollFate } from "./battle-commands.js";
 import { rollDie } from "./rng.js";
+import { endRound } from "./round.js";
 import type { GameEvent, GameState } from "./types.js";
 
 /** True when every realm still in the game is ready (inactive host, spec §8). */
@@ -34,4 +35,27 @@ export function autoResolveBattles(state: GameState, mode: ModeData, events: Gam
     for (const [id, fate] of Object.entries(b.fates)) if (!fate.done && b.status === "decided") rollFate(state, mode, b, id, undefined, events);
     if (b.status === "decided" && choiceNeeded(state, b) && !b.choice) chooseFieldFate(state, mode, b, "takeOver", events);
   }
+}
+
+/**
+ * Inactive host (spec §8): ends the round as the host would, rolling any battles it starts or
+ * that are still open. Never mutates `input`.
+ */
+export function advanceWithoutHost(input: GameState, mode: ModeData): { state: GameState; events: GameEvent[] } {
+  let state = input;
+  const events: GameEvent[] = [];
+  for (let i = 0; i < 3; i++) {
+    if (state.phase === "intermission") {
+      state = structuredClone(state);
+      const rolled: GameEvent[] = [];
+      autoResolveBattles(state, mode, rolled);
+      state.log.push(...rolled);
+      events.push(...rolled);
+    }
+    const res = endRound(state, mode);
+    state = res.state;
+    events.push(...res.events);
+    if (state.phase !== "intermission") break;
+  }
+  return { state, events };
 }

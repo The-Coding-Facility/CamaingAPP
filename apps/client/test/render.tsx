@@ -72,6 +72,7 @@ export function fakeBackend(user: User | null, over: Partial<Backend> = {}): Bac
     sendCommand: unused,
     sendHostCommand: unused,
     nextRound: unused,
+    setEmailNotifications: unused,
     archiveCampaign: unused,
     deleteCampaign: unused,
     subscribe: () => () => undefined,

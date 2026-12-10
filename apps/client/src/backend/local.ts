@@ -1,4 +1,4 @@
-import { applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, RuleError } from "@warforge/engine";
+import { advanceWithoutHost, applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
 import { isCurrentModeFormat, type ModeData } from "@warforge/modes";
 import type { CampaignDetail, CampaignSummary } from "@warforge/shared";
 import { localDb, type LocalCampaignRecord } from "./local-db.js";
@@ -67,6 +67,9 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
   };
   const save = async (r: LocalCampaignRecord) => {
     r.updatedAt = new Date().toISOString();
+    // A victory ends the campaign; the host's setting changes live in the state.
+    if (r.state.phase === "ended" && r.status === "active") r.status = "ended";
+    r.settings = { ...r.settings, ...r.state.settings };
     await localDb.put(r);
     emit(r.id);
   };
@@ -115,9 +118,12 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     async sendCommand(id, command, expectedRound, actAs) {
       const r = await load(id);
       if (!actAs || !r.state.players[actAs]) throw new ApiError(400, "NO_PLAYER", "Choose who is playing");
-      if (r.status !== "active") throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
+      const open = r.status === "active" || (r.status === "ended" && SOCIAL_COMMANDS.has(command.type));
+      if (!open) throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(r, expectedRound);
-      const { state } = rules(() => applyCommand(r.state, r.modeSnapshot, actAs, command));
+      let state: GameState = rules(() => applyCommand(r.state, r.modeSnapshot, actAs, command)).state;
+      // Inactive host: the last Ready ends the round (spec §8).
+      if (state.settings.inactiveHost && state.phase !== "ended" && readyToAdvance(state)) state = rules(() => advanceWithoutHost(state, r.modeSnapshot)).state;
       r.state = state;
       await save(r);
       return projectFor(state, r.modeSnapshot, actAs);
@@ -137,6 +143,9 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       checkRound(r, expectedRound);
       r.state = rules(() => endRound(r.state, r.modeSnapshot)).state;
       await save(r);
+    },
+    setEmailNotifications: async () => {
+      throw new ApiError(400, "LOCAL_NO_MAIL", "Test mode has no e-mail");
     },
     async archiveCampaign(id) {
       const r = await load(id);

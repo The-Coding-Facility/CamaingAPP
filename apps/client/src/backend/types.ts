@@ -68,6 +68,8 @@ export interface Backend {
   /** Host-only actions (battle decisions, dice for anyone, roster edits). Returns the host's view. */
   sendHostCommand(id: string, command: HostCommand, expectedRound: number): Promise<PlayerView>;
   nextRound(id: string, expectedRound: number): Promise<void>;
+  /** The member's own e-mail notifications (server campaigns only). */
+  setEmailNotifications(id: string, on: boolean): Promise<CampaignDetail>;
   archiveCampaign(id: string): Promise<void>;
   deleteCampaign(id: string): Promise<void>;
   /** Calls `cb` whenever the campaign changes. Returns an unsubscribe function. */

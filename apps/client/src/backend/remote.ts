@@ -106,6 +106,7 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     sendCommand: (id, command, expectedRound) => call("POST", `/campaigns/${encodeURIComponent(id)}/commands`, { command, expectedRound }),
     sendHostCommand: (id, command, expectedRound) => call("POST", `/campaigns/${encodeURIComponent(id)}/host-commands`, { command, expectedRound }),
     nextRound: async (id, expectedRound) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/next-round`, { expectedRound })),
+    setEmailNotifications: (id, on) => call("PUT", `/campaigns/${encodeURIComponent(id)}/notifications`, { email: on }),
     archiveCampaign: async (id) => void (await call("POST", `/campaigns/${encodeURIComponent(id)}/archive`)),
     deleteCampaign: async (id) => void (await call("DELETE", `/campaigns/${encodeURIComponent(id)}`)),
     subscribe(id, cb) {

@@ -73,3 +73,18 @@ describe("economy log", () => {
     expect(s.players.A!.history[0]!.resources.gold).toBeGreaterThan(0);
   });
 });
+
+describe("advance without host", () => {
+  it("ends a round with a battle in one go", async () => {
+    const { advanceWithoutHost } = await import("../src/auto-host.js");
+    let s = realmGame((st) => {
+      st.forces.a1!.fieldId = "1,0";
+      st.forces.b1!.fieldId = "2,0";
+    });
+    s = applyCommand(s, mode, "A", { type: "planMove", forceId: "a1", to: "2,0" }).state;
+    const res = advanceWithoutHost(s, mode);
+    expect(res.state.round).toBe(5);
+    expect(res.state.phase).toBe("orders");
+    expect(res.state.log.some((e) => e.kind === "battleResolved")).toBe(true);
+  });
+});

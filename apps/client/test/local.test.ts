@@ -170,3 +170,34 @@ describe("local backend (Test mode)", () => {
     await b.deleteCampaign(c.id);
   });
 });
+
+describe("local realm", () => {
+  it("advances by itself when every player is ready and the host is inactive", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "No host", modeId: "crowns-and-blades", settings: { ...settings, inactiveHost: true }, localPlayers: players });
+    const [p1, p2] = (await b.getCampaign(c.id)).members.map((m) => m.playerId!);
+    await b.sendCommand(c.id, { type: "setReady", ready: true }, 1, p1);
+    expect((await b.getView(c.id, "host")).round).toBe(1);
+    await b.sendCommand(c.id, { type: "setReady", ready: true }, 1, p2);
+    expect((await b.getView(c.id, "host")).round).toBe(2);
+    await b.deleteCampaign(c.id);
+  });
+
+  it("runs quests, announcements, settings and the end of a campaign offline", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "Saga", modeId: "crowns-and-blades", settings, localPlayers: players });
+    const [p1] = (await b.getCampaign(c.id)).members.map((m) => m.playerId!);
+    await b.sendHostCommand(c.id, { type: "saveQuest", quest: { name: "Relic", story: "", objective: "Find it", reward: { gold: 100 }, penalty: {}, participants: [p1!], visibleTo: "all", deadlineRound: null, immediately: true } }, 1);
+    await b.sendHostCommand(c.id, { type: "announce", to: "all", text: "Winter is near." }, 1);
+    await b.sendHostCommand(c.id, { type: "updateSettings", patch: { inactiveHost: true } }, 1);
+    expect((await b.getCampaign(c.id)).settings.inactiveHost).toBe(true);
+    const v = await b.getView(c.id, p1);
+    expect(v.quests.map((q) => q.name)).toEqual(["Relic"]);
+    expect(v.log.some((e) => e.kind === "hostEvent")).toBe(true);
+    await b.sendHostCommand(c.id, { type: "endCampaign", winners: [p1!] }, 1);
+    expect((await b.getCampaign(c.id)).status).toBe("ended");
+    expect((await b.sendCommand(c.id, { type: "sendMessage", channel: "proclamation", text: "GG" }, 1, p1)).messages).toHaveLength(1);
+    await expect(b.setEmailNotifications(c.id, true)).rejects.toMatchObject({ code: "LOCAL_NO_MAIL" });
+    await b.deleteCampaign(c.id);
+  });
+});

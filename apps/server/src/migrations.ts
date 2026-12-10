@@ -52,3 +52,12 @@ MIGRATIONS.push(
      PRIMARY KEY (campaign_id, round)
    );`,
 );
+// v0.4: e-mail notifications per member and sent appointment reminders.
+MIGRATIONS.push(
+  `ALTER TABLE memberships ADD COLUMN email_notifications INTEGER NOT NULL DEFAULT 0;
+   CREATE TABLE reminders_sent (
+     campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+     appointment_id TEXT NOT NULL,
+     PRIMARY KEY (campaign_id, appointment_id)
+   );`,
+);

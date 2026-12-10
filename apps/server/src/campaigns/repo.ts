@@ -55,5 +55,18 @@ export function detail(db: Db, row: CampaignRow, userId: string): CampaignDetail
     members: ms,
     myPlayerId: ms.find((m) => m.userId === userId)?.playerId ?? null,
     ...(isHost ? { inviteCode: row.invite_code } : {}),
+    ...(ms.some((m) => m.userId === userId) ? { emailNotifications: emailWanted(db, row.id, userId) } : {}),
   };
+}
+
+export function emailWanted(db: Db, campaignId: string, userId: string): boolean {
+  return (db.get<{ e: number }>("SELECT email_notifications AS e FROM memberships WHERE campaign_id = ? AND user_id = ?", campaignId, userId)?.e ?? 0) === 1;
+}
+
+/** Members who want e-mail notifications, with their address and player id. */
+export function mailMembers(db: Db, campaignId: string): { email: string; playerId: string; name: string }[] {
+  return db.all<{ email: string; player_id: string; display_name: string }>(
+    "SELECT u.email, m.player_id, u.display_name FROM memberships m JOIN users u ON u.id = m.user_id WHERE m.campaign_id = ? AND m.email_notifications = 1",
+    campaignId,
+  ).map((r) => ({ email: r.email, playerId: r.player_id, name: r.display_name }));
 }
