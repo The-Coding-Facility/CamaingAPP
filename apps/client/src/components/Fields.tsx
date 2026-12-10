@@ -31,7 +31,7 @@ export function NumberField({ label, value, onChange, min, max, error, disabled,
   );
 }
 
-export function TextField({ label, value, onChange, error, hint, placeholder, maxLength, disabled, mono }: { label: string; value: string; onChange(v: string): void; error?: string | null; hint?: string; placeholder?: string; maxLength?: number; disabled?: boolean; mono?: boolean }) {
+export function TextField({ label, value, onChange, error, hint, placeholder, maxLength, disabled, mono, inputMode, autoComplete }: { label: string; value: string; onChange(v: string): void; error?: string | null; hint?: string; placeholder?: string; maxLength?: number; disabled?: boolean; mono?: boolean; inputMode?: "numeric" | "text"; autoComplete?: string }) {
   const id = useId();
   return (
     <div>
@@ -45,6 +45,8 @@ export function TextField({ label, value, onChange, error, hint, placeholder, ma
         placeholder={placeholder}
         maxLength={maxLength}
         disabled={disabled}
+        inputMode={inputMode}
+        autoComplete={autoComplete}
         aria-invalid={!!error}
         autoCapitalize="off"
         autoCorrect="off"

@@ -224,7 +224,15 @@
     "dominationPct": "Herrschaftsanteil (%)",
     "roundLimit": "Letzte Runde",
     "inactiveHost": "Inaktiver Spielleiter",
-    "inactiveHostHint": "Die Runde geht von selbst weiter, wenn alle Spieler bereit sind; Schlachten werden ausgewürfelt."
+    "inactiveHostHint": "Die Runde geht von selbst weiter, wenn alle Spieler bereit sind; Schlachten werden ausgewürfelt.",
+    "playStyle": "Spielweise",
+    "freeSwitch": "Frei wechseln",
+    "freeSwitchHint": "Eine Person probiert alles aus und wechselt zwischen den Ansichten der Spieler.",
+    "passAndPlay": "Reihum spielen",
+    "passAndPlayHint": "Alle spielen an diesem Gerät; es geht reihum, Zug für Zug.",
+    "pin": "PIN (freiwillig) für Spieler",
+    "pinHint": "Vier Ziffern, die den Zug dieses Spielers schützen.",
+    "pinError": "Eine PIN hat genau vier Ziffern."
   },
   "join": {
     "title": "Kampagne beitreten",
@@ -1088,5 +1096,17 @@
   "tutorial": {
     "kicker": "Tipp",
     "show": "Tipps zeigen"
+  },
+  "pass": {
+    "kicker": "Reihum spielen",
+    "handTo": "Gib das Gerät an {{name}}",
+    "handToHost": "Gib das Gerät an den Spielleiter",
+    "hint": "Niemand sonst sollte jetzt auf den Bildschirm schauen.",
+    "pin": "PIN",
+    "wrongPin": "Falsche PIN. Versuch es noch einmal.",
+    "iAm": "Ich bin {{name}}",
+    "iAmHost": "Ich bin der Spielleiter",
+    "turn": "{{name}} ist am Zug",
+    "hostTurn": "Der Spielleiter ist am Zug"
   }
 }

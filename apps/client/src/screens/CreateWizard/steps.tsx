@@ -185,6 +185,17 @@ export function StepPlayers({ s, set, errors, mode }: StepProps) {
   };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <div role="radiogroup" aria-label={t("wizard.playStyle")} style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+        {([false, true] as const).map((pp) => (
+          <label key={String(pp)} className="wf-panel" style={{ display: "flex", gap: 8, cursor: "pointer", outline: s.passAndPlay === pp ? "2px solid var(--wf-accent)" : undefined }}>
+            <input type="radio" name="play-style" aria-label={t(pp ? "wizard.passAndPlay" : "wizard.freeSwitch")} checked={s.passAndPlay === pp} onChange={() => set({ passAndPlay: pp })} style={{ accentColor: "var(--wf-accent)" }} />
+            <span style={{ display: "flex", flexDirection: "column" }}>
+              <strong>{t(pp ? "wizard.passAndPlay" : "wizard.freeSwitch")}</strong>
+              <span className="wf-muted" style={{ fontSize: 13 }}>{t(pp ? "wizard.passAndPlayHint" : "wizard.freeSwitchHint")}</span>
+            </span>
+          </label>
+        ))}
+      </div>
       <p className="wf-muted" style={{ margin: 0 }}>
         {t("wizard.playersHint")}
       </p>
@@ -200,6 +211,9 @@ export function StepPlayers({ s, set, errors, mode }: StepProps) {
               </label>
             ))}
           </div>
+          {s.passAndPlay && (
+            <TextField label={`${t("wizard.pin")} ${i + 1}`} hint={t("wizard.pinHint")} value={p.pin ?? ""} inputMode="numeric" maxLength={4} autoComplete="off" onChange={(pin) => update(i, { pin: pin.replace(/\D/g, "").slice(0, 4) })} />
+          )}
           {s.players.length > 2 && (
             <Button variant="ghost" onClick={() => set({ players: s.players.filter((_, j) => j !== i) })}>
               {t("wizard.removePlayer")}
@@ -208,7 +222,7 @@ export function StepPlayers({ s, set, errors, mode }: StepProps) {
         </div>
       ))}
       {s.players.length < 8 && <Button onClick={add}>{t("wizard.addPlayer")}</Button>}
-      {["names", "factions", "colors", "count"].map((k) => err(k) && <p key={k} className="wf-error">{err(k)}</p>)}
+      {["names", "factions", "colors", "count", "pins"].map((k) => err(k) && <p key={k} className="wf-error">{err(k)}</p>)}
     </div>
   );
 }

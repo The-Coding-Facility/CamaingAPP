@@ -224,7 +224,15 @@
     "dominationPct": "Domination share (%)",
     "roundLimit": "Last round",
     "inactiveHost": "Inactive host",
-    "inactiveHostHint": "The round advances by itself when every player is ready; battles are rolled."
+    "inactiveHostHint": "The round advances by itself when every player is ready; battles are rolled.",
+    "playStyle": "Play style",
+    "freeSwitch": "Switch freely",
+    "freeSwitchHint": "One person tries everything and switches between the players' views.",
+    "passAndPlay": "Pass & Play",
+    "passAndPlayHint": "Everyone plays on this device; the device goes round, turn by turn.",
+    "pin": "PIN (optional) for player",
+    "pinHint": "Four digits that guard this player's turn.",
+    "pinError": "A PIN has exactly four digits."
   },
   "join": {
     "title": "Join campaign",
@@ -1088,5 +1096,17 @@
   "tutorial": {
     "kicker": "Tip",
     "show": "Show tips"
+  },
+  "pass": {
+    "kicker": "Pass & Play",
+    "handTo": "Pass the device to {{name}}",
+    "handToHost": "Pass the device to the host",
+    "hint": "Nobody else should look at the screen now.",
+    "pin": "PIN",
+    "wrongPin": "Wrong PIN. Try again.",
+    "iAm": "I am {{name}}",
+    "iAmHost": "I am the host",
+    "turn": "{{name}}'s turn",
+    "hostTurn": "Host's turn"
   }
 }

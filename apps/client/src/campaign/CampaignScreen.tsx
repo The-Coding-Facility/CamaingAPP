@@ -28,7 +28,9 @@ import { MarketTab } from "./MarketTab.js";
 import { ResearchTab } from "./ResearchTab.js";
 import { OverviewTab } from "./OverviewTab.js";
 import { PlayersTab } from "./PlayersTab.js";
+import { HandOver } from "./HandOver.js";
 import { ReadyButton } from "./ReadyButton.js";
+import { seatOf } from "./seat.js";
 import { SettingsTab } from "./SettingsTab.js";
 import { StatusStrip } from "./StatusStrip.js";
 import { TabBar, type TabId } from "./TabBar.js";
@@ -56,16 +58,22 @@ export function CampaignScreen({ id }: { id: string }) {
   const mode = modeQ.data;
   const started = !!detail && detail.status !== "setup";
 
+  // Pass & Play (Test mode): the device belongs to one seat at a time; no free switching.
+  const passAndPlay = k === "local" && !!detail?.passAndPlay;
+  const hostViewQ = useQuery({ queryKey: ["view", k, id, "host"], queryFn: () => backend.getView(id, "host"), enabled: started && passAndPlay });
+  const seat = passAndPlay && hostViewQ.data ? seatOf(hostViewQ.data) : undefined;
+  const [unlocked, setUnlocked] = useState<string | null>(null);
+
   const options: ViewAsOption[] = useMemo(() => {
-    if (!detail) return [];
+    if (!detail || passAndPlay) return [];
     if (k === "local") return [{ id: "host", label: t("campaign.host") }, ...detail.members.map((m) => ({ id: m.playerId, label: m.displayName, color: m.color }))];
     if (detail.isHost && detail.myPlayerId) return [{ id: "host", label: t("campaign.host") }, { id: "player", label: t("campaign.mySeat") }];
     return [];
-  }, [detail, k, t]);
+  }, [detail, k, t, passAndPlay]);
   const [viewAs, setViewAs] = useState("host");
-  const viewAsParam = options.length > 1 ? viewAs : undefined;
+  const viewAsParam = passAndPlay ? seat : options.length > 1 ? viewAs : undefined;
   const viewKey = ["view", k, id, viewAsParam ?? "me"];
-  const viewQ = useQuery({ queryKey: viewKey, queryFn: () => backend.getView(id, viewAsParam), enabled: started });
+  const viewQ = useQuery({ queryKey: viewKey, queryFn: () => backend.getView(id, viewAsParam), enabled: started && (!passAndPlay || !!seat) });
   const view = viewQ.data;
 
   useEffect(
@@ -169,6 +177,24 @@ export function CampaignScreen({ id }: { id: string }) {
       ) : null
     ) : null;
 
+  const seatMember = detail.members.find((m) => m.playerId === seat);
+  if (passAndPlay && seat && unlocked !== seat)
+    return (
+      <CampaignThemeScope theme={detail.settings.campaignTheme}>
+        <HandOver
+          key={seat}
+          name={seatMember?.displayName ?? null}
+          color={seatMember?.color}
+          needsPin={!!detail.pinPlayers?.includes(seat)}
+          onUnlock={async (pin) => {
+            const ok = seat === "host" || !backend.checkPin || (await backend.checkPin(id, seat, pin));
+            if (ok) setUnlocked(seat);
+            return ok;
+          }}
+        />
+      </CampaignThemeScope>
+    );
+
   return (
     <CampaignThemeScope theme={detail.settings.campaignTheme}>
       <div className="wf-campaign">
@@ -184,6 +210,11 @@ export function CampaignScreen({ id }: { id: string }) {
               </div>
             }
           />
+          {passAndPlay && seat && (
+            <p className="wf-kicker" style={{ margin: "0 0 10px", color: seatMember?.color ?? "var(--wf-accent)" }}>
+              {seatMember ? t("pass.turn", { name: seatMember.displayName }) : t("pass.hostTurn")}
+            </p>
+          )}
           {view && <VictoryBanner view={view} />}
           {options.length > 1 && started && (
             <div style={{ marginBottom: 10 }}>
@@ -214,7 +245,7 @@ export function CampaignScreen({ id }: { id: string }) {
                 <ArmiesTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} recruitAt={recruitAt} onRecruitShown={() => setRecruitAt(null)} />
               )}
               {current === "economy" && view && mode && (
-                <EconomyTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenPlayer={k === "local" && view.isHost ? (pid) => setViewAs(pid) : undefined} />
+                <EconomyTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenPlayer={k === "local" && view.isHost && !passAndPlay ? (pid) => setViewAs(pid) : undefined} />
               )}
               {current === "research" && view && mode && <ResearchTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} canBuyFromMerchant={!!view.me && detail.status === "active" && view.phase !== "ended"} busy={busy} onCommand={onCommand} />}

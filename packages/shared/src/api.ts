@@ -79,6 +79,10 @@ export type CampaignDetail = CampaignSummary & {
   inviteCode?: string;
   /** The member's own e-mail notification setting (server campaigns only). */
   emailNotifications?: boolean;
+  /** Test mode: players take turns on one device (each turn behind a hand-over screen). */
+  passAndPlay?: boolean;
+  /** Pass & Play: players who protect their turn with a PIN. */
+  pinPlayers?: string[];
 };
 
 export const CreateCampaignSchema = z.object({

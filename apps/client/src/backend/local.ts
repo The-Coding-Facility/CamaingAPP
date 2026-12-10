@@ -13,6 +13,12 @@ const randomId = () => {
 };
 const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
 
+/** A PIN is never stored in plain text; the campaign and player ids salt the hash. */
+async function pinHash(campaignId: string, playerId: string, pin: string): Promise<string> {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${campaignId}:${playerId}:${pin}`)));
+  return Array.from(bytes, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 function summary(r: LocalCampaignRecord): CampaignSummary {
   return {
     id: r.id,
@@ -33,6 +39,7 @@ function detail(r: LocalCampaignRecord): CampaignDetail {
     settings: r.settings,
     members: Object.values(r.state.players).map((p) => ({ userId: LOCAL_USER.id, displayName: p.name, playerId: p.id, factionId: p.factionId, color: p.color })),
     myPlayerId: null,
+    ...(r.passAndPlay ? { passAndPlay: true, pinPlayers: Object.keys(r.pins ?? {}) } : {}),
   };
 }
 
@@ -98,6 +105,7 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       if (!mode) throw new ApiError(404, "UNKNOWN_MODE", "This game mode does not exist");
       const players = input.localPlayers ?? [];
       if (players.length < 2 || players.length > 8) throw new ApiError(400, "LOCAL_PLAYERS", "Test mode needs 2 to 8 players");
+      if (players.some((p) => p.pin && !/^\d{4}$/.test(p.pin))) throw new ApiError(400, "BAD_PIN", "A PIN has four digits");
       const settings = { ...input.settings, playerCount: players.length };
       settings.mapKey = settings.mapKey ? settings.mapKey.toUpperCase() : encodeMapKey({ seed: randomSeed(), ...mode.mapgen.defaults });
       const state = rules(() =>
@@ -105,8 +113,18 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       );
       const now = new Date().toISOString();
       const rec: LocalCampaignRecord = { id: randomId(), name: input.name, modeId: input.modeId, status: "active", settings, modeSnapshot: mode, state, createdAt: now, updatedAt: now };
+      if (input.passAndPlay) {
+        rec.passAndPlay = true;
+        rec.pins = {};
+        for (const [i, p] of players.entries()) if (p.pin) rec.pins[`p${i + 1}`] = await pinHash(rec.id, `p${i + 1}`, p.pin);
+      }
       await localDb.put(rec);
       return summary(rec);
+    },
+    async checkPin(id, playerId, pin) {
+      const r = await load(id);
+      const stored = r.pins?.[playerId];
+      return !stored || stored === (await pinHash(id, playerId, pin));
     },
     previewInvite: async () => {
       throw new ApiError(400, "LOCAL_NO_JOIN", "Test mode campaigns cannot be joined from another device");

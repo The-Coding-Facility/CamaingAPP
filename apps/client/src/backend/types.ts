@@ -38,6 +38,8 @@ export interface LocalPlayerInput {
   name: string;
   factionId: string;
   color: string;
+  /** Pass & Play: an optional 4-digit PIN that guards this player's turn. */
+  pin?: string;
 }
 
 export interface CreateCampaignInput {
@@ -46,6 +48,8 @@ export interface CreateCampaignInput {
   settings: CampaignSettings;
   /** Test mode only: the players sitting at this device (2–8). The campaign starts right away. */
   localPlayers?: LocalPlayerInput[];
+  /** Test mode: players take turns on one device instead of switching views freely. */
+  passAndPlay?: boolean;
 }
 
 export interface JoinCampaignInput {
@@ -81,6 +85,8 @@ export interface Backend {
   listCampaigns(): Promise<{ hosted: CampaignSummary[]; joined: CampaignSummary[] }>;
   getCampaign(id: string): Promise<CampaignDetail>;
   createCampaign(input: CreateCampaignInput): Promise<CampaignSummary>;
+  /** Pass & Play (Test mode): whether `pin` opens this player's turn; true for players without a PIN. */
+  checkPin?(campaignId: string, playerId: string, pin: string): Promise<boolean>;
   /** Looks up an invite code: campaign name plus taken factions and colors. */
   previewInvite(code: string): Promise<InvitePreview>;
   joinCampaign(input: JoinCampaignInput): Promise<CampaignSummary>;

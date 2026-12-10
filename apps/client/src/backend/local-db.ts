@@ -10,6 +10,10 @@ export interface LocalCampaignRecord {
   settings: CampaignSettings;
   modeSnapshot: ModeData;
   state: GameState;
+  /** Pass & Play: players take turns on this device. */
+  passAndPlay?: boolean;
+  /** Pass & Play: SHA-256 (hex) of campaign id, player id and PIN, per player with a PIN. */
+  pins?: Record<string, string>;
   createdAt: string;
   updatedAt: string;
 }

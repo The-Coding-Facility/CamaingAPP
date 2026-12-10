@@ -214,3 +214,23 @@ describe("local shell", () => {
     expect(b.admin).toBeNull();
   });
 });
+
+describe("pass and play", () => {
+  it("stores PINs hashed and checks them", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "Kitchen Table", modeId: "crowns-and-blades", settings, localPlayers: [players[0]!, { ...players[1]!, pin: "4321" }], passAndPlay: true });
+    const d = await b.getCampaign(c.id);
+    expect(d.passAndPlay).toBe(true);
+    expect(d.pinPlayers).toEqual(["p2"]);
+    const raw = JSON.stringify(await localDb.get(c.id));
+    expect(raw).not.toContain("4321");
+    expect(await b.checkPin!(c.id, "p2", "4321")).toBe(true);
+    expect(await b.checkPin!(c.id, "p2", "1234")).toBe(false);
+    expect(await b.checkPin!(c.id, "p1", "")).toBe(true);
+  });
+
+  it("refuses a PIN that is not four digits", async () => {
+    const b = createLocalBackend({ modes });
+    await expect(b.createCampaign({ name: "Bad Pin", modeId: "crowns-and-blades", settings, localPlayers: [players[0]!, { ...players[1]!, pin: "12a" }], passAndPlay: true })).rejects.toMatchObject({ code: "BAD_PIN" });
+  });
+});

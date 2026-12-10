@@ -32,6 +32,8 @@ export interface WizardState extends Toggles {
   labels: Record<string, string>;
   map: MapState;
   players: LocalPlayerInput[];
+  /** Test mode: players take turns on the device (with optional PINs) instead of switching freely. */
+  passAndPlay: boolean;
 }
 
 /** An error to show: an i18n key plus its parameters. */
@@ -82,6 +84,7 @@ export function initialState(mode?: ModeSummary): WizardState {
     labels: {},
     map: mapFromMode(mode),
     players: defaultPlayers(mode),
+    passAndPlay: false,
   };
 }
 
@@ -138,6 +141,7 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
     e.names = ps.every((p) => p.name.trim()) ? null : { key: "wizard.nameRequired" };
     e.factions = s.allowDuplicateFactions || new Set(ps.map((p) => p.factionId)).size === ps.length ? null : { key: "wizard.duplicateFaction" };
     e.colors = new Set(ps.map((p) => p.color)).size === ps.length ? null : { key: "wizard.duplicateColor" };
+    e.pins = !s.passAndPlay || ps.every((p) => !p.pin || /^\d{4}$/.test(p.pin)) ? null : { key: "wizard.pinError" };
   }
   return Object.fromEntries(Object.entries(e).filter(([, v]) => v)) as Record<string, FieldError>;
 }
@@ -174,6 +178,11 @@ export function buildInput(s: WizardState, local: boolean, seed: number): Create
     name: s.name.trim(),
     modeId: s.modeId,
     settings,
-    ...(local ? { localPlayers: s.players.map((p) => ({ ...p, name: p.name.trim() })) } : {}),
+    ...(local
+      ? {
+          localPlayers: s.players.map(({ pin, ...p }) => ({ ...p, name: p.name.trim(), ...(s.passAndPlay && pin ? { pin } : {}) })),
+          ...(s.passAndPlay ? { passAndPlay: true } : {}),
+        }
+      : {}),
   };
 }
