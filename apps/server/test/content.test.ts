@@ -13,7 +13,7 @@ beforeEach(async () => {
 afterEach(async () => { await t.close(); });
 
 const content = async (token?: string) => (await t.app.inject({ method: "GET", url: "/api/v1/content", headers: token ? auth(token) : {} })).json();
-const put = (token: string, kind: string, item: { id: string }) => t.app.inject({ method: "PUT", url: `/api/v1/admin/content/${kind}/${item.id}`, headers: auth(token), payload: item });
+const put = (token: string, kind: string, item: { id: string } & Record<string, unknown>) => t.app.inject({ method: "PUT", url: `/api/v1/admin/content/${kind}/${item.id}`, headers: auth(token), payload: item });
 const del = (token: string, kind: string, id: string) => t.app.inject({ method: "DELETE", url: `/api/v1/admin/content/${kind}/${id}`, headers: auth(token) });
 
 describe("content", () => {
