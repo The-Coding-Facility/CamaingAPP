@@ -86,3 +86,20 @@ MIGRATIONS.push(
      done INTEGER NOT NULL DEFAULT 0
    );`,
 );
+// v0.5: friends and campaign invitations.
+MIGRATIONS.push(
+  `CREATE TABLE friends (
+     user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     friend_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     created_at TEXT NOT NULL,
+     PRIMARY KEY (user_id, friend_id)
+   );
+   CREATE TABLE invitations (
+     id TEXT PRIMARY KEY,
+     campaign_id TEXT NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+     from_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     to_user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+     created_at TEXT NOT NULL,
+     UNIQUE (campaign_id, to_user_id)
+   );`,
+);

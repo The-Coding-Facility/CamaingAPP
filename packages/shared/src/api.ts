@@ -277,3 +277,20 @@ export interface AdminModeInfo {
   wip: boolean;
   errors: { file: string; line?: number; path?: string; message: string }[];
 }
+
+export interface Friend {
+  id: string;
+  displayName: string;
+}
+/** Add a friend by display name, or by e-mail when several players share the name. */
+export const AddFriendSchema = z.union([z.object({ name: z.string().trim().min(1).max(40) }).strict(), z.object({ email: z.string().trim().email().max(200) }).strict()]);
+export type AddFriendInput = z.infer<typeof AddFriendSchema>;
+export interface Invitation {
+  id: string;
+  campaignId: string;
+  campaignName: string;
+  hostName: string;
+  inviteCode: string;
+  createdAt: string;
+}
+export const InviteFriendSchema = z.object({ userId: z.string().min(1).max(60) }).strict();

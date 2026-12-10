@@ -151,6 +151,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       let pid = newPlayerId();
       while (ms.some((m) => m.playerId === pid)) pid = newPlayerId();
       db.run("INSERT INTO memberships (campaign_id, user_id, player_id, faction_id, color, joined_at) VALUES (?, ?, ?, ?, ?, ?)", row.id, user.id, pid, body.factionId, body.color, new Date().toISOString());
+      db.run("DELETE FROM invitations WHERE campaign_id = ? AND to_user_id = ?", row.id, user.id);
       notify(row, row.round);
       return summary(db, row, user.id);
     });
