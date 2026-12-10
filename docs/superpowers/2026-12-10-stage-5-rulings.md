@@ -20,7 +20,7 @@ friends, Pass & Play, complete German, animation polish, sound, performance on p
 - Task 11: Ruling: to keep the first download under 500 kB the texts are split into core (first screen) and game parts per language, German loads on demand, the Test-mode engine and mode files load on first use, `@warforge/shared` is marked side-effect free and the animation engine loads after the first paint; a test follows `main.tsx`'s static imports and fails if the first screen uses a game text. Entry: 1,203 kB → 448 kB — cost if wrong: a game text on an early screen would flash its key until the game texts arrive (the guard test prevents it).
 - Task 11: Ruling: settings and feedback sheets stay in the first download (lazy loading them was unreliable in the test environment) — 8 kB — cost if wrong: none.
 - Task 11: Ruling: the size check runs in the CI check job (build + `npm run size -w apps/client`) — cost if wrong: one more client build per push.
-- Task 12: Ruling: the local end-to-end test uses a fixed map key (a random map sometimes has no 1-AP field next to the capital — an old flake) — cost if wrong: none (test only).
+- Task 12: Ruling: the local and remote end-to-end tests use a fixed map key (a random map sometimes has no 1-AP field next to the capital — an old flake) — cost if wrong: none (test only).
 - Task 12: Ruling: end-to-end round checks take the first "Round N ·" text, since the new round banner shows it too — cost if wrong: none (test only).
 
 ## Fixed in the final review

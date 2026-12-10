@@ -54,7 +54,10 @@ for (const [i, layout] of [
     const host = await register(browser, n === 1 ? "scifi" : "fantasy", "Game Master", `host${n}@example.com`, layout);
     await host.getByRole("link", { name: /Start campaign/ }).click();
     await host.getByLabel("Campaign name").fill("Siege of the Ashen Vale");
-    for (let s = 0; s < 4; s++) await host.getByRole("button", { name: "Next" }).click();
+    for (let s = 0; s < 2; s++) await host.getByRole("button", { name: "Next" }).click();
+    // A fixed map: with a random one the capital may have no neighbour that costs 1 AP.
+    await host.getByLabel("Map key").fill("MAP-20000-00GS2-HWYAE-G4M88");
+    for (let s = 0; s < 2; s++) await host.getByRole("button", { name: "Next" }).click();
     await host.getByRole("button", { name: "Create campaign" }).click();
     const code = (await host.locator("code").filter({ hasText: /^[0-9A-Z]{4}-[0-9A-Z]{4}$/ }).first().textContent())!.trim();
     await shot(host, `remote-${i}-invite`);
