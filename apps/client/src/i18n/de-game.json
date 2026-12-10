@@ -860,7 +860,17 @@
       "treaty": "Vertrag: {{name}}",
       "ability": "Fähigkeit: {{name}}",
       "faction": "Fraktion: {{name}}"
-    }
+    },
+    "pathTitle": "Wähle deinen Weg",
+    "pathHint": "Kriegskunst, Wirtschaftswunder oder Unionsmacht: Dein Reich geht einen dieser Wege. Die Wahl ist endgültig; die Grundlagenforschung bleibt für alle offen.",
+    "pathLeadsTo": "Führt zu {{name}}",
+    "yourPath": "Dein Weg",
+    "yourPathSoon": "Dein Weg (ab nächster Runde)",
+    "notChosen": "Nicht gewählt",
+    "choosePath": "{{name}} wählen",
+    "choose": "Wählen",
+    "pathConfirm": "Diese Wahl ist endgültig: {{name}} wird dein Weg und schließt die anderen beiden.",
+    "pathAbove": "siehe „Wähle deinen Weg“ oben"
   },
   "market": {
     "prices": "Weltmarkt",

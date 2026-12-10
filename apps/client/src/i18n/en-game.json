@@ -860,7 +860,17 @@
       "treaty": "Treaty: {{name}}",
       "ability": "Ability: {{name}}",
       "faction": "Faction: {{name}}"
-    }
+    },
+    "pathTitle": "Choose your path",
+    "pathHint": "Art of War, Economic Miracle or Union Power: your realm takes one of them. The choice is final; the Foundations stay open to everyone.",
+    "pathLeadsTo": "Leads to {{name}}",
+    "yourPath": "Your path",
+    "yourPathSoon": "Your path (from next round)",
+    "notChosen": "Not chosen",
+    "choosePath": "Choose {{name}}",
+    "choose": "Choose",
+    "pathConfirm": "This choice is final: {{name}} becomes your path and closes the other two.",
+    "pathAbove": "see “Choose your path” above"
   },
   "market": {
     "prices": "World market",

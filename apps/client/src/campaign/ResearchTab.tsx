@@ -1,8 +1,10 @@
 import type { TFunction } from "i18next";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { researchCost, viewResearchState, type Command, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
+import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { useLocalized, type Localized } from "../state/localized.js";
 import { fmt, partName } from "./economy-text.js";
 
@@ -69,10 +71,23 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
           {chosenNode ? t("research.chosenBranch", { name: loc(chosenNode[1].name) }) : t("research.noBranch")}
         </span>
       </section>
+      <PathChooser view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
       {Object.entries(mode.research).map(([tierId, tier], i) => {
         const level = levels[tier.requires];
         const branch = level?.branch;
         const branchState = branch && chosen ? (branch === chosen ? "yours" : "other") : null;
+        if (branchState === "other") {
+          // A path the realm did not choose: only its heading, marked.
+          return (
+            <section key={tierId} className="wf-tier" data-branch="other" aria-label={loc(tier.name)}>
+              <header className="wf-tier-head">
+                <span className="wf-tier-num">{t("research.tier", { n: ROMAN[i] ?? i + 1 })}</span>
+                <h3 className="wf-tier-title">{loc(tier.name)}</h3>
+                <span className="wf-muted" style={{ fontSize: 12 }}>{t("research.notChosen")}</span>
+              </header>
+            </section>
+          );
+        }
         return (
           <section key={tierId} className="wf-tier" data-branch={branchState ?? undefined} aria-label={loc(tier.name)}>
             <header className="wf-tier-head">
@@ -81,10 +96,14 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
               <span className="wf-muted" style={{ fontSize: 12 }}>
                 {t("research.requires", { name: loc(level?.name) || tier.requires })}
                 {branchState === "yours" && ` · ${t("research.yourBranch")}`}
-                {branchState === "other" && ` · ${t("research.otherBranch")}`}
               </span>
             </header>
-            {Object.entries(tier.groups).map(([gid, g]) => (
+            {Object.entries(tier.groups).map(([gid, g]) =>
+              isPathGroup(g) ? (
+                <p key={gid} className="wf-muted" style={{ margin: "4px 0", fontSize: 13 }}>
+                  {loc(g.name)} · {t("research.pathAbove")}
+                </p>
+              ) : (
               <div key={gid} className="wf-tier-group">
                 <h4 className="wf-kicker" style={{ margin: "4px 0", fontSize: 10 }}>
                   {loc(g.name)}
@@ -127,11 +146,72 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                   })}
                 </ul>
               </div>
-            ))}
+              ),
+            )}
           </section>
         );
       })}
     </div>
+  );
+}
+
+type Group = ModeData["research"][string]["groups"][string];
+/** The applied sciences: an exclusive group whose nodes open a branch (Art of War, Economic Miracle, Union Power). */
+const isPathGroup = (g: Group) => g.exclusive && Object.values(g.nodes).some((n) => n.unlocks.some((u) => u.startsWith("branch:")));
+
+/** "Choose your path": the three branches as one final decision (owner, 0.6.0). Foundations stay open to all. */
+function PathChooser({ view, mode, canAct, busy, onCommand }: Props) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const [asking, setAsking] = useState<{ id: string; name: string } | null>(null);
+  const me = view.me!;
+  const points = me.resources.research_points ?? 0;
+  const levels = mode.buildings.capital?.levels ?? {};
+  const found = Object.values(mode.research).flatMap((tier) => Object.values(tier.groups).filter(isPathGroup).map((g) => ({ tier, g })))[0];
+  if (!found) return null;
+  const { tier, g } = found;
+  return (
+    <section className="wf-panel wf-path" aria-label={t("research.pathTitle")} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      <h3 className="wf-kicker" style={{ margin: 0 }}>{t("research.pathTitle")}</h3>
+      <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("research.pathHint")}</p>
+      {Object.keys(g.nodes).every((nid) => viewResearchState(view, mode, nid) === "TIER_LOCKED") && (
+        <p style={{ margin: 0, fontSize: 13, color: "var(--wf-warn)" }}>{t("research.locked_TIER_LOCKED", { level: loc(levels[tier.requires]?.name) || tier.requires })}</p>
+      )}
+      <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
+        {Object.entries(g.nodes).map(([nid, node]) => {
+          const st = viewResearchState(view, mode, nid);
+          const name = loc(node.name);
+          const cost = researchCost(mode, nid);
+          const branch = node.unlocks.find((u) => u.startsWith("capital:"))?.slice("capital:".length);
+          const yours = st === "done" || st === "pending";
+          return (
+            <article key={nid} aria-label={name} className="wf-path-card" data-state={yours ? "yours" : st === "EXCLUSIVE_CHOSEN" ? "other" : "open"} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <strong style={{ fontSize: 17 }}>{name}</strong>
+              {branch && <span className="wf-muted" style={{ fontSize: 12 }}>{t("research.pathLeadsTo", { name: loc(levels[branch]?.name) || branch })}</span>}
+              <span className="wf-mono" style={{ fontSize: 12 }}>{t("research.cost", { n: cost })}</span>
+              {yours && <span style={{ color: "var(--wf-good)", fontWeight: 600 }}>{st === "pending" ? t("research.yourPathSoon") : t("research.yourPath")}</span>}
+              {st === "EXCLUSIVE_CHOSEN" && <span className="wf-muted">{t("research.notChosen")}</span>}
+              {st === "available" && canAct && (
+                <Button variant="primary" disabled={busy || points < cost} onClick={() => setAsking({ id: nid, name })} aria-label={t("research.choosePath", { name })}>
+                  {t("research.choosePath", { name })}
+                </Button>
+              )}
+            </article>
+          );
+        })}
+      </div>
+      <ConfirmDialog
+        open={!!asking}
+        title={t("research.pathTitle")}
+        text={asking ? t("research.pathConfirm", { name: asking.name }) : ""}
+        confirmLabel={t("research.choose")}
+        onCancel={() => setAsking(null)}
+        onConfirm={() => {
+          if (asking) onCommand({ type: "research", nodeId: asking.id });
+          setAsking(null);
+        }}
+      />
+    </section>
   );
 }
 

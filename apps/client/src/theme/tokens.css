@@ -1038,3 +1038,22 @@ html[data-motion="reduced"] .wf-round-scan::after,
 html[data-motion="reduced"] .wf-die-rolling {
   animation: none;
 }
+
+/* Research path decision (0.6.0) */
+.wf-path-card {
+  padding: 12px;
+  border: 1px solid var(--wf-line);
+  border-radius: 8px;
+}
+.wf-path-card[data-state="yours"] {
+  border-color: var(--wf-good);
+  box-shadow: 0 0 0 1px var(--wf-good) inset;
+}
+.wf-path-card[data-state="other"] {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+html[data-theme="fantasy"] .wf-path-card {
+  background: rgba(246, 236, 210, 0.06);
+  border-color: rgba(168, 123, 42, 0.6);
+}
