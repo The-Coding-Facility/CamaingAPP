@@ -215,7 +215,9 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     return lock.run(req.params.id, () => {
       const row = load(req.params.id);
       if (row.host_user_id !== user.id) throw new HttpError(403, "HOST_ONLY", "Only the host can do this");
-      if (row.status !== "active") throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
+      // After the end the host may still chat and use the calendar.
+      const open = row.status === "active" || (row.status === "ended" && SOCIAL_COMMANDS.has(body.command.type));
+      if (!open) throw new HttpError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(row, body.expectedRound);
       const mode = modeFor(row);
       const before = stateOf(row)!;

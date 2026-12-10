@@ -105,5 +105,7 @@ describe("realm over the API", () => {
     expect((await detail(c.id, anna)).status).toBe("ended");
     expect((await command(c.id, anna, 1, { type: "sendMessage", channel: "proclamation", text: "GG" })).statusCode).toBe(200);
     expect((await command(c.id, anna, 1, { type: "setReady", ready: true })).statusCode).toBe(409);
+    expect((await hostCommand(c.id, 1, { type: "sendMessage", channel: "proclamation", text: "Well played, all." })).statusCode).toBe(200);
+    expect((await hostCommand(c.id, 1, { type: "announce", to: "all", text: "Again?" })).statusCode).toBe(409);
   });
 });

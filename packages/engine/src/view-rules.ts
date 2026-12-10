@@ -1,6 +1,6 @@
 import type { ModeData } from "@warforge/modes";
 import { recruitBlocker, recruitRounds, type NewSoldier } from "./army-commands.js";
-import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, slotsOf, tradeQuote, type TradeQuote } from "./economy-commands.js";
+import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, slotsOf, tradeQuote, tradeTotal, type TradeQuote } from "./economy-commands.js";
 import type { PlayerView } from "./project.js";
 import type { BuildingInstance, FieldId, GameState } from "./types.js";
 
@@ -71,7 +71,9 @@ export function viewTradeQuote(view: PlayerView, mode: ModeData, resourceId: str
   if (!def?.market) return null;
   const price = view.market.prices[resourceId] ?? def.market.start;
   const influence = side === "sell" && view.me && hasAbility(view.me, mode, "market_influence") ? 4 : 0;
-  return tradeQuote(price, def.market, amount, side, mode.rules.economy.market.stepPct, influence);
+  const q = tradeQuote(price, def.market, amount, side, mode.rules.economy.market.stepPct, influence);
+  // Decrees such as Trade promotion change what the realm pays or gets (same as the trade command).
+  return { ...q, total: tradeTotal(q.total, side, view.me?.mods?.marketPct ?? 0) };
 }
 
 /** Why the viewer cannot recruit this soldier at this site (null = possible). Same checks as the command. */

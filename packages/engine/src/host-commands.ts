@@ -53,6 +53,7 @@ function soldierOf(state: GameState, forceId: string, soldierId: string): { forc
 export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostCommand): { state: GameState; events: GameEvent[] } {
   const state = structuredClone(migrateState(input, mode));
   const events: GameEvent[] = [];
+  if (state.phase === "ended" && !SOCIAL_COMMANDS.has(cmd.type)) throw new RuleError("PHASE", "The campaign has ended");
   switch (cmd.type) {
     case "decideBattle": {
       const b = findBattle(state, cmd.battleId);

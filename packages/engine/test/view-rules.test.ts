@@ -69,3 +69,18 @@ describe("rule checks on a player's own view", () => {
     expect(researchCost(mode, "f1_a")).toBe(100);
   });
 });
+
+describe("market quote with edicts", () => {
+  it("shows the same total the trade charges under Trade promotion", async () => {
+    const { realmGame } = await import("./realm-fixture.js");
+    const { applyCommand } = await import("../src/commands.js");
+    const { projectFor } = await import("../src/project.js");
+    const { viewTradeQuote } = await import("../src/view-rules.js");
+    const { crowns } = await import("./helpers.js");
+    const mode = crowns();
+    const s = applyCommand(realmGame(), mode, "A", { type: "setDecree", decreeId: "trade_promotion", on: true }).state;
+    const quote = viewTradeQuote(projectFor(s, mode, "A"), mode, "wood", 10, "buy")!;
+    const after = applyCommand(s, mode, "A", { type: "trade", resourceId: "wood", amount: 10, side: "buy" }).state;
+    expect(s.players.A!.resources.gold! - after.players.A!.resources.gold!).toBe(quote.total);
+  });
+});

@@ -130,7 +130,8 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     },
     async sendHostCommand(id, command, expectedRound) {
       const r = await load(id);
-      if (r.status !== "active") throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
+      const open = r.status === "active" || (r.status === "ended" && SOCIAL_COMMANDS.has(command.type));
+      if (!open) throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(r, expectedRound);
       const { state } = rules(() => applyHostCommand(r.state, r.modeSnapshot, command));
       r.state = state;

@@ -197,6 +197,7 @@ describe("local realm", () => {
     await b.sendHostCommand(c.id, { type: "endCampaign", winners: [p1!] }, 1);
     expect((await b.getCampaign(c.id)).status).toBe("ended");
     expect((await b.sendCommand(c.id, { type: "sendMessage", channel: "proclamation", text: "GG" }, 1, p1)).messages).toHaveLength(1);
+    expect((await b.sendHostCommand(c.id, { type: "sendMessage", channel: "proclamation", text: "Well played." }, 1)).messages).toHaveLength(2);
     await expect(b.setEmailNotifications(c.id, true)).rejects.toMatchObject({ code: "LOCAL_NO_MAIL" });
     await b.deleteCampaign(c.id);
   });
