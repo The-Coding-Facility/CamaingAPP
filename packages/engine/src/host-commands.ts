@@ -1,6 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { chooseFieldFate, cleanOutcomes, decide, findBattle, rollFate } from "./battle-commands.js";
 import { RuleError } from "./errors.js";
+import { triggerCatastrophe } from "./events.js";
 import { migrateState } from "./migrate.js";
 import type { BattleReport, GameEvent, GameState, Gear, Outcome, Soldier, Wound } from "./types.js";
 
@@ -24,7 +25,8 @@ export type HostCommand =
   | { type: "rollFate"; battleId: string; soldierId: string; value?: number }
   | { type: "battleChoice"; battleId: string; choice: "takeOver" | "plunder" }
   | { type: "editSoldier"; forceId: string; soldierId: string; patch: SoldierPatch }
-  | { type: "removeSoldier"; forceId: string; soldierId: string };
+  | { type: "removeSoldier"; forceId: string; soldierId: string }
+  | { type: "triggerCatastrophe"; catastropheId: string; fieldIds?: string[] };
 
 function soldierOf(state: GameState, forceId: string, soldierId: string): { force: GameState["forces"][string]; soldier: Soldier } {
   const force = state.forces[forceId];
@@ -83,6 +85,9 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       events.push({ round: state.round, kind: "soldierRemoved", visibleTo: [force.ownerId], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name } });
       break;
     }
+    case "triggerCatastrophe":
+      triggerCatastrophe(state, mode, cmd.catastropheId, cmd.fieldIds, events);
+      break;
   }
   state.log.push(...events);
   return { state, events };

@@ -9,6 +9,7 @@ import { migrateState } from "./migrate.js";
 import { runArmy } from "./round-army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
 import { payDecrees } from "./edicts.js";
+import { rollRandomEvents } from "./events.js";
 import { expireRealmEffects, spreadDisease } from "./realm.js";
 import { updateExplored } from "./vision.js";
 
@@ -122,6 +123,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   state.weather.current = state.weather.next;
   state.weather.next = rollWeather(state, mode);
   expireRealmEffects(state);
+  rollRandomEvents(state, mode, events);
   for (const id of Object.keys(state.players)) updateExplored(state, mode, id);
   events.push({ round: state.round, kind: "roundStarted", visibleTo: "all", data: { round: state.round, season: newSeason, weather: state.weather.current } });
 }
