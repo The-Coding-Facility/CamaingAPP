@@ -8,14 +8,15 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.2.0
+## What is in version 0.3.0
 
 | Version | Contents |
 |---|---|
 | 0.1.0 — Foundation | accounts and profiles, campaigns with invite codes, hex map with fog of war, movement, control and claiming, rounds, seasons and weather, Test mode, installers |
 | 0.2.0 — Economy | population and growth, food and hunger, buildings and extensions with build times, workers and staffing switches, production per round and harvests, capital upgrades, research tree with branches, world market with moving prices; Economy, Research and Market tabs; host sees every realm |
+| 0.3.0 — Military | armies with characters and units (points, models, equipment, skills, wounds), recruitment at the capital and outposts, merge and split, supply with bonuses, battles from marches with an intermission, retreat, result reports, server or manual dice (host can lock manual entry), injuries, rewards and plunder, take over or plunder of enemy fields, merchants, tactical advantage, faction traits; Armies tab and battle window; host edits armies |
 
-Campaigns saved by 0.1.0 open in 0.2.0: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 or 0.2.0 open in 0.3.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 
