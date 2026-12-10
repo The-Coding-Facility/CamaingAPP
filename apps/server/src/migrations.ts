@@ -74,3 +74,15 @@ MIGRATIONS.push(
      value TEXT NOT NULL
    );`,
 );
+// v0.5: ideas and bug reports.
+MIGRATIONS.push(
+  `CREATE TABLE feedback (
+     id TEXT PRIMARY KEY,
+     user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+     kind TEXT NOT NULL,
+     text TEXT NOT NULL,
+     page TEXT,
+     created_at TEXT NOT NULL,
+     done INTEGER NOT NULL DEFAULT 0
+   );`,
+);

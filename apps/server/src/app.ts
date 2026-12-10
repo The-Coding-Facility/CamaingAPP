@@ -13,6 +13,7 @@ import { startReminders } from "./campaigns/reminders.js";
 import type { ModesService } from "./modes-service.js";
 import { registerCampaignRoutes } from "./campaigns/routes.js";
 import { registerContentRoutes } from "./content/routes.js";
+import { registerAdminRoutes } from "./admin/routes.js";
 import { seedContent } from "./content/store.js";
 import { Hub } from "./ws.js";
 
@@ -76,6 +77,7 @@ export async function buildApp(deps: AppDeps): Promise<FastifyInstance> {
       registerAuthRoutes(api, deps);
       registerCampaignRoutes(api, deps, hub);
       registerContentRoutes(api, deps);
+      registerAdminRoutes(api, deps);
     },
     { prefix: API_PREFIX },
   );

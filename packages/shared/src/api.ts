@@ -228,3 +228,52 @@ export interface InvitePreview {
   takenFactions: string[];
   takenColors: string[];
 }
+
+/** An idea or a bug report (spec §7 feedback button). */
+export const FeedbackSchema = z.object({ kind: z.enum(["bug", "idea"]), text: z.string().trim().min(1).max(2000), page: z.string().max(40).optional() }).strict();
+export type FeedbackInput = z.infer<typeof FeedbackSchema>;
+export interface FeedbackItem {
+  id: string;
+  kind: "bug" | "idea";
+  text: string;
+  page: string | null;
+  createdAt: string;
+  done: boolean;
+  /** Display name of the sender (null when the account was deleted). */
+  userName: string | null;
+}
+
+export interface AdminUser {
+  id: string;
+  email: string;
+  displayName: string;
+  role: "admin" | "user";
+  banned: boolean;
+  createdAt: string;
+  /** Campaigns hosted or joined. */
+  campaigns: number;
+}
+
+export type AdminCampaign = CampaignSummary & { hostName: string };
+
+export const AdminSettingsSchema = z
+  .object({
+    versionText: z.string().max(60).nullable(),
+    welcome: z.object({ en: z.string().trim().min(1).max(2000), de: z.string().trim().min(1).max(2000) }).strict().nullable(),
+    modeWip: z.record(z.string(), z.boolean()),
+  })
+  .partial()
+  .strict();
+export interface AdminSettings {
+  versionText: string | null;
+  welcome: { en: string; de: string } | null;
+  modeWip: Record<string, boolean>;
+}
+
+export interface AdminModeInfo {
+  id: string;
+  /** Null when the mode folder does not load. */
+  name: { en: string; de: string } | null;
+  wip: boolean;
+  errors: { file: string; line?: number; path?: string; message: string }[];
+}

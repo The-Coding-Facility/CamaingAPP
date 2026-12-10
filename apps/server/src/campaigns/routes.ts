@@ -11,6 +11,7 @@ import { parseBody } from "../validate.js";
 import type { Hub } from "../ws.js";
 import { newInviteCode, newPlayerId } from "./invite.js";
 import { mailChanges } from "./notify.js";
+import { modeWip } from "../admin/routes.js";
 import { detail, members, modeOf, settingsOf, stateOf, summary, type CampaignRow } from "./repo.js";
 
 
@@ -27,11 +28,13 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     if (!row) throw new HttpError(404, "NOT_FOUND", "Campaign not found");
     return row;
   };
-  const access = (row: CampaignRow, userId: string) => {
+  const access = (row: CampaignRow, userId: string, adminMayLook = false) => {
     const me = members(db, row.id).find((m) => m.userId === userId);
     const isHost = row.host_user_id === userId;
-    if (!isHost && !me) throw new HttpError(403, "FORBIDDEN", "You are not part of this campaign");
-    return { isHost, playerId: me?.playerId ?? null };
+    // Admins may open any campaign read-only (Command → Campaigns); they see it as the host does.
+    const admin = adminMayLook && !isHost && !me && db.get<{ role: string }>("SELECT role FROM users WHERE id = ?", userId)?.role === "admin";
+    if (!isHost && !me && !admin) throw new HttpError(403, "FORBIDDEN", "You are not part of this campaign");
+    return { isHost, playerId: me?.playerId ?? null, admin };
   };
   const save = (row: CampaignRow, state: GameState, snapshot: boolean, before: GameState | null = null) => {
     const now = new Date().toISOString();
@@ -68,7 +71,11 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
 
   app.get("/modes", async (req) => {
     requireUser(req);
-    return modes.list().map((m) => modeSummary(m.data));
+    const wip = modeWip(deps);
+    return modes.list().map((m) => {
+      const s = modeSummary(m.data);
+      return { ...s, wip: wip[s.id] ?? s.wip };
+    });
   });
 
   app.post("/campaigns", async (req) => {
@@ -121,7 +128,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
   app.get<{ Params: { id: string } }>("/campaigns/:id", async (req) => {
     const user = requireUser(req);
     const row = load(req.params.id);
-    access(row, user.id);
+    access(row, user.id, true);
     return detail(db, row, user.id);
   });
 
@@ -173,17 +180,17 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
   app.get<{ Params: { id: string } }>("/campaigns/:id/mode", async (req) => {
     const user = requireUser(req);
     const row = load(req.params.id);
-    access(row, user.id);
+    access(row, user.id, true);
     return modeFor(row);
   });
 
   app.get<{ Params: { id: string }; Querystring: { as?: string } }>("/campaigns/:id/view", async (req) => {
     const user = requireUser(req);
     const row = load(req.params.id);
-    const { isHost, playerId } = access(row, user.id);
+    const { isHost, playerId, admin } = access(row, user.id, true);
     const state = stateOf(row);
     if (!state) throw new HttpError(409, "NOT_STARTED", "The campaign has not started yet");
-    const viewer = isHost && !(req.query.as === "player" && playerId) ? "host" : playerId!;
+    const viewer = admin || (isHost && !(req.query.as === "player" && playerId)) ? "host" : playerId!;
     return projectFor(state, modeFor(row), viewer);
   });
 
