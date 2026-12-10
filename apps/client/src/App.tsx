@@ -13,6 +13,7 @@ import { useSettings } from "./state/settings.js";
 import { Backdrop } from "./theme/Backdrop.js";
 import { ThemeProvider } from "./theme/ThemeProvider.js";
 import { loadGameTexts } from "./i18n/index.js";
+import { warmUp } from "./state/prefetch.js";
 
 /** Offline Test mode backend; the engine and the mode files load on first use only. */
 const localFactory = () => createLazyLocalBackend();
@@ -113,6 +114,16 @@ function GateScreens() {
 export function App() {
   const checking = useAutoConnect();
   const backend = useActiveBackend(localFactory);
+  useEffect(() => {
+    warmUp([
+      () => import("./campaign/CampaignScreen.js"),
+      () => import("./screens/CreateWizard/index.js"),
+      () => import("./screens/FieldManual.js"),
+      () => import("./screens/CampaignList.js"),
+      () => import("./screens/JoinScreen.js"),
+      loadGameTexts,
+    ]);
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
