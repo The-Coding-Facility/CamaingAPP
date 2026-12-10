@@ -12,6 +12,7 @@ import { payDecrees } from "./edicts.js";
 import { rollRandomEvents } from "./events.js";
 import { runDiplomacy } from "./diplomacy.js";
 import { announceQuests, expireQuests } from "./quests.js";
+import { checkVictory } from "./victory.js";
 import { expireRealmEffects, spreadDisease } from "./realm.js";
 import { updateExplored } from "./vision.js";
 
@@ -130,5 +131,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   announceQuests(state, events);
   rollRandomEvents(state, mode, events);
   for (const id of Object.keys(state.players)) updateExplored(state, mode, id);
+  for (const p of Object.values(state.players)) p.history = [...p.history, { round: state.round, resources: { ...p.resources } }].slice(-60);
   events.push({ round: state.round, kind: "roundStarted", visibleTo: "all", data: { round: state.round, season: newSeason, weather: state.weather.current } });
+  checkVictory(state, mode, events);
 }

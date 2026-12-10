@@ -7,6 +7,11 @@ import { supplyCost } from "./round-army.js";
 import { capitalOf, economyOf, type Economy } from "./economy.js";
 import { migrateState, startPrices } from "./migrate.js";
 import { seasonOf } from "./season.js";
+import type { Mods } from "@warforge/modes";
+import { edictBlocker, edictCost } from "./edicts.js";
+import { realmMods } from "./realm.js";
+import { score } from "./victory.js";
+import type { Appointment, Message, Offer, Quest, Shipment, Treaty } from "./types.js";
 import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
 
@@ -26,6 +31,9 @@ export interface FieldView {
   /** Own fields (and the host) get full details; others only finished buildings: type, level, extensions. */
   buildings: BuildingView[] | null;
   camp: boolean | null;
+  /** Visible fields only: disease and blocked production. */
+  infected?: boolean;
+  blocked?: boolean;
 }
 
 export type BuildingView = Pick<BuildingInstance, "typeId" | "level" | "extensions"> & Partial<Pick<BuildingInstance, "id" | "roundsLeft" | "pendingExtensions" | "off">>;
@@ -39,7 +47,19 @@ export type MeView = PlayerState & {
   merchants: MerchantOffer[];
   recruitSites: ReturnType<typeof recruitmentSites>;
   unitLimits: ReturnType<typeof unitLimits>;
+  /** Interventions and own rituals with their current cost and what blocks them. */
+  edictOptions: EdictOption[];
+  mods: Mods;
 };
+
+export interface EdictOption {
+  id: string;
+  kind: "intervention" | "ritual";
+  cost: Record<string, number>;
+  blocker: string | null;
+  /** Round in which it can be used again (when cooling down). */
+  readyRound: number | null;
+}
 
 export interface BattleSideView {
   playerId: PlayerId | "neutral";
@@ -102,6 +122,9 @@ export interface PublicPlayer {
   resources: Record<string, number> | null;
   population: { total: number; cap: number } | null;
   researchDone: number | null;
+  team: string | null;
+  /** Round-limit score: for the host and once the campaign has ended. */
+  score: number | null;
 }
 
 export interface PlayerView {
@@ -119,6 +142,11 @@ export interface PlayerView {
   /** World-market prices (current and start) of tradable resources. */
   market: { prices: Record<string, number>; start: Record<string, number> };
   battles: BattleView[];
+  diplomacy: { offers: Offer[]; treaties: Treaty[]; shipments: Shipment[] };
+  quests: Quest[];
+  messages: Message[];
+  appointments: Appointment[];
+  winners: PlayerId[];
 }
 
 export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
@@ -135,7 +163,9 @@ export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
 export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | "host"): PlayerView {
   const state = migrateState(input, mode);
   const isHost = viewer === "host";
-  const visible = isHost ? new Set(state.fieldOrder) : visibleFieldIds(state, mode, viewer);
+  // The host, spectators (eliminated realms) and everyone after the end see the whole map.
+  const all = isHost || state.phase === "ended" || !!state.players[viewer]?.eliminated;
+  const visible = all ? new Set(state.fieldOrder) : visibleFieldIds(state, mode, viewer);
   const explored = isHost ? visible : new Set(state.players[viewer]?.explored ?? []);
 
   const fields: FieldView[] = state.fieldOrder.map((id) => {
@@ -146,7 +176,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
       const buildings: BuildingView[] = full
         ? structuredClone(f.buildings)
         : f.buildings.filter((b) => !b.roundsLeft).map((b) => ({ typeId: b.typeId, ...(b.level ? { level: b.level } : {}), extensions: [...b.extensions] }));
-      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings, camp: f.camp };
+      const blocked = (f.blockedUntil ?? 0) >= state.round || (f.unrestUntil ?? 0) >= state.round;
+      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings, camp: f.camp, ...(f.infected ? { infected: true } : {}), ...(blocked ? { blocked: true } : {}) };
     }
     if (explored.has(id)) {
       return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "explored", ownerId: "unknown", control: null, stage: "unknown", road: null, buildings: null, camp: null };
@@ -188,6 +219,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     resources: isHost || p.id === viewer ? { ...p.resources } : null,
     population: isHost || p.id === viewer ? (({ total, cap }) => ({ total, cap }))(economyOf(state, mode, p.id).population) : null,
     researchDone: isHost || p.id === viewer ? p.research.done.length : null,
+    team: state.settings.teams ? p.team : null,
+    score: isHost || state.phase === "ended" ? score(state, mode, p.id) : null,
   }));
 
   const log = state.log.filter((e) => isHost || e.visibleTo === "all" || e.visibleTo.includes(viewer));
@@ -202,8 +235,32 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         merchants: structuredClone(state.merchants.filter((o) => o.playerId === viewer)),
         recruitSites: recruitmentSites(state, mode, viewer),
         unitLimits: unitLimits(state, mode, viewer),
+        edictOptions: [
+          ...Object.keys(mode.edicts.interventions).map((id) => ["intervention", id] as const),
+          ...Object.entries(mode.edicts.rituals).filter(([, r]) => r.faction === mine.factionId).map(([id]) => ["ritual", id] as const),
+        ].map(([kind, id]) => {
+          const until = mine.edicts.cooldowns[id] ?? 0;
+          return { id, kind, cost: edictCost(state, mode, viewer, id), blocker: edictBlocker(state, mode, viewer, id), readyRound: until > state.round ? until : null };
+        }),
+        mods: realmMods(state, mode, viewer),
       }
     : null;
+
+  const involves = (parties: string[]) => isHost || parties.includes(viewer);
+  const diplomacy = {
+    offers: structuredClone(state.diplomacy.offers.filter((o) => isHost || o.from === viewer || (o.to === viewer && o.arrivesRound <= state.round))),
+    treaties: structuredClone(state.diplomacy.treaties.filter((t) => involves(t.parties))),
+    shipments: structuredClone(state.diplomacy.shipments.filter((x) => involves([x.from, x.to]))),
+  };
+  const quests = structuredClone(
+    state.quests.filter((q) => isHost || (q.showFromRound <= state.round && (q.visibleTo === "all" || q.visibleTo.includes(viewer) || q.participants.includes(viewer)))),
+  );
+  const messages = structuredClone(
+    state.messages.filter((m) =>
+      m.channel === "proclamation" ? true : isHost ? m.to === "host" || m.from === "host" : m.from === viewer || m.to === viewer,
+    ),
+  );
+  const appointments = structuredClone(state.appointments.filter((a) => isHost || a.createdBy === viewer || a.invitees.includes(viewer)));
 
   const battles: BattleView[] = [];
   for (const b of state.battles) {
@@ -251,5 +308,10 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     mapKey: state.settings.mapKey,
     market: { prices: { ...state.market }, start: startPrices(mode) },
     battles,
+    diplomacy,
+    quests,
+    messages,
+    appointments,
+    winners: [...state.winners],
   };
 }

@@ -6,7 +6,7 @@ import { crowns, fixtureGame } from "./helpers.js";
 
 const mode = crowns();
 
-/** A: capital at 0,0, settlement at 1,0; B owns nothing. Round and population configurable. */
+/** A: capital at 0,0, settlement at 1,0; B owns 3,0 (so it is still in the game). Round and population configurable. */
 function game(opts: { round?: number; pop?: number; food?: number; build?: (s: GameState) => void } = {}): GameState {
   const s = migrateState(fixtureGame({ round: opts.round ?? 1 }), mode);
   s.forces = {}; // armies take population; these tests look at buildings only
@@ -14,6 +14,7 @@ function game(opts: { round?: number; pop?: number; food?: number; build?: (s: G
   s.fields["0,0"]!.buildings = [{ id: "cap", typeId: "capital", level: "fortified_city", extensions: [] }];
   s.fields["1,0"]!.ownerId = "A";
   s.fields["1,0"]!.buildings = [{ id: "set1", typeId: "settlement", extensions: [] }];
+  s.fields["3,0"]!.ownerId = "B";
   Object.assign(s.players.A!.resources, { population: opts.pop ?? 20, food: opts.food ?? 200, gold: 500, research_points: 0 });
   opts.build?.(s);
   return s;

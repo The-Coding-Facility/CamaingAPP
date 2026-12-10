@@ -46,6 +46,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     return { state, events };
   }
   if (state.phase === "ended") throw new RuleError("PHASE", "The campaign has ended");
+  if (player.eliminated) throw new RuleError("ELIMINATED", "Your realm has fallen; you can still watch and chat");
   if (state.phase === "intermission" ? !INTERMISSION_COMMANDS.has(cmd.type) : BATTLE_COMMANDS.has(cmd.type)) {
     throw new RuleError("PHASE", state.phase === "intermission" ? "Only battle orders while battles are fought" : "There is no battle to fight");
   }

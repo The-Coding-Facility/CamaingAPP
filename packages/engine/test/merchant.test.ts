@@ -11,6 +11,8 @@ const mode = crowns();
 const game = (): GameState => {
   const s = migrateState(fixtureGame({ round: 4 }), mode);
   s.forces = {};
+  s.fields["0,0"]!.ownerId = "A"; // both realms stay in the game
+  s.fields["3,0"]!.ownerId = "B";
   s.players.A!.resources.gold = 1000;
   return s;
 };
