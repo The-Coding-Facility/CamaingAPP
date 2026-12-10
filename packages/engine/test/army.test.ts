@@ -5,7 +5,7 @@ import { createGame } from "../src/game.js";
 import { migrateState } from "../src/migrate.js";
 import { endRound } from "../src/round.js";
 import type { GameState, Soldier } from "../src/types.js";
-import { PLAYERS, crowns, fixtureGame, settings } from "./helpers.js";
+import { PLAYERS, armedCrowns, crowns, fixtureGame, settings } from "./helpers.js";
 
 const mode = crowns();
 const soldier = (kind: Soldier["kind"], models = 1, extra: Partial<Soldier> = {}): Soldier => ({ id: `s${Math.random()}`, kind, name: "x", typeId: "infantry", models, points: 100, equipment: [], skills: [], wounds: [], ...extra });
@@ -35,9 +35,10 @@ describe("rosters", () => {
   });
 
   it("builds start forces from the mode's start rosters", () => {
-    const s = createGame({ mode, settings: settings(), players: PLAYERS });
+    const armed = armedCrowns();
+    const s = createGame({ mode: armed, settings: settings(), players: PLAYERS });
     const own = Object.values(s.forces).filter((f) => f.ownerId === PLAYERS[0]!.id);
-    expect(own[0]!.soldiers.map((x) => x.name)).toEqual(mode.units.startForces[0]!.soldiers.map((x) => x.name));
+    expect(own[0]!.soldiers.map((x) => x.name)).toEqual(armed.units.startForces[0]!.soldiers.map((x) => x.name));
     expect(own[0]!.soldiers.every((x) => x.id.startsWith("s"))).toBe(true);
   });
 

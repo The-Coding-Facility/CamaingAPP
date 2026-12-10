@@ -5,6 +5,7 @@ import type { CampaignSettings } from "@warforge/shared";
 import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import { createLocalBackend } from "../src/backend/local.js";
 import { localDb } from "../src/backend/local-db.js";
+import { armed } from "./render.js";
 
 let modes: Record<string, ModeData>;
 beforeAll(() => {
@@ -58,19 +59,28 @@ describe("local backend (Test mode)", () => {
     expect(host.isHost).toBe(true);
 
     const detail = await b.getCampaign(c.id);
-    const p1 = detail.members[0]!.playerId;
+    const p1 = detail.members[0]!.playerId!;
+    // No start army: the first troops are recruited at the capital and arrive next round.
     const view = await b.getView(c.id, p1);
-    const force = view.forces.find((f) => f.ownerId === p1)!;
-    const here = view.fields.find((f) => f.id === force.fieldId)!;
-    const target = view.fields.find(
-      (f) => Math.max(Math.abs(f.q - here.q), Math.abs(f.r - here.r), Math.abs(f.q + f.r - here.q - here.r)) === 1 && ["plains", "forest", "desert", "ruins", "ford"].includes(f.terrain),
-    )!;
-    const after = await b.sendCommand(c.id, { type: "planMove", forceId: force.id, to: target.id }, 1, p1);
-    expect(after.me!.ap).toBe(2);
-
+    expect(view.forces.filter((f) => f.ownerId === p1)).toHaveLength(0);
+    expect(view.me!.resources.research_points).toBe(400);
+    const site = view.me!.recruitSites[0]!;
+    const soldier = { kind: "unit" as const, name: "Spearmen", typeId: "infantry", models: 10, points: 80, equipment: [], skills: [] };
+    await b.sendCommand(c.id, { type: "recruit", fieldId: site.fieldId, siteId: site.siteId, soldier }, 1, p1);
     await expect(b.nextRound(c.id, 0)).rejects.toMatchObject({ code: "STALE_ROUND" });
     await b.nextRound(c.id, 1);
     expect((await b.getView(c.id, "host")).round).toBe(2);
+
+    const round2 = await b.getView(c.id, p1);
+    const force = round2.forces.find((f) => f.ownerId === p1)!;
+    expect(force.fieldId).toBe(site.fieldId);
+    const here = round2.fields.find((f) => f.id === force.fieldId)!;
+    const target = round2.fields.find(
+      (f) => Math.max(Math.abs(f.q - here.q), Math.abs(f.r - here.r), Math.abs(f.q + f.r - here.q - here.r)) === 1 && ["plains", "forest", "desert", "ruins", "ford"].includes(f.terrain),
+    )!;
+    const ap = round2.me!.ap;
+    const after = await b.sendCommand(c.id, { type: "planMove", forceId: force.id, to: target.id }, 2, p1);
+    expect(after.me!.ap).toBe(ap - 1);
 
     const restarted = createLocalBackend({ modes });
     expect((await restarted.getView(c.id, "host")).round).toBe(2);
@@ -129,7 +139,7 @@ describe("local backend (Test mode)", () => {
   });
 
   it("lets the host edit armies and fights battles on this device", async () => {
-    const b = createLocalBackend({ modes });
+    const b = createLocalBackend({ modes: { ...modes, "crowns-and-blades": armed(modes["crowns-and-blades"]!) } });
     const c = await b.createCampaign({ name: "Skirmish", modeId: "crowns-and-blades", settings, localPlayers: players });
     const [p1, p2] = (await b.getCampaign(c.id)).members.map((m) => m.playerId!);
     const v1 = await b.getView(c.id, p1!);

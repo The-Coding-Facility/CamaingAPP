@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGame } from "../src/game.js";
 import { RuleError } from "../src/errors.js";
-import { PLAYERS, crowns, settings } from "./helpers.js";
+import { PLAYERS, armedCrowns, crowns, settings } from "./helpers.js";
 
 const mode = crowns();
 
@@ -23,11 +23,16 @@ describe("createGame", () => {
       expect(game.players[p.id]!.resources.prestige).toBe(mode.resources.prestige!.start);
     }
   });
-  it("places the start forces at each capital", () => {
+  it("starts every realm without an army: players recruit their first troops", () => {
+    expect(Object.keys(game.forces)).toHaveLength(0);
+  });
+  it("places a mode's start forces at each capital", () => {
+    const armed = armedCrowns();
+    const g = createGame({ mode: armed, settings: settings(), players: PLAYERS });
     for (const p of PLAYERS) {
-      const forces = Object.values(game.forces).filter((f) => f.ownerId === p.id);
-      expect(forces).toHaveLength(mode.units.startForces.length);
-      const capital = Object.values(game.fields).find((f) => f.ownerId === p.id)!;
+      const forces = Object.values(g.forces).filter((f) => f.ownerId === p.id);
+      expect(forces).toHaveLength(armed.units.startForces.length);
+      const capital = Object.values(g.fields).find((f) => f.ownerId === p.id)!;
       expect(forces[0]!.fieldId).toBe(capital.id);
       expect(forces[0]!.plannedPath).toEqual([]);
     }

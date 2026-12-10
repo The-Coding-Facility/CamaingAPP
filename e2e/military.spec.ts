@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test, type Page } from "@playwright/test";
-import { prepare, shot } from "./helpers.js";
+import { openTab, prepare, recruitAtCapital, shot } from "./helpers.js";
 
 async function newLocalCampaign(page: Page) {
   await page.goto("http://127.0.0.1:4173/");
@@ -14,19 +14,13 @@ async function newLocalCampaign(page: Page) {
   await expect(page.getByRole("button", { name: "Next round" })).toBeVisible();
 }
 
-async function openTab(page: Page, name: string) {
-  const tab = page.getByRole("tab", { name, exact: true });
-  if (await tab.isVisible()) return tab.click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("dialog", { name: "More" }).getByRole("button", { name }).click();
-}
 const seat = (page: Page, label: string) => page.getByRole("combobox").first().selectOption({ label });
 const openBattles = async (page: Page) => {
   await page.getByRole("button", { name: /^Battles/ }).click();
   return page.getByRole("dialog", { name: "Battles" });
 };
 
-/** Test helper: moves Brand's first force next to Anna's vanguard onto a field Brand owns (edits Test-mode storage). */
+/** Test helper: moves Brand's first force next to Anna's Pikes onto a field Brand owns (edits Test-mode storage). */
 async function faceOff(page: Page): Promise<string> {
   const id = await page.evaluate(async () => {
     type Field = { id: string; q: number; r: number; ownerId: string | null; terrain: string; baseTerrain: string };
@@ -46,7 +40,7 @@ async function faceOff(page: Page): Promise<string> {
     const rec = all[0]!;
     const s = rec.state;
     const [a, b] = Object.keys(s.players);
-    const af = Object.values(s.forces).find((f) => f.ownerId === a && f.name === "Vanguard")!;
+    const af = Object.values(s.forces).find((f) => f.ownerId === a && f.name === "Pikes")!;
     const at = s.fields[af.fieldId];
     const dist = (x: Field, y: Field) => (Math.abs(x.q - y.q) + Math.abs(x.r - y.r) + Math.abs(x.q + x.r - y.q - y.r)) / 2;
     const target = Object.values(s.fields).find((f) => !f.ownerId && dist(f, at!) === 1)!;
@@ -73,8 +67,10 @@ for (const theme of ["scifi", "fantasy"] as const) {
       await newLocalCampaign(page);
       const tag = `military-${theme}-${device}`;
 
-      // Recruit a unit at the capital.
+      // Nobody starts with an army: both realms recruit their first unit at the capital.
       await seat(page, "Anna");
+      await openTab(page, "Armies");
+      await expect(page.getByText(/no forces yet/)).toBeVisible();
       await openTab(page, "Armies");
       await page.getByRole("button", { name: "Recruit", exact: true }).click();
       const form = page.getByRole("dialog", { name: "Recruit" });
@@ -86,6 +82,8 @@ for (const theme of ["scifi", "fantasy"] as const) {
       await form.getByRole("button", { name: "Recruit for 90 gold" }).click();
       await page.getByRole("tab", { name: "Orders" }).click();
       await expect(page.getByText("Pikes", { exact: true })).toBeVisible();
+      await seat(page, "Brand");
+      await recruitAtCapital(page, "Spearmen");
 
       await seat(page, "Host");
       await page.getByRole("button", { name: "Next round" }).click();

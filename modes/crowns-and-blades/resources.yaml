@@ -147,7 +147,7 @@ faction_resource:
   saleOnly: false
 research_points:
   name: { en: Research points, de: Forschungspunkte }
-  start: 0
+  start: 400 # owner's call 2026-12-10
   max: null
   market: null
   saleOnly: false

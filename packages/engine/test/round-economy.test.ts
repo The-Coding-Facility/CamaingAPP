@@ -25,7 +25,7 @@ describe("economy round pipeline", () => {
   it("feeds the population and the settlement and adds capital research", () => {
     const s = next(game({ round: 4 })); // summer: no growth timer shortcut, no harvest
     expect(s.players.A!.resources.food).toBe(200 - 20 - 10);
-    expect(s.players.A!.resources.research_points).toBe(10);
+    expect(s.players.A!.resources.research_points).toBe(20);
   });
 
   it("harvests farms only in the first autumn round", () => {

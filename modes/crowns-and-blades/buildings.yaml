@@ -15,18 +15,18 @@ capital:
   name: { en: Capital, de: Hauptgebäude }
   slot: false
   levels: # TEMPORARY values; `after` = the level this one is built from
-    fortified_city: { name: { en: Fortified City, de: Befestigte Großstadt }, after: null, cost: {}, populationCap: 30, researchPerRound: 10, goldMax: 5000 }
-    castle: { name: { en: Castle, de: Burg }, after: fortified_city, cost: { gold: 1500, stone: 300, prestige: 20 }, populationCap: 50, researchPerRound: 15, goldMax: null, note: { en: "Treasury: unlimited gold.", de: "Schatzkammer: unbegrenzt Gold." } }
-    great_castle: { name: { en: Great Castle, de: Großburg }, after: castle, cost: { gold: 3000, stone: 600, prestige: 40 }, populationCap: 80, researchPerRound: 25, goldMax: null, note: { en: "Engineering office: foundational research.", de: "Ingenieursbüro: Grundlagenforschung." } }
-    fortress: { name: { en: Fortress, de: Festung }, after: great_castle, branch: war, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 100, researchPerRound: 30, goldMax: null }
-    war_fortress: { name: { en: War Fortress, de: Kriegsfestung }, after: fortress, branch: war, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 120, researchPerRound: 35, goldMax: null }
-    citadel: { name: { en: Citadel, de: Zitadelle }, after: war_fortress, branch: war, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 150, researchPerRound: 40, goldMax: null }
-    residence: { name: { en: Residence, de: Residenz }, after: great_castle, branch: economy, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 110, researchPerRound: 30, goldMax: null }
-    chateau: { name: { en: Château, de: Schloss }, after: residence, branch: economy, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 140, researchPerRound: 35, goldMax: null }
-    royal_palace: { name: { en: Royal Palace, de: Königspalast }, after: chateau, branch: economy, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 180, researchPerRound: 40, goldMax: null }
-    principality_seat: { name: { en: Principality Seat, de: Fürstensitz }, after: great_castle, branch: union, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 100, researchPerRound: 35, goldMax: null }
-    royal_court: { name: { en: Royal Court, de: Königshof }, after: principality_seat, branch: union, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 120, researchPerRound: 40, goldMax: null }
-    imperial_residence: { name: { en: Imperial Residence, de: Kaiserliche Residenz }, after: royal_court, branch: union, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 150, researchPerRound: 50, goldMax: null }
+    fortified_city: { name: { en: Fortified City, de: Befestigte Großstadt }, after: null, cost: {}, populationCap: 30, researchPerRound: 20, goldMax: 5000 }
+    castle: { name: { en: Castle, de: Burg }, after: fortified_city, cost: { gold: 1500, stone: 300, prestige: 20 }, populationCap: 50, researchPerRound: 30, goldMax: null, note: { en: "Treasury: unlimited gold.", de: "Schatzkammer: unbegrenzt Gold." } }
+    great_castle: { name: { en: Great Castle, de: Großburg }, after: castle, cost: { gold: 3000, stone: 600, prestige: 40 }, populationCap: 80, researchPerRound: 50, goldMax: null, note: { en: "Engineering office: foundational research.", de: "Ingenieursbüro: Grundlagenforschung." } }
+    fortress: { name: { en: Fortress, de: Festung }, after: great_castle, branch: war, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 100, researchPerRound: 60, goldMax: null }
+    war_fortress: { name: { en: War Fortress, de: Kriegsfestung }, after: fortress, branch: war, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 120, researchPerRound: 70, goldMax: null }
+    citadel: { name: { en: Citadel, de: Zitadelle }, after: war_fortress, branch: war, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 150, researchPerRound: 80, goldMax: null }
+    residence: { name: { en: Residence, de: Residenz }, after: great_castle, branch: economy, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 110, researchPerRound: 60, goldMax: null }
+    chateau: { name: { en: Château, de: Schloss }, after: residence, branch: economy, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 140, researchPerRound: 70, goldMax: null }
+    royal_palace: { name: { en: Royal Palace, de: Königspalast }, after: chateau, branch: economy, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 180, researchPerRound: 80, goldMax: null }
+    principality_seat: { name: { en: Principality Seat, de: Fürstensitz }, after: great_castle, branch: union, cost: { gold: 4000, stone: 800, prestige: 60 }, populationCap: 100, researchPerRound: 70, goldMax: null }
+    royal_court: { name: { en: Royal Court, de: Königshof }, after: principality_seat, branch: union, cost: { gold: 6000, stone: 1200, prestige: 80 }, populationCap: 120, researchPerRound: 80, goldMax: null }
+    imperial_residence: { name: { en: Imperial Residence, de: Kaiserliche Residenz }, after: royal_court, branch: union, cost: { gold: 9000, stone: 1800, prestige: 100 }, populationCap: 150, researchPerRound: 100, goldMax: null }
 
 settlement:
   name: { en: Settlement, de: Siedlung }

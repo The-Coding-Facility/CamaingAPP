@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach } from "vitest";
 import type { ReactNode } from "react";
+import type { ModeData } from "@warforge/modes";
 import { MemoryRouter } from "react-router";
 import { BackendProvider } from "../src/backend/context.js";
 import type { Backend, User } from "../src/backend/types.js";
@@ -11,6 +12,25 @@ import { ThemeProvider } from "../src/theme/ThemeProvider.js";
 
 // Vitest runs without globals, so Testing Library cannot register its own cleanup.
 afterEach(cleanup);
+
+/**
+ * The mode with a start roster at every capital. Crowns and Blades ships without a start army
+ * (owner's call), so screens that show armies need this variant.
+ */
+export function armed(mode: ModeData): ModeData {
+  const m = structuredClone(mode);
+  m.units.startForces = [
+    {
+      name: { en: "Vanguard", de: "Vorhut" },
+      soldiers: [
+        { kind: "character", name: "Captain", typeId: "infantry", models: 1, points: 80 },
+        { kind: "unit", name: "Spearmen", typeId: "infantry", models: 10, points: 80 },
+        { kind: "unit", name: "Archers", typeId: "infantry", models: 10, points: 90 },
+      ],
+    },
+  ];
+  return m;
+}
 
 /** Renders a screen with the app's providers around it. */
 export function renderApp(ui: ReactNode, opts: { backend?: Backend | null; route?: string } = {}) {

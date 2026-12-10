@@ -9,7 +9,7 @@
 #   recruitment   time = 1 round per started `goldPerRound` gold (99 → 1, 350 → 4), at least `minRounds`
 #   supply.goods  goods an army can be supplied with each round, per character / per model of a unit /
 #                 per siege engine, and the bonus shown after `streakForBonus` rounds in a row
-#   startForces   forces every player starts with at the capital
+#   startForces   forces every player starts with at the capital (empty: recruit first)
 # ─────────────────────────────────────────────────────────────────────────────
 types:
   character: { name: { en: Character, de: Charakter }, shape: circle, baseLimit: 3 } # baseLimit TEMPORARY
@@ -57,9 +57,4 @@ supply:
       siege: 0
       bonus: { en: "Potions: wounds heal twice as fast", de: "Tränke: Wunden heilen doppelt so schnell" }
 
-startForces: # TEMPORARY
-  - name: { en: Vanguard, de: Vorhut }
-    soldiers:
-      - { kind: character, name: Captain, typeId: infantry, models: 1, points: 80 }
-      - { kind: unit, name: Spearmen, typeId: infantry, models: 10, points: 80 }
-      - { kind: unit, name: Archers, typeId: infantry, models: 10, points: 90 }
+startForces: [] # owner's call 2026-12-10: no start army, players recruit their first troops

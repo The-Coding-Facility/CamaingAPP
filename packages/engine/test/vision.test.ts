@@ -4,9 +4,9 @@ import { visibleFieldIds } from "../src/vision.js";
 import { projectFor } from "../src/project.js";
 import { distance } from "../src/hex.js";
 import type { GameState } from "../src/types.js";
-import { PLAYERS, crowns, settings } from "./helpers.js";
+import { PLAYERS, armedCrowns, settings } from "./helpers.js";
 
-const mode = crowns();
+const mode = armedCrowns();
 const capitalOf = (g: GameState, id: string) => Object.values(g.fields).find((f) => f.ownerId === id && f.buildings.some((b) => b.typeId === "capital"))!;
 
 /** A copy of the game where player A has a lone unit (no character) on a far field and nothing else. */

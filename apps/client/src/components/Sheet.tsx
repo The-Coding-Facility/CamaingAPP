@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "../theme/ThemeProvider.js";
 
@@ -10,7 +11,11 @@ interface Props {
   children: ReactNode;
 }
 
-/** Bottom sheet: an unrolled scroll in Fantasy, a sliding HUD panel in Sci-Fi. */
+/**
+ * Bottom sheet: an unrolled scroll in Fantasy, a sliding HUD panel in Sci-Fi.
+ * Rendered into <body>: inside an animated (transformed) page a fixed overlay would be placed
+ * relative to that page and its top and bottom could end up off screen.
+ */
 export function Sheet({ open, title, onClose, children }: Props) {
   const { t } = useTranslation();
   const { reduceMotion } = useTheme();
@@ -19,12 +24,18 @@ export function Sheet({ open, title, onClose, children }: Props) {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // The page behind must not scroll while the sheet is open (phones).
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
+    };
   }, [open, onClose]);
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 50 }}>
+        <div data-wf-overlay="" style={{ position: "fixed", inset: 0, zIndex: 50 }}>
           <motion.div
             aria-hidden="true"
             onClick={onClose}
@@ -38,7 +49,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
             aria-modal="true"
             aria-labelledby={titleId}
             className="wf-panel wf-sheet"
-            style={{ position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "88%", overflowY: "auto", margin: "0 auto", maxWidth: 720, padding: "18px 18px calc(24px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}
+            style={{ position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "88dvh", overflowY: "auto", overscrollBehavior: "contain", WebkitOverflowScrolling: "touch", margin: "0 auto", maxWidth: 720, padding: "18px 18px calc(24px + env(safe-area-inset-bottom))", boxSizing: "border-box" }}
             initial={reduceMotion ? { opacity: 0 } : { y: "100%" }}
             animate={reduceMotion ? { opacity: 1 } : { y: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { y: "100%" }}
@@ -56,6 +67,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
           </motion.section>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }

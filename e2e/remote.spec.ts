@@ -3,7 +3,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { expect, test, type Browser, type Page } from "@playwright/test";
-import { expectAp, moveNextToCapital, prepare, shot } from "./helpers.js";
+import { expectAp, moveNextToCapital, openTab, prepare, recruitAtCapital, shot } from "./helpers.js";
 
 const ROOT = resolve(import.meta.dirname, "..");
 const PORT = 8791;
@@ -72,14 +72,19 @@ for (const [i, layout] of [
     await expect(host.getByRole("button", { name: "Next round" })).toBeVisible();
 
     await expect(anna.getByRole("button", { name: "Ready" })).toBeVisible();
+    // No start army: Anna recruits her first unit; it stands at the capital next round.
+    await recruitAtCapital(anna, "Spearmen");
+    await host.getByRole("button", { name: "Next round" }).click();
+    await expect(anna.getByText(/Round 2 ·/)).toBeVisible();
+    await openTab(anna, "Atlas");
     await moveNextToCapital(anna);
-    await expectAp(anna, 2);
+    await expectAp(anna, 5);
     await anna.getByRole("button", { name: "Ready" }).click();
     await expect(anna.getByRole("button", { name: "Ready ✓" })).toBeVisible();
     await shot(anna, `remote-${i}-atlas`);
 
     await host.getByRole("button", { name: "Next round" }).click();
-    await expect(anna.getByText(/Round 2 ·/)).toBeVisible();
+    await expect(anna.getByText(/Round 3 ·/)).toBeVisible();
     await shot(host, `remote-${i}-host`);
     await anna.getByRole("tab", { name: "Overview" }).click();
     await anna.waitForTimeout(900);

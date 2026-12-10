@@ -13,7 +13,11 @@ describe("military mode data", () => {
     const m = res.mode;
     expect(MODE_DATA_FORMAT).toBe(3);
     expect(m.format).toBe(3);
-    expect(m.units.startForces[0]!.soldiers.length).toBeGreaterThan(0);
+    // Owner's call: players start without an army and recruit their first troops.
+    expect(m.units.startForces).toEqual([]);
+    expect(m.resources.research_points!.start).toBe(400);
+    expect(m.buildings.capital!.levels!.fortified_city!.researchPerRound).toBe(20);
+    expect(m.buildings.capital!.levels!.imperial_residence!.researchPerRound).toBe(100);
     expect(m.units.types.infantry!.baseLimit).toBeGreaterThan(0);
     expect(m.units.population).toEqual({ character: 1, perTenModels: 4, minPerUnit: 4 });
     expect(m.units.recruitment).toEqual({ goldPerRound: 100, minRounds: 1 });
@@ -28,7 +32,7 @@ describe("military mode data", () => {
 
   it("reports an unknown unit type in a start force with its line", () => {
     const files = shipped();
-    files["units.yaml"] = files["units.yaml"]!.replace("typeId: infantry", "typeId: dragonriders");
+    files["units.yaml"] = files["units.yaml"]!.replace("startForces: []", "startForces:\n  - name: { en: Guard, de: Wache }\n    soldiers:\n      - { kind: unit, name: Guards, typeId: dragonriders, models: 10, points: 100 }");
     const res = loadMode(files);
     expect(res.ok).toBe(false);
     if (!res.ok) {

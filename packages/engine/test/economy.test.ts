@@ -27,9 +27,11 @@ describe("economy calculator", () => {
     const capital = Object.values(s.fields).find((f) => f.ownerId === "A")!.buildings[0]!;
     expect(capital.id).toMatch(/^b\d+$/);
     const e = economyOf(s, mode, "A");
-    expect(e.population).toMatchObject({ total: 20, cap: 30, workers: 0, army: 9, idle: 11 });
-    expect(e.researchPerRound).toBe(10);
-    expect(e.perRound.research_points!.net).toBe(10);
+    // Owner's call: no start army, 400 research points to start, the capital doubles its research.
+    expect(e.population).toMatchObject({ total: 20, cap: 30, workers: 0, army: 0, idle: 20 });
+    expect(s.players.A!.resources.research_points).toBe(400);
+    expect(e.researchPerRound).toBe(20);
+    expect(e.perRound.research_points!.net).toBe(20);
     expect(e.perRound.food!.net).toBe(-20);
     expect(e.goldMax).toBe(5000);
   });

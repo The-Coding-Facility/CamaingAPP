@@ -6,7 +6,7 @@ import type { CampaignDetail, CampaignSettings } from "@warforge/shared";
 import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import { CampaignScreen } from "../src/campaign/CampaignScreen.js";
 import { useSettings } from "../src/state/settings.js";
-import { fakeBackend, renderApp } from "./render.js";
+import { armed, fakeBackend, renderApp } from "./render.js";
 
 const settings: CampaignSettings = {
   playerCount: 2, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: false, visibleBattles: true, randomSpawn: false, teams: false,
@@ -17,7 +17,7 @@ const settings: CampaignSettings = {
 let mode: ModeData;
 let state: GameState;
 beforeAll(() => {
-  mode = loadBundledModes()["crowns-and-blades"]!;
+  mode = armed(loadBundledModes()["crowns-and-blades"]!);
   state = createGame({ mode, settings, players: [{ id: "p1", name: "Anna", factionId: "humans_1", color: "#e8545b" }, { id: "p2", name: "Brand", factionId: "orcs", color: "#5b8fd1" }] });
 });
 beforeEach(() => useSettings.setState({ language: "en", theme: "scifi", reduceMotion: true }));

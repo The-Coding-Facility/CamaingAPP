@@ -15,6 +15,25 @@ export function crowns(): ModeData {
   return cached;
 }
 
+/**
+ * Crowns and Blades with a start roster. The shipped mode starts without an army (owner's call),
+ * but a mode may still give every realm forces at the capital; military tests use this one.
+ */
+export function armedCrowns(): ModeData {
+  const mode = structuredClone(crowns());
+  mode.units.startForces = [
+    {
+      name: { en: "Vanguard", de: "Vorhut" },
+      soldiers: [
+        { kind: "character", name: "Captain", typeId: "infantry", models: 1, points: 80 },
+        { kind: "unit", name: "Spearmen", typeId: "infantry", models: 10, points: 80 },
+        { kind: "unit", name: "Archers", typeId: "infantry", models: 10, points: 90 },
+      ],
+    },
+  ];
+  return mode;
+}
+
 import type { CampaignSettings } from "@warforge/shared";
 import { encodeMapKey } from "../src/mapkey.js";
 

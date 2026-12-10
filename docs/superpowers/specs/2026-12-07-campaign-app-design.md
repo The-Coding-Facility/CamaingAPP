@@ -539,6 +539,9 @@ flows to you *(T: 10 %)*). Mass-produced weapons/armor/arrows: supply costs −5
   equipment, skills. Types: Infantry, Cavalry, Monster, Mage, Siege engine; per-player limits per type from
   buildings (base limits *(T)*). Equipment: merchant items and/or custom (name + description), reusable from
   other characters; skills likewise. Gold = points.
+- **No start army** *(owner, 2026-12-10)*: realms begin without forces and recruit their first troops at the
+  capital. Realms also start with **400 research points**, and every capital level yields **twice** its listed
+  research per round.
 - A unit that ended a battle below half strength is unavailable for 2 rounds *(Trello, T)*.
 - Defender reinforcement: on an own claimed field all own units within 3 fields (on own claimed fields) join the
   defense; a second attack within 3 rounds widens this to 6 *(Trello, T)*.

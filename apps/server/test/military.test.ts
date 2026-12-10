@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { auth, createCampaign, joinCampaign as join, makeTestApp, register, type TestApp } from "./helpers.js";
+import { armedModes, auth, createCampaign, joinCampaign as join, makeTestApp, register, type TestApp } from "./helpers.js";
 
 let t: TestApp;
 let host: string, anna: string, brand: string;
 
 beforeEach(async () => {
-  t = await makeTestApp();
+  t = await makeTestApp({ modes: armedModes() });
   host = (await register(t.app, "host@example.com")).body.token;
   anna = (await register(t.app, "anna@example.com")).body.token;
   brand = (await register(t.app, "brand@example.com")).body.token;

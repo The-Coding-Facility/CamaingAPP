@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { expectAp, moveNextToCapital, prepare, shot } from "./helpers.js";
+import { expectAp, moveNextToCapital, openTab, prepare, recruitAtCapital, shot } from "./helpers.js";
 
 for (const theme of ["scifi", "fantasy"] as const) {
   test(`Test mode campaign on one device (${theme})`, async ({ page }) => {
@@ -19,15 +19,24 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await page.getByRole("button", { name: "Create campaign" }).click();
 
     await expect(page.getByRole("button", { name: "Next round" })).toBeVisible();
+    // No start army: Anna recruits her first unit, it stands at the capital next round.
     await page.getByRole("combobox").selectOption({ label: "Anna" });
     await expectAp(page, 3);
+    await recruitAtCapital(page, "Spearmen");
+    await page.getByRole("combobox").selectOption({ label: "Host" });
+    await page.getByRole("button", { name: "Next round" }).click();
+    await expect(page.getByText(/Round 2 ·/)).toBeVisible();
+
+    await page.getByRole("combobox").selectOption({ label: "Anna" });
+    await openTab(page, "Atlas");
+    await expectAp(page, 6);
     await moveNextToCapital(page);
-    await expectAp(page, 2);
+    await expectAp(page, 5);
     await shot(page, `local-${theme}-atlas`);
 
     await page.getByRole("combobox").selectOption({ label: "Host" });
     await page.getByRole("button", { name: "Next round" }).click();
-    await expect(page.getByText(/Round 2 ·/)).toBeVisible();
+    await expect(page.getByText(/Round 3 ·/)).toBeVisible();
     await page.getByRole("tab", { name: "Overview" }).click();
     await page.waitForTimeout(900);
     await shot(page, `local-${theme}-overview`);

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { prepare, shot } from "./helpers.js";
+import { expectSheetOnScreen, openTab, prepare, shot } from "./helpers.js";
 
 async function newLocalCampaign(page: Page) {
   await page.goto("http://127.0.0.1:4173/");
@@ -11,14 +11,6 @@ async function newLocalCampaign(page: Page) {
   await page.getByLabel("Name 2").fill("Brand");
   await page.getByRole("button", { name: "Create campaign" }).click();
   await expect(page.getByRole("button", { name: "Next round" })).toBeVisible();
-}
-
-/** Opens a tab directly or, on phones, through "More". */
-async function openTab(page: Page, name: string) {
-  const tab = page.getByRole("tab", { name });
-  if (await tab.isVisible()) return tab.click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("dialog", { name: "More" }).getByRole("button", { name }).click();
 }
 
 const goldOf = async (page: Page) => Number((await page.getByText(/^Your gold: /).textContent())!.replace(/\D/g, ""));
@@ -40,6 +32,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
 
       await page.getByRole("button", { name: "Build" }).first().click();
       await expect(page.getByRole("listitem", { name: "Farm" }).getByText(/Research required/)).toBeVisible();
+      await expectSheetOnScreen(page);
       await shot(page, `economy-${theme}-${device}-build`);
       await page.getByRole("button", { name: "Close" }).click();
 
@@ -51,14 +44,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
       await page.getByRole("button", { name: /^Buy 10 for/ }).click();
       await expect.poll(() => goldOf(page)).toBeLessThan(before);
 
-      await openTab(page, "Research");
-      await expect(page.getByRole("button", { name: "Research Housing" })).toBeDisabled();
-      for (let round = 1; round <= 3; round++) {
-        await asHost();
-        await page.getByRole("button", { name: "Next round" }).click();
-        await expect(page.getByText(new RegExp(`Round ${round + 1} ·`))).toBeVisible();
-      }
-      await asAnna();
+      // Realms start with 400 research points, enough for a first discovery right away.
       await openTab(page, "Research");
       await page.getByRole("button", { name: "Research Housing" }).click();
       await expect(page.getByRole("listitem", { name: "Housing" }).getByText("Completes next round")).toBeVisible();
@@ -70,4 +56,18 @@ for (const theme of ["scifi", "fantasy"] as const) {
       await shot(page, `economy-${theme}-${device}-host`);
     });
   }
+}
+
+for (const theme of ["scifi", "fantasy"] as const) {
+  test(`the build menu fits the phone screen and scrolls with animations on (${theme})`, async ({ page }) => {
+    await prepare(page, theme);
+    await newLocalCampaign(page);
+    await page.getByRole("combobox").selectOption({ label: "Anna" });
+    await openTab(page, "Economy");
+    await page.waitForTimeout(900);
+    await page.getByRole("button", { name: "Build" }).first().click();
+    await page.waitForTimeout(900);
+    await expectSheetOnScreen(page);
+    await shot(page, `economy-${theme}-phone-build-animated`);
+  });
 }

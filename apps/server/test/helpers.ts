@@ -1,4 +1,4 @@
-import { mkdtempSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { FastifyInstance } from "fastify";
@@ -9,6 +9,26 @@ import { MemoryMail } from "../src/mail.js";
 import { createModesService, type ModesService } from "../src/modes-service.js";
 
 export const REPO_MODES = join(import.meta.dirname, "..", "..", "..", "modes");
+
+/**
+ * A copy of the repo's modes where Crowns and Blades gives every realm a start force.
+ * The shipped mode starts without an army (owner's call); military tests need one on the field.
+ */
+export function armedModes(): ModesService {
+  const dir = mkdtempSync(join(tmpdir(), "wf-modes-"));
+  cpSync(REPO_MODES, dir, { recursive: true });
+  const units = join(dir, "crowns-and-blades", "units.yaml");
+  const roster = [
+    "startForces:",
+    "  - name: { en: Vanguard, de: Vorhut }",
+    "    soldiers:",
+    "      - { kind: character, name: Captain, typeId: infantry, models: 1, points: 80 }",
+    "      - { kind: unit, name: Spearmen, typeId: infantry, models: 10, points: 80 }",
+    "      - { kind: unit, name: Archers, typeId: infantry, models: 10, points: 90 }",
+  ].join("\n");
+  writeFileSync(units, readFileSync(units, "utf8").replace(/^startForces: \[\].*$/m, roster));
+  return createModesService(dir, { watch: false });
+}
 
 export interface TestApp {
   app: FastifyInstance;
