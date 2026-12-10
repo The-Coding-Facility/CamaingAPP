@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 /** Small line icons, drawn for this app (no third-party symbols). */
 const base = { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, "aria-hidden": true };
 
@@ -35,8 +36,9 @@ export const ChevronIcon = () => (
 
 /** War-Forge crest: shield with crossed strokes. */
 export function Crest({ size = 58, stroke = "currentColor", inner = "#a87b2a", cross = "#8e1b1b" }: { size?: number; stroke?: string; inner?: string; cross?: string }) {
+  const { t } = useTranslation();
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={stroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label="War-Forge crest">
+    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" stroke={stroke} strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" role="img" aria-label={t("app.crest")}>
       <path d="M32 5 L53 13 V30 C53 44 44 53 32 59 C20 53 11 44 11 30 V13 Z" />
       <path d="M32 10 L48 16 V30 C48 41 41 48 32 53 C23 48 16 41 16 30 V16 Z" stroke={inner} strokeWidth={1} />
       <path d="M23 21 L41 43 M41 21 L23 43" stroke={cross} strokeWidth={2.2} />

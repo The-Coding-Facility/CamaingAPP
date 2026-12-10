@@ -22,6 +22,8 @@ jobs:
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - run: npm run check
+      - name: First download stays small
+        run: npm run build -w apps/client && npm run size -w apps/client
       - name: Installer test and shellcheck
         run: |
           pip install --quiet shellcheck-py

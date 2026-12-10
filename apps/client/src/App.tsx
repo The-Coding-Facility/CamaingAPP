@@ -1,31 +1,42 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
 import { HashRouter, Route, Routes } from "react-router";
 import { useActiveBackend } from "./backend/active.js";
-import { loadBundledModes } from "./backend/bundled-modes.js";
 import { BackendProvider, useBackendOrNull } from "./backend/context.js";
-import { createLocalBackend } from "./backend/local.js";
+import { createLazyLocalBackend } from "./backend/lazy-local.js";
 import { checkServer } from "./backend/remote.js";
-import { CampaignRoute } from "./campaign/CampaignScreen.js";
 import { WelcomeSheet } from "./components/MenuNotices.js";
-import { CampaignList } from "./screens/CampaignList.js";
-import { CreateWizard } from "./screens/CreateWizard/index.js";
-import { FieldManual } from "./screens/FieldManual.js";
-import { Command } from "./screens/Command/index.js";
-import { JoinScreen } from "./screens/JoinScreen.js";
-import { LoginScreen } from "./screens/LoginScreen.js";
 import { MainMenu } from "./screens/MainMenu.js";
-import { RegisterScreen } from "./screens/RegisterScreen.js";
-import { ResetScreen } from "./screens/ResetScreen.js";
-import { StartScreen } from "./screens/StartScreen.js";
 import { useMe } from "./state/session.js";
 import { useSettings } from "./state/settings.js";
 import { Backdrop } from "./theme/Backdrop.js";
 import { ThemeProvider } from "./theme/ThemeProvider.js";
+import { loadGameTexts } from "./i18n/index.js";
 
-/** Offline Test mode backend; modes are parsed on first use only. */
-const localFactory = () => createLocalBackend({ modes: loadBundledModes() });
+/** Offline Test mode backend; the engine and the mode files load on first use only. */
+const localFactory = () => createLazyLocalBackend();
+
+/** A game screen, loaded on demand together with the game texts. */
+function gameScreen<T extends Record<string, unknown>>(load: () => Promise<T>, name: keyof T) {
+  return lazy(async () => {
+    const [m] = await Promise.all([load(), loadGameTexts()]);
+    return { default: m[name] as ComponentType };
+  });
+}
+
+// Big screens load on demand, so the first start on a phone stays quick.
+const CampaignRoute = gameScreen(() => import("./campaign/CampaignScreen.js"), "CampaignRoute");
+const CreateWizard = gameScreen(() => import("./screens/CreateWizard/index.js"), "CreateWizard");
+const FieldManual = gameScreen(() => import("./screens/FieldManual.js"), "FieldManual");
+const Command = gameScreen(() => import("./screens/Command/index.js"), "Command");
+const CampaignList = gameScreen(() => import("./screens/CampaignList.js"), "CampaignList");
+const JoinScreen = gameScreen(() => import("./screens/JoinScreen.js"), "JoinScreen");
+// Start, login and register are only needed before the first login.
+const StartScreen = lazy(() => import("./screens/StartScreen.js").then((m) => ({ default: m.StartScreen })));
+const LoginScreen = lazy(() => import("./screens/LoginScreen.js").then((m) => ({ default: m.LoginScreen })));
+const RegisterScreen = lazy(() => import("./screens/RegisterScreen.js").then((m) => ({ default: m.RegisterScreen })));
+const ResetScreen = lazy(() => import("./screens/ResetScreen.js").then((m) => ({ default: m.ResetScreen })));
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } } });
 
@@ -56,7 +67,16 @@ function useAutoConnect(): boolean {
   return checking;
 }
 
+/** Screens load on demand, so the whole gate waits behind one loading screen. */
 export function Gate() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <GateScreens />
+    </Suspense>
+  );
+}
+
+function GateScreens() {
   const backend = useBackendOrNull();
   const me = useMe();
   // A server answered 401 (expired or revoked session) → the token is cleared; show the login again.

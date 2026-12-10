@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useId, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
@@ -36,7 +36,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
     <AnimatePresence>
       {open && (
         <div data-wf-overlay="" style={{ position: "fixed", inset: 0, zIndex: 50 }}>
-          <motion.div
+          <m.div
             aria-hidden="true"
             onClick={onClose}
             style={{ position: "absolute", inset: 0, background: "rgba(0,0,0,.55)" }}
@@ -44,7 +44,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
           />
-          <motion.section
+          <m.section
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
@@ -64,7 +64,7 @@ export function Sheet({ open, title, onClose, children }: Props) {
               </button>
             </header>
             {children}
-          </motion.section>
+          </m.section>
         </div>
       )}
     </AnimatePresence>,

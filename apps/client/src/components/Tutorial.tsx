@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
 import type { TutorialState } from "../state/tutorials.js";
@@ -14,7 +14,7 @@ export function TutorialCard({ tip }: { tip: TutorialState }) {
   return (
     <AnimatePresence initial={false}>
       {tip.open && tip.tutorial && (
-        <motion.aside
+        <m.aside
           aria-labelledby={titleId}
           className="wf-panel"
           style={{ display: "flex", flexDirection: "column", gap: 6, marginBottom: 14, borderLeft: "3px solid var(--wf-info, var(--wf-accent))", overflow: "hidden" }}
@@ -31,7 +31,7 @@ export function TutorialCard({ tip }: { tip: TutorialState }) {
           <button type="button" className="wf-btn" style={{ alignSelf: "flex-end" }} onClick={tip.close}>
             {t("common.gotIt")}
           </button>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

@@ -1,19 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { motion } from "motion/react";
+import { m } from "motion/react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { APP_VERSION, type CampaignSummary } from "@warforge/shared";
 import { useBackend } from "../backend/context.js";
 import { BookIcon, ChevronIcon, Crest, CrownIcon, GearIcon, ShieldIcon, SwordsIcon } from "../components/Icons.js";
-import { FeedbackButton } from "../components/FeedbackSheet.js";
-import { Announcements, Invitations } from "../components/MenuNotices.js";
+import { FeedbackButton } from "../components/FeedbackButton.js";
 import { SettingsSheet } from "../components/SettingsSheet.js";
+import { Announcements, Invitations } from "../components/MenuNotices.js";
 import { Tile } from "../components/Tile.js";
 import { useContent } from "../state/content.js";
 import { useMe } from "../state/session.js";
 import { useTheme } from "../theme/ThemeProvider.js";
-import { LanguagePill } from "./StartScreen.js";
+import { LanguagePill } from "../components/LanguagePill.js";
 import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
 import { useTutorial, type TutorialState } from "../state/tutorials.js";
 
@@ -161,7 +161,7 @@ function FantasyMenu({ onSettings, tip }: { onSettings(): void; tip: TutorialSta
       </div>
       <BottomBar onSettings={onSettings} tip={tip} />
       {showCover && (
-        <motion.div
+        <m.div
           aria-hidden="true"
           style={{ position: "absolute", inset: 0, transformOrigin: "left center", backfaceVisibility: "hidden", borderRadius: "4px 10px 10px 4px", background: "radial-gradient(80% 60% at 50% 40%, #4a2617, #2a140c 70%)", boxShadow: "inset 0 0 0 10px #241109, inset 0 0 0 12px #a87b2a, inset 0 0 0 14px #241109", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 5 }}
           initial={{ rotateY: 0 }}
@@ -169,7 +169,7 @@ function FantasyMenu({ onSettings, tip }: { onSettings(): void; tip: TutorialSta
           transition={{ duration: 1.3, delay: 0.25, ease: [0.6, 0.05, 0.3, 1] }}
         >
           <Crest size={120} stroke="#c9a24f" inner="#c9a24f" cross="#c9a24f" />
-        </motion.div>
+        </m.div>
       )}
     </main>
   );
@@ -228,10 +228,11 @@ function SciFiMenu({ onSettings, tip }: { onSettings(): void; tip: TutorialState
 export function MainMenu() {
   const { theme } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const openSettings = () => setSettingsOpen(true);
   const tip = useTutorial("menu");
   return (
     <>
-      {theme === "fantasy" ? <FantasyMenu onSettings={() => setSettingsOpen(true)} tip={tip} /> : <SciFiMenu onSettings={() => setSettingsOpen(true)} tip={tip} />}
+      {theme === "fantasy" ? <FantasyMenu onSettings={openSettings} tip={tip} /> : <SciFiMenu onSettings={openSettings} tip={tip} />}
       <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   );

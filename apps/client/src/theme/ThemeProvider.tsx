@@ -1,8 +1,11 @@
+import { LazyMotion } from "motion/react";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSettings } from "../state/settings.js";
 import { resolveTheme, type CampaignTheme, type ThemeId } from "./resolve.js";
 import { playSound } from "../sound/sound.js";
 import { useWakeLock } from "../state/wake-lock.js";
+
+const loadMotionFeatures = () => import("./motion-features.js").then((m) => m.default);
 
 interface ThemeCtx {
   theme: ThemeId;
@@ -70,7 +73,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [reduceMotion]);
 
   const value = useMemo(() => ({ theme, reduceMotion, setCampaignTheme }), [theme, reduceMotion]);
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  // The light animation set (no drag or layout animations), fetched after the first paint.
+  return (
+    <Ctx.Provider value={value}>
+      <LazyMotion features={loadMotionFeatures} strict>
+        {children}
+      </LazyMotion>
+    </Ctx.Provider>
+  );
 }
 
 export function useTheme(): ThemeCtx {

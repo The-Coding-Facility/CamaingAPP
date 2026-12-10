@@ -234,3 +234,14 @@ describe("pass and play", () => {
     await expect(b.createCampaign({ name: "Bad Pin", modeId: "crowns-and-blades", settings, localPlayers: [players[0]!, { ...players[1]!, pin: "12a" }], passAndPlay: true })).rejects.toMatchObject({ code: "BAD_PIN" });
   });
 });
+
+describe("lazy Test mode", () => {
+  it("offers every call of the real local backend and loads it on first use", async () => {
+    const { createLazyLocalBackend } = await import("../src/backend/lazy-local.js");
+    const lazy = createLazyLocalBackend();
+    const real = createLocalBackend({ modes });
+    expect(Object.keys(lazy).sort()).toEqual(Object.keys(real).sort());
+    expect(lazy.kind).toBe("local");
+    expect((await lazy.listModes()).map((m) => m.id)).toContain("crowns-and-blades");
+  });
+});

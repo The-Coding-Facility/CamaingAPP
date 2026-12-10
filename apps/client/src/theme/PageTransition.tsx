@@ -1,4 +1,4 @@
-import { AnimatePresence, motion, type TargetAndTransition, type Transition } from "motion/react";
+import { AnimatePresence, m, type TargetAndTransition, type Transition } from "motion/react";
 import type { ReactNode } from "react";
 import type { ThemeId } from "./resolve.js";
 import { useTheme } from "./ThemeProvider.js";
@@ -60,7 +60,7 @@ export function PageTransition({ themeId, pageKey, direction = "forward", childr
   return (
     <div style={{ position: "relative", display: "grid", perspective: theme === "fantasy" ? 1800 : undefined }}>
       <AnimatePresence initial={false}>
-        <motion.div
+        <m.div
           key={pageKey}
           data-page={pageKey}
           style={{ gridArea: "1 / 1", transformOrigin: "left center", backfaceVisibility: "hidden", minWidth: 0 }}
@@ -70,11 +70,11 @@ export function PageTransition({ themeId, pageKey, direction = "forward", childr
           transition={v.transition}
         >
           {children}
-        </motion.div>
+        </m.div>
       </AnimatePresence>
       {theme === "scifi" && !ctx.reduceMotion && (
         <AnimatePresence initial={false}>
-          <motion.div
+          <m.div
             key={`scan-${pageKey}`}
             aria-hidden="true"
             style={{ gridArea: "1 / 1", position: "absolute", left: 0, right: 0, height: 2, zIndex: 3, pointerEvents: "none", background: "#7fe3ff", boxShadow: "0 0 12px 2px rgba(127,227,255,.8), 0 0 40px 6px rgba(255,59,71,.35)" }}

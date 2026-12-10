@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "size": "node scripts/check-size.mjs"
   },
   "dependencies": {
     "@fontsource/chakra-petch": "^5.3.1",

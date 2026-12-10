@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, m } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { playSound } from "../sound/sound.js";
@@ -29,7 +29,7 @@ export function RoundBanner({ round, season }: { round: number; season: string }
   return (
     <AnimatePresence>
       {shown !== null && (
-        <motion.div
+        <m.div
           role="status"
           aria-live="polite"
           style={{ position: "fixed", inset: 0, zIndex: 60, display: "grid", placeItems: "center", pointerEvents: "none" }}
@@ -38,7 +38,7 @@ export function RoundBanner({ round, season }: { round: number; season: string }
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
         >
-          <motion.div
+          <m.div
             className={fantasy ? "wf-round-page" : "wf-round-scan"}
             style={{ padding: "22px 34px", textAlign: "center", transformOrigin: "left center" }}
             initial={fantasy ? { rotateY: -80, opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
@@ -51,8 +51,8 @@ export function RoundBanner({ round, season }: { round: number; season: string }
             <p className="wf-title" style={{ margin: "4px 0 0", fontSize: 30 }}>
               {t("campaign.roundSeason", { n: shown, season })}
             </p>
-          </motion.div>
-        </motion.div>
+          </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

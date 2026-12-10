@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { APP_NAME } from "@warforge/shared";
 import { Button } from "../components/Button.js";
 import { useSettings } from "../state/settings.js";
-import { LanguagePill } from "./StartScreen.js";
+import { LanguagePill } from "../components/LanguagePill.js";
 
 export function AuthLayout({ title, children }: { title: string; children: ReactNode }) {
   const { t } = useTranslation();

@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import type { Command, ForceView, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import type { AtlasView } from "../map/colors.js";
@@ -28,11 +28,15 @@ export function AtlasTab({ view, mode, canAct, busy, error, onCommand, onRecruit
   const field = view.fields.find((f) => f.id === selected) ?? null;
   const [buildOn, setBuildOn] = useState<string | null>(null);
 
-  const select = (id: string) => {
-    setSelected(id);
-    const own = myForces.find((f) => f.fieldId === id);
-    if (own) setActiveId(own.id);
-  };
+  // Stable, so the memoised map does not redraw when the tab re-renders for other reasons.
+  const select = useCallback(
+    (id: string) => {
+      setSelected(id);
+      const own = view.forces.find((f) => f.ownerId === me && f.fieldId === id);
+      if (own) setActiveId(own.id);
+    },
+    [view.forces, me],
+  );
 
   return (
     <div>

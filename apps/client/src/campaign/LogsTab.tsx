@@ -55,6 +55,7 @@ export function LogsTab({ view, mode }: { view: PlayerView; mode: ModeData }) {
 }
 
 function HistoryChart({ points }: { points: { round: number; resources: Record<string, number> }[] }) {
+  const { t } = useTranslation();
   const w = 320;
   const h = 120;
   const rounds = points.map((p) => p.round);
@@ -62,7 +63,7 @@ function HistoryChart({ points }: { points: { round: number; resources: Record<s
   const maxR = Math.max(...rounds);
   const x = (r: number) => (maxR === minR ? w / 2 : ((r - minR) / (maxR - minR)) * (w - 10) + 5);
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label="history">
+    <svg viewBox={`0 0 ${w} ${h}`} width="100%" role="img" aria-label={t("realm.logs.chart")}>
       {CHART.map((c) => {
         const vals = points.map((p) => p.resources[c.res] ?? 0);
         const max = Math.max(1, ...vals);
