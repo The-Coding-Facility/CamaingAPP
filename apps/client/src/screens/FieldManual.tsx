@@ -5,6 +5,8 @@ import type { ContentDto, RoadmapItem } from "@warforge/shared";
 import { useBackend } from "../backend/context.js";
 import { ScreenHeader } from "../components/ScreenHeader.js";
 import { useText2 } from "../state/text2.js";
+import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
+import { useTutorial } from "../state/tutorials.js";
 
 type Part = "handbook" | "roadmap" | "notes";
 const STATUSES: RoadmapItem["status"][] = ["idea", "planned", "progress", "done"];
@@ -15,9 +17,11 @@ export function FieldManual() {
   const backend = useBackend();
   const q = useQuery({ queryKey: ["content", backend.kind], queryFn: () => backend.getContent() });
   const [part, setPart] = useState<Part>("handbook");
+  const tip = useTutorial("manual");
   return (
     <main className="wf-page">
-      <ScreenHeader title={t("manual.title")} kicker={t("manual.kicker")} />
+      <ScreenHeader title={t("manual.title")} kicker={t("manual.kicker")} right={<TutorialHelp tip={tip} />} />
+      <TutorialCard tip={tip} />
       <div role="tablist" aria-label={t("manual.title")} style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
         {(["handbook", "roadmap", "notes"] as const).map((p) => (
           <button key={p} type="button" role="tab" aria-selected={part === p} className={`wf-btn${part === p ? " wf-btn-primary" : ""}`} onClick={() => setPart(p)}>

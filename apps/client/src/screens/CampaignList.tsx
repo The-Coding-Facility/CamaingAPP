@@ -11,6 +11,8 @@ import { ChevronIcon } from "../components/Icons.js";
 import { ScreenHeader } from "../components/ScreenHeader.js";
 import { useLocalized } from "../state/localized.js";
 import { errorText } from "../state/session.js";
+import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
+import { useTutorial } from "../state/tutorials.js";
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
@@ -57,6 +59,7 @@ function Row({ c, onArchive, onDelete, modeName }: { c: CampaignSummary; modeNam
 
 export function CampaignList() {
   const { t } = useTranslation();
+  const tip = useTutorial("campaigns");
   const backend = useBackend();
   const loc = useLocalized();
   const qc = useQueryClient();
@@ -78,11 +81,15 @@ export function CampaignList() {
       <ScreenHeader
         title={t("list.title")}
         right={
-          <Link to="/new" className="wf-btn wf-btn-primary" style={{ minHeight: 40 }}>
-            +
-          </Link>
+          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <TutorialHelp tip={tip} />
+            <Link to="/new" className="wf-btn wf-btn-primary" style={{ minHeight: 40 }}>
+              +
+            </Link>
+          </div>
         }
       />
+      <TutorialCard tip={tip} />
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 18 }}>
         <Stat label={t("list.active")} value={all.filter((c) => c.status === "active" || c.status === "setup").length} />
         <Stat label={t("list.archived")} value={all.filter((c) => c.status === "archived").length} />

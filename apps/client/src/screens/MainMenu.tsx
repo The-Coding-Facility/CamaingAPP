@@ -7,12 +7,15 @@ import { APP_VERSION, type CampaignSummary } from "@warforge/shared";
 import { useBackend } from "../backend/context.js";
 import { BookIcon, ChevronIcon, Crest, CrownIcon, GearIcon, ShieldIcon, SwordsIcon } from "../components/Icons.js";
 import { FeedbackButton } from "../components/FeedbackSheet.js";
-import { Announcements, Invitations, useContent } from "../components/MenuNotices.js";
+import { Announcements, Invitations } from "../components/MenuNotices.js";
 import { SettingsSheet } from "../components/SettingsSheet.js";
 import { Tile } from "../components/Tile.js";
+import { useContent } from "../state/content.js";
 import { useMe } from "../state/session.js";
 import { useTheme } from "../theme/ThemeProvider.js";
 import { LanguagePill } from "./StartScreen.js";
+import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
+import { useTutorial, type TutorialState } from "../state/tutorials.js";
 
 /** The leather cover opens once per app start (Fantasy). */
 let coverOpened = false;
@@ -86,14 +89,17 @@ function useVersionText(): string {
 }
 
 /** Settings bottom-left, version in the middle, language and feedback bottom-right. */
-function BottomBar({ onSettings }: { onSettings(): void }) {
+function BottomBar({ onSettings, tip }: { onSettings(): void; tip: TutorialState }) {
   const { t } = useTranslation();
   const version = useVersionText();
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 22 }}>
-      <button type="button" className="wf-btn wf-seal" aria-label={t("menu.settings")} onClick={onSettings}>
-        <GearIcon />
-      </button>
+      <span style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <button type="button" className="wf-btn wf-seal" aria-label={t("menu.settings")} onClick={onSettings}>
+          <GearIcon />
+        </button>
+        <TutorialHelp tip={tip} />
+      </span>
       <span aria-hidden="true" className="wf-muted" style={{ fontSize: 13 }}>
         — {version} —
       </span>
@@ -116,7 +122,7 @@ function AllCampaignsLink() {
   );
 }
 
-function FantasyMenu({ onSettings }: { onSettings(): void }) {
+function FantasyMenu({ onSettings, tip }: { onSettings(): void; tip: TutorialState }) {
   const { t } = useTranslation();
   const { reduceMotion } = useTheme();
   const entries = useEntries();
@@ -140,6 +146,9 @@ function FantasyMenu({ onSettings }: { onSettings(): void }) {
       </header>
       <Announcements />
       <Invitations />
+      <div style={{ marginTop: 12 }}>
+        <TutorialCard tip={tip} />
+      </div>
       <nav className="wf-enter" style={{ paddingTop: 14, animationDelay: showCover ? "1.2s" : ".1s" }}>
         <p style={{ margin: "0 0 6px", fontFamily: "var(--wf-font-display)", fontSize: 13, letterSpacing: ".3em", color: "var(--wf-accent)", textAlign: "center" }}>{t("menu.contents").toUpperCase()}</p>
         {entries.map((e, i) => (
@@ -150,7 +159,7 @@ function FantasyMenu({ onSettings }: { onSettings(): void }) {
         <ContinueCard campaign={latest} />
         {latest && <AllCampaignsLink />}
       </div>
-      <BottomBar onSettings={onSettings} />
+      <BottomBar onSettings={onSettings} tip={tip} />
       {showCover && (
         <motion.div
           aria-hidden="true"
@@ -166,7 +175,7 @@ function FantasyMenu({ onSettings }: { onSettings(): void }) {
   );
 }
 
-function SciFiMenu({ onSettings }: { onSettings(): void }) {
+function SciFiMenu({ onSettings, tip }: { onSettings(): void; tip: TutorialState }) {
   const { t } = useTranslation();
   const backend = useBackend();
   const entries = useEntries();
@@ -197,6 +206,9 @@ function SciFiMenu({ onSettings }: { onSettings(): void }) {
       </header>
       <Announcements />
       <Invitations />
+      <div style={{ marginTop: 12 }}>
+        <TutorialCard tip={tip} />
+      </div>
       <nav style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12, paddingTop: 24 }}>
         {entries.map((e, i) => (
           <div key={e.key} className="wf-enter" style={{ animationDelay: `${0.1 + i * 0.08}s` }}>
@@ -208,7 +220,7 @@ function SciFiMenu({ onSettings }: { onSettings(): void }) {
         <ContinueCard campaign={latest} />
         {latest && <AllCampaignsLink />}
       </div>
-      <BottomBar onSettings={onSettings} />
+      <BottomBar onSettings={onSettings} tip={tip} />
     </main>
   );
 }
@@ -216,9 +228,10 @@ function SciFiMenu({ onSettings }: { onSettings(): void }) {
 export function MainMenu() {
   const { theme } = useTheme();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const tip = useTutorial("menu");
   return (
     <>
-      {theme === "fantasy" ? <FantasyMenu onSettings={() => setSettingsOpen(true)} /> : <SciFiMenu onSettings={() => setSettingsOpen(true)} />}
+      {theme === "fantasy" ? <FantasyMenu onSettings={() => setSettingsOpen(true)} tip={tip} /> : <SciFiMenu onSettings={() => setSettingsOpen(true)} tip={tip} />}
       <SettingsSheet open={settingsOpen} onClose={() => setSettingsOpen(false)} />
     </>
   );

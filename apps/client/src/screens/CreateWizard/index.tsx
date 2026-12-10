@@ -10,6 +10,8 @@ import { errorText } from "../../state/session.js";
 import { PageTransition, type PageDirection } from "../../theme/PageTransition.js";
 import { buildInput, initialState, stepsFor, validateStep, withMode, type StepId, type WizardState } from "./state.js";
 import { StepDetails, StepLabels, StepMap, StepMapKey, StepPlayers, StepRules, type StepProps } from "./steps.js";
+import { TutorialCard, TutorialHelp } from "../../components/Tutorial.js";
+import { useTutorial } from "../../state/tutorials.js";
 
 const STEP_VIEW: Record<StepId, (p: StepProps) => JSX.Element> = {
   details: StepDetails,
@@ -25,6 +27,7 @@ const randomSeed = () => crypto.getRandomValues(new Uint32Array(1))[0]!;
 /** Five-step campaign wizard (plus a Players step in Test mode). */
 export function CreateWizard() {
   const { t } = useTranslation();
+  const tip = useTutorial("wizard");
   const backend = useBackend();
   const navigate = useNavigate();
   const local = backend.kind === "local";
@@ -80,7 +83,8 @@ export function CreateWizard() {
   const View = STEP_VIEW[step];
   return (
     <main className="wf-page">
-      <ScreenHeader title={t("wizard.title")} kicker={t("wizard.step", { n: index + 1, total: steps.length })} />
+      <ScreenHeader title={t("wizard.title")} kicker={t("wizard.step", { n: index + 1, total: steps.length })} right={<TutorialHelp tip={tip} />} />
+      <TutorialCard tip={tip} />
       <ol aria-label={t("wizard.title")} style={{ display: "flex", gap: 6, listStyle: "none", padding: 0, margin: "0 0 16px" }}>
         {steps.map((st, i) => (
           <li key={st} aria-current={i === index ? "step" : undefined} style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>

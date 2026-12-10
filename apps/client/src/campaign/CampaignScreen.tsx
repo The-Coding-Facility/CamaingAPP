@@ -33,6 +33,8 @@ import { SettingsTab } from "./SettingsTab.js";
 import { StatusStrip } from "./StatusStrip.js";
 import { TabBar, type TabId } from "./TabBar.js";
 import { ViewAsSwitcher, type ViewAsOption } from "./ViewAsSwitcher.js";
+import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
+import { useTutorial } from "../state/tutorials.js";
 
 export function CampaignRoute() {
   const { id } = useParams();
@@ -80,6 +82,7 @@ export function CampaignScreen({ id }: { id: string }) {
   const extraTabs: TabId[] = started ? ["research", "market", ...realmTabs, "players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
+  const tip = useTutorial(current);
   const [dir, setDir] = useState<"forward" | "back">("forward");
   const notes = useNotifications(id, view);
   const changeTab = (next: TabId) => {
@@ -175,6 +178,7 @@ export function CampaignScreen({ id }: { id: string }) {
             kicker={`${loc(mode?.meta.name) || detail.modeId} · ${t("list.players", { joined: detail.joinedCount, total: detail.playerCount })}`}
             right={
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                <TutorialHelp tip={tip} />
                 <NotificationBell count={notes.newLog + notes.newMessages} onOpen={() => changeTab(notes.newLog > 0 || notes.newMessages === 0 ? "events" : "messages")} />
                 {mainAction}
               </div>
@@ -194,6 +198,7 @@ export function CampaignScreen({ id }: { id: string }) {
             </button>
           )}
           {current !== "atlas" && <ErrorBanner message={error} />}
+          <TutorialCard tip={tip} />
           <PageTransition pageKey={current} direction={dir}>
             <div style={{ paddingBottom: 8 }}>
               {current === "overview" &&

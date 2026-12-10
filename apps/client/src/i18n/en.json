@@ -1084,5 +1084,9 @@
     "noFriendsToInvite": "No friends to invite. Add friends in Settings → Social.",
     "invite": "Invite",
     "invited": "Invited"
+  },
+  "tutorial": {
+    "kicker": "Tip",
+    "show": "Show tips"
   }
 }

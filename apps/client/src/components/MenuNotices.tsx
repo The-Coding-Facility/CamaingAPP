@@ -1,19 +1,13 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import type { ContentDto } from "@warforge/shared";
 import { useBackend } from "../backend/context.js";
+import { useContent } from "../state/content.js";
 import { useSettings } from "../state/settings.js";
 import { useText2 } from "../state/text2.js";
 import { useWelcome } from "../state/welcome.js";
 import { Button } from "./Button.js";
 import { Sheet } from "./Sheet.js";
-
-/** Field Manual, tutorials, announcements and version text from the server (built-in defaults in Test mode). */
-export function useContent(): ContentDto | undefined {
-  const backend = useBackend();
-  return useQuery({ queryKey: ["content", backend.kind], queryFn: () => backend.getContent(), staleTime: 60_000 }).data;
-}
 
 /** The admin's announcements; closed ones stay closed on this device. */
 export function Announcements() {

@@ -19,6 +19,8 @@ export interface SettingsState {
   backendKind: "remote" | "local" | null;
   /** Announcements the player closed on this device. */
   dismissedAnnouncements: string[];
+  /** Pages whose tip was shown once (tutorials "normal"). */
+  seenTutorials: string[];
   set(patch: Partial<Omit<SettingsState, "set">>): void;
 }
 
@@ -68,6 +70,7 @@ export const useSettings = create<SettingsState>()(
       token: null,
       backendKind: null,
       dismissedAnnouncements: [],
+      seenTutorials: [],
       set: (patch) => set(patch),
     }),
     {

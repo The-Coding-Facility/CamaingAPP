@@ -10,6 +10,8 @@ import { ScreenHeader } from "../components/ScreenHeader.js";
 import { PLAYER_COLORS } from "../state/colors.js";
 import { useLocalized } from "../state/localized.js";
 import { errorText } from "../state/session.js";
+import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
+import { useTutorial } from "../state/tutorials.js";
 
 /** Formats typed text as an invite code "XXXX-XXXX" (Crockford letters; I/L → 1, O → 0). */
 export function formatInviteCode(raw: string): string {
@@ -28,6 +30,7 @@ export function JoinScreen() {
   const navigate = useNavigate();
   const loc = useLocalized();
   const modes = useQuery({ queryKey: ["modes", backend.kind], queryFn: () => backend.listModes() });
+  const tip = useTutorial("join");
   const [params] = useSearchParams();
   // An invitation opens this screen with its code (…/join?code=ABCD-EFGH).
   const [code, setCode] = useState(() => formatInviteCode(params.get("code") ?? ""));
@@ -79,7 +82,8 @@ export function JoinScreen() {
 
   return (
     <main className="wf-page">
-      <ScreenHeader title={t("join.title")} />
+      <ScreenHeader title={t("join.title")} right={<TutorialHelp tip={tip} />} />
+      <TutorialCard tip={tip} />
       <form className="wf-panel" onSubmit={find} style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <label className="wf-label" htmlFor="invite-code">
           {t("join.code")}

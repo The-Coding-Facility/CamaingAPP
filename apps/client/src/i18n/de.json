@@ -1084,5 +1084,9 @@
     "noFriendsToInvite": "Keine Freunde zum Einladen. Füge Freunde unter Einstellungen → Freunde hinzu.",
     "invite": "Einladen",
     "invited": "Eingeladen"
+  },
+  "tutorial": {
+    "kicker": "Tipp",
+    "show": "Tipps zeigen"
   }
 }
