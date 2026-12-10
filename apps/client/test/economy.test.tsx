@@ -7,6 +7,7 @@ import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import { CampaignScreen } from "../src/campaign/CampaignScreen.js";
 import { useSettings } from "../src/state/settings.js";
 import { fakeBackend, renderApp } from "./render.js";
+import { openCampaignTab } from "./campaign-harness.js";
 
 const settings: CampaignSettings = {
   playerCount: 2, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: false, visibleBattles: true, randomSpawn: false, teams: false,
@@ -36,7 +37,7 @@ function setup(state: GameState, as: "p1" | "host" = "p1") {
 }
 
 async function openEconomy() {
-  await act(async () => fireEvent.click(await screen.findByRole("tab", { name: /Economy/ })));
+  await openCampaignTab("Economy");
 }
 
 describe("economy tab", () => {
@@ -79,11 +80,11 @@ describe("economy tab", () => {
     expect(within(table).getByText("Brand")).toBeTruthy();
   });
 
-  it("puts Players and Settings behind More on phones", async () => {
+  it("keeps Players and Settings behind the campaign button", async () => {
     setup(game(), "host");
-    await act(async () => fireEvent.click(await screen.findByRole("button", { name: "More" })));
-    const sheet = await screen.findByRole("dialog", { name: "More" });
-    await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: /Settings/ })));
-    expect(screen.getByRole("tab", { name: /Settings/ }).getAttribute("aria-selected")).toBe("true");
+    await openCampaignTab("Settings");
+    const row = screen.getByRole("tablist", { name: "Campaign" });
+    expect(within(row).getAllByRole("tab").map((x) => x.textContent)).toEqual(["Players", "Settings"]);
+    expect(within(row).getByRole("tab", { name: /Settings/ }).getAttribute("aria-selected")).toBe("true");
   });
 });

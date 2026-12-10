@@ -394,31 +394,36 @@ html[data-theme="fantasy"] .wf-badge {
   border-radius: 3px;
 }
 
-.wf-tabs {
+/* ---------- Campaign menu (0.6.0): groups on top, the group's pages below ---------- */
+.wf-menu {
   position: sticky;
-  bottom: 0;
+  top: 0;
   z-index: 20;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  border-top: 1px solid var(--wf-line);
-  background: rgba(7, 8, 11, 0.94);
-  padding-bottom: env(safe-area-inset-bottom);
+  width: 100%;
+  background: rgba(7, 8, 11, 0.95);
+  border-bottom: 1px solid var(--wf-line);
+  backdrop-filter: blur(6px);
 }
-
-html[data-theme="fantasy"] .wf-tabs {
+html[data-theme="fantasy"] .wf-menu {
   background: linear-gradient(#3a1f14, #2a160f);
-  border-top: 2px solid #a87b2a;
+  border-bottom: 2px solid #a87b2a;
 }
-
-.wf-tab {
+.wf-groups {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.wf-group {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 58px;
+  min-height: 54px;
+  padding: 4px 2px;
   border: 0;
+  border-bottom: 2px solid transparent;
   background: transparent;
   color: var(--wf-text-3);
   font-family: var(--wf-font-mono);
@@ -427,20 +432,68 @@ html[data-theme="fantasy"] .wf-tabs {
   text-transform: uppercase;
   cursor: pointer;
 }
-
-.wf-tab[aria-selected="true"] {
-  color: var(--wf-accent);
+.wf-group-icon {
+  min-width: 54px;
 }
-
-html[data-theme="fantasy"] .wf-tab {
+.wf-group[aria-selected="true"] {
+  color: var(--wf-accent);
+  border-bottom-color: var(--wf-accent);
+}
+html[data-theme="fantasy"] .wf-group {
   color: #d9c49b;
   font-family: var(--wf-font-display);
   letter-spacing: 0.04em;
+  font-size: 12px;
+  text-transform: none;
 }
-
-html[data-theme="fantasy"] .wf-tab[aria-selected="true"] {
+html[data-theme="fantasy"] .wf-group[aria-selected="true"] {
   color: #f2e1b8;
+  border-bottom-color: #c9a24f;
   background: radial-gradient(60% 80% at 50% 100%, rgba(201, 162, 79, 0.25), transparent);
+}
+.wf-subtabs {
+  display: flex;
+  gap: 6px;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 6px 10px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.wf-subtabs::-webkit-scrollbar {
+  display: none;
+}
+.wf-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--wf-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--wf-text-2);
+  font-size: 13px;
+  cursor: pointer;
+}
+.wf-subtab svg {
+  width: 16px;
+  height: 16px;
+}
+.wf-subtab[aria-selected="true"] {
+  color: var(--wf-accent);
+  border-color: var(--wf-accent);
+}
+html[data-theme="fantasy"] .wf-subtab {
+  color: #e8d6ad;
+  border-color: rgba(201, 162, 79, 0.5);
+  font-family: var(--wf-font-display);
+}
+html[data-theme="fantasy"] .wf-subtab[aria-selected="true"] {
+  color: #2a160f;
+  background: #d9b870;
+  border-color: #d9b870;
 }
 
 /* ---------- Press feedback ----------
@@ -548,7 +601,7 @@ html[data-battle="true"] .wf-input {
   font-size: 18px;
 }
 
-html[data-battle="true"] .wf-tab {
+html[data-battle="true"] .wf-group {
   min-height: 70px;
   font-size: 12px;
 }
@@ -652,34 +705,6 @@ html[data-theme="scifi"] .wf-map {
 }
 .wf-campaign > .wf-page {
   flex: 1;
-}
-/* Phones: extra tabs live behind "More"; wide screens show every tab. */
-.wf-tab-extra {
-  display: none;
-}
-@media (min-width: 900px) {
-  .wf-tab-extra {
-    display: flex;
-  }
-  .wf-tab-more {
-    display: none;
-  }
-  .wf-campaign > .wf-tabs {
-    order: -1;
-    position: sticky;
-    top: 0;
-    bottom: auto;
-    max-width: 720px;
-    width: 100%;
-    margin: 0 auto;
-    border-top: 0;
-    border-bottom: 1px solid var(--wf-line);
-  }
-  .wf-tab {
-    flex-direction: row;
-    gap: 8px;
-    font-size: 12px;
-  }
 }
 
 /* Segmented switch (Atlas views) */

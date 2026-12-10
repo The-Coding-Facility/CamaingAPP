@@ -148,7 +148,15 @@
     "ev_eliminated": "{{player}} has fallen.",
     "ev_teamSet": "{{player}} joins team {{team}}.",
     "newRound": "A new round begins",
-    "roundSeason": "Round {{n}} · {{season}}"
+    "roundSeason": "Round {{n}} · {{season}}",
+    "sections": "Sections",
+    "group_situation": "Situation",
+    "group_map": "Map",
+    "group_army": "Army",
+    "group_realm": "Realm",
+    "group_court": "Court",
+    "group_campaign": "Campaign",
+    "abilities": "Abilities"
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",

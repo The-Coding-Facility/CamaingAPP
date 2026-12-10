@@ -1,11 +1,13 @@
-import { act, fireEvent, screen } from "@testing-library/react";
-import { vi } from "vitest";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { expect, vi } from "vitest";
 import { createGame, projectFor, type GameState, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import type { CampaignDetail, CampaignSettings } from "@warforge/shared";
 import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import type { Backend } from "../src/backend/types.js";
 import { CampaignScreen } from "../src/campaign/CampaignScreen.js";
+import { TAB_GROUPS, type TabId } from "../src/campaign/TabBar.js";
+import enGame from "../src/i18n/en-game.json" with { type: "json" };
 import { fakeBackend, renderApp } from "./render.js";
 
 export const harnessSettings: CampaignSettings = {
@@ -40,10 +42,19 @@ export function renderCampaign(state: GameState, as: "p1" | "p2" | "host" = "p1"
   return { view, sendCommand, sendHostCommand };
 }
 
-/** Opens a tab, also through "More". */
-export async function openCampaignTab(name: string) {
-  const tab = await screen.findByRole("tab", { name });
-  await act(async () => fireEvent.click(tab));
+/** Opens a page of the campaign menu by its label: first its group, then (if the group has several) the page. */
+export async function openCampaignTab(name: string | RegExp) {
+  const matches = (label: string) => (typeof name === "string" ? label === name : name.test(label));
+  const id = (Object.keys(enGame.campaign) as string[]).find((k) => TAB_GROUPS.some((g) => g.tabs.includes((k === "events_tab" ? "events" : k) as TabId)) && matches((enGame.campaign as Record<string, string>)[k]!));
+  if (!id) throw new Error(`No campaign page called ${String(name)}`);
+  const tab = (id === "events_tab" ? "events" : id) as TabId;
+  const group = TAB_GROUPS.find((g) => g.tabs.includes(tab))!;
+  const sections = await screen.findByRole("tablist", { name: "Sections" });
+  await act(async () => fireEvent.click(within(sections).getByRole("tab", { name: (enGame.campaign as Record<string, string>)[`group_${group.id}`]! })));
+  const row = screen.queryByRole("tablist", { name: (enGame.campaign as Record<string, string>)[`group_${group.id}`]! });
+  if (row) await act(async () => fireEvent.click(within(row).getByRole("tab", { name })));
+  // Let the page transition finish, so only the new page is on screen.
+  await waitFor(() => expect(document.querySelectorAll("[data-page]").length).toBe(1));
 }
 
 export const click = async (el: HTMLElement) => act(async () => fireEvent.click(el));

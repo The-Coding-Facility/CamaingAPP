@@ -89,7 +89,6 @@ export function CampaignScreen({ id }: { id: string }) {
 
   const realmTabs: TabId[] = ["edicts", "diplomacy", "messages", "calendar", "quests", "events", "logs"];
   const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
-  const extraTabs: TabId[] = started ? ["research", "market", ...realmTabs, "players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
   const tip = useTutorial(current);
@@ -217,6 +216,7 @@ export function CampaignScreen({ id }: { id: string }) {
   return (
     <CampaignThemeScope theme={detail.settings.campaignTheme}>
       <div className="wf-campaign">
+        <TabBar tabs={tabs} current={current} onChange={changeTab} />
         <main className="wf-page" style={{ paddingBottom: 24 }}>
           <ScreenHeader
             title={detail.name}
@@ -291,7 +291,6 @@ export function CampaignScreen({ id }: { id: string }) {
             </div>
           </PageTransition>
         </main>
-        <TabBar tabs={tabs} extra={extraTabs} current={current} onChange={changeTab} />
         {view && mode && (
           <BattleWindow
             open={battlesOpen}

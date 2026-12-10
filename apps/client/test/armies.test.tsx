@@ -7,6 +7,7 @@ import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import { CampaignScreen } from "../src/campaign/CampaignScreen.js";
 import { useSettings } from "../src/state/settings.js";
 import { armed, fakeBackend, renderApp } from "./render.js";
+import { openCampaignTab } from "./campaign-harness.js";
 
 const settings: CampaignSettings = {
   playerCount: 2, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: false, visibleBattles: true, randomSpawn: false, teams: false,
@@ -35,14 +36,15 @@ function setup(state: GameState, as: "p1" | "host" = "p1") {
   renderApp(<CampaignScreen id="c1" />, { backend });
   return { view, sendCommand, sendHostCommand };
 }
-const openArmies = async () => act(async () => fireEvent.click(await screen.findByRole("tab", { name: /Armies/ })));
+const openArmies = () => openCampaignTab("Armies");
 
 describe("armies tab", () => {
-  it("puts Armies second to Economy in the phone bar and the rest behind More", async () => {
+  it("puts Armies in its own group of the campaign menu", async () => {
     setup(game());
-    const tabs = await screen.findAllByRole("tab");
-    expect(tabs.slice(0, 4).map((t) => t.textContent)).toEqual(["Overview", "Atlas", "Armies", "Economy"]);
-    expect(tabs.filter((t) => t.className.includes("wf-tab-extra")).map((t) => t.textContent)).toEqual(["Research", "Market", "Edicts", "Diplomacy", "Messages", "Calendar", "Quests", "Events", "Logs", "Settings"]);
+    const sections = await screen.findByRole("tablist", { name: "Sections" });
+    expect(within(sections).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Situation", "Map", "Army", "Realm", "Court", ""]);
+    await openArmies();
+    expect(within(sections).getByRole("tab", { name: "Army" }).getAttribute("aria-selected")).toBe("true");
   });
 
   it("recruits with name, type, models, price and equipment", async () => {

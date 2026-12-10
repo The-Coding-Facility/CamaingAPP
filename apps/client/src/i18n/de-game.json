@@ -148,7 +148,15 @@
     "ev_eliminated": "{{player}} ist gefallen.",
     "ev_teamSet": "{{player}} gehört nun zu Team {{team}}.",
     "newRound": "Eine neue Runde beginnt",
-    "roundSeason": "Runde {{n}} · {{season}}"
+    "roundSeason": "Runde {{n}} · {{season}}",
+    "sections": "Bereiche",
+    "group_situation": "Lage",
+    "group_map": "Karte",
+    "group_army": "Heer",
+    "group_realm": "Reich",
+    "group_court": "Hof",
+    "group_campaign": "Kampagne",
+    "abilities": "Fähigkeiten"
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",

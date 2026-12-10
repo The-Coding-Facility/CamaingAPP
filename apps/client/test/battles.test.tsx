@@ -7,6 +7,7 @@ import { loadBundledModes } from "../src/backend/bundled-modes.js";
 import { CampaignScreen } from "../src/campaign/CampaignScreen.js";
 import { useSettings } from "../src/state/settings.js";
 import { armed, fakeBackend, renderApp } from "./render.js";
+import { openCampaignTab } from "./campaign-harness.js";
 
 const base: CampaignSettings = {
   playerCount: 3, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: false, visibleBattles: true, randomSpawn: false, teams: false,
@@ -135,7 +136,7 @@ describe("merchant window", () => {
     });
     const offer = s.merchants[0]!;
     const { sendCommand } = setup(s);
-    await act(async () => fireEvent.click(await screen.findByRole("tab", { name: /Market/ })));
+    await openCampaignTab("Market");
     const panel = await screen.findByRole("region", { name: /Resource trader/ });
     await act(async () => fireEvent.click(within(panel).getAllByRole("button", { name: /^Buy 1 for/ })[0]!));
     expect(sendCommand).toHaveBeenCalledWith("c1", { type: "merchantBuy", offerId: offer.id, lineId: offer.lines[0]!.id, amount: 1 }, 1, undefined);
