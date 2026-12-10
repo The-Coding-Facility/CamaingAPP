@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { ABILITY_COMMANDS, applyAbilityCommand, ceasefireBlocks, type AbilityCommand } from "./abilities.js";
 import { applyArmyCommand, ARMY_COMMANDS, forceIsMerging, type ArmyCommand } from "./army-commands.js";
 import { applyBattleCommand, BATTLE_COMMANDS, type BattleCommand } from "./battle-commands.js";
 import { merchantBuy } from "./merchant.js";
@@ -25,7 +26,8 @@ export type Command =
   | BattleCommand
   | EdictCommand
   | DiplomacyCommand
-  | SocialCommand;
+  | SocialCommand
+  | AbilityCommand;
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -73,7 +75,15 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
         const r = relation(state, mode, actor, o);
         if (r.noAttack && !r.passage) throw new RuleError("TREATY", "A treaty forbids attacking this realm");
       }
+      if (ceasefireBlocks(state, actor, to)) throw new RuleError("CEASEFIRE", "A ceasefire keeps you out of this realm");
       if ((player.resources.gold ?? 0) < 0) throw new RuleError("NEGATIVE_GOLD", "Armies cannot move while gold is negative");
+      if ((force.freeMoves ?? 0) > 0) {
+        // Forced March: a free step that does not count as a move.
+        force.freeMoves! -= 1;
+        force.freeSteps = [...(force.freeSteps ?? []), force.plannedPath.length];
+        force.plannedPath.push(to.id);
+        break;
+      }
       const cost = moveCost(state, mode, force, fromId, to.id);
       if (cost > player.ap) throw new RuleError("NOT_ENOUGH_AP");
       player.ap -= cost;
@@ -87,6 +97,13 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       if (force.ownerId !== actor) throw new RuleError("NOT_YOUR_FORCE");
       const last = force.plannedPath.at(-1);
       if (!last) throw new RuleError("NOTHING_TO_CANCEL");
+      const index = force.plannedPath.length - 1;
+      if (force.freeSteps?.includes(index)) {
+        force.plannedPath.pop();
+        force.freeSteps = force.freeSteps.filter((i) => i !== index);
+        force.freeMoves = (force.freeMoves ?? 0) + 1;
+        break;
+      }
       const from = force.plannedPath.at(-2) ?? force.fieldId;
       const refund = moveCost(state, mode, force, from, last, force.movesThisRound);
       force.plannedPath.pop();
@@ -126,6 +143,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       else if (EDICT_COMMANDS.has(cmd.type)) applyEdictCommand(state, mode, actor, cmd as EdictCommand, events);
       else if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
       else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);
+      else if (ABILITY_COMMANDS.has(cmd.type)) applyAbilityCommand(state, mode, actor, cmd as AbilityCommand, events);
       else throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));
     }
   }

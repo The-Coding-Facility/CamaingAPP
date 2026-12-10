@@ -190,4 +190,5 @@ export function expireRealmEffects(state: GameState): void {
     p.effects = p.effects.filter((e) => e.untilRound >= state.round);
     p.spying = p.spying.filter((x) => x.untilRound >= state.round);
   }
+  state.bans = state.bans.filter((b) => b.untilRound >= state.round);
 }

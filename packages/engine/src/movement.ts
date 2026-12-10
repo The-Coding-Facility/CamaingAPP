@@ -10,6 +10,8 @@ import type { FieldId, ForceState, GameState } from "./types.js";
  */
 export function moveCost(state: GameState, mode: ModeData, force: ForceState, from: FieldId, to: FieldId, moveIndex?: number): number {
   const rules = mode.rules.move;
+  // Forced March: the next planned step is free.
+  if (moveIndex === undefined && (force.freeMoves ?? 0) > 0) return 0;
   const n = moveIndex ?? force.movesThisRound + 1;
   // Rally and similar effects: the first `extraMove` moves of each force cost nothing.
   if (n <= realmMods(state, mode, force.ownerId).extraMove) return 0;

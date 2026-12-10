@@ -72,6 +72,8 @@ export interface PlayerState {
   spying: { playerId: PlayerId; untilRound: number }[];
   /** Soldiers destroyed in battle, newest last (revival rituals). */
   fallen: Soldier[];
+  /** Abilities: round from which each active ability can be used again. */
+  abilityCooldowns: Record<string, number>;
 }
 
 /** Realm modifiers; numbers of all active sources add up. */
@@ -137,7 +139,12 @@ export interface ForceState {
   soldiers: Soldier[];
   /** Fields this force will march through at the end of the round, in order. */
   plannedPath: FieldId[];
+  /** Paid moves this round (free Forced March steps do not count). */
   movesThisRound: number;
+  /** Forced March: free moves left this round. */
+  freeMoves?: number;
+  /** Indices of plannedPath steps that were free (refunded as free when cancelled). */
+  freeSteps?: number[];
   /** Supply per good: switched on, and rounds in a row it was paid. */
   supply: Record<string, { on: boolean; streak: number }>;
   infected?: boolean;
@@ -304,7 +311,7 @@ export interface Appointment {
 
 export interface GameState {
   /** 1 = v0.1 save, 2 = economy (v0.2), 3 = military, 4 = realm; older saves are migrated on load. */
-  version: 1 | 2 | 3 | 4;
+  version: 1 | 2 | 3 | 4 | 5;
   /** Counter for unique ids (buildings, soldiers, forces, battles …). */
   seq: number;
   /** Current world-market price per tradable resource. */
@@ -334,4 +341,13 @@ export interface GameState {
   appointments: Appointment[];
   /** Set when the campaign ends with a victory. */
   winners: PlayerId[];
+  /** Spread Rumors (no world market) and Ceasefire (no entering the caster's land), active up to untilRound. */
+  bans: Ban[];
+}
+
+export interface Ban {
+  kind: "rumor" | "ceasefire";
+  by: PlayerId;
+  target: PlayerId;
+  untilRound: number;
 }

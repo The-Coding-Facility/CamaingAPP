@@ -11,9 +11,10 @@ import type { Mods } from "@warforge/modes";
 import { edictBlocker, edictCost } from "./edicts.js";
 import { realmMods } from "./realm.js";
 import { score } from "./victory.js";
-import type { Appointment, Message, Offer, Quest, Shipment, Treaty } from "./types.js";
+import type { Appointment, Ban, Message, Offer, Quest, Shipment, Treaty } from "./types.js";
 import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
+import { abilitiesOf, type AbilityOption } from "./abilities.js";
 
 export type FieldStage = "natural" | "claimed" | "built" | "full";
 
@@ -50,6 +51,8 @@ export type MeView = PlayerState & {
   /** Interventions and own rituals with their current cost and what blocks them. */
   edictOptions: EdictOption[];
   mods: Mods;
+  /** Researched abilities (spec §9.12). */
+  abilities: AbilityOption[];
 };
 
 export interface EdictOption {
@@ -100,6 +103,8 @@ export interface ForceView {
   units: number | null;
   plannedPath: FieldId[] | null;
   movesThisRound: number | null;
+  /** Forced March: free moves left this round (own forces only). */
+  freeMoves: number | null;
   /** Own forces (and the host) only. */
   soldiers: Soldier[] | null;
   points: number | null;
@@ -147,6 +152,8 @@ export interface PlayerView {
   messages: Message[];
   appointments: Appointment[];
   winners: PlayerId[];
+  /** Rumors and ceasefires the viewer cast or is hit by (the host sees all). */
+  bans: Ban[];
 }
 
 export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
@@ -199,6 +206,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         units: own ? f.soldiers.filter((s) => s.kind === "unit").length : null,
         plannedPath: own ? [...f.plannedPath] : null,
         movesThisRound: own ? f.movesThisRound : null,
+        freeMoves: own ? (f.freeMoves ?? 0) : null,
         soldiers: own ? structuredClone(f.soldiers) : null,
         points: own ? forcePoints(f, false) : null,
         supply: own ? structuredClone(f.supply) : null,
@@ -243,6 +251,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
           return { id, kind, cost: edictCost(state, mode, viewer, id), blocker: edictBlocker(state, mode, viewer, id), readyRound: until > state.round ? until : null };
         }),
         mods: realmMods(state, mode, viewer),
+        abilities: abilitiesOf(state, mode, viewer),
       }
     : null;
 
@@ -313,5 +322,6 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     messages,
     appointments,
     winners: [...state.winners],
+    bans: structuredClone(state.bans.filter((b) => isHost || b.by === viewer || b.target === viewer)),
   };
 }

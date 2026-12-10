@@ -9,7 +9,7 @@ const emptyRealm = { edicts: { cooldowns: {}, uses: {}, decrees: [] }, effects: 
 describe("realm state (v4)", () => {
   it("opens an old save with empty realm data", () => {
     const s = migrateState(fixtureGame(), mode);
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(5);
     expect(s.diplomacy).toEqual({ offers: [], treaties: [], shipments: [] });
     expect(s.quests).toEqual([]);
     expect(s.messages).toEqual([]);
@@ -21,7 +21,7 @@ describe("realm state (v4)", () => {
 
   it("starts a new game with empty realm data", () => {
     const s = createGame({ mode, settings: settings(), players: PLAYERS });
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(5);
     expect(s.diplomacy.offers).toEqual([]);
     expect(s.players.A).toMatchObject(emptyRealm);
     expect(s.settings.inactiveHost).toBe(false);

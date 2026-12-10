@@ -32,3 +32,4 @@ export * from "./social.js";
 export * from "./quests.js";
 export * from "./victory.js";
 export * from "./auto-host.js";
+export * from "./abilities.js";

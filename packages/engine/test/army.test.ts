@@ -23,7 +23,7 @@ function game(prepare?: (s: GameState) => void): GameState {
 describe("rosters", () => {
   it("migrates forces with counts into soldiers", () => {
     const s = game();
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(5);
     const a1 = s.forces.a1!;
     expect(a1.soldiers.map((x) => x.kind)).toEqual(["character", "unit", "unit"]);
     expect(new Set(a1.soldiers.map((x) => x.name)).size).toBe(3);

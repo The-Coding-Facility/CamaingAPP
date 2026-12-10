@@ -21,9 +21,10 @@ const SETTING_DEFAULTS = { dominationPct: 60, roundLimit: 36, inactiveHost: fals
  * same object when nothing is missing; never mutates `input`.
  */
 export function migrateState(input: GameState, mode: ModeData): GameState {
-  if (input.version === 4) return input;
+  if (input.version === 5) return input;
   const state = structuredClone(input) as GameState;
-  if (state.version === 3) return addRealm(state);
+  if (state.version === 4) return addAbilities(state);
+  if (state.version === 3) return addAbilities(addRealm(state));
   if (state.version !== 2) {
     state.seq ??= 0;
     state.market ??= startPrices(mode);
@@ -65,7 +66,15 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
   state.merchants ??= [];
   state.lastAttacked ??= {};
   for (const p of Object.values(state.players)) p.items ??= [];
-  return addRealm(state);
+  return addAbilities(addRealm(state));
+}
+
+/** v5: ability cooldowns and bans. */
+function addAbilities(state: GameState): GameState {
+  for (const p of Object.values(state.players)) p.abilityCooldowns ??= {};
+  state.bans ??= [];
+  state.version = 5;
+  return state;
 }
 
 /** v4: edicts, diplomacy, quests, messages, calendar, victory. */

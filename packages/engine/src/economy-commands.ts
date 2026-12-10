@@ -1,3 +1,4 @@
+import { marketBarred } from "./abilities.js";
 import { realmMods } from "./realm.js";
 import type { ModeData } from "@warforge/modes";
 import { capitalOf, nodeUnlocks } from "./economy.js";
@@ -251,6 +252,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       break;
     }
     case "trade": {
+      if (marketBarred(state, actor)) throw new RuleError("MARKET_BARRED", "Rumors keep you off the world market");
       const def = mode.resources[cmd.resourceId];
       if (!def?.market) throw new RuleError("NOT_TRADABLE");
       if (cmd.side === "buy" && def.saleOnly) throw new RuleError("SALE_ONLY");

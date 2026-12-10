@@ -21,7 +21,7 @@ describe("economy calculator", () => {
   it("starts a new game with population, food, research income and market prices", () => {
     const mode = crowns();
     const s = createGame({ mode, settings: settings({ playerCount: 2 }), players: PLAYERS.slice(0, 2) });
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(5);
     expect(s.market.food).toBe(10);
     expect(s.players.A!.research).toEqual({ done: [], pending: [] });
     const capital = Object.values(s.fields).find((f) => f.ownerId === "A")!.buildings[0]!;
@@ -81,7 +81,7 @@ describe("economy calculator", () => {
     const s = migrateState(old, crowns());
     expect(s).not.toBe(old);
     expect(old.version).toBe(1);
-    expect(s.version).toBe(4);
+    expect(s.version).toBe(5);
     expect(s.fields["0,0"]!.buildings[0]!.id).toMatch(/^b\d+$/);
     expect(s.players.A!).toMatchObject({ research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0 });
     expect(s.players.A!.resources.population).toBe(20);

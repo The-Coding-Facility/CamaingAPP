@@ -6,6 +6,7 @@ import { visibleFieldIds } from "./vision.js";
 import { realmMods } from "./realm.js";
 import { hostile } from "./diplomacy.js";
 import type { Battle, BattleSide, FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
+import { ceasefireBlocks } from "./abilities.js";
 
 /** Who learns about a battle: everybody when battles are public, otherwise those involved and those who can see the field. */
 export function battleWatchers(state: GameState, mode: ModeData, fieldId: FieldId, involved: PlayerId[]): PlayerId[] | "all" {
@@ -41,6 +42,7 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
   for (let k = 0; k < maxLen; k++) {
     const proposals = Object.values(state.forces).filter((f) => !stopped.has(f.id) && f.plannedPath[k] !== undefined);
     const fighting = new Set<ForceId>();
+    const halted = new Set<ForceId>();
     for (const f of proposals) {
       const target = f.plannedPath[k]!;
       const field = state.fields[target]!;
@@ -49,9 +51,15 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
       const arriving = proposals.some((g) => foe(g.ownerId) && g.plannedPath[k] === target);
       const enemyField = field.ownerId !== null && foe(field.ownerId);
       const camp = field.camp && field.ownerId === null;
-      if (standing || arriving || enemyField || camp) fighting.add(f.id);
+      if (ceasefireBlocks(state, f.ownerId, field)) halted.add(f.id);
+      else if (standing || arriving || enemyField || camp) fighting.add(f.id);
     }
     for (const f of proposals) {
+      if (halted.has(f.id)) {
+        // A ceasefire stops the march at the border, without a battle.
+        stopped.add(f.id);
+        continue;
+      }
       if (fighting.has(f.id)) {
         stopped.add(f.id);
         clashAt(f.plannedPath[k]!).movers.set(f.id, pos.get(f.id)!);
@@ -62,6 +70,8 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
     f.fieldId = pos.get(f.id)!;
     f.plannedPath = [];
     f.movesThisRound = 0;
+    delete f.freeMoves;
+    delete f.freeSteps;
   }
   const used = new Set<ForceId>();
   for (const c of clashes) {
