@@ -2,8 +2,9 @@ import type { ModeData } from "@warforge/modes";
 import { chooseFieldFate, cleanOutcomes, decide, findBattle, rollFate } from "./battle-commands.js";
 import { RuleError } from "./errors.js";
 import { triggerCatastrophe } from "./events.js";
+import { createOffer, treatyBlocker } from "./diplomacy.js";
 import { migrateState } from "./migrate.js";
-import type { BattleReport, GameEvent, GameState, Gear, Outcome, Soldier, Wound } from "./types.js";
+import type { BattleReport, GameEvent, GameState, Gear, Outcome, Soldier, TreatyKind, Wound } from "./types.js";
 
 /** Fields of a soldier the host may change (spec §8: edit armies → player notified). */
 export interface SoldierPatch {
@@ -26,7 +27,9 @@ export type HostCommand =
   | { type: "battleChoice"; battleId: string; choice: "takeOver" | "plunder" }
   | { type: "editSoldier"; forceId: string; soldierId: string; patch: SoldierPatch }
   | { type: "removeSoldier"; forceId: string; soldierId: string }
-  | { type: "triggerCatastrophe"; catastropheId: string; fieldIds?: string[] };
+  | { type: "triggerCatastrophe"; catastropheId: string; fieldIds?: string[] }
+  | { type: "createOffer"; from: string; to: string; kind: TreatyKind }
+  | { type: "setTeam"; playerId: string; team: string | null };
 
 function soldierOf(state: GameState, forceId: string, soldierId: string): { force: GameState["forces"][string]; soldier: Soldier } {
   const force = state.forces[forceId];
@@ -88,6 +91,19 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
     case "triggerCatastrophe":
       triggerCatastrophe(state, mode, cmd.catastropheId, cmd.fieldIds, events);
       break;
+    case "createOffer": {
+      const blocker = treatyBlocker(state, mode, cmd.from, cmd.to, cmd.kind, true);
+      if (blocker) throw new RuleError(blocker);
+      createOffer(state, mode, { from: cmd.from, to: cmd.to, kind: cmd.kind, byHost: true }, events);
+      break;
+    }
+    case "setTeam": {
+      const p = state.players[cmd.playerId];
+      if (!p) throw new RuleError("UNKNOWN_PLAYER");
+      p.team = cmd.team?.trim() || null;
+      events.push({ round: state.round, kind: "teamSet", visibleTo: "all", data: { playerId: p.id, team: p.team } });
+      break;
+    }
   }
   state.log.push(...events);
   return { state, events };

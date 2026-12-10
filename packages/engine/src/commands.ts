@@ -3,6 +3,7 @@ import { applyArmyCommand, ARMY_COMMANDS, forceIsMerging, type ArmyCommand } fro
 import { applyBattleCommand, BATTLE_COMMANDS, type BattleCommand } from "./battle-commands.js";
 import { merchantBuy } from "./merchant.js";
 import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./economy-commands.js";
+import { applyDiplomacyCommand, DIPLOMACY_COMMANDS, relation, type DiplomacyCommand } from "./diplomacy.js";
 import { applyEdictCommand, EDICT_COMMANDS, type EdictCommand } from "./edicts.js";
 import { realmMods } from "./realm.js";
 import { RuleError } from "./errors.js";
@@ -21,7 +22,8 @@ export type Command =
   | EconomyCommand
   | ArmyCommand
   | BattleCommand
-  | EdictCommand;
+  | EdictCommand
+  | DiplomacyCommand;
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -56,6 +58,12 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       const from = state.fields[fromId]!;
       if (distance(from, to) !== 1) throw new RuleError("NOT_ADJACENT");
       if (!mode.terrain[to.terrain]?.passable) throw new RuleError("IMPASSABLE");
+      // Treaties: no attacks on partners; only passage allows entering their land (spec §9.17).
+      const others = new Set([...(to.ownerId && to.ownerId !== actor ? [to.ownerId] : []), ...Object.values(state.forces).filter((g) => g.fieldId === to.id && g.ownerId !== actor).map((g) => g.ownerId)]);
+      for (const o of others) {
+        const r = relation(state, mode, actor, o);
+        if (r.noAttack && !r.passage) throw new RuleError("TREATY", "A treaty forbids attacking this realm");
+      }
       if ((player.resources.gold ?? 0) < 0) throw new RuleError("NEGATIVE_GOLD", "Armies cannot move while gold is negative");
       const cost = moveCost(state, mode, force, fromId, to.id);
       if (cost > player.ap) throw new RuleError("NOT_ENOUGH_AP");
@@ -105,6 +113,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     default: {
       if (BATTLE_COMMANDS.has(cmd.type)) applyBattleCommand(state, mode, actor, cmd as BattleCommand, events);
+      else if (DIPLOMACY_COMMANDS.has(cmd.type)) applyDiplomacyCommand(state, mode, actor, cmd as DiplomacyCommand, events);
       else if (EDICT_COMMANDS.has(cmd.type)) applyEdictCommand(state, mode, actor, cmd as EdictCommand, events);
       else if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
       else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);

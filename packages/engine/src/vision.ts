@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { partnersOf } from "./diplomacy.js";
 import { distance } from "./hex.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
 
@@ -7,9 +8,23 @@ export function isBuilt(field: FieldState): boolean {
   return field.buildings.some((b) => b.typeId !== "settlement" && !b.roundsLeft);
 }
 
+/**
+ * Fields a realm sees (spec §9.20): its own vision, its shared-vision partners' own vision (alliances,
+ * blood pacts, teams) and the land of realms its spies watch.
+ */
 export function visibleFieldIds(state: GameState, mode: ModeData, playerId: PlayerId): Set<FieldId> {
   const all = Object.values(state.fields);
   if (!state.settings.fogOfWar) return new Set(all.map((f) => f.id));
+  const seen = ownVision(state, mode, playerId);
+  for (const partner of partnersOf(state, mode, playerId, "sharedVision")) for (const id of ownVision(state, mode, partner)) seen.add(id);
+  // Spies see the watched realm's fields.
+  const watched = new Set((state.players[playerId]?.spying ?? []).filter((x) => x.untilRound >= state.round).map((x) => x.playerId));
+  if (watched.size > 0) for (const f of all) if (f.ownerId && watched.has(f.ownerId)) seen.add(f.id);
+  return seen;
+}
+
+function ownVision(state: GameState, mode: ModeData, playerId: PlayerId): Set<FieldId> {
+  const all = Object.values(state.fields);
   const v = mode.rules.vision;
   const sources: { field: FieldState; range: number }[] = [];
   for (const force of Object.values(state.forces)) {
@@ -24,9 +39,6 @@ export function visibleFieldIds(state: GameState, mode: ModeData, playerId: Play
   }
   const seen = new Set<FieldId>();
   for (const f of all) if (sources.some((s) => distance(s.field, f) <= s.range)) seen.add(f.id);
-  // Spies see the watched realm's fields.
-  const watched = new Set((state.players[playerId]?.spying ?? []).filter((x) => x.untilRound >= state.round).map((x) => x.playerId));
-  if (watched.size > 0) for (const f of all) if (f.ownerId && watched.has(f.ownerId)) seen.add(f.id);
   return seen;
 }
 

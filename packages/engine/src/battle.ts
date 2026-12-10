@@ -4,6 +4,7 @@ import { distance } from "./hex.js";
 import { nextInt } from "./rng.js";
 import { visibleFieldIds } from "./vision.js";
 import { realmMods } from "./realm.js";
+import { hostile } from "./diplomacy.js";
 import type { Battle, BattleSide, FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 
 /** Who learns about a battle: everybody when battles are public, otherwise those involved and those who can see the field. */
@@ -43,9 +44,10 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
     for (const f of proposals) {
       const target = f.plannedPath[k]!;
       const field = state.fields[target]!;
-      const standing = Object.values(state.forces).some((g) => g.ownerId !== f.ownerId && pos.get(g.id) === target);
-      const arriving = proposals.some((g) => g.ownerId !== f.ownerId && g.plannedPath[k] === target);
-      const enemyField = field.ownerId !== null && field.ownerId !== f.ownerId;
+      const foe = (o: PlayerId) => hostile(state, mode, f.ownerId, o);
+      const standing = Object.values(state.forces).some((g) => foe(g.ownerId) && pos.get(g.id) === target);
+      const arriving = proposals.some((g) => foe(g.ownerId) && g.plannedPath[k] === target);
+      const enemyField = field.ownerId !== null && foe(field.ownerId);
       const camp = field.camp && field.ownerId === null;
       if (standing || arriving || enemyField || camp) fighting.add(f.id);
     }
@@ -80,7 +82,7 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
   // Forces standing on the field that belong to someone other than at least one mover.
   const standing = Object.values(state.forces)
     .filter((f) => f.fieldId === clash.fieldId && !used.has(f.id) && !clash.movers.has(f.id))
-    .filter((f) => [...moverOwners].some((o) => o !== f.ownerId))
+    .filter((f) => [...moverOwners].some((o) => hostile(state, mode, o, f.ownerId)))
     .map((f) => f.id);
   const byPlayer = new Map<PlayerId, ForceId[]>();
   for (const id of [...movers, ...standing]) {
@@ -106,6 +108,7 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
       if (at.ownerId === owner && distance(at, field) <= range) defenders.add(f.id);
     }
     byPlayer.delete(owner);
+    for (const pid of [...byPlayer.keys()]) if (!hostile(state, mode, pid, owner)) byPlayer.delete(pid);
     if (byPlayer.size === 0) return null;
     sides.push({ playerId: owner, role: "defender", forceIds: [...defenders], from: from([...defenders]), points: points([...defenders]) });
     for (const [pid, ids] of byPlayer) sides.push({ playerId: pid, role: "attacker", forceIds: ids, from: from(ids), points: points(ids) });
