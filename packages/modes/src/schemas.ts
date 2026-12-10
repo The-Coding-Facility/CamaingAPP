@@ -52,6 +52,16 @@ export const RulesSchema = z
         market: z.object({ stepPct: nonNeg, driftPct: z.number().min(0).max(100) }).strict(),
       })
       .strict(),
+    /** Numbers of the research abilities (spec §9.12). */
+    abilities: z
+      .object({
+        researchPointsPerGold: z.number().min(0),
+        prestigeResearchPrice: z.number().min(0),
+        spyNetworkRange: z.number().int().min(0),
+        diversionPct: z.number().min(0).max(100),
+        enemyLandHealingPct: z.number().min(0).max(100),
+      })
+      .strict(),
   })
   .strict();
 
@@ -350,8 +360,29 @@ export const DiplomacySchema = z
   })
   .strict();
 
-/** Files whose strict schema arrives in later stages: any YAML value is accepted for now. */
-const Later = z.unknown();
+/** An ability unlocked by research: passive when cost is null, else bought with `cost` and usable again after `cooldown` rounds. */
+export const AbilitySchema = z
+  .object({
+    name: LocalizedTextSchema,
+    text: LocalizedTextSchema,
+    cost: z.record(z.string(), nonNeg).nullable(),
+    cooldown: z.number().int().min(0).nullable(),
+    /** How many rounds an active ability lasts (rumors, ceasefire). */
+    rounds: z.number().int().min(1).optional(),
+  })
+  .strict();
+
+/** A start mission: a quest each realm may pick secretly at the start (spec §9.21). */
+export const MissionSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    story: LocalizedTextSchema,
+    objective: LocalizedTextSchema,
+    reward: z.record(z.string(), nonNeg),
+    penalty: z.record(z.string(), nonNeg),
+    deadlineRounds: z.number().int().min(1).nullable(),
+  })
+  .strict();
 
 export const FILE_SCHEMAS = {
   mode: ModeMetaSchema,
@@ -367,7 +398,8 @@ export const FILE_SCHEMAS = {
   battle: BattleSchema,
   merchants: MerchantsSchema,
   edicts: EdictsSchema,
-  abilities: Later,
+  abilities: z.record(z.string(), AbilitySchema),
+  missions: z.record(z.string(), MissionSchema),
   events: EventsSchema,
   diplomacy: DiplomacySchema,
   units: UnitsSchema,

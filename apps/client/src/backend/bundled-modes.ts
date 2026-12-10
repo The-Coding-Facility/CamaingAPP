@@ -21,12 +21,22 @@ function bundledFolders(): Record<string, Record<string, string>> {
   return out;
 }
 
-/** Modes for the offline Test mode: shipped with the app (or the desktop app's editable copies). Invalid folders are skipped. */
+/**
+ * Modes for the offline Test mode: shipped with the app, or the Windows app's editable copies.
+ * A copy that no longer loads (an old copy after an update, or an editing mistake) is replaced by the
+ * shipped mode of the same folder; invalid folders without a shipped twin are skipped.
+ */
 export function loadBundledModes(): Record<string, ModeData> {
-  const folders = (typeof window !== "undefined" && window.warforgeDesktop?.getModeFiles()) || bundledFolders();
+  const shipped = bundledFolders();
+  const copies = (typeof window !== "undefined" && window.warforgeDesktop?.getModeFiles()) || null;
+  const folders = copies ?? shipped;
   const modes: Record<string, ModeData> = {};
   for (const [folder, texts] of Object.entries(folders)) {
-    const res = loadMode(texts);
+    let res = loadMode(texts);
+    if (!res.ok && copies && shipped[folder]) {
+      console.warn(`[modes] ${folder}: the edited copy has errors, using the shipped mode`, res.errors);
+      res = loadMode(shipped[folder]);
+    }
     if (res.ok) modes[res.mode.meta.id] = res.mode;
     else console.warn(`[modes] ${folder} has errors`, res.errors);
   }

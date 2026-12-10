@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
+import type { AbilitySchema, BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, MissionSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
 import type { LocalizedText } from "./text.js";
 
 export type ModeMeta = z.infer<typeof ModeMetaSchema>;
@@ -30,9 +30,11 @@ export type EventsDef = z.infer<typeof EventsSchema>;
 export type DiplomacyDef = z.infer<typeof DiplomacySchema>;
 export type TreatyKind = keyof DiplomacyDef["treaties"];
 export type TreatyDef = DiplomacyDef["treaties"][TreatyKind];
+export type AbilityDef = z.infer<typeof AbilitySchema>;
+export type MissionDef = z.infer<typeof MissionSchema>;
 
 /** Shape version of ModeData. Campaign snapshots of an older format are refreshed from the mode files. */
-export const MODE_DATA_FORMAT = 4;
+export const MODE_DATA_FORMAT = 5;
 
 /** True when a stored mode snapshot can be used by this app version. */
 export const isCurrentModeFormat = (data: { format?: unknown }): boolean => data.format === MODE_DATA_FORMAT;
@@ -56,8 +58,10 @@ export interface ModeData {
   edicts: EdictsDef;
   events: EventsDef;
   diplomacy: DiplomacyDef;
-  /** Abilities are described in abilities.yaml; their effects live with research. */
-  abilities: unknown;
+  /** Abilities unlocked by research (abilities.yaml); their effects live in the engine. */
+  abilities: Record<string, AbilityDef>;
+  /** Start missions (missions.yaml). */
+  missions: Record<string, MissionDef>;
 }
 
 export interface ModeError {

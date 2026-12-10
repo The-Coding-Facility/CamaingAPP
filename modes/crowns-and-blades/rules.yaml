@@ -49,3 +49,9 @@ economy:
   market:
     stepPct: 2 # each bought unit raises, each sold unit lowers the price by this %
     driftPct: 10 # each round prices move this % of the gap back toward the start price
+abilities: # numbers of the research abilities (abilities.yaml)
+  researchPointsPerGold: 1 # TEMPORARY Iron Supply / Heavy Goods: research points paid per gold of the market price
+  prestigeResearchPrice: 10 # TEMPORARY Knowledge is Power: research points per prestige
+  spyNetworkRange: 2 # TEMPORARY Spy Network: fields of other realms seen beyond the own land
+  diversionPct: 10 # TEMPORARY Diversion: share of other realms' market purchases
+  enemyLandHealingPct: 50 # TEMPORARY healing speed in another realm's land (Supply Diversion: 100)

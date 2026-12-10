@@ -1,0 +1,78 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Start missions (spec §9.21): when the host switches them on, every realm gets a few of these at the start and
+# secretly picks one. The host decides whether it was fulfilled (like a quest).
+#   name / story / objective   texts shown to the player (English and German)
+#   reward / penalty           resources paid when the host marks it done / failed
+#   deadlineRounds             the mission fails when this many rounds have passed (null = no limit)
+# All missions and numbers are TEMPORARY until the owner decides them.
+# ─────────────────────────────────────────────────────────────────────────────
+land_hunger:
+  name: { en: Land Hunger, de: Landhunger }
+  story: { en: "Your nobles want land of their own.", de: "Deine Adligen wollen eigenes Land." }
+  objective: { en: "Own 12 fields.", de: "Besitze 12 Felder." }
+  reward: { prestige: 30, gold: 300 }
+  penalty: { prestige: 15 }
+  deadlineRounds: 12
+master_builder:
+  name: { en: Master Builder, de: Baumeister }
+  story: { en: "Your people dream of a city that outshines all others.", de: "Dein Volk träumt von einer Stadt, die alle anderen überstrahlt." }
+  objective: { en: "Raise your capital to a Great Castle.", de: "Baue deine Hauptstadt zur großen Burg aus." }
+  reward: { prestige: 40 }
+  penalty: { prestige: 20 }
+  deadlineRounds: 15
+first_blood:
+  name: { en: First Blood, de: Erstes Blut }
+  story: { en: "Your generals are restless and want to test the new army.", de: "Deine Generäle sind unruhig und wollen das neue Heer erproben." }
+  objective: { en: "Win a battle.", de: "Gewinne eine Schlacht." }
+  reward: { prestige: 25, gold: 200 }
+  penalty: { prestige: 10 }
+  deadlineRounds: 9
+merchant_prince:
+  name: { en: Merchant Prince, de: Handelsfürst }
+  story: { en: "The guilds promise you their favour if the treasury overflows.", de: "Die Gilden versprechen dir ihre Gunst, wenn die Schatzkammer überquillt." }
+  objective: { en: "Hold 2,000 gold at the start of a round.", de: "Besitze zu Beginn einer Runde 2.000 Gold." }
+  reward: { prestige: 30, research_points: 200 }
+  penalty: { gold: 200 }
+  deadlineRounds: 12
+scholar_king:
+  name: { en: Scholar King, de: Gelehrtenkönig }
+  story: { en: "You want to be remembered as the wisest ruler of the age.", de: "Du willst als weisester Herrscher deiner Zeit in Erinnerung bleiben." }
+  objective: { en: "Finish 8 research projects.", de: "Schließe 8 Forschungen ab." }
+  reward: { prestige: 30, gold: 300 }
+  penalty: { prestige: 15 }
+  deadlineRounds: 15
+peacemaker:
+  name: { en: Peacemaker, de: Friedensstifter }
+  story: { en: "The people are tired of war; a treaty would make you their hero.", de: "Das Volk ist kriegsmüde; ein Vertrag würde dich zu seinem Helden machen." }
+  objective: { en: "Sign a peace treaty or an alliance.", de: "Schließe einen Friedensvertrag oder ein Bündnis." }
+  reward: { prestige: 35 }
+  penalty: { prestige: 10 }
+  deadlineRounds: 12
+explorer:
+  name: { en: Explorer, de: Entdecker }
+  story: { en: "Old maps speak of lands nobody has charted.", de: "Alte Karten erzählen von Ländern, die niemand verzeichnet hat." }
+  objective: { en: "Have an army stand on a field at the edge of the map.", de: "Stelle eine Armee auf ein Feld am Kartenrand." }
+  reward: { prestige: 20, research_points: 150 }
+  penalty: {}
+  deadlineRounds: 9
+iron_fist:
+  name: { en: Iron Fist, de: Eiserne Faust }
+  story: { en: "A neighbour mocked your banner. He shall regret it.", de: "Ein Nachbar hat dein Banner verspottet. Das soll er bereuen." }
+  objective: { en: "Take over a field of another realm.", de: "Übernimm ein Feld eines anderen Reiches." }
+  reward: { prestige: 30, gold: 200 }
+  penalty: { prestige: 15 }
+  deadlineRounds: 12
+great_army:
+  name: { en: The Great Host, de: Das große Heer }
+  story: { en: "Bards should sing of the size of your host.", de: "Barden sollen von der Größe deines Heeres singen." }
+  objective: { en: "Field armies worth 2,000 points in total.", de: "Stelle Armeen mit zusammen 2.000 Punkten auf." }
+  reward: { prestige: 30 }
+  penalty: { prestige: 10 }
+  deadlineRounds: 12
+survivor:
+  name: { en: Survivor, de: Überlebender }
+  story: { en: "Your seers foresee hard times. Endure them.", de: "Deine Seher sehen harte Zeiten voraus. Überstehe sie." }
+  objective: { en: "Never lose your capital and still rule at the end of the campaign.", de: "Verliere nie deine Hauptstadt und herrsche am Ende der Kampagne noch." }
+  reward: { prestige: 50 }
+  penalty: {}
+  deadlineRounds: null

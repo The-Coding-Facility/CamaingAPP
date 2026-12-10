@@ -1,6 +1,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Abilities unlocked by applied research (texts from the Trello cards).
 #   cost / cooldown  prestige cost and rounds until usable again (null = passive)
+#   rounds           how many rounds an active ability lasts
 # ─────────────────────────────────────────────────────────────────────────────
 last_will: { name: { en: Last Will, de: Letzter Wille }, cost: null, cooldown: null, text: { en: "When a mage dies, roll 2D6: on doubles (except double 1) the mage may cast one more spell.", de: "Stirbt ein Magier, 2W6 würfeln: bei einem Pasch (außer Doppel-1) darf er noch einen Zauber wirken." } }
 forced_march: { name: { en: Forced March, de: Gewaltenmarsch }, cost: { prestige: 15 }, cooldown: 1, text: { en: "An army (not a unit or horde) moves one extra field once per round.", de: "Eine Armee (keine Einheit oder Horde) darf sich einmal pro Runde ein Feld zusätzlich bewegen." } }
@@ -8,15 +9,15 @@ iron_supply: { name: { en: Iron Supply, de: Eisen-Nachschub }, cost: null, coold
 heavy_goods: { name: { en: Heavy Goods, de: Schwere Güter }, cost: null, cooldown: null, text: { en: Sale goods can be bought on the market with research points., de: Verkaufsgüter sind auf dem Weltmarkt für Forschungspunkte kaufbar. } }
 knowledge_is_power: { name: { en: Knowledge is Power, de: Wissen ist Macht }, cost: null, cooldown: null, text: { en: Prestige can be bought on the market with research points., de: Ansehen ist auf dem Weltmarkt für Forschungspunkte kaufbar. } }
 market_influence: { name: { en: Market Influence, de: Marktbeeinflussung }, cost: null, cooldown: null, text: { en: All sell prices are permanently 4 gold higher., de: Alle Verkaufspreise sind dauerhaft um 4 Gold erhöht. } }
-spread_rumors: { name: { en: Spread Rumors, de: Gerüchte verbreiten }, cost: { prestige: 50 }, cooldown: 4, text: { en: Bars a faction from the world market for 2 rounds., de: Schließt eine Fraktion für 2 Runden vom Weltmarkt aus. } }
-ceasefire: { name: { en: Ceasefire, de: Waffenstillstand }, cost: { prestige: 50 }, cooldown: 8, text: { en: A faction may not enter your fields for 3 rounds., de: Eine Fraktion darf 3 Runden lang nicht auf deine Felder. } }
+spread_rumors: { name: { en: Spread Rumors, de: Gerüchte verbreiten }, cost: { prestige: 50 }, cooldown: 4, rounds: 2, text: { en: Bars a faction from the world market for 2 rounds., de: Schließt eine Fraktion für 2 Runden vom Weltmarkt aus. } }
+ceasefire: { name: { en: Ceasefire, de: Waffenstillstand }, cost: { prestige: 50 }, cooldown: 8, rounds: 3, text: { en: A faction may not enter your fields for 3 rounds., de: Eine Fraktion darf 3 Runden lang nicht auf deine Felder. } }
 working_class: { name: { en: Support of the Working Class, de: Förderung der Arbeiterklasse }, cost: null, cooldown: null, text: { en: "Every resource building needs 1 worker less (minimum 1).", de: "Jedes Ressourcengebäude benötigt 1 Arbeiter weniger (Minimum 1)." } }
 spy_network: { name: { en: Spy Network, de: Spionagenetzwerk }, cost: null, cooldown: null, text: { en: Spies spread vision into neighboring realms., de: Spione breiten Sicht in Nachbarreiche aus. } } # effect TEMPORARY
 diplomatic_ambition: { name: { en: Diplomatic Ambition, de: Diplomatisches Bestreben }, cost: null, cooldown: null, text: { en: Diplomatic buildings take 1 round less to build., de: Diplomatische Gebäude brauchen 1 Runde weniger. } }
 emergency_rations: { name: { en: Emergency Rations, de: Notrationen }, cost: null, cooldown: null, text: { en: Food shortage penalties start 2 rounds later., de: Nahrungsmalis setzen 2 Runden später ein. } }
 royal_interest: { name: { en: Royal Interest, de: Königliches Interesse }, cost: null, cooldown: null, text: { en: +10 % gold income., de: +10 % Goldeinkommen. } } # TEMPORARY
 supply_diversion: { name: { en: Supply Diversion, de: Versorgungsumleitung }, cost: null, cooldown: null, text: { en: Troops heal in enemy land as in their own., de: Truppen heilen sich im feindlichen Land wie im eigenen. } }
-diversion: { name: { en: Diversion, de: Umleitung }, cost: null, cooldown: null, text: { en: 10 % of the gold others spend on the market flows to you., de: 10 % des Goldes, das andere auf dem Weltmarkt ausgeben, fließt an dich. } } # 10 % TEMPORARY
+diversion: { name: { en: Diversion, de: Umleitung }, cost: null, cooldown: null, text: { en: "10 % of the gold others spend on the market flows to you.", de: "10 % des Goldes, das andere auf dem Weltmarkt ausgeben, fließt an dich." } } # 10 % TEMPORARY
 mass_weapons: { name: { en: Mass-produced weapons, de: Waffen-Massenproduktion }, cost: null, cooldown: null, text: { en: Weapon supply costs 50 % less., de: Waffenversorgung kostet 50 % weniger. } } # TEMPORARY
 mass_armor: { name: { en: Mass-produced armor, de: Rüstungs-Massenproduktion }, cost: null, cooldown: null, text: { en: Armor supply costs 50 % less., de: Rüstungsversorgung kostet 50 % weniger. } } # TEMPORARY
 mass_arrows: { name: { en: Mass-produced arrows, de: Pfeil-Massenproduktion }, cost: null, cooldown: null, text: { en: Arrow supply costs 50 % less., de: Pfeilversorgung kostet 50 % weniger. } } # TEMPORARY

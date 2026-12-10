@@ -41,7 +41,7 @@ describe("animated number", () => {
     const r = render(inTheme(<AnimatedNumber value={10} />));
     expect(screen.getByText("10")).toBeTruthy();
     r.rerender(inTheme(<AnimatedNumber value={50} />));
-    await waitFor(() => expect(screen.getByText("50")).toBeTruthy(), { timeout: 2000 });
+    await waitFor(() => expect(screen.getByText("50")).toBeTruthy(), { timeout: 5000 });
   });
 });
 

@@ -17,3 +17,4 @@ economy:
   capitalUpgradeTime: 1
   harvestSeason: autumn
   market: { stepPct: 2, driftPct: 10 }
+abilities: { researchPointsPerGold: 1, prestigeResearchPrice: 10, spyNetworkRange: 2, diversionPct: 10, enemyLandHealingPct: 50 }

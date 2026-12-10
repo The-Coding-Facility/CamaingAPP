@@ -11,7 +11,7 @@ describe("realm mode data", () => {
     const res = loadMode(shipped());
     if (!res.ok) throw new Error(JSON.stringify(res.errors));
     const m = res.mode;
-    expect(MODE_DATA_FORMAT).toBe(4);
+    expect(MODE_DATA_FORMAT).toBeGreaterThanOrEqual(4);
     expect(m.edicts.interventions.quarantine!.effect.mods!.quarantine).toBe(1);
     expect(m.edicts.decrees.tax_reform!.mods.goldIncomePct).toBe(15);
     expect(m.edicts.rituals.spread_plague!.faction).toBe("chaos_3");

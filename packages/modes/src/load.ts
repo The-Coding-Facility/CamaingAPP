@@ -4,7 +4,7 @@ import { MODE_DATA_FORMAT, type ModeData, type ModeError, type ModeLoadResult } 
 
 export const MODE_FILES = [
   "mode", "rules", "terrain", "mapgen", "resources", "buildings", "research", "factions", "seasons",
-  "weather", "battle", "merchants", "edicts", "abilities", "events", "diplomacy", "units", "labels",
+  "weather", "battle", "merchants", "edicts", "abilities", "events", "diplomacy", "units", "labels", "missions",
 ] as const;
 export type ModeFileName = (typeof MODE_FILES)[number];
 
@@ -84,6 +84,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
   errors.push(...economyCrossChecks(values, parsed));
   errors.push(...militaryCrossChecks(values, parsed));
   errors.push(...realmCrossChecks(values, parsed));
+  errors.push(...abilityCrossChecks(values, parsed));
 
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
@@ -109,7 +110,8 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     edicts: v.edicts as ModeData["edicts"],
     events: v.events as ModeData["events"],
     diplomacy: v.diplomacy as ModeData["diplomacy"],
-    abilities: v.abilities,
+    abilities: v.abilities as ModeData["abilities"],
+    missions: v.missions as ModeData["missions"],
   };
   return { ok: true, mode };
 }
@@ -242,6 +244,25 @@ function realmCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed
         if (name && !known.has(name)) err("events", ["random", "events", id, ...(key === "requires" ? ["requires"] : ["effect", "building"])], `Unknown building or extension "${name}"`);
       }
     }
+  }
+  return errors;
+}
+
+/** Ability costs and mission rewards/penalties must name existing resources. */
+function abilityCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed: Partial<Record<ModeFileName, Parsed>>): ModeError[] {
+  const errors: ModeError[] = [];
+  const resources = values.resources as ModeData["resources"] | undefined;
+  if (!resources) return errors;
+  const check = (file: "abilities" | "missions", path: (string | number)[], amounts: Record<string, number> | null) => {
+    for (const res of Object.keys(amounts ?? {}))
+      if (!resources[res]) errors.push({ file: `${file}.yaml`, line: lineOf(parsed[file]!, [...path, res]), path: [...path, res].join("."), message: `Unknown resource "${res}"` });
+  };
+  const abilities = values.abilities as ModeData["abilities"] | undefined;
+  for (const [id, a] of Object.entries(abilities ?? {})) check("abilities", [id, "cost"], a.cost);
+  const missions = values.missions as ModeData["missions"] | undefined;
+  for (const [id, m] of Object.entries(missions ?? {})) {
+    check("missions", [id, "reward"], m.reward);
+    check("missions", [id, "penalty"], m.penalty);
   }
   return errors;
 }
