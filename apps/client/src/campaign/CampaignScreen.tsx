@@ -220,11 +220,14 @@ export function CampaignScreen({ id }: { id: string }) {
               {current === "events" && view && mode && <EventsTab view={view} mode={mode} />}
               {current === "logs" && view && mode && <LogsTab view={view} mode={mode} />}
               {current === "calendar" && view && <CalendarTab view={view} busy={busy} draft={calendarDraft} onDraftUsed={clearDraft} onCommand={onCommand} onHostCommand={onHostCommand} />}
-              {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
+              {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} onHostCommand={onHostCommand} />}
               {current === "settings" && (
                 <SettingsTab
                   detail={detail}
                   mode={mode}
+                  busy={busy}
+                  onHostCommand={onHostCommand}
+                  onEmail={k === "remote" ? (on) => run(async () => { await backend.setEmailNotifications(id, on); await refresh(); }) : undefined}
                   onArchive={() => run(async () => { await backend.archiveCampaign(id); await refresh(); })}
                   onDelete={() => run(async () => { await backend.deleteCampaign(id); await qc.invalidateQueries({ queryKey: ["campaigns"] }); navigate("/campaigns", { replace: true }); })}
                 />

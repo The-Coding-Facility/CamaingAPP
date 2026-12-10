@@ -55,8 +55,8 @@ export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
   );
 }
 
-const TOGGLES: (keyof Toggles)[] = ["fogOfWar", "visibleBattles", "randomSpawn", "allowDuplicateFactions", "lockManualDice", "randomEvents", "teams", "advancedDiplomacy"];
-const HINTS: Partial<Record<keyof Toggles, string>> = { fogOfWar: "wizard.fogOfWarHint", lockManualDice: "wizard.lockManualDiceHint" };
+const TOGGLES: (keyof Toggles)[] = ["fogOfWar", "visibleBattles", "randomSpawn", "allowDuplicateFactions", "lockManualDice", "randomEvents", "teams", "advancedDiplomacy", "inactiveHost"];
+const HINTS: Partial<Record<keyof Toggles, string>> = { fogOfWar: "wizard.fogOfWarHint", lockManualDice: "wizard.lockManualDiceHint", inactiveHost: "wizard.inactiveHostHint" };
 
 export function StepRules({ s, set, errors, local }: StepProps) {
   const { t } = useTranslation();
@@ -72,6 +72,8 @@ export function StepRules({ s, set, errors, local }: StepProps) {
       </FieldGrid>
       <FieldGrid>
         <SelectField label={t("wizard.victory")} value={s.victory} onChange={(victory) => set({ victory })} options={(["annihilation", "domination", "roundLimit", "host"] as const).map((v) => ({ value: v, label: t(`wizard.victory_${v}`) }))} />
+        {s.victory === "domination" && <NumberField label={t("wizard.dominationPct")} value={s.dominationPct} min={10} max={100} onChange={(dominationPct) => set({ dominationPct })} error={err("dominationPct")} />}
+        {s.victory === "roundLimit" && <NumberField label={t("wizard.roundLimit")} value={s.roundLimit} min={1} max={500} onChange={(roundLimit) => set({ roundLimit })} error={err("roundLimit")} />}
         <SelectField label={t("wizard.campaignTheme")} value={s.campaignTheme} onChange={(campaignTheme) => set({ campaignTheme })} options={(["player", "fantasy", "scifi"] as const).map((v) => ({ value: v, label: t(`wizard.theme_${v}`) }))} />
         <SelectField
           label={t("wizard.startVariant")}

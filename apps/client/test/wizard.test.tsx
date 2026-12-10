@@ -76,6 +76,22 @@ describe("create wizard", () => {
   });
 });
 
+describe("victory settings in the wizard", () => {
+  it("asks for the domination share and the round limit when chosen", async () => {
+    const create = await renderWizard();
+    await goToStep(2);
+    expect(screen.queryByLabelText("Domination share (%)")).toBeNull();
+    await act(async () => fireEvent.change(screen.getByLabelText("Victory"), { target: { value: "domination" } }));
+    await act(async () => fireEvent.change(screen.getByLabelText("Domination share (%)"), { target: { value: "45" } }));
+    await act(async () => fireEvent.change(screen.getByLabelText("Victory"), { target: { value: "roundLimit" } }));
+    await act(async () => fireEvent.change(screen.getByLabelText("Last round"), { target: { value: "24" } }));
+    await act(async () => fireEvent.click(screen.getByRole("switch", { name: /Inactive host/ })));
+    for (let i = 2; i < 5; i++) await act(async () => fireEvent.click(next()));
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create campaign" })));
+    expect(create.mock.calls[0]![0].settings).toMatchObject({ victory: "roundLimit", dominationPct: 45, roundLimit: 24, inactiveHost: true });
+  });
+});
+
 describe("join screen", () => {
   it("disables factions and colors that are taken", async () => {
     const backend = fakeBackend(user, {

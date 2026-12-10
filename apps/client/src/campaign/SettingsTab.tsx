@@ -1,13 +1,29 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ModeData } from "@warforge/modes";
+import type { HostCommand } from "@warforge/engine";
 import type { CampaignDetail } from "@warforge/shared";
+import { Toggle } from "../components/Toggle.js";
 import { Button } from "../components/Button.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { useLocalized } from "../state/localized.js";
 
-export function SettingsTab({ detail, mode, onArchive, onDelete }: { detail: CampaignDetail; mode: ModeData | undefined; onArchive(): void; onDelete(): void }) {
+interface Props {
+  detail: CampaignDetail;
+  mode: ModeData | undefined;
+  busy?: boolean;
+  onArchive(): void;
+  onDelete(): void;
+  /** Host: change settings while the campaign runs. */
+  onHostCommand?(cmd: HostCommand): void;
+  /** Members of server campaigns: e-mail notifications on or off. */
+  onEmail?(on: boolean): void;
+}
+
+const LIVE = ["inactiveHost", "randomEvents", "visibleBattles", "lockManualDice"] as const;
+
+export function SettingsTab({ detail, mode, busy, onArchive, onDelete, onHostCommand, onEmail }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const [confirm, setConfirm] = useState(false);
@@ -32,9 +48,23 @@ export function SettingsTab({ detail, mode, onArchive, onDelete }: { detail: Cam
           {row(t("wizard.apPerRound"), `${detail.settings.apPerRound} / ${detail.settings.maxAp}`)}
           {row(t("wizard.fogOfWar"), detail.settings.fogOfWar ? t("common.yes") : t("common.no"))}
           {row(t("wizard.lockManualDice"), detail.settings.lockManualDice ? t("common.yes") : t("common.no"))}
+          {row(t("wizard.victory"), `${t(`wizard.victory_${detail.settings.victory}`)}${detail.settings.victory === "domination" ? ` · ${detail.settings.dominationPct} %` : detail.settings.victory === "roundLimit" ? ` · ${t("campaign.round", { n: detail.settings.roundLimit })}` : ""}`)}
           {detail.createdAt && row(t("campaign.created"), new Date(detail.createdAt).toLocaleDateString())}
         </ul>
       </section>
+      {detail.isHost && onHostCommand && detail.status === "active" && (
+        <section className="wf-panel" aria-label={t("realm.settings.live")}>
+          <h3 className="wf-kicker" style={{ margin: "0 0 6px" }}>{t("realm.settings.live")}</h3>
+          {LIVE.map((k) => (
+            <Toggle key={k} label={t(`wizard.${k}`)} hint={k === "inactiveHost" ? t("wizard.inactiveHostHint") : undefined} checked={!!detail.settings[k]} onChange={(v) => !busy && onHostCommand({ type: "updateSettings", patch: { [k]: v } })} />
+          ))}
+        </section>
+      )}
+      {onEmail && detail.myPlayerId && (
+        <section className="wf-panel">
+          <Toggle label={t("realm.settings.email")} hint={t("realm.settings.emailHint")} checked={!!detail.emailNotifications} onChange={(v) => onEmail(v)} />
+        </section>
+      )}
       <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h3 className="wf-kicker" style={{ margin: 0 }}>
           {t("campaign.mapKey")}

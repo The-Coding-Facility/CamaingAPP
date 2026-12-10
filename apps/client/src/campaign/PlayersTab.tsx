@@ -1,11 +1,12 @@
 import { useTranslation } from "react-i18next";
-import type { PlayerView } from "@warforge/engine";
+import type { HostCommand, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import type { CampaignDetail } from "@warforge/shared";
 import { Button } from "../components/Button.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
 import { useLocalized } from "../state/localized.js";
+import { HostTools } from "./HostTools.js";
 
 interface Props {
   detail: CampaignDetail;
@@ -14,10 +15,11 @@ interface Props {
   busy: boolean;
   error: string | null;
   onStart(): void;
+  onHostCommand?(cmd: HostCommand): void;
 }
 
 /** Host: invite code, members and the Start button while the campaign is in setup. */
-export function PlayersTab({ detail, view, mode, busy, error, onStart }: Props) {
+export function PlayersTab({ detail, view, mode, busy, error, onStart, onHostCommand }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const ready = new Map(view?.players.map((p) => [p.id, p]) ?? []);
@@ -68,6 +70,7 @@ export function PlayersTab({ detail, view, mode, busy, error, onStart }: Props) 
           })}
         </ul>
       </section>
+      {detail.isHost && view?.isHost && mode && onHostCommand && detail.status !== "setup" && <HostTools view={view} mode={mode} busy={busy} onHostCommand={onHostCommand} />}
       {detail.status === "setup" && detail.isHost && (
         <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <p className="wf-muted" style={{ margin: 0, fontSize: 14 }}>

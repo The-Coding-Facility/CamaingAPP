@@ -212,7 +212,11 @@
     "duplicateFaction": "Zwei Spieler haben dieselbe Fraktion.",
     "duplicateColor": "Zwei Spieler haben dieselbe Farbe.",
     "nameRequired": "Jeder Spieler braucht einen Namen.",
-    "factionCount": "{{count}} Fraktionen"
+    "factionCount": "{{count}} Fraktionen",
+    "dominationPct": "Herrschaftsanteil (%)",
+    "roundLimit": "Letzte Runde",
+    "inactiveHost": "Inaktiver Spielleiter",
+    "inactiveHostHint": "Die Runde geht von selbst weiter, wenn alle Spieler bereit sind; Schlachten werden ausgewürfelt."
   },
   "join": {
     "title": "Kampagne beitreten",
@@ -926,6 +930,32 @@
       "wonTogether": "{{names}} haben die Kampagne gemeinsam gewonnen!",
       "ended": "Die Kampagne ist beendet.",
       "spectator": "Dein Reich ist gefallen — du schaust als Zuschauer zu."
+    },
+    "host": {
+      "announceTitle": "Bekanntmachungen",
+      "announceTo": "Senden an",
+      "everyone": "Alle",
+      "announcement": "Bekanntmachung",
+      "announce": "Bekanntgeben",
+      "catastrophes": "Katastrophen",
+      "catastrophe": "Katastrophe",
+      "catastropheFields": "Felder (q,r; leer = zufällig)",
+      "badFields": "Unbekanntes Feld — q,r schreiben und Felder mit ; trennen",
+      "trigger": "Katastrophe auslösen",
+      "endTitle": "Kampagne beenden",
+      "winner": "Sieger",
+      "noWinner": "Kein Sieger",
+      "end": "Kampagne beenden",
+      "endConfirm": "Die Kampagne endet für alle. Der Chat bleibt offen.",
+      "resources": "Ressourcen",
+      "saveResources": "Ressourcen speichern",
+      "remove": "Spieler entfernen",
+      "removeConfirm": "{{name}} verlässt die Kampagne; das Land des Reichs wird frei."
+    },
+    "settings": {
+      "live": "Laufende Kampagne",
+      "email": "E-Mail-Benachrichtigungen",
+      "emailHint": "Neue Runden, deine Schlachten und Terminerinnerungen per E-Mail."
     }
   }
 }

@@ -212,7 +212,11 @@
     "duplicateFaction": "Two players have the same faction.",
     "duplicateColor": "Two players have the same color.",
     "nameRequired": "Every player needs a name.",
-    "factionCount": "{{count}} factions"
+    "factionCount": "{{count}} factions",
+    "dominationPct": "Domination share (%)",
+    "roundLimit": "Last round",
+    "inactiveHost": "Inactive host",
+    "inactiveHostHint": "The round advances by itself when every player is ready; battles are rolled."
   },
   "join": {
     "title": "Join campaign",
@@ -926,6 +930,32 @@
       "wonTogether": "{{names}} have won the campaign together!",
       "ended": "The campaign has ended.",
       "spectator": "Your realm has fallen — you watch as a spectator."
+    },
+    "host": {
+      "announceTitle": "Announcements",
+      "announceTo": "Send to",
+      "everyone": "Everyone",
+      "announcement": "Announcement",
+      "announce": "Announce",
+      "catastrophes": "Catastrophes",
+      "catastrophe": "Catastrophe",
+      "catastropheFields": "Fields (q,r; empty = random)",
+      "badFields": "Unknown field — write q,r and separate fields with ;",
+      "trigger": "Trigger catastrophe",
+      "endTitle": "End the campaign",
+      "winner": "Winner",
+      "noWinner": "No winner",
+      "end": "End campaign",
+      "endConfirm": "The campaign ends for everyone. Chat stays open.",
+      "resources": "Resources",
+      "saveResources": "Save resources",
+      "remove": "Remove player",
+      "removeConfirm": "{{name}} leaves the campaign; the realm's land becomes free."
+    },
+    "settings": {
+      "live": "Running campaign",
+      "email": "E-mail notifications",
+      "emailHint": "New rounds, your battles and appointment reminders by e-mail."
     }
   }
 }

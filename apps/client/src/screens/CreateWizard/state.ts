@@ -117,6 +117,8 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
     e.maxAp = int(s.maxAp, 1, 30) ?? (s.maxAp < s.apPerRound ? { key: "wizard.maxApError" } : null);
     e.startingGold = int(s.startingGold, 0, 1_000_000);
     e.merchantThreshold = int(s.merchantThreshold, 0, 1_000_000);
+    if (s.victory === "domination") e.dominationPct = int(s.dominationPct, 10, 100);
+    if (s.victory === "roundLimit") e.roundLimit = int(s.roundLimit, 1, 500);
   }
   if (step === "mapKey") {
     e.mapKey = s.mapKey.trim() === "" || keyParams(s.mapKey) ? null : { key: "wizard.mapKeyError" };
