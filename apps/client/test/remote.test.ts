@@ -60,3 +60,37 @@ describe("remote backend", () => {
     expect(saved).toBe("new");
   });
 });
+
+describe("remote shell calls", () => {
+  const ok = (body: unknown = {}) => new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } });
+  const call = (m: ReturnType<typeof vi.fn>, i: number) => {
+    const [url, init] = m.mock.calls[i] as [string, RequestInit];
+    return { url: String(url).replace("https://forge.example.com/api/v1", ""), method: init.method, body: init.body ? JSON.parse(String(init.body)) : undefined };
+  };
+
+  it("reads content, adds friends and edits the Field Manual", async () => {
+    const fetchMock = vi.fn(async () => ok({ handbook: [] }));
+    vi.stubGlobal("fetch", fetchMock);
+    const b = createRemoteBackend("https://forge.example.com", () => "tok", () => undefined);
+    await b.getContent();
+    await b.addFriend({ name: "Anna" });
+    await b.sendFeedback({ kind: "idea", text: "Night battles", page: "menu" });
+    await b.inviteFriend("c 1", "u2");
+    await b.admin!.saveContent("handbook", { id: "x" } as never);
+    await b.admin!.ban("u2");
+    expect([0, 1, 2, 3, 4, 5].map((i) => call(fetchMock, i))).toEqual([
+      { url: "/content", method: "GET", body: undefined },
+      { url: "/friends", method: "POST", body: { name: "Anna" } },
+      { url: "/feedback", method: "POST", body: { kind: "idea", text: "Night battles", page: "menu" } },
+      { url: "/campaigns/c%201/invite", method: "POST", body: { userId: "u2" } },
+      { url: "/admin/content/handbook/x", method: "PUT", body: { id: "x" } },
+      { url: "/admin/users/u2/ban", method: "POST", body: undefined },
+    ]);
+  });
+
+  it("passes the welcome message on after registering", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ok({ token: "t", user: { id: "u", email: "a@b.c", displayName: "A", role: "user" }, welcome: { en: "Hi", de: "Hallo" } })));
+    const b = createRemoteBackend("https://forge.example.com", () => null, () => undefined);
+    expect((await b.register({ email: "a@b.c", password: "long enough pw", displayName: "A" })).welcome).toEqual({ en: "Hi", de: "Hallo" });
+  });
+});

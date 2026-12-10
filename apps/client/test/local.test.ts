@@ -202,3 +202,15 @@ describe("local realm", () => {
     await b.deleteCampaign(c.id);
   });
 });
+
+describe("local shell", () => {
+  it("shows the default Field Manual offline and refuses server-only features", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.getContent();
+    expect(c.handbook.length).toBeGreaterThanOrEqual(12);
+    expect(c.announcements).toEqual([]);
+    await expect(b.sendFeedback({ kind: "bug", text: "x" })).rejects.toMatchObject({ code: "SERVER_ONLY" });
+    await expect(b.friends()).rejects.toMatchObject({ code: "SERVER_ONLY" });
+    expect(b.admin).toBeNull();
+  });
+});

@@ -1,6 +1,6 @@
 import { advanceWithoutHost, applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
 import { isCurrentModeFormat, type ModeData } from "@warforge/modes";
-import type { CampaignDetail, CampaignSummary } from "@warforge/shared";
+import { DEFAULT_CONTENT, type CampaignDetail, type CampaignSummary } from "@warforge/shared";
 import { localDb, type LocalCampaignRecord } from "./local-db.js";
 import { ApiError, type Backend, type User } from "./types.js";
 
@@ -46,6 +46,11 @@ const rules = <T>(fn: () => T): T => {
 };
 
 /** Offline Test mode: the engine runs on this device, campaigns live in IndexedDB, players share the device. */
+/** Features that need a server (friends, feedback, Command). */
+const serverOnly = async (): Promise<never> => {
+  throw new ApiError(400, "SERVER_ONLY", "This needs a server");
+};
+
 export function createLocalBackend(opts: { modes: Record<string, ModeData> }): Backend {
   const listeners = new Map<string, Set<() => void>>();
   const emit = (id: string) => listeners.get(id)?.forEach((cb) => cb());
@@ -148,6 +153,15 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     setEmailNotifications: async () => {
       throw new ApiError(400, "LOCAL_NO_MAIL", "Test mode has no e-mail");
     },
+    getContent: async () => ({ ...structuredClone(DEFAULT_CONTENT), announcements: [], versionText: null }),
+    sendFeedback: serverOnly,
+    friends: serverOnly,
+    addFriend: serverOnly,
+    removeFriend: serverOnly,
+    invitations: serverOnly,
+    dismissInvitation: serverOnly,
+    inviteFriend: serverOnly,
+    admin: null,
     async archiveCampaign(id) {
       const r = await load(id);
       r.status = "archived";

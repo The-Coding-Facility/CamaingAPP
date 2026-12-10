@@ -1,5 +1,5 @@
 import { API_PREFIX, type AuthResponse, type WsMessage } from "@warforge/shared";
-import { ApiError, type Backend, type User } from "./types.js";
+import { ApiError, type AdminApi, type Backend, type User } from "./types.js";
 
 export type ServerCheck = { ok: true; version: string } | { ok: false; reason: "unreachable" | "not-warforge" | "invalid-url" };
 
@@ -66,10 +66,28 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     return data as T;
   }
 
-  const auth = async (path: string, body: unknown): Promise<User> => {
+  const auth = async (path: string, body: unknown) => {
     const r = await call<AuthResponse>("POST", path, body);
     setToken(r.token);
-    return r.user;
+    return { ...r.user, ...(r.welcome !== undefined ? { welcome: r.welcome } : {}) };
+  };
+  const enc = encodeURIComponent;
+  const admin: AdminApi = {
+    users: () => call("GET", "/admin/users"),
+    ban: (id) => call("POST", `/admin/users/${enc(id)}/ban`),
+    unban: (id) => call("POST", `/admin/users/${enc(id)}/unban`),
+    kick: (id) => call("POST", `/admin/users/${enc(id)}/kick`),
+    campaigns: () => call("GET", "/admin/campaigns"),
+    archiveCampaign: (id) => call("POST", `/admin/campaigns/${enc(id)}/archive`),
+    deleteCampaign: (id) => call("DELETE", `/admin/campaigns/${enc(id)}`),
+    feedback: () => call("GET", "/admin/feedback"),
+    setFeedbackDone: (id, done) => call("POST", `/admin/feedback/${enc(id)}/done`, { done }),
+    deleteFeedback: (id) => call("DELETE", `/admin/feedback/${enc(id)}`),
+    settings: () => call("GET", "/admin/settings"),
+    saveSettings: (patch) => call("PUT", "/admin/settings", patch),
+    modes: () => call("GET", "/admin/modes"),
+    saveContent: (kind, item) => call("PUT", `/admin/content/${kind}/${enc(item.id)}`, item),
+    deleteContent: (kind, id) => call("DELETE", `/admin/content/${kind}/${enc(id)}`),
   };
 
   return {
@@ -94,6 +112,15 @@ export function createRemoteBackend(baseUrl: string, getToken: () => string | nu
     },
     requestReset: (email) => call("POST", "/auth/password-reset/request", { email }),
     confirmReset: (token, password) => call("POST", "/auth/password-reset/confirm", { token, password }),
+    getContent: () => call("GET", "/content"),
+    sendFeedback: (input) => call("POST", "/feedback", input),
+    friends: () => call("GET", "/friends"),
+    addFriend: (by) => call("POST", "/friends", by),
+    removeFriend: (id) => call("DELETE", `/friends/${enc(id)}`),
+    invitations: () => call("GET", "/invitations"),
+    dismissInvitation: (id) => call("DELETE", `/invitations/${enc(id)}`),
+    inviteFriend: (campaignId, userId) => call("POST", `/campaigns/${enc(campaignId)}/invite`, { userId }),
+    admin,
     listModes: () => call("GET", "/modes"),
     listCampaigns: () => call("GET", "/campaigns"),
     getCampaign: (id) => call("GET", `/campaigns/${encodeURIComponent(id)}`),

@@ -1,3 +1,4 @@
+import { DEFAULT_CONTENT } from "@warforge/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach } from "vitest";
@@ -73,6 +74,15 @@ export function fakeBackend(user: User | null, over: Partial<Backend> = {}): Bac
     sendHostCommand: unused,
     nextRound: unused,
     setEmailNotifications: unused,
+    getContent: async () => ({ ...DEFAULT_CONTENT, announcements: [], versionText: null }),
+    sendFeedback: unused,
+    friends: async () => [],
+    addFriend: unused,
+    removeFriend: unused,
+    invitations: async () => [],
+    dismissInvitation: unused,
+    inviteFriend: unused,
+    admin: null,
     archiveCampaign: unused,
     deleteCampaign: unused,
     subscribe: () => () => undefined,
