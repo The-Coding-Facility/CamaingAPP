@@ -1,0 +1,7 @@
+arrivalRounds: 1
+treaties:
+  non_aggression: { name: { en: non_aggression, de: non_aggression }, requires: null, advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 0, text: { en: x, de: x } }
+  trade_agreement: { name: { en: trade_agreement, de: trade_agreement }, requires: null, advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: true, noticeRounds: 0, text: { en: x, de: x } }
+  peace_treaty: { name: { en: peace_treaty, de: peace_treaty }, requires: null, advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 0, text: { en: x, de: x } }
+  alliance: { name: { en: alliance, de: alliance }, requires: null, advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 0, text: { en: x, de: x } }
+  blood_pact: { name: { en: blood_pact, de: blood_pact }, requires: null, advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 0, text: { en: x, de: x } }

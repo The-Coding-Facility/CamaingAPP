@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Diplomacy (spec §9.17). Offers need `arrivalRounds` to arrive ("the diplomat needs a round").
+#   requires      research unlock the proposing realm needs (null = none)
+#   advanced      only with the campaign's "advanced diplomacy" setting
+#   noAttack      the parties cannot attack each other
+#   passage       their forces may stand on the other's fields without a battle
+#   sharedVision  the parties see what the other sees
+#   sharedVictory the parties win together
+#   trade         allows sending and swapping resources
+#   noticeRounds  after a cancellation the treaty still holds this many rounds
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+arrivalRounds: 1
+treaties:
+  non_aggression: { name: { en: Non-aggression pact, de: Nichtangriffspakt }, requires: null, advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 0, text: { en: Neither realm attacks the other., de: Keines der Reiche greift das andere an. } }
+  trade_agreement: { name: { en: Trade agreement, de: Handelsvertrag }, requires: "treaty:trade_agreement", advanced: false, noAttack: false, passage: false, sharedVision: false, sharedVictory: false, trade: true, noticeRounds: 0, text: { en: Send and swap resources; deliveries arrive after one round., de: Ressourcen senden und tauschen; Lieferungen kommen nach einer Runde an. } }
+  peace_treaty: { name: { en: Peace treaty, de: Friedensvertrag }, requires: "treaty:peace_treaty", advanced: false, noAttack: true, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 3, text: { en: "No attacks; after a cancellation it holds for 3 more rounds.", de: "Keine Angriffe; nach einer Kündigung gilt er noch 3 Runden." } }
+  alliance: { name: { en: Alliance, de: Allianz }, requires: null, advanced: false, noAttack: true, passage: true, sharedVision: true, sharedVictory: false, trade: false, noticeRounds: 1, text: { en: Move through each other's fields and share vision., de: Durch die Felder des anderen ziehen und Sicht teilen. } }
+  blood_pact: { name: { en: Blood pact, de: Blutpakt }, requires: "treaty:blood_pact", advanced: true, noAttack: true, passage: true, sharedVision: true, sharedVictory: true, trade: true, noticeRounds: 3, text: { en: Act as one team; shared vision and shared victory., de: Wie ein Team handeln; geteilte Sicht und gemeinsamer Sieg. } }

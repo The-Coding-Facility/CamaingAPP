@@ -21,6 +21,12 @@ export const CampaignSettingsSchema = z
     campaignTheme: z.enum(["fantasy", "scifi", "player"]),
     startVariant: z.enum(["castle", "wagon"]),
     victory: z.enum(["annihilation", "domination", "roundLimit", "host"]),
+    /** Domination victory: share of claimable fields in % (spec §9.24). */
+    dominationPct: z.number().int().min(10).max(100).default(60),
+    /** Round-limit victory: the campaign ends after this round. */
+    roundLimit: z.number().int().min(1).max(500).default(36),
+    /** The round advances by itself when every player is ready (spec §8). */
+    inactiveHost: z.boolean().default(false),
     mapKey: z.string().refine((k) => k === "" || MAP_KEY.test(k.toUpperCase()), "Invalid map key"),
     labels: z.record(z.string(), z.string().max(40)),
   })

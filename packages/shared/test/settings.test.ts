@@ -3,7 +3,7 @@ import { CampaignSettingsSchema, type CampaignSettings } from "@warforge/shared"
 
 const valid: CampaignSettings = {
   playerCount: 4, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: true, visibleBattles: false,
-  randomSpawn: false, teams: false, advancedDiplomacy: false, allowDuplicateFactions: false, lockManualDice: false,
+  randomSpawn: false, teams: false, advancedDiplomacy: false, allowDuplicateFactions: false, lockManualDice: false, dominationPct: 60, roundLimit: 36, inactiveHost: false,
   merchantThreshold: 800, campaignTheme: "player", startVariant: "castle", victory: "annihilation", mapKey: "", labels: {},
 };
 

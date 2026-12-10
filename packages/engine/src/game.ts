@@ -36,7 +36,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   }
 
   const state: GameState = {
-    version: 3,
+    version: 4,
     seq: 0,
     market: startPrices(mode),
     modeId: mode.meta.id,
@@ -55,12 +55,18 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     merchants: [],
     lastAttacked: {},
     log: [{ round: 1, kind: "gameStarted", visibleTo: "all", data: {} }],
+    diplomacy: { offers: [], treaties: [], shipments: [] },
+    quests: [],
+    messages: [],
+    appointments: [],
+    winners: [],
   };
 
   players.forEach((p, i) => {
     const resources = Object.fromEntries(Object.entries(mode.resources).map(([id, r]) => [id, r.start]));
     resources.gold = settings.startingGold;
-    const player: PlayerState = { ...p, ap: settings.apPerRound, resources, ready: false, eliminated: false, explored: [], research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0, items: [] };
+    const player: PlayerState = { ...p, ap: settings.apPerRound, resources, ready: false, eliminated: false, explored: [], research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0, items: [],
+      edicts: { cooldowns: {}, uses: {}, decrees: [] }, effects: [], team: null, history: [], spying: [], fallen: [] };
     state.players[p.id] = player;
     const capital = state.fields[spawns[order[i]!]!]!;
     capital.ownerId = p.id;

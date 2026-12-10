@@ -13,7 +13,7 @@ export interface MapState {
   weights: Record<TerrainWeightKey, number>;
 }
 
-export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visibleBattles" | "randomSpawn" | "teams" | "advancedDiplomacy" | "allowDuplicateFactions" | "lockManualDice">;
+export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visibleBattles" | "randomSpawn" | "teams" | "advancedDiplomacy" | "allowDuplicateFactions" | "lockManualDice" | "inactiveHost">;
 
 export interface WizardState extends Toggles {
   name: string;
@@ -24,6 +24,8 @@ export interface WizardState extends Toggles {
   startingGold: number;
   merchantThreshold: number;
   victory: CampaignSettings["victory"];
+  dominationPct: number;
+  roundLimit: number;
   campaignTheme: CampaignSettings["campaignTheme"];
   startVariant: CampaignSettings["startVariant"];
   mapKey: string;
@@ -63,6 +65,8 @@ export function initialState(mode?: ModeSummary): WizardState {
     startingGold: mode?.defaults.startingGold ?? 500,
     merchantThreshold: mode?.defaults.merchantThreshold ?? 800,
     victory: "annihilation",
+    dominationPct: 60,
+    roundLimit: 36,
     campaignTheme: "player",
     startVariant: "castle",
     fogOfWar: true,
@@ -73,6 +77,7 @@ export function initialState(mode?: ModeSummary): WizardState {
     advancedDiplomacy: false,
     allowDuplicateFactions: false,
     lockManualDice: false,
+    inactiveHost: false,
     mapKey: "",
     labels: {},
     map: mapFromMode(mode),
@@ -157,6 +162,9 @@ export function buildInput(s: WizardState, local: boolean, seed: number): Create
     campaignTheme: s.campaignTheme,
     startVariant: s.startVariant,
     victory: s.victory,
+    dominationPct: s.dominationPct,
+    roundLimit: s.roundLimit,
+    inactiveHost: s.inactiveHost,
     mapKey,
     labels,
   };

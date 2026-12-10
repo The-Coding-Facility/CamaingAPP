@@ -29,6 +29,13 @@ export const RulesSchema = z
     control: z.object({ perRound: z.number().int().min(1).max(100), claimAt: z.number().int().min(1).max(100) }).strict(),
     claim: z.object({ prestige: nonNeg, ap: nonNeg }).strict(),
     prestige: z.object({ perClaimedFields: z.number().int().min(1), gain: nonNeg }).strict(),
+    victory: z
+      .object({
+        score: z.object({ field: nonNeg, building: nonNeg, prestige: nonNeg, research: nonNeg }).strict(),
+        dominationDefaultPct: z.number().int().min(10).max(100),
+        roundLimitDefault: z.number().int().min(1),
+      })
+      .strict(),
     seasons: z.object({ roundsPerSeason: z.number().int().min(1) }).strict(),
     vision: z.object({ unit: nonNeg, army: nonNeg, claimed: nonNeg, built: nonNeg, watchtower: nonNeg }).strict(),
     startingGold: nonNeg,
@@ -247,6 +254,102 @@ export const ResearchTierSchema = z
   })
   .strict();
 
+/** Realm modifiers from edicts, decrees and events (numbers add up). */
+export const ModsSchema = z
+  .object({
+    productionPct: z.number(),
+    goldIncomePct: z.number(),
+    marketPct: z.number(),
+    tacticalHome: z.number(),
+    roadCostPct: z.number(),
+    quarantine: z.number(),
+    extraMove: z.number(),
+    noMove: z.number(),
+    townProductionPct: z.number(),
+  })
+  .partial()
+  .strict();
+
+const posInt = z.number().int().min(1);
+
+/** What an edict, ritual, event or catastrophe does (see edicts.yaml, "Effects"). */
+export const RealmEffectSchema = z
+  .object({
+    target: z.enum(["none", "ownField", "infectedOwnField", "neighborField", "realm", "lostSoldier"]).optional(),
+    gain: z.record(z.string(), z.number()).optional(),
+    mods: ModsSchema.optional(),
+    rounds: posInt.optional(),
+    then: z.object({ mods: ModsSchema, rounds: posInt }).strict().optional(),
+    action: z.enum(["cure", "infect", "spawnUnit", "spy", "revive", "merchant", "blockField", "unrest"]).optional(),
+    chancePct: z.number().min(0).max(100).optional(),
+    unit: z.object({ name: z.string().min(1), typeId: z.string(), models: posInt, points: nonNeg }).strict().optional(),
+    fields: posInt.optional(),
+    terrain: z.string().optional(),
+    building: z.string().optional(),
+  })
+  .strict();
+
+const EdictSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    text: LocalizedTextSchema,
+    cost: z.record(z.string(), nonNeg),
+    costGrowthPerUse: nonNeg.optional(),
+    cooldown: z.number().int().min(0),
+    discoveryChancePct: z.number().min(0).max(100).optional(),
+    effect: RealmEffectSchema,
+  })
+  .strict();
+
+export const EdictsSchema = z
+  .object({
+    interventions: z.record(z.string(), EdictSchema),
+    rituals: z.record(z.string(), EdictSchema.extend({ faction: z.string() }).strict()),
+    decrees: z.record(z.string(), z.object({ name: LocalizedTextSchema, text: LocalizedTextSchema, upkeep: z.record(z.string(), nonNeg), mods: ModsSchema }).strict()),
+    disease: z.object({ productionPenaltyPct: z.number().min(0).max(100), spreadChancePct: z.number().min(0).max(100) }).strict(),
+  })
+  .strict();
+
+export const EventsSchema = z
+  .object({
+    random: z
+      .object({
+        chancePct: z.number().min(0).max(100),
+        enemyTerritoryBonusPct: z.number().min(0).max(100),
+        events: z.record(
+          z.string(),
+          z.object({ name: LocalizedTextSchema, text: LocalizedTextSchema, weight: posInt, bad: z.boolean(), requires: z.string().optional(), effect: RealmEffectSchema }).strict(),
+        ),
+      })
+      .strict(),
+    catastrophes: z.record(z.string(), z.object({ name: LocalizedTextSchema, text: LocalizedTextSchema, effect: RealmEffectSchema }).strict()),
+  })
+  .strict();
+
+export const TREATY_KINDS = ["non_aggression", "trade_agreement", "peace_treaty", "alliance", "blood_pact"] as const;
+
+const TreatySchema = z
+  .object({
+    name: LocalizedTextSchema,
+    text: LocalizedTextSchema,
+    requires: z.string().nullable(),
+    advanced: z.boolean(),
+    noAttack: z.boolean(),
+    passage: z.boolean(),
+    sharedVision: z.boolean(),
+    sharedVictory: z.boolean(),
+    trade: z.boolean(),
+    noticeRounds: z.number().int().min(0),
+  })
+  .strict();
+
+export const DiplomacySchema = z
+  .object({
+    arrivalRounds: z.number().int().min(0),
+    treaties: z.object(Object.fromEntries(TREATY_KINDS.map((k) => [k, TreatySchema])) as Record<(typeof TREATY_KINDS)[number], typeof TreatySchema>).strict(),
+  })
+  .strict();
+
 /** Files whose strict schema arrives in later stages: any YAML value is accepted for now. */
 const Later = z.unknown();
 
@@ -263,9 +366,10 @@ export const FILE_SCHEMAS = {
   weather: z.record(z.string(), WeatherSchema),
   battle: BattleSchema,
   merchants: MerchantsSchema,
-  edicts: Later,
+  edicts: EdictsSchema,
   abilities: Later,
-  events: Later,
+  events: EventsSchema,
+  diplomacy: DiplomacySchema,
   units: UnitsSchema,
   labels: z.record(z.string(), LocalizedTextSchema),
 } as const;

@@ -1,1 +1,2 @@
-{}
+random: { chancePct: 0, enemyTerritoryBonusPct: 0, events: {} }
+catastrophes: {}

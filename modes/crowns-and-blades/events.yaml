@@ -2,20 +2,22 @@
 # Random events (if enabled) and catastrophes (host can trigger them, stage 4).
 #   weight      relative chance among the events of its list
 #   chancePct   chance per round that a random event happens at all
-#   enemyTerritoryBonusPct   extra chance of a bad event per round an army spends in enemy land
+#   enemyTerritoryBonusPct   extra chance of a bad event per force standing in another realm's land
+#   requires    a building or extension the realm needs for this event
+#   effect      see edicts.yaml ("Effects"); catastrophes: `fields` = how many random fields are hit
 # All values TEMPORARY.
 # ─────────────────────────────────────────────────────────────────────────────
 random:
   chancePct: 20
   enemyTerritoryBonusPct: 5
   events:
-    bandit_raid: { name: { en: Bandit raid, de: Banditenüberfall }, weight: 3, bad: true, text: { en: Bandits steal 100 gold., de: Banditen stehlen 100 Gold. } }
-    good_harvest: { name: { en: Good harvest, de: Gute Ernte }, weight: 3, bad: false, text: { en: +40 food., de: +40 Nahrung. } }
-    mine_collapse: { name: { en: Mine collapse, de: Grubeneinsturz }, weight: 1, bad: true, requires: deep_shaft, text: { en: A deep shaft stops producing for 2 rounds., de: Ein Tiefenschacht produziert 2 Runden nichts. } }
-    traveling_merchant: { name: { en: Traveling merchant, de: Fahrender Händler }, weight: 2, bad: false, text: { en: A type A merchant visits your capital., de: Ein Händler vom Typ A besucht dein Hauptgebäude. } }
-    rebellion: { name: { en: Rebellion, de: Aufstand }, weight: 1, bad: true, text: { en: Your farthest field loses 50 % control., de: Dein entferntestes Feld verliert 50 % Kontrolle. } }
+    bandit_raid: { name: { en: Bandit raid, de: Banditenüberfall }, weight: 3, bad: true, effect: { gain: { gold: -100 } }, text: { en: Bandits steal 100 gold., de: Banditen stehlen 100 Gold. } }
+    good_harvest: { name: { en: Good harvest, de: Gute Ernte }, weight: 3, bad: false, effect: { gain: { food: 40 } }, text: { en: +40 food., de: +40 Nahrung. } }
+    mine_collapse: { name: { en: Mine collapse, de: Grubeneinsturz }, weight: 1, bad: true, requires: deep_shaft, effect: { action: blockField, building: deep_shaft, rounds: 2 }, text: { en: The field with a deep shaft produces nothing for 2 rounds., de: Das Feld mit dem Tiefenschacht produziert 2 Runden nichts. } }
+    traveling_merchant: { name: { en: Traveling merchant, de: Fahrender Händler }, weight: 2, bad: false, effect: { action: merchant }, text: { en: A type A merchant visits you., de: Ein Händler vom Typ A besucht dich. } }
+    rebellion: { name: { en: Rebellion, de: Aufstand }, weight: 1, bad: true, effect: { action: unrest, rounds: 2 }, text: { en: Unrest in your farthest field; it produces nothing for 2 rounds., de: Unruhen in deinem entferntesten Feld; es produziert 2 Runden nichts. } }
 catastrophes:
-  earthquake: { name: { en: Earthquake, de: Erdbeben }, text: { en: One random building on each affected field is damaged., de: Ein zufälliges Gebäude pro betroffenem Feld wird beschädigt. } }
-  sandstorm: { name: { en: Sandstorm, de: Sandsturm }, text: { en: Desert fields produce nothing for 1 round., de: Wüstenfelder produzieren 1 Runde nichts. } }
-  small_plague: { name: { en: Small plague, de: Kleine Seuche }, text: { en: One field becomes infected., de: Ein Feld wird verseucht. } }
-  great_plague: { name: { en: Great plague, de: Große Seuche }, text: { en: Three fields become infected., de: Drei Felder werden verseucht. } }
+  earthquake: { name: { en: Earthquake, de: Erdbeben }, effect: { action: blockField, fields: 3, rounds: 2 }, text: { en: Buildings on three fields are damaged and produce nothing for 2 rounds., de: Gebäude auf drei Feldern werden beschädigt und produzieren 2 Runden nichts. } }
+  sandstorm: { name: { en: Sandstorm, de: Sandsturm }, effect: { action: blockField, terrain: desert, rounds: 1 }, text: { en: Desert fields produce nothing for 1 round., de: Wüstenfelder produzieren 1 Runde nichts. } }
+  small_plague: { name: { en: Small plague, de: Kleine Seuche }, effect: { action: infect, fields: 1 }, text: { en: One field becomes infected., de: Ein Feld wird verseucht. } }
+  great_plague: { name: { en: Great plague, de: Große Seuche }, effect: { action: infect, fields: 3 }, text: { en: Three fields become infected., de: Drei Felder werden verseucht. } }

@@ -10,7 +10,7 @@ import { armed, fakeBackend, renderApp } from "./render.js";
 
 const settings: CampaignSettings = {
   playerCount: 2, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: false, visibleBattles: true, randomSpawn: false, teams: false,
-  advancedDiplomacy: false, allowDuplicateFactions: false, lockManualDice: false, merchantThreshold: 800, campaignTheme: "player", startVariant: "castle",
+  advancedDiplomacy: false, allowDuplicateFactions: false, lockManualDice: false, dominationPct: 60, roundLimit: 36, inactiveHost: false, merchantThreshold: 800, campaignTheme: "player", startVariant: "castle",
   victory: "host", mapKey: "MAP-20000-00GS2-HWYAE-G4M88", labels: {},
 };
 

@@ -4,7 +4,7 @@ import { MODE_DATA_FORMAT, type ModeData, type ModeError, type ModeLoadResult } 
 
 export const MODE_FILES = [
   "mode", "rules", "terrain", "mapgen", "resources", "buildings", "research", "factions", "seasons",
-  "weather", "battle", "merchants", "edicts", "abilities", "events", "units", "labels",
+  "weather", "battle", "merchants", "edicts", "abilities", "events", "diplomacy", "units", "labels",
 ] as const;
 export type ModeFileName = (typeof MODE_FILES)[number];
 
@@ -83,6 +83,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
 
   errors.push(...economyCrossChecks(values, parsed));
   errors.push(...militaryCrossChecks(values, parsed));
+  errors.push(...realmCrossChecks(values, parsed));
 
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
@@ -105,9 +106,10 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     research: v.research as ModeData["research"],
     battle: v.battle as ModeData["battle"],
     merchants: v.merchants as ModeData["merchants"],
-    edicts: v.edicts,
+    edicts: v.edicts as ModeData["edicts"],
+    events: v.events as ModeData["events"],
+    diplomacy: v.diplomacy as ModeData["diplomacy"],
     abilities: v.abilities,
-    events: v.events,
   };
   return { ok: true, mode };
 }
@@ -202,6 +204,42 @@ function economyCrossChecks(values: Partial<Record<ModeFileName, unknown>>, pars
             ["treaty", "ability", "branch", "faction"].includes(kind);
           if (!ok) rErr([tier, "groups", g, "nodes", id, "unlocks"], `Unknown unlock target "${u}"`);
         }
+      }
+    }
+  }
+  return errors;
+}
+
+/** Ritual factions, unit types and the buildings named by events must exist. */
+function realmCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed: Partial<Record<ModeFileName, Parsed>>): ModeError[] {
+  const errors: ModeError[] = [];
+  const edicts = values.edicts as ModeData["edicts"] | undefined;
+  const events = values.events as ModeData["events"] | undefined;
+  const factions = values.factions as ModeData["factions"] | undefined;
+  const units = values.units as ModeData["units"] | undefined;
+  const buildings = values.buildings as ModeData["buildings"] | undefined;
+  const err = (file: "edicts" | "events", path: (string | number)[], message: string) =>
+    errors.push({ file: `${file}.yaml`, line: lineOf(parsed[file]!, path), path: path.join("."), message });
+  const unitOk = (t: string) => !units || (t in units.types && t !== "character");
+  if (edicts) {
+    for (const [id, r] of Object.entries(edicts.rituals)) {
+      if (factions && !factions[r.faction]) err("edicts", ["rituals", id, "faction"], `Unknown faction "${r.faction}"`);
+      if (r.effect.unit && !unitOk(r.effect.unit.typeId)) err("edicts", ["rituals", id, "effect", "unit", "typeId"], `Unknown unit type "${r.effect.unit.typeId}"`);
+    }
+    for (const [id, r] of Object.entries(edicts.interventions)) {
+      if (r.effect.unit && !unitOk(r.effect.unit.typeId)) err("edicts", ["interventions", id, "effect", "unit", "typeId"], `Unknown unit type "${r.effect.unit.typeId}"`);
+    }
+  }
+  if (events && buildings) {
+    const known = new Set<string>();
+    for (const [bid, b] of Object.entries(buildings)) {
+      known.add(bid);
+      for (const e of Object.keys(b.extensions)) known.add(e);
+    }
+    for (const [id, e] of Object.entries(events.random.events)) {
+      for (const key of ["requires", "building"] as const) {
+        const name = key === "requires" ? e.requires : e.effect.building;
+        if (name && !known.has(name)) err("events", ["random", "events", id, ...(key === "requires" ? ["requires"] : ["effect", "building"])], `Unknown building or extension "${name}"`);
       }
     }
   }

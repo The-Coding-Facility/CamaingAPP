@@ -1,1 +1,4 @@
-{}
+interventions: {}
+rituals: {}
+decrees: {}
+disease: { productionPenaltyPct: 50, spreadChancePct: 25 }

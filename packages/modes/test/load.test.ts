@@ -8,8 +8,8 @@ const minimal = (): Record<string, string> =>
   Object.fromEntries(readdirSync(dir).map((f) => [f, readFileSync(join(dir, f), "utf8")]));
 
 describe("loadMode", () => {
-  it("knows all 17 mode files", () => {
-    expect(MODE_FILES).toHaveLength(17);
+  it("knows all 18 mode files", () => {
+    expect(MODE_FILES).toHaveLength(18);
   });
 
   it("loads a valid mode folder", () => {

@@ -41,7 +41,7 @@ export function settings(over: Partial<CampaignSettings> = {}, mapOver: { seed?:
   const mode = crowns();
   return {
     playerCount: 4, apPerRound: 3, maxAp: 6, startingGold: 500, fogOfWar: true, randomEvents: false, visibleBattles: false,
-    randomSpawn: false, teams: false, advancedDiplomacy: false, allowDuplicateFactions: false, lockManualDice: false,
+    randomSpawn: false, teams: false, advancedDiplomacy: false, allowDuplicateFactions: false, lockManualDice: false, dominationPct: 60, roundLimit: 36, inactiveHost: false,
     merchantThreshold: 800, campaignTheme: "player", startVariant: "castle", victory: "annihilation",
     mapKey: encodeMapKey({ seed: mapOver.seed ?? 777, ...mode.mapgen.defaults, hexCount: mapOver.hexCount ?? 50 }),
     labels: {},

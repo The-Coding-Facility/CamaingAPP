@@ -11,8 +11,8 @@ describe("military mode data", () => {
     const res = loadMode(shipped());
     if (!res.ok) throw new Error(JSON.stringify(res.errors));
     const m = res.mode;
-    expect(MODE_DATA_FORMAT).toBe(3);
-    expect(m.format).toBe(3);
+    expect(MODE_DATA_FORMAT).toBe(4);
+    expect(m.format).toBe(MODE_DATA_FORMAT);
     // Owner's call: players start without an army and recruit their first troops.
     expect(m.units.startForces).toEqual([]);
     expect(m.resources.research_points!.start).toBe(400);

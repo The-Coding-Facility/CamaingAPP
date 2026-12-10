@@ -27,6 +27,10 @@ claim:
 prestige:
   perClaimedFields: 5 # TEMPORARY
   gain: 1 # TEMPORARY
+victory: # TEMPORARY: score for the round limit; defaults for the wizard
+  score: { field: 10, building: 5, prestige: 1, research: 5 }
+  dominationDefaultPct: 60
+  roundLimitDefault: 36
 seasons: { roundsPerSeason: 3 }
 vision: { unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 }
 startingGold: 500 # TEMPORARY

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { BattleSchema, BuildingSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
+import type { BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
 import type { LocalizedText } from "./text.js";
 
 export type ModeMeta = z.infer<typeof ModeMetaSchema>;
@@ -20,9 +20,19 @@ export type ResearchNodeDef = z.infer<typeof ResearchNodeSchema>;
 export type BattleDef = z.infer<typeof BattleSchema>;
 export type MerchantsDef = z.infer<typeof MerchantsSchema>;
 export type SupplyGoodDef = UnitsDef["supply"]["goods"][string];
+/** What an edict, ritual, event or catastrophe does. */
+export type RealmEffectDef = z.infer<typeof RealmEffectSchema>;
+export type Mods = Required<z.infer<typeof ModsSchema>>;
+export type EdictsDef = z.infer<typeof EdictsSchema>;
+export type EdictDef = EdictsDef["interventions"][string] & { faction?: string };
+export type DecreeDef = EdictsDef["decrees"][string];
+export type EventsDef = z.infer<typeof EventsSchema>;
+export type DiplomacyDef = z.infer<typeof DiplomacySchema>;
+export type TreatyKind = keyof DiplomacyDef["treaties"];
+export type TreatyDef = DiplomacyDef["treaties"][TreatyKind];
 
 /** Shape version of ModeData. Campaign snapshots of an older format are refreshed from the mode files. */
-export const MODE_DATA_FORMAT = 3;
+export const MODE_DATA_FORMAT = 4;
 
 /** True when a stored mode snapshot can be used by this app version. */
 export const isCurrentModeFormat = (data: { format?: unknown }): boolean => data.format === MODE_DATA_FORMAT;
@@ -43,10 +53,11 @@ export interface ModeData {
   research: Record<string, ResearchTierDef>;
   battle: BattleDef;
   merchants: MerchantsDef;
-  /** Strict schemas for these arrive in stage 4. */
-  edicts: unknown;
+  edicts: EdictsDef;
+  events: EventsDef;
+  diplomacy: DiplomacyDef;
+  /** Abilities are described in abilities.yaml; their effects live with research. */
   abilities: unknown;
-  events: unknown;
 }
 
 export interface ModeError {

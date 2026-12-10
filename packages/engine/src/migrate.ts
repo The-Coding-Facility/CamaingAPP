@@ -12,14 +12,18 @@ export function startPrices(mode: ModeData): Record<string, number> {
   return Object.fromEntries(Object.entries(mode.resources).flatMap(([id, r]) => (r.market ? [[id, r.market.start]] : [])));
 }
 
+/** Settings added after a campaign was created get their defaults. */
+const SETTING_DEFAULTS = { dominationPct: 60, roundLimit: 36, inactiveHost: false };
+
 /**
  * Brings a saved state up to the current version: v0.1 saves lack the economy fields,
- * v0.2 saves keep forces as character/unit counts. Returns the same object when nothing
- * is missing; never mutates `input`.
+ * v0.2 saves keep forces as character/unit counts, v0.3 saves lack the realm. Returns the
+ * same object when nothing is missing; never mutates `input`.
  */
 export function migrateState(input: GameState, mode: ModeData): GameState {
-  if (input.version === 3) return input;
+  if (input.version === 4) return input;
   const state = structuredClone(input) as GameState;
+  if (state.version === 3) return addRealm(state);
   if (state.version !== 2) {
     state.seq ??= 0;
     state.market ??= startPrices(mode);
@@ -61,6 +65,25 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
   state.merchants ??= [];
   state.lastAttacked ??= {};
   for (const p of Object.values(state.players)) p.items ??= [];
-  state.version = 3;
+  return addRealm(state);
+}
+
+/** v4: edicts, diplomacy, quests, messages, calendar, victory. */
+function addRealm(state: GameState): GameState {
+  state.settings = { ...SETTING_DEFAULTS, ...state.settings };
+  for (const p of Object.values(state.players)) {
+    p.edicts ??= { cooldowns: {}, uses: {}, decrees: [] };
+    p.effects ??= [];
+    p.team ??= null;
+    p.history ??= [];
+    p.spying ??= [];
+    p.fallen ??= [];
+  }
+  state.diplomacy ??= { offers: [], treaties: [], shipments: [] };
+  state.quests ??= [];
+  state.messages ??= [];
+  state.appointments ??= [];
+  state.winners ??= [];
+  state.version = 4;
   return state;
 }

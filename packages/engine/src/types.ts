@@ -29,6 +29,12 @@ export interface FieldState extends Axial {
   road: boolean;
   buildings: BuildingInstance[];
   camp: boolean;
+  /** Disease (spec §9.16): the field produces less and spreads it. */
+  infected?: boolean;
+  /** Produces nothing up to and including this round (catastrophes, collapses). */
+  blockedUntil?: number;
+  /** Unrest: produces nothing up to and including this round. */
+  unrestUntil?: number;
 }
 
 import type { CampaignSettings } from "@warforge/shared";
@@ -54,6 +60,31 @@ export interface PlayerState {
   starvingRounds: number;
   /** Armory: items bought from merchants. */
   items: Item[];
+  /** Edicts: round each edict can be used again, uses so far, active decrees. */
+  edicts: { cooldowns: Record<string, number>; uses: Record<string, number>; decrees: string[] };
+  /** Temporary modifiers from interventions, rituals and events. */
+  effects: ActiveEffect[];
+  /** Team chosen by the host (with the campaign's teams setting). */
+  team: string | null;
+  /** Resources at the start of each round (economy log), newest last. */
+  history: { round: number; resources: Record<string, number> }[];
+  /** Realms this player's spies watch. */
+  spying: { playerId: PlayerId; untilRound: number }[];
+  /** Soldiers destroyed in battle, newest last (revival rituals). */
+  fallen: Soldier[];
+}
+
+/** Realm modifiers; numbers of all active sources add up. */
+export type Mods = import("@warforge/modes").Mods;
+
+export interface ActiveEffect {
+  /** Edict, decree or event id. */
+  source: string;
+  mods: Partial<Mods>;
+  /** Counts from this round … */
+  fromRound: number;
+  /** … up to and including this round. */
+  untilRound: number;
 }
 
 /** A piece of equipment or a skill: reusable by name. */
@@ -109,6 +140,7 @@ export interface ForceState {
   movesThisRound: number;
   /** Supply per good: switched on, and rounds in a row it was paid. */
   supply: Record<string, { on: boolean; streak: number }>;
+  infected?: boolean;
 }
 
 export interface Recruitment {
@@ -194,9 +226,85 @@ export interface GameEvent {
   data: Record<string, unknown>;
 }
 
+export type TreatyKind = import("@warforge/modes").TreatyKind;
+
+/** A diplomatic offer on its way (spec §9.17). */
+export interface Offer {
+  id: string;
+  from: PlayerId;
+  to: PlayerId;
+  kind: TreatyKind | "swap";
+  /** Swap: what the sender gives and wants. */
+  give?: Record<string, number>;
+  get?: Record<string, number>;
+  arrivesRound: number;
+  byHost: boolean;
+}
+
+export interface Treaty {
+  id: string;
+  kind: TreatyKind;
+  parties: [PlayerId, PlayerId];
+  since: number;
+  /** Set when cancelled: it still holds up to and including this round. */
+  endsRound: number | null;
+}
+
+/** Resources on their way to another realm. */
+export interface Shipment {
+  id: string;
+  from: PlayerId;
+  to: PlayerId;
+  resources: Record<string, number>;
+  arrivesRound: number;
+}
+
+export interface Quest {
+  id: string;
+  name: string;
+  story: string;
+  objective: string;
+  reward: Record<string, number>;
+  penalty: Record<string, number>;
+  participants: PlayerId[];
+  visibleTo: PlayerId[] | "all";
+  /** The quest fails when this round ends unfinished (null = no time limit). */
+  deadlineRound: number | null;
+  /** Players see it from this round on. */
+  showFromRound: number;
+  status: "open" | "done" | "failed";
+}
+
+export type Speaker = PlayerId | "host";
+
+export interface Message {
+  id: string;
+  round: number;
+  /** Order of messages. */
+  seq: number;
+  from: Speaker;
+  channel: "direct" | "proclamation" | "prayer";
+  /** Direct messages: the recipient ("host" for answers to the host). */
+  to: Speaker | null;
+  text: string;
+}
+
+export interface Appointment {
+  id: string;
+  title: string;
+  /** ISO date and time. */
+  at: string;
+  createdBy: Speaker;
+  invitees: Speaker[];
+  responses: Record<string, "pending" | "accepted" | "declined">;
+  battleId: string | null;
+  /** A counter-proposal names the appointment it answers. */
+  counterOf: string | null;
+}
+
 export interface GameState {
-  /** 1 = v0.1 save, 2 = economy (v0.2), 3 = military; older saves are migrated on load. */
-  version: 1 | 2 | 3;
+  /** 1 = v0.1 save, 2 = economy (v0.2), 3 = military, 4 = realm; older saves are migrated on load. */
+  version: 1 | 2 | 3 | 4;
   /** Counter for unique ids (buildings, soldiers, forces, battles …). */
   seq: number;
   /** Current world-market price per tradable resource. */
@@ -220,4 +328,10 @@ export interface GameState {
   /** Round in which each field was last attacked (defender reinforcement range). */
   lastAttacked: Record<FieldId, number>;
   log: GameEvent[];
+  diplomacy: { offers: Offer[]; treaties: Treaty[]; shipments: Shipment[] };
+  quests: Quest[];
+  messages: Message[];
+  appointments: Appointment[];
+  /** Set when the campaign ends with a victory. */
+  winners: PlayerId[];
 }
