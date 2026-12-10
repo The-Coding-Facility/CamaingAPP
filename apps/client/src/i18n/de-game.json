@@ -258,7 +258,14 @@
     "BAD_DEADLINE": "Die Frist liegt in der Vergangenheit.",
     "ELIMINATED": "Dein Reich ist gefallen; du kannst weiter zusehen und schreiben.",
     "UNKNOWN_CATASTROPHE": "Unbekannte Katastrophe.",
-    "LOCAL_NO_MAIL": "Der Testmodus hat keine E-Mails."
+    "LOCAL_NO_MAIL": "Der Testmodus hat keine E-Mails.",
+    "ABILITY_LOCKED": "Erforsche diese Fähigkeit zuerst.",
+    "ABILITY_COOLDOWN": "Diese Fähigkeit ist noch nicht bereit.",
+    "NOT_AN_ARMY": "Nur eine Armee (ein Charakter mit Einheiten) kann weiterziehen.",
+    "MARKET_BARRED": "Gerüchte halten dich vom Weltmarkt fern.",
+    "CEASEFIRE": "Ein Waffenstillstand hält dich aus diesem Reich fern.",
+    "NOT_OFFERED": "Diese Mission wurde dir nicht angeboten.",
+    "ALREADY_CHOSEN": "Du hast deine Mission schon gewählt."
   },
   "realm": {
     "infected": "Verseucht",
@@ -888,7 +895,10 @@
     "price": "Preis",
     "merchantExpires": "Zieht weiter, wenn Runde {{n}} endet",
     "left": "noch {{n}}",
-    "merchantTitle": "Händler: {{name}}"
+    "merchantTitle": "Händler: {{name}}",
+    "barred": "Gerüchte halten dich bis Runde {{round}} vom Weltmarkt fern.",
+    "buyPoints": "{{amount}} für {{total}} Forschungspunkte kaufen",
+    "notEnoughPoints": "Nicht genug Forschungspunkte"
   },
   "list": {
     "title": "Meine Kampagnen",
@@ -944,5 +954,22 @@
     "mountains": "Gebirge",
     "high_mountains": "Hochgebirge",
     "ruins": "Ruinen"
+  },
+  "abilities": {
+    "none": "Die Forschung schaltet Fähigkeiten frei. Du hast noch keine.",
+    "openResearch": "Forschung öffnen",
+    "passive": "Immer aktiv",
+    "cooldown_one": "wieder bereit nach {{count}} Runde",
+    "cooldown_other": "wieder bereit nach {{count}} Runden",
+    "readyIn": "Bereit in Runde {{round}}",
+    "use": "{{name}} einsetzen",
+    "pickArmy": "Welche Armee zieht weiter? (Nur Armeen: mindestens ein Charakter und eine Einheit.)",
+    "noArmy": "Du hast gerade keine Armee.",
+    "pickRealm": "Gegen welches Reich?",
+    "inForce": "In Kraft",
+    "rumorOnYou": "Gerüchte von {{by}} halten dich bis Runde {{round}} vom Weltmarkt fern.",
+    "rumorBy": "{{target}} ist bis Runde {{round}} vom Weltmarkt ausgeschlossen.",
+    "ceasefireOnYou": "Waffenstillstand: Du darfst bis Runde {{round}} nicht in das Land von {{by}}.",
+    "ceasefireBy": "Waffenstillstand: {{target}} darf bis Runde {{round}} nicht in dein Land."
   }
 }

@@ -258,7 +258,14 @@
     "BAD_DEADLINE": "The deadline lies in the past.",
     "ELIMINATED": "Your realm has fallen; you can still watch and chat.",
     "UNKNOWN_CATASTROPHE": "Unknown catastrophe.",
-    "LOCAL_NO_MAIL": "Test mode has no e-mail."
+    "LOCAL_NO_MAIL": "Test mode has no e-mail.",
+    "ABILITY_LOCKED": "Research this ability first.",
+    "ABILITY_COOLDOWN": "This ability is not ready yet.",
+    "NOT_AN_ARMY": "Only an army (a character with units) can march on.",
+    "MARKET_BARRED": "Rumors keep you off the world market.",
+    "CEASEFIRE": "A ceasefire keeps you out of this realm.",
+    "NOT_OFFERED": "This mission was not offered to you.",
+    "ALREADY_CHOSEN": "You already chose your mission."
   },
   "realm": {
     "infected": "Infected",
@@ -888,7 +895,10 @@
     "price": "Price",
     "merchantExpires": "Leaves when round {{n}} ends",
     "left": "{{n}} left",
-    "merchantTitle": "Merchant: {{name}}"
+    "merchantTitle": "Merchant: {{name}}",
+    "barred": "Rumors keep you off the world market until round {{round}}.",
+    "buyPoints": "Buy {{amount}} for {{total}} research points",
+    "notEnoughPoints": "Not enough research points"
   },
   "list": {
     "title": "My campaigns",
@@ -944,5 +954,22 @@
     "mountains": "Mountains",
     "high_mountains": "High mountains",
     "ruins": "Ruins"
+  },
+  "abilities": {
+    "none": "Research unlocks abilities. You have none yet.",
+    "openResearch": "Open research",
+    "passive": "Always active",
+    "cooldown_one": "ready again after {{count}} round",
+    "cooldown_other": "ready again after {{count}} rounds",
+    "readyIn": "Ready in round {{round}}",
+    "use": "Use {{name}}",
+    "pickArmy": "Which army marches on? (Armies only: at least one character and one unit.)",
+    "noArmy": "You have no army right now.",
+    "pickRealm": "Against which realm?",
+    "inForce": "In force",
+    "rumorOnYou": "Rumors by {{by}} keep you off the world market until round {{round}}.",
+    "rumorBy": "{{target}} is off the world market until round {{round}}.",
+    "ceasefireOnYou": "Ceasefire: you may not enter {{by}}'s land until round {{round}}.",
+    "ceasefireBy": "Ceasefire: {{target}} may not enter your land until round {{round}}."
   }
 }

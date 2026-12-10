@@ -24,6 +24,7 @@ import { LogsTab } from "./LogsTab.js";
 import { NotificationBell, useNotifications } from "./NotificationBell.js";
 import { QuestsTab } from "./QuestsTab.js";
 import { VictoryBanner } from "./VictoryBanner.js";
+import { AbilitiesTab } from "./AbilitiesTab.js";
 import { MarketTab } from "./MarketTab.js";
 import { ResearchTab } from "./ResearchTab.js";
 import { OverviewTab } from "./OverviewTab.js";
@@ -88,7 +89,7 @@ export function CampaignScreen({ id }: { id: string }) {
   );
 
   const realmTabs: TabId[] = ["edicts", "diplomacy", "messages", "calendar", "quests", "events", "logs"];
-  const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "abilities", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
   const tip = useTutorial(current);
@@ -268,6 +269,7 @@ export function CampaignScreen({ id }: { id: string }) {
                 <EconomyTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenPlayer={k === "local" && view.isHost && !passAndPlay ? (pid) => setViewAs(pid) : undefined} />
               )}
               {current === "research" && view && mode && <ResearchTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
+              {current === "abilities" && view && mode && <AbilitiesTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenResearch={() => changeTab("research")} />}
               {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} canBuyFromMerchant={!!view.me && detail.status === "active" && view.phase !== "ended"} busy={busy} onCommand={onCommand} />}
               {current === "edicts" && view && mode && <EdictsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "diplomacy" && view && mode && <DiplomacyTab view={view} mode={mode} settings={detail.settings} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
