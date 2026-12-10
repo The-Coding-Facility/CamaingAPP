@@ -405,7 +405,9 @@
     "ev_settingsChanged": "Der Spielleiter hat die Kampagneneinstellungen geändert.",
     "ev_campaignEnded": "Die Kampagne ist beendet. Sieger: {{winners}}.",
     "ev_eliminated": "{{player}} ist gefallen.",
-    "ev_teamSet": "{{player}} gehört nun zu Team {{team}}."
+    "ev_teamSet": "{{player}} gehört nun zu Team {{team}}.",
+    "newRound": "Eine neue Runde beginnt",
+    "roundSeason": "Runde {{n}} · {{season}}"
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",

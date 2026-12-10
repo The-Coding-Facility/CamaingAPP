@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { useLocalized } from "../state/localized.js";
+import { AnimatedNumber } from "../components/AnimatedNumber.js";
 
 /** Round · season, weather → forecast, AP pips and the resource strip. */
 export function StatusStrip({ view, mode, maxAp }: { view: PlayerView; mode: ModeData; maxAp: number }) {
@@ -41,7 +42,7 @@ export function StatusStrip({ view, mode, maxAp }: { view: PlayerView; mode: Mod
                 {loc(r.name)}
               </span>
               <span className="wf-mono" style={{ fontSize: 14, fontWeight: 600 }}>
-                {me!.resources[id] ?? 0}
+                <AnimatedNumber value={me!.resources[id] ?? 0} />
               </span>
             </span>
           ))}

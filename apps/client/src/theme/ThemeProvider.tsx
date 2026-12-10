@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useSettings } from "../state/settings.js";
 import { resolveTheme, type CampaignTheme, type ThemeId } from "./resolve.js";
+import { playSound } from "../sound/sound.js";
+import { useWakeLock } from "../state/wake-lock.js";
 
 interface ThemeCtx {
   theme: ThemeId;
@@ -39,6 +41,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     html.dataset.motion = reduceMotion ? "reduced" : "full";
     html.dataset.battle = String(battle);
   }, [theme, reduceMotion, battle]);
+
+  useWakeLock(battle);
+
+  // A soft click for every button (when sound is on).
+  useEffect(() => {
+    const onDown = (e: PointerEvent) => {
+      const el = (e.target as Element | null)?.closest?.("button, a, [data-press]") as HTMLButtonElement | null;
+      if (el && !el.disabled) playSound("tap");
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, []);
 
   useEffect(() => {
     if (reduceMotion) return;

@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate, useParams } from "react-router";
 import type { Command, HostCommand } from "@warforge/engine";
@@ -37,6 +37,8 @@ import { TabBar, type TabId } from "./TabBar.js";
 import { ViewAsSwitcher, type ViewAsOption } from "./ViewAsSwitcher.js";
 import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
 import { useTutorial } from "../state/tutorials.js";
+import { RoundBanner } from "./RoundBanner.js";
+import { playSound } from "../sound/sound.js";
 
 export function CampaignRoute() {
   const { id } = useParams();
@@ -104,6 +106,13 @@ export function CampaignScreen({ id }: { id: string }) {
 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // New battles sound the alarm once.
+  const openBattleCount = view ? view.battles.filter((b) => b.status !== "resolved").length : 0;
+  const lastBattles = useRef(openBattleCount);
+  useEffect(() => {
+    if (openBattleCount > lastBattles.current) playSound("battle");
+    lastBattles.current = openBattleCount;
+  }, [openBattleCount]);
   const refresh = async () => {
     await Promise.all([qc.invalidateQueries({ queryKey: ["view", k, id] }), qc.invalidateQueries({ queryKey: ["campaign", k, id] }), qc.invalidateQueries({ queryKey: ["campaigns"] })]);
   };
@@ -114,6 +123,7 @@ export function CampaignScreen({ id }: { id: string }) {
       await fn();
     } catch (e) {
       setError(errorText(e, t));
+      playSound("error");
       if (e instanceof ApiError && e.code === "STALE_ROUND") await refresh();
     } finally {
       setBusy(false);
@@ -173,7 +183,16 @@ export function CampaignScreen({ id }: { id: string }) {
       view.isHost ? (
         <ReadyButton mode="host" ready={false} busy={busy} label={intermission ? t("battle.finishRound") : undefined} disabled={intermission && openBattles > 0} hint={intermission && openBattles > 0 ? t("battle.finishHint") : undefined} onReady={() => undefined} onNextRound={onNextRound} />
       ) : view.me ? (
-        <ReadyButton mode="player" ready={view.me.ready} busy={busy} onReady={(ready) => onCommand({ type: "setReady", ready })} onNextRound={() => undefined} />
+        <ReadyButton
+          mode="player"
+          ready={view.me.ready}
+          busy={busy}
+          onReady={(ready) => {
+            if (ready) playSound("ready");
+            void onCommand({ type: "setReady", ready });
+          }}
+          onNextRound={() => undefined}
+        />
       ) : null
     ) : null;
 
@@ -215,6 +234,7 @@ export function CampaignScreen({ id }: { id: string }) {
               {seatMember ? t("pass.turn", { name: seatMember.displayName }) : t("pass.hostTurn")}
             </p>
           )}
+          {view && mode && <RoundBanner round={view.round} season={loc(mode.seasons.find((s) => s.id === view.season)?.name)} />}
           {view && <VictoryBanner view={view} />}
           {options.length > 1 && started && (
             <div style={{ marginBottom: 10 }}>

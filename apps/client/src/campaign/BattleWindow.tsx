@@ -6,6 +6,7 @@ import { Button } from "../components/Button.js";
 import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { injuryText, unitTypeName } from "./military-text.js";
+import { useRolled } from "./useRolled.js";
 
 interface Props {
   open: boolean;
@@ -284,18 +285,28 @@ function FateRow({ soldier, fate, mode, canRoll, lockManualDice, busy, onRoll }:
   const name = soldier?.name ?? "?";
   const character = soldier?.kind === "character";
   const die = character ? (fate.first !== undefined ? "2d6" : "d3") : "d6";
-  const results: string[] = [];
-  if (fate.first !== undefined) {
-    if (character) results.push(`${t("battle.die_d3")} ${fate.first}: ${loc(mode.battle.injuries.character.d3.find((e) => e.roll === fate.first)?.text)}`);
-    else results.push(`${t("battle.die_d6")} ${fate.first}: ${loc(mode.battle.injuries.unit.d6.find((e) => e.rolls.includes(fate.first!))?.text)}`);
+  const first = useRolled(fate.first, character ? 3 : 6);
+  const second = useRolled(fate.second, 12, 2);
+  const results: { key: string; text: string; rolling: boolean }[] = [];
+  const firstDie = t(character ? "battle.die_d3" : "battle.die_d6");
+  if (first.rolling) results.push({ key: "first", text: `${firstDie} ${first.shown}`, rolling: true });
+  else if (fate.first !== undefined) {
+    if (character) results.push({ key: "first", text: `${firstDie} ${fate.first}: ${loc(mode.battle.injuries.character.d3.find((e) => e.roll === fate.first)?.text)}`, rolling: false });
+    else results.push({ key: "first", text: `${firstDie} ${fate.first}: ${loc(mode.battle.injuries.unit.d6.find((e) => e.rolls.includes(fate.first!))?.text)}`, rolling: false });
   }
-  if (fate.second !== undefined) results.push(`${t("battle.die_2d6")} ${fate.second}: ${injuryText(mode, loc, { roll: fate.second })}`);
+  if (second.rolling) results.push({ key: "second", text: `${t("battle.die_2d6")} ${second.shown}`, rolling: true });
+  else if (fate.second !== undefined) results.push({ key: "second", text: `${t("battle.die_2d6")} ${fate.second}: ${injuryText(mode, loc, { roll: fate.second })}`, rolling: false });
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", fontSize: 13 }}>
       <strong>{name}</strong>
       {results.map((r) => (
-        <span key={r} className="wf-muted">
-          {r}
+        <span key={r.key} className="wf-muted" aria-busy={r.rolling || undefined}>
+          {r.rolling && (
+            <span aria-hidden="true" className="wf-die-rolling">
+              🎲{" "}
+            </span>
+          )}
+          {r.text}
         </span>
       ))}
       {canRoll && (

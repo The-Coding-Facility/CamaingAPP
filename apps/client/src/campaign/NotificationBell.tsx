@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PlayerView } from "@warforge/engine";
+import { playSound } from "../sound/sound.js";
 
 interface Seen {
   log: number;
@@ -63,6 +64,11 @@ export function useNotifications(campaignId: string, view: PlayerView | undefine
 
 /** The bell: how many new things; opens the events. */
 export function NotificationBell({ count, onOpen }: { count: number; onOpen(): void }) {
+  const last = useRef(count);
+  useEffect(() => {
+    if (count > last.current) playSound("notify");
+    last.current = count;
+  }, [count]);
   const { t } = useTranslation();
   if (count <= 0) return null;
   return (

@@ -405,7 +405,9 @@
     "ev_settingsChanged": "The host changed the campaign settings.",
     "ev_campaignEnded": "The campaign has ended. Winner: {{winners}}.",
     "ev_eliminated": "{{player}} has fallen.",
-    "ev_teamSet": "{{player}} joins team {{team}}."
+    "ev_teamSet": "{{player}} joins team {{team}}.",
+    "newRound": "A new round begins",
+    "roundSeason": "Round {{n}} · {{season}}"
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",
