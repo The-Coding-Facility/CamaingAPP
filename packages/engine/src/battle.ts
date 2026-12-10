@@ -133,8 +133,9 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
   const band = mode.battle.fieldSizes.find((f) => f.maxPoints === null || totalPoints <= f.maxPoints) ?? mode.battle.fieldSizes.at(-1)!;
   const field = state.fields[battle.fieldId]!;
   const score = new Map<string, number>();
+  const terrain = mode.terrain[field.terrain]?.tacticalAdvantage;
   for (const side of battle.sides) {
-    let v = 0;
+    let v = terrain ? (side.role === "attacker" ? terrain.attacker : terrain.defender) : 0;
     if (side.playerId !== "neutral") {
       const p = state.players[side.playerId]!;
       if (side.role === "attacker") v += traitEffect(state, mode, p.id, "tacticalAdvantageAttack");

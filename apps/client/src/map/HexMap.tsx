@@ -150,6 +150,17 @@ export function HexMap({ view, mode, atlasView, me, selected, onSelect }: Props)
             const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
             return list.map((f, i) => <ForceMark key={f.id} f={f} color={colors[f.ownerId] ?? "#999"} x={x + (i - (list.length - 1) / 2) * 14} y={y + 9} />);
           })}
+          {view.battles.map((b) => {
+            const fv = fields.get(b.fieldId);
+            if (!fv) return null;
+            const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
+            const stroke = b.status === "resolved" ? (ink ? "#5e4a2e" : "#8a93a6") : ink ? "#8e1b1b" : "#ff3b47";
+            return (
+              <g key={`battle-${b.id}`} transform={`translate(${x} ${y - SIZE * 0.42})`} pointerEvents="none" className={b.status === "resolved" ? undefined : "wf-battle-mark"}>
+                <path d="M-7 -7 L7 7 M7 -7 L-7 7 M-8 -3 L-3 -8 M8 -3 L3 -8" fill="none" stroke={stroke} strokeWidth={2.4} strokeLinecap="round" />
+              </g>
+            );
+          })}
           {selected &&
             (() => {
               const f = fields.get(selected);

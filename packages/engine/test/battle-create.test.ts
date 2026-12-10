@@ -145,4 +145,12 @@ describe("battle info", () => {
     expect(info.advantage.B).toMatchObject({ score: -1, net: -2 });
     expect(info.advantage.A!.texts).toHaveLength(2);
   });
+
+  it("adds the terrain's advantage for attacker or defender", () => {
+    let s = game((st) => { st.fields["2,0"]!.ownerId = "B"; st.fields["2,0"]!.terrain = "swamp"; });
+    s = plan(s, "A", "a1", "1,0");
+    s = plan(s, "A", "a1", "2,0");
+    const st = endRound(s, mode).state;
+    expect(battleInfo(st, mode, st.battles[0]!).advantage.B!.score).toBe(1);
+  });
 });

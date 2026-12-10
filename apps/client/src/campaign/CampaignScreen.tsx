@@ -12,6 +12,7 @@ import { errorText } from "../state/session.js";
 import { PageTransition } from "../theme/PageTransition.js";
 import { CampaignThemeScope } from "../theme/ThemeProvider.js";
 import { ArmiesTab } from "./ArmiesTab.js";
+import { BattleWindow } from "./BattleWindow.js";
 import { AtlasTab } from "./AtlasTab.js";
 import { EconomyTab } from "./EconomyTab.js";
 import { MarketTab } from "./MarketTab.js";
@@ -104,6 +105,7 @@ export function CampaignScreen({ id }: { id: string }) {
       await backend.sendHostCommand(id, cmd, view!.round);
       await refresh();
     });
+  const [battlesOpen, setBattlesOpen] = useState(false);
   const [recruitAt, setRecruitAt] = useState<{ fieldId: string; siteId: string } | null>(null);
   const onRecruitAt = (site: { fieldId: string; siteId: string }) => {
     setRecruitAt(site);
@@ -135,10 +137,13 @@ export function CampaignScreen({ id }: { id: string }) {
     );
 
   const canAct = !!view?.me && view.phase === "orders" && detail.status === "active";
+  const canFight = !!view?.me && view.phase === "intermission" && detail.status === "active";
+  const openBattles = view ? view.battles.filter((b) => b.status !== "resolved").length : 0;
+  const intermission = view?.phase === "intermission";
   const mainAction =
     view && detail.status === "active" ? (
       view.isHost ? (
-        <ReadyButton mode="host" ready={false} busy={busy} onReady={() => undefined} onNextRound={onNextRound} />
+        <ReadyButton mode="host" ready={false} busy={busy} label={intermission ? t("battle.finishRound") : undefined} disabled={intermission && openBattles > 0} hint={intermission && openBattles > 0 ? t("battle.finishHint") : undefined} onReady={() => undefined} onNextRound={onNextRound} />
       ) : view.me ? (
         <ReadyButton mode="player" ready={view.me.ready} busy={busy} onReady={(ready) => onCommand({ type: "setReady", ready })} onNextRound={() => undefined} />
       ) : null
@@ -155,6 +160,12 @@ export function CampaignScreen({ id }: { id: string }) {
             </div>
           )}
           {view && mode && <StatusStrip view={view} mode={mode} maxAp={detail.settings.maxAp} />}
+          {view && view.battles.length > 0 && (
+            <button type="button" className={`wf-btn wf-battle-pill${openBattles > 0 ? " wf-battle-pill-open" : ""}`} style={{ width: "100%", marginBottom: 10 }} onClick={() => setBattlesOpen(true)}>
+              <span aria-hidden="true">⚔ </span>
+              {openBattles > 0 ? t("battle.pill", { open: openBattles }) : t("battle.pillDone")}
+            </button>
+          )}
           {current !== "atlas" && <ErrorBanner message={error} />}
           <PageTransition pageKey={current} direction={dir}>
             <div style={{ paddingBottom: 8 }}>
@@ -174,7 +185,7 @@ export function CampaignScreen({ id }: { id: string }) {
                 <EconomyTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onOpenPlayer={k === "local" && view.isHost ? (pid) => setViewAs(pid) : undefined} />
               )}
               {current === "research" && view && mode && <ResearchTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
-              {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
+              {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} canBuyFromMerchant={!!view.me && detail.status === "active" && view.phase !== "ended"} busy={busy} onCommand={onCommand} />}
               {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
               {current === "settings" && (
                 <SettingsTab
@@ -188,6 +199,19 @@ export function CampaignScreen({ id }: { id: string }) {
           </PageTransition>
         </main>
         <TabBar tabs={tabs} extra={extraTabs} current={current} onChange={changeTab} />
+        {view && mode && (
+          <BattleWindow
+            open={battlesOpen}
+            view={view}
+            mode={mode}
+            busy={busy}
+            lockManualDice={detail.settings.lockManualDice}
+            canFight={canFight}
+            onClose={() => setBattlesOpen(false)}
+            onCommand={onCommand}
+            onHostCommand={onHostCommand}
+          />
+        )}
       </div>
     </CampaignThemeScope>
   );

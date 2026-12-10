@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { viewTradeQuote, type Command, type PlayerView } from "@warforge/engine";
+import { viewTradeQuote, type Command, type MerchantOffer, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { useLocalized } from "../state/localized.js";
@@ -10,12 +10,14 @@ interface Props {
   view: PlayerView;
   mode: ModeData;
   canAct: boolean;
+  /** Merchant offers can be used in the orders phase and the intermission. */
+  canBuyFromMerchant?: boolean;
   busy: boolean;
   onCommand(cmd: Command): void;
 }
 
 /** World market (spec §8, §9.10): prices with trend, buy/sell with the engine's own price math. */
-export function MarketTab({ view, mode, canAct, busy, onCommand }: Props) {
+export function MarketTab({ view, mode, canAct, canBuyFromMerchant = false, busy, onCommand }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const [picked, setPicked] = useState<string | null>(null);
@@ -31,6 +33,9 @@ export function MarketTab({ view, mode, canAct, busy, onCommand }: Props) {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+      {(me?.merchants ?? []).map((offer) => (
+        <MerchantPanel key={offer.id} offer={offer} mode={mode} gold={gold} busy={busy} canBuy={canBuyFromMerchant} onCommand={onCommand} />
+      ))}
       <section className="wf-panel" aria-labelledby="wf-market-title" style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <header style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
           <h3 id="wf-market-title" className="wf-kicker" style={{ margin: 0, flex: 1 }}>
@@ -117,5 +122,52 @@ export function MarketTab({ view, mode, canAct, busy, onCommand }: Props) {
         </div>
       </section>
     </div>
+  );
+}
+
+/** A merchant after a won battle (spec §9.18): only the winner buys; offers leave after the next round. */
+function MerchantPanel({ offer, mode, gold, busy, canBuy, onCommand }: { offer: MerchantOffer; mode: ModeData; gold: number; busy: boolean; canBuy: boolean; onCommand(cmd: Command): void }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const [amounts, setAmounts] = useState<Record<string, number>>({});
+  const titleId = `wf-merchant-${offer.id}`;
+  return (
+    <section className="wf-panel" aria-labelledby={titleId} style={{ display: "flex", flexDirection: "column", gap: 6, borderColor: "var(--wf-accent)" }}>
+      <header style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+        <h3 id={titleId} className="wf-kicker" style={{ margin: 0, flex: 1 }}>
+          {t("market.merchantTitle", { name: loc(mode.merchants.types[offer.type].name) })}
+        </h3>
+        <span className="wf-muted" style={{ fontSize: 12 }}>{t("market.merchantExpires", { n: offer.expiresRound })}</span>
+      </header>
+      {offer.lines.map((l) => {
+        const amount = Math.min(amounts[l.id] ?? 1, Math.max(1, l.left));
+        const name = l.resourceId ? resourceName(mode, loc, l.resourceId) : (l.item?.name ?? "?");
+        return (
+          <div key={l.id} style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", borderTop: "1px solid var(--wf-line-soft)", paddingTop: 6 }}>
+            <span style={{ flex: 1, minWidth: 140 }}>
+              <strong>{name}</strong>
+              {l.item?.description && <span className="wf-muted" style={{ fontSize: 12 }}> · {l.item.description}</span>}
+            </span>
+            <span className="wf-mono" style={{ fontSize: 12 }}>{l.price}</span>
+            <span className="wf-muted" style={{ fontSize: 12 }}>{t("market.left", { n: l.left })}</span>
+            {l.left > 1 && (
+              <input
+                className="wf-input wf-mono"
+                type="number"
+                min={1}
+                max={l.left}
+                aria-label={`${t("market.amount")} ${name}`}
+                value={amount}
+                onChange={(e) => setAmounts({ ...amounts, [l.id]: Math.min(l.left, Math.max(1, Math.floor(Number(e.target.value) || 1))) })}
+                style={{ width: 70, minHeight: 32, textAlign: "center" }}
+              />
+            )}
+            <Button variant="primary" style={{ minHeight: 32 }} disabled={!canBuy || busy || l.left < 1 || l.price * amount > gold} onClick={() => onCommand({ type: "merchantBuy", offerId: offer.id, lineId: l.id, amount })}>
+              {t("market.buy", { amount, total: l.price * amount })}
+            </Button>
+          </div>
+        );
+      })}
+    </section>
   );
 }

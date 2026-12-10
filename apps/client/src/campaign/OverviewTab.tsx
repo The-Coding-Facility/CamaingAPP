@@ -20,8 +20,8 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
 
 function eventText(e: GameEvent, names: Record<string, string>, t: TFunction): string {
   const player = names[(e.data.playerId as string) ?? ""] ?? "";
-  const known = ["gameStarted", "moveBlocked", "fieldClaimed", "roundStarted", "buildingsLost", "forcePushed"];
-  return t(known.includes(e.kind) ? `campaign.ev_${e.kind}` : "campaign.ev_other", { player, round: String(e.data.round ?? e.round), kind: e.kind });
+  const key = `campaign.ev_${e.kind}`;
+  return t(t(key) !== key ? key : "campaign.ev_other", { player, round: String(e.data.round ?? e.round), kind: e.kind, name: String(e.data.name ?? ""), n: String(e.data.battles ?? "") });
 }
 
 /** Overview (spec §8): players, round, fields, readiness, resources with forecast, research levels, season and weather, map key. */
@@ -45,6 +45,22 @@ export function OverviewTab({ view, mode }: { view: PlayerView; mode: ModeData }
           {active}/{view.players.length}
         </p>
       </Card>
+      {view.battles.length > 0 && (
+        <Card title={t("campaign.openBattles")}>
+          <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "flex", flexDirection: "column", gap: 4 }}>
+            {view.battles.map((b) => {
+              const f = view.fields.find((x) => x.id === b.fieldId);
+              return (
+                <li key={b.id} style={{ fontSize: 14 }}>
+                  ⚔ {t("battle.field", { q: f?.q, r: f?.r })} · {b.playerIds.map((p) => names[p] ?? p).join(" / ")}
+                  {b.info ? ` · ${t("battle.points", { n: b.info.totalPoints })}` : ""}
+                  <span className="wf-muted"> · {t(`battle.status_${b.status}`)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </Card>
+      )}
       <Card title={t("campaign.fieldsSummary")}>
         <p className="wf-title" style={{ fontSize: 28 }}>
           {claimed}/{built}/{full}

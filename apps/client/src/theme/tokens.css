@@ -867,3 +867,37 @@ html[data-theme="fantasy"] .wf-node {
   border-radius: var(--wf-radius);
   background: rgba(255, 248, 228, 0.55);
 }
+
+/* Battles pill */
+.wf-battle-pill {
+  justify-content: center;
+  letter-spacing: 0.06em;
+}
+.wf-battle-pill-open {
+  border-color: var(--wf-accent);
+  color: var(--wf-accent);
+  animation: wf-battle-pulse 1.6s ease-in-out infinite;
+}
+@keyframes wf-battle-pulse {
+  50% {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--wf-accent) 25%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-battle-pill-open {
+    animation: none;
+  }
+}
+.wf-battle-mark {
+  animation: wf-battle-blink 1.2s steps(2, jump-none) infinite;
+}
+@keyframes wf-battle-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-battle-mark {
+    animation: none;
+  }
+}
