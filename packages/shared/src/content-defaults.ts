@@ -1,0 +1,206 @@
+import type { ManualEntry, RoadmapItem, Tutorial, UpdateNote } from "./content.js";
+
+/**
+ * Field Manual and tutorial texts a new server starts with (and Test mode shows). Admins change them in Command.
+ * Rules here describe the Crowns and Blades defaults; values marked TEMPORARY in the mode files can differ.
+ */
+export const DEFAULT_HANDBOOK: ManualEntry[] = [
+  {
+    id: "rounds",
+    order: 1,
+    tags: ["basics"],
+    question: { en: "How does a round work?", de: "Wie läuft eine Runde ab?" },
+    answer: {
+      en: "Every realm gives its orders (moves, buildings, research, edicts) and presses Ready. The host then ends the round: armies march, battles start, the economy produces and a new round with new action points begins.",
+      de: "Jedes Reich gibt seine Befehle (Züge, Gebäude, Forschung, Edikte) und drückt Bereit. Dann beendet der Spielleiter die Runde: Armeen marschieren, Schlachten beginnen, die Wirtschaft produziert und eine neue Runde mit neuen Aktionspunkten beginnt.",
+    },
+  },
+  {
+    id: "action-points",
+    order: 2,
+    tags: ["basics"],
+    question: { en: "What are action points (AP)?", de: "Was sind Aktionspunkte (AP)?" },
+    answer: {
+      en: "AP pay for moves, retreats and edicts. Each round adds the campaign's AP per round up to its maximum; unused AP carry over. Moves cost more the further a force marches in one round, and seasons and terrain change the price.",
+      de: "AP bezahlen Züge, Rückzüge und Edikte. Jede Runde kommen die AP pro Runde der Kampagne hinzu, bis zum Maximum; nicht genutzte AP bleiben erhalten. Züge kosten mehr, je weiter eine Truppe in einer Runde marschiert, und Jahreszeiten und Gelände ändern den Preis.",
+    },
+  },
+  {
+    id: "claiming",
+    order: 3,
+    tags: ["map"],
+    question: { en: "How do I claim a field?", de: "Wie beanspruche ich ein Feld?" },
+    answer: {
+      en: "Fields next to your land gain control each round. Once your control reaches the mark shown in the field sheet you can claim the field and build a settlement on it.",
+      de: "Felder neben deinem Land gewinnen jede Runde Kontrolle. Sobald deine Kontrolle die Marke im Feldblatt erreicht, kannst du das Feld beanspruchen und eine Siedlung darauf bauen.",
+    },
+  },
+  {
+    id: "fog",
+    order: 4,
+    tags: ["map"],
+    question: { en: "Why are parts of the map dark?", de: "Warum sind Teile der Karte dunkel?" },
+    answer: {
+      en: "With fog of war you only see what your land, buildings and armies see. Fields you once saw stay drawn but show no armies. Allies, blood pacts, teams and spies share or add vision.",
+      de: "Mit Nebel des Krieges siehst du nur, was dein Land, deine Gebäude und Armeen sehen. Einmal gesehene Felder bleiben gezeichnet, zeigen aber keine Armeen. Verbündete, Blutpakte, Teams und Spione teilen oder erweitern die Sicht.",
+    },
+  },
+  {
+    id: "harvest",
+    order: 5,
+    tags: ["economy"],
+    question: { en: "When do I get resources?", de: "Wann bekomme ich Ressourcen?" },
+    answer: {
+      en: "Buildings produce at the end of every round if they have workers. Farms harvest by season and weather: rain and storms change the next harvest. The Economy tab shows what comes in and goes out per round.",
+      de: "Gebäude produzieren am Ende jeder Runde, wenn sie Arbeiter haben. Bauernhöfe ernten je nach Jahreszeit und Wetter: Regen und Stürme ändern die nächste Ernte. Der Wirtschafts-Reiter zeigt, was pro Runde herein- und hinausgeht.",
+    },
+  },
+  {
+    id: "food",
+    order: 6,
+    tags: ["economy"],
+    question: { en: "What happens if food runs out?", de: "Was passiert, wenn die Nahrung ausgeht?" },
+    answer: {
+      en: "Every inhabitant eats one food per round. Without food the realm starves: the population shrinks and starving armies fight worse. Build farms early and watch the forecast.",
+      de: "Jeder Einwohner isst eine Nahrung pro Runde. Ohne Nahrung hungert das Reich: die Bevölkerung schrumpft und hungernde Armeen kämpfen schlechter. Baue früh Bauernhöfe und beobachte die Vorhersage.",
+    },
+  },
+  {
+    id: "research",
+    order: 7,
+    tags: ["economy"],
+    question: { en: "How does research work?", de: "Wie funktioniert Forschung?" },
+    answer: {
+      en: "Your capital and some buildings produce research points. Spend them on the research tree; a discovery completes at the start of the next round and unlocks buildings, treaties or abilities.",
+      de: "Dein Hauptgebäude und manche Gebäude erzeugen Forschungspunkte. Gib sie im Forschungsbaum aus; eine Entdeckung wird zu Beginn der nächsten Runde fertig und schaltet Gebäude, Verträge oder Fähigkeiten frei.",
+    },
+  },
+  {
+    id: "recruit",
+    order: 8,
+    tags: ["military"],
+    question: { en: "How do I get an army?", de: "Wie bekomme ich eine Armee?" },
+    answer: {
+      en: "Realms start without an army. Recruit characters and units at your capital or an outpost: the gold price is the unit's points, and it needs one round below 100 gold plus one round per further 100 gold.",
+      de: "Reiche beginnen ohne Armee. Rekrutiere Charaktere und Einheiten in der Hauptstadt oder an einem Außenposten: Der Goldpreis entspricht den Punkten, und es dauert eine Runde unter 100 Gold plus eine Runde je weitere 100 Gold.",
+    },
+  },
+  {
+    id: "battles",
+    order: 9,
+    tags: ["military"],
+    question: { en: "How are battles fought?", de: "Wie werden Schlachten ausgetragen?" },
+    answer: {
+      en: "When armies meet, the round pauses for battles. You play the battle on the table, then each side reports the result in the battle window. If the reports agree it is decided; otherwise the host decides. Injuries and fates are rolled afterwards.",
+      de: "Treffen Armeen aufeinander, pausiert die Runde für Schlachten. Ihr spielt die Schlacht am Tisch, dann meldet jede Seite das Ergebnis im Schlachtfenster. Stimmen die Meldungen überein, ist sie entschieden; sonst entscheidet der Spielleiter. Verletzungen und Schicksale werden danach gewürfelt.",
+    },
+  },
+  {
+    id: "supply",
+    order: 10,
+    tags: ["military"],
+    question: { en: "What is supply?", de: "Was ist Versorgung?" },
+    answer: {
+      en: "Armies can be supplied with goods such as arrows or armor every round. Supply costs resources; after several paid rounds in a row it grants bonuses in battle.",
+      de: "Armeen können jede Runde mit Gütern wie Pfeilen oder Rüstungen versorgt werden. Versorgung kostet Ressourcen; nach mehreren bezahlten Runden in Folge gibt sie Boni in der Schlacht.",
+    },
+  },
+  {
+    id: "edicts",
+    order: 11,
+    tags: ["realm"],
+    question: { en: "What are edicts?", de: "Was sind Edikte?" },
+    answer: {
+      en: "Interventions are one-off actions with a cooldown (propaganda, spies, quarantine), rituals belong to one faction, and decrees last until revoked and cost upkeep every round.",
+      de: "Eingriffe sind einmalige Aktionen mit Abklingzeit (Propaganda, Spione, Quarantäne), Rituale gehören zu einer Fraktion, und Erlasse gelten bis zur Aufhebung und kosten jede Runde Unterhalt.",
+    },
+  },
+  {
+    id: "disease",
+    order: 12,
+    tags: ["realm"],
+    question: { en: "How does disease spread?", de: "Wie breitet sich eine Seuche aus?" },
+    answer: {
+      en: "Infected fields produce less and can infect a neighbour each round; armies on them fall ill. Quarantine stops the spread but halts the infected fields, and medicine cures one field.",
+      de: "Verseuchte Felder produzieren weniger und können jede Runde einen Nachbarn anstecken; Armeen darauf erkranken. Quarantäne stoppt die Ausbreitung, legt aber die verseuchten Felder still, und Arznei heilt ein Feld.",
+    },
+  },
+  {
+    id: "diplomacy",
+    order: 13,
+    tags: ["realm"],
+    question: { en: "Why does my offer not arrive at once?", de: "Warum kommt mein Angebot nicht sofort an?" },
+    answer: {
+      en: "Diplomats travel: an offer arrives one round later. Treaties forbid attacks, allow passage, share vision or allow trade, depending on the kind. Some need research first.",
+      de: "Diplomaten reisen: Ein Angebot kommt eine Runde später an. Verträge verbieten Angriffe, erlauben Durchzug, teilen Sicht oder erlauben Handel, je nach Art. Manche brauchen zuerst Forschung.",
+    },
+  },
+  {
+    id: "victory",
+    order: 14,
+    tags: ["basics"],
+    question: { en: "How does a campaign end?", de: "Wie endet eine Kampagne?" },
+    answer: {
+      en: "The last realm (or blood-pact group) standing always wins. Depending on the campaign, a realm can also win by holding enough land, by the best score after the last round, or by the host's decision.",
+      de: "Das letzte Reich (oder die letzte Blutpakt-Gruppe) gewinnt immer. Je nach Kampagne kann ein Reich auch durch genug Land, durch die beste Wertung nach der letzten Runde oder durch Entscheidung des Spielleiters gewinnen.",
+    },
+  },
+  {
+    id: "pass-and-play",
+    order: 15,
+    tags: ["offline"],
+    question: { en: "Can we play on one device?", de: "Können wir auf einem Gerät spielen?" },
+    answer: {
+      en: "Yes. Choose Play locally and Pass & Play in the campaign wizard. After each player is ready, a hand-over screen hides the view until the next player confirms (with an optional PIN).",
+      de: "Ja. Wähle Lokal spielen und im Kampagnen-Assistenten Pass & Play. Nachdem ein Spieler bereit ist, verdeckt ein Übergabebildschirm die Ansicht, bis der nächste Spieler bestätigt (mit optionaler PIN).",
+    },
+  },
+];
+
+export const DEFAULT_ROADMAP: RoadmapItem[] = [
+  { id: "foundation", order: 1, status: "done", target: "0.1", title: { en: "Foundation", de: "Fundament" }, text: { en: "Accounts, campaigns, hex map, movement, rounds, Test mode, installers.", de: "Konten, Kampagnen, Hexkarte, Bewegung, Runden, Testmodus, Installer." } },
+  { id: "economy", order: 2, status: "done", target: "0.2", title: { en: "Economy", de: "Wirtschaft" }, text: { en: "Population, buildings, production, research and the market.", de: "Bevölkerung, Gebäude, Produktion, Forschung und der Markt." } },
+  { id: "military", order: 3, status: "done", target: "0.3", title: { en: "Military", de: "Militär" }, text: { en: "Armies, recruitment, supply, battles and merchants.", de: "Armeen, Rekrutierung, Versorgung, Schlachten und Händler." } },
+  { id: "realm", order: 4, status: "done", target: "0.4", title: { en: "Realm & host tools", de: "Reich & Spielleiter-Werkzeuge" }, text: { en: "Edicts, disease, diplomacy, quests, messages, calendar and victory.", de: "Edikte, Seuche, Diplomatie, Quests, Nachrichten, Kalender und Sieg." } },
+  { id: "shell", order: 5, status: "done", target: "0.5", title: { en: "Shell & polish", de: "Rahmen & Feinschliff" }, text: { en: "Field Manual, Command, tutorials, friends, Pass & Play, sound and speed.", de: "Feldhandbuch, Oberkommando, Tutorials, Freunde, Pass & Play, Klang und Tempo." } },
+  { id: "abilities", order: 6, status: "planned", target: "next", title: { en: "Abilities", de: "Fähigkeiten" }, text: { en: "Forced march, rumors, ceasefire and the other research abilities as actions.", de: "Gewaltmarsch, Gerüchte, Waffenstillstand und die übrigen Forschungsfähigkeiten als Aktionen." } },
+  { id: "missions", order: 7, status: "planned", target: "next", title: { en: "Start missions", de: "Startmissionen" }, text: { en: "Secret goals for every realm at the start of a campaign.", de: "Geheime Ziele für jedes Reich zu Beginn einer Kampagne." } },
+  { id: "balance", order: 8, status: "idea", target: "later", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
+  { id: "second-mode", order: 9, status: "idea", target: "later", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "A science-fiction mode with its own YAML files.", de: "Ein Science-Fiction-Modus mit eigenen YAML-Dateien." } },
+];
+
+export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-5-0", version: "0.5.0", date: "2026-12-10", text: { en: "Field Manual, Command for admins, feedback, announcements, friends and invitations, tutorials, Pass & Play, sound, battle mode keeps the screen on, smoother animations and a faster first start on phones.", de: "Feldhandbuch, Oberkommando für Admins, Rückmeldungen, Ankündigungen, Freunde und Einladungen, Tutorials, Pass & Play, Klang, der Schlachtmodus hält den Bildschirm an, flüssigere Animationen und ein schnellerer erster Start auf Handys." } },
+  { id: "v0-4-0", version: "0.4.0", date: "2026-12-10", text: { en: "Realms start without an army and with 400 research points. Edicts, disease, random events and catastrophes, diplomacy, quests, messages, calendar, chronicle, e-mail notifications, inactive host and victory.", de: "Reiche beginnen ohne Armee und mit 400 Forschungspunkten. Edikte, Seuche, Zufallsereignisse und Katastrophen, Diplomatie, Quests, Nachrichten, Kalender, Chronik, E-Mail-Benachrichtigungen, inaktiver Spielleiter und Sieg." } },
+  { id: "v0-3-0", version: "0.3.0", date: "2026-12-10", text: { en: "Armies with characters and units, recruitment, supply, battles with an intermission, injuries, rewards, merchants and the battle window.", de: "Armeen mit Charakteren und Einheiten, Rekrutierung, Versorgung, Schlachten mit Unterbrechung, Verletzungen, Belohnungen, Händler und das Schlachtfenster." } },
+  { id: "v0-2-0", version: "0.2.0", date: "2026-12-08", text: { en: "Population, food, buildings and extensions, production, harvests, capital upgrades, research tree and world market.", de: "Bevölkerung, Nahrung, Gebäude und Erweiterungen, Produktion, Ernten, Ausbau des Hauptgebäudes, Forschungsbaum und Weltmarkt." } },
+  { id: "v0-1-0", version: "0.1.0", date: "2026-12-07", text: { en: "Accounts, campaigns with invite codes, hex map with fog of war, movement and claiming, rounds, seasons and weather, Test mode and installers.", de: "Konten, Kampagnen mit Einladungscodes, Hexkarte mit Nebel des Krieges, Bewegung und Beanspruchen, Runden, Jahreszeiten und Wetter, Testmodus und Installer." } },
+];
+
+const tut = (id: string, en: [string, string], de: [string, string]): Tutorial => ({ id, title: { en: en[0], de: de[0] }, text: { en: en[1], de: de[1] } });
+
+export const DEFAULT_TUTORIALS: Tutorial[] = [
+  tut("menu", ["Welcome to War-Forge", "Start a campaign as host, join one with an invite code, or read the Field Manual. The gear opens your settings."], ["Willkommen bei War-Forge", "Starte als Spielleiter eine Kampagne, tritt mit einem Einladungscode bei oder lies das Feldhandbuch. Das Zahnrad öffnet deine Einstellungen."]),
+  tut("campaigns", ["Your campaigns", "Campaigns you host and those you joined. Archive finished ones to keep the list short."], ["Deine Kampagnen", "Kampagnen, die du leitest, und solche, denen du beigetreten bist. Archiviere beendete, damit die Liste kurz bleibt."]),
+  tut("wizard", ["Setting up a campaign", "Five steps: name and mode, rules, map key, your own words for terms, and the map. Empty fields keep the defaults."], ["Eine Kampagne einrichten", "Fünf Schritte: Name und Modus, Regeln, Kartenschlüssel, eigene Begriffe und die Karte. Leere Felder behalten die Vorgaben."]),
+  tut("join", ["Joining", "Enter the invite code from your host, then pick a faction and a color."], ["Beitreten", "Gib den Einladungscode deines Spielleiters ein und wähle dann Fraktion und Farbe."]),
+  tut("manual", ["The Field Manual", "Search the handbook, see what is planned on the roadmap and read what changed in each version."], ["Das Feldhandbuch", "Durchsuche das Handbuch, sieh auf der Roadmap, was geplant ist, und lies, was sich in jeder Version geändert hat."]),
+  tut("overview", ["Overview", "Your realm at a glance: resources, the latest events and who is ready."], ["Übersicht", "Dein Reich auf einen Blick: Ressourcen, die neuesten Ereignisse und wer bereit ist."]),
+  tut("atlas", ["The Atlas", "Tap a field for details, building and claiming; tap one of your armies, then a neighbouring field to plan a move."], ["Der Atlas", "Tippe ein Feld für Details, Bauen und Beanspruchen an; tippe eine deiner Armeen und dann ein Nachbarfeld, um einen Zug zu planen."]),
+  tut("armies", ["Armies", "Recruit, split and merge forces, set their supply and look after the wounded."], ["Armeen", "Rekrutiere, teile und vereine Truppen, lege ihre Versorgung fest und kümmere dich um Verwundete."]),
+  tut("economy", ["Economy", "Income and costs per round, workers per building and your population."], ["Wirtschaft", "Einnahmen und Kosten pro Runde, Arbeiter je Gebäude und deine Bevölkerung."]),
+  tut("research", ["Research", "Spend research points on the tree; discoveries finish at the start of the next round."], ["Forschung", "Gib Forschungspunkte im Baum aus; Entdeckungen werden zu Beginn der nächsten Runde fertig."]),
+  tut("market", ["Market", "Buy and sell at world prices that move with every trade; merchants bring special offers."], ["Markt", "Kaufe und verkaufe zu Weltpreisen, die sich mit jedem Handel bewegen; Händler bringen Sonderangebote."]),
+  tut("edicts", ["Edicts", "Interventions act once and then cool down; decrees last and cost upkeep every round."], ["Edikte", "Eingriffe wirken einmal und klingen dann ab; Erlasse bleiben bestehen und kosten jede Runde Unterhalt."]),
+  tut("diplomacy", ["Diplomacy", "Offers need a round to arrive. Accept, decline or cancel treaties and trade with partners."], ["Diplomatie", "Angebote brauchen eine Runde. Nimm Verträge an, lehne ab oder kündige sie, und handle mit Partnern."]),
+  tut("messages", ["Messages", "Write directly to a realm, proclaim to everyone or pray to the host."], ["Nachrichten", "Schreibe direkt an ein Reich, verkünde allen etwas oder bete zum Spielleiter."]),
+  tut("calendar", ["Calendar", "Agree on game nights. Invitees accept, decline or suggest another time."], ["Kalender", "Verabredet Spielabende. Eingeladene sagen zu, ab oder schlagen eine andere Zeit vor."]),
+  tut("quests", ["Quests", "Goals the host sets, with rewards and penalties and sometimes a deadline."], ["Quests", "Ziele, die der Spielleiter stellt, mit Belohnungen und Strafen und manchmal einer Frist."]),
+  tut("events", ["Events", "Everything that happened this round and that you may know about."], ["Ereignisse", "Alles, was in dieser Runde geschehen ist und was du wissen darfst."]),
+  tut("logs", ["Chronicle", "The whole history of the campaign, filtered by kind, with your stores per round."], ["Chronik", "Die ganze Geschichte der Kampagne, nach Art gefiltert, mit deinen Vorräten pro Runde."]),
+  tut("players", ["Players", "Who plays which realm. As host you change resources, announce news, trigger catastrophes and end the campaign here."], ["Spieler", "Wer welches Reich spielt. Als Spielleiter änderst du hier Ressourcen, machst Bekanntmachungen, löst Katastrophen aus und beendest die Kampagne."]),
+  tut("settings", ["Campaign settings", "The rules of this campaign, its map key and, for the host, the settings that can change while it runs."], ["Kampagneneinstellungen", "Die Regeln dieser Kampagne, ihr Kartenschlüssel und für den Spielleiter die Einstellungen, die sich im Spiel ändern lassen."]),
+];
+
+/** Content a new server is seeded with; Test mode shows it as is. */
+export const DEFAULT_CONTENT = { handbook: DEFAULT_HANDBOOK, roadmap: DEFAULT_ROADMAP, notes: DEFAULT_NOTES, tutorials: DEFAULT_TUTORIALS };

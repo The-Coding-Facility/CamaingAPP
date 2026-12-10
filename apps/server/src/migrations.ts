@@ -61,3 +61,16 @@ MIGRATIONS.push(
      PRIMARY KEY (campaign_id, appointment_id)
    );`,
 );
+// v0.5: Field Manual content, announcements, tutorials and server settings.
+MIGRATIONS.push(
+  `CREATE TABLE content (
+     kind TEXT NOT NULL,
+     id TEXT NOT NULL,
+     json TEXT NOT NULL,
+     PRIMARY KEY (kind, id)
+   );
+   CREATE TABLE settings (
+     key TEXT PRIMARY KEY,
+     value TEXT NOT NULL
+   );`,
+);

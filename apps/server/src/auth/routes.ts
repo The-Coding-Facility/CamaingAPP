@@ -3,6 +3,7 @@ import { LoginSchema, RegisterSchema, ResetConfirmSchema, ResetRequestSchema, ty
 import type { AppDeps } from "../app.js";
 import { HttpError } from "../errors.js";
 import { parseBody } from "../validate.js";
+import { welcomeMessage } from "../content/store.js";
 import { hashPassword, verifyPassword } from "./passwords.js";
 import { createSession, deleteSession, newId, newToken, sha256, toUserDto } from "./sessions.js";
 
@@ -24,7 +25,7 @@ export function registerAuthRoutes(app: FastifyInstance, deps: AppDeps): void {
       id, body.email, await hashPassword(body.password), body.displayName, new Date().toISOString(),
     );
     const token = createSession(db, id, config.security.sessionDays);
-    return { token, user: { id, email: body.email, displayName: body.displayName, role: "user" } };
+    return { token, user: { id, email: body.email, displayName: body.displayName, role: "user" }, welcome: welcomeMessage(db) };
   });
 
   app.post("/auth/login", async (req): Promise<AuthResponse> => {

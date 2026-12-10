@@ -76,3 +76,10 @@ export async function createCampaign(app: FastifyInstance, token: string, over: 
 export async function joinCampaign(app: FastifyInstance, token: string, inviteCode: string, factionId: string, color: string) {
   return app.inject({ method: "POST", url: "/api/v1/campaigns/join", headers: auth(token), payload: { inviteCode, factionId, color } });
 }
+
+/** Registers a user and makes them an admin. */
+export async function registerAdmin(t: TestApp, email = "admin@example.com") {
+  const r = await register(t.app, email);
+  t.db.run("UPDATE users SET role = 'admin' WHERE id = ?", r.body.user.id);
+  return r.body;
+}

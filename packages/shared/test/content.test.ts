@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { CONTENT_SCHEMAS, DEFAULT_CONTENT, TUTORIAL_PAGES } from "../src/index.js";
+
+describe("default content", () => {
+  for (const kind of ["handbook", "roadmap", "notes", "tutorials"] as const) {
+    it(`${kind}: every item is valid and ids are unique`, () => {
+      const items = DEFAULT_CONTENT[kind];
+      expect(items.length).toBeGreaterThan(0);
+      for (const item of items) expect(() => CONTENT_SCHEMAS[kind].parse(item), JSON.stringify(item).slice(0, 60)).not.toThrow();
+      expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
+    });
+  }
+
+  it("has a tutorial for every page, at least 12 handbook entries and notes up to 0.5.0", () => {
+    expect(DEFAULT_CONTENT.tutorials.map((t) => t.id).sort()).toEqual([...TUTORIAL_PAGES].sort());
+    expect(DEFAULT_CONTENT.handbook.length).toBeGreaterThanOrEqual(12);
+    expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.5.0");
+  });
+
+  it("names no protected franchises", () => {
+    const text = JSON.stringify(DEFAULT_CONTENT).toLowerCase();
+    for (const word of ["warhammer", "games workshop", "star wars", "lucasfilm"]) expect(text).not.toContain(word);
+  });
+});

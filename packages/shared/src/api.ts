@@ -19,6 +19,8 @@ export interface UserDto {
 export interface AuthResponse {
   token: string;
   user: UserDto;
+  /** After registering: the admin's welcome message, if any. */
+  welcome?: { en: string; de: string } | null;
 }
 
 export interface ApiErrorBody {

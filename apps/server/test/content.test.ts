@@ -1,0 +1,65 @@
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { DEFAULT_CONTENT } from "@warforge/shared";
+import { seedContent } from "../src/content/store.js";
+import { auth, makeTestApp, register, registerAdmin, type TestApp } from "./helpers.js";
+
+let t: TestApp;
+let admin: string, user: string;
+beforeEach(async () => {
+  t = await makeTestApp();
+  admin = (await registerAdmin(t)).token;
+  user = (await register(t.app, "user@example.com")).body.token;
+});
+afterEach(async () => { await t.close(); });
+
+const content = async (token?: string) => (await t.app.inject({ method: "GET", url: "/api/v1/content", headers: token ? auth(token) : {} })).json();
+const put = (token: string, kind: string, item: { id: string }) => t.app.inject({ method: "PUT", url: `/api/v1/admin/content/${kind}/${item.id}`, headers: auth(token), payload: item });
+const del = (token: string, kind: string, id: string) => t.app.inject({ method: "DELETE", url: `/api/v1/admin/content/${kind}/${id}`, headers: auth(token) });
+
+describe("content", () => {
+  it("a new server holds the default Field Manual", async () => {
+    const c = await content();
+    expect(c.handbook.map((e: { id: string }) => e.id)).toEqual(DEFAULT_CONTENT.handbook.map((e) => e.id));
+    expect(c.notes[0].version).toBe("0.5.0");
+    expect(c.tutorials.length).toBe(DEFAULT_CONTENT.tutorials.length);
+    expect(c.announcements).toEqual([]);
+    expect(c.versionText).toBeNull();
+  });
+
+  it("admins change and delete entries; users may not", async () => {
+    const entry = { ...DEFAULT_CONTENT.handbook[0]!, question: { en: "How does a round go?", de: "Wie geht eine Runde?" } };
+    expect((await put(user, "handbook", entry)).statusCode).toBe(403);
+    expect((await put(user, "handbook", entry)).json().error.code).toBe("ADMIN_ONLY");
+    expect((await put(admin, "handbook", entry)).statusCode).toBe(200);
+    expect((await content()).handbook[0].question.en).toBe("How does a round go?");
+    expect((await put(admin, "handbook", { ...entry, id: "other" })).statusCode).toBe(200);
+    const mismatch = await t.app.inject({ method: "PUT", url: "/api/v1/admin/content/handbook/rounds", headers: auth(admin), payload: { ...entry, id: "else" } });
+    expect(mismatch.statusCode).toBe(400);
+    expect((await put(admin, "handbook", { ...entry, answer: { en: "", de: "x" } })).statusCode).toBe(400);
+    expect((await del(admin, "handbook", "rounds")).statusCode).toBe(204);
+    expect((await content()).handbook.some((e: { id: string }) => e.id === "rounds")).toBe(false);
+    expect((await put(admin, "dragons", entry)).statusCode).toBe(404);
+  });
+
+  it("shows active announcements to their audience only", async () => {
+    const base = { text: { en: "Server update tonight", de: "Server-Update heute Nacht" }, createdAt: "2026-12-10T10:00:00.000Z" };
+    await put(admin, "announcements", { id: "a1", ...base, audience: "all", active: true });
+    await put(admin, "announcements", { id: "a2", ...base, audience: "admins", active: true });
+    await put(admin, "announcements", { id: "a3", ...base, audience: "all", active: false });
+    expect((await content(user)).announcements.map((a: { id: string }) => a.id)).toEqual(["a1"]);
+    expect((await content()).announcements.map((a: { id: string }) => a.id)).toEqual(["a1"]);
+    expect((await content(admin)).announcements.map((a: { id: string }) => a.id).sort()).toEqual(["a1", "a2"]);
+  });
+
+  it("seeds only once, so deleted defaults stay deleted", async () => {
+    await del(admin, "roadmap", "foundation");
+    seedContent(t.db);
+    expect((await content()).roadmap.some((r: { id: string }) => r.id === "foundation")).toBe(false);
+  });
+
+  it("answers a registration with the admin's welcome message", async () => {
+    t.db.run("INSERT OR REPLACE INTO settings (key, value) VALUES ('welcome', ?)", JSON.stringify({ en: "Welcome, commander!", de: "Willkommen, Feldherr!" }));
+    const r = await register(t.app, "new@example.com");
+    expect((r.body as unknown as { welcome: unknown }).welcome).toEqual({ en: "Welcome, commander!", de: "Willkommen, Feldherr!" });
+  });
+});
