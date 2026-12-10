@@ -15,6 +15,7 @@ import { ArmiesTab } from "./ArmiesTab.js";
 import { BattleWindow } from "./BattleWindow.js";
 import { AtlasTab } from "./AtlasTab.js";
 import { EconomyTab } from "./EconomyTab.js";
+import { EdictsTab } from "./EdictsTab.js";
 import { MarketTab } from "./MarketTab.js";
 import { ResearchTab } from "./ResearchTab.js";
 import { OverviewTab } from "./OverviewTab.js";
@@ -30,7 +31,7 @@ export function CampaignRoute() {
   return <CampaignScreen id={id ?? ""} />;
 }
 
-/** One campaign: Overview · Atlas · Armies · Economy · Research · Market · Players (host) · Settings; phones put the last four behind "More". */
+/** One campaign: Overview · Atlas · Armies · Economy, then Research, Market and the realm tabs, Players (host) and Settings behind "More" on phones. */
 export function CampaignScreen({ id }: { id: string }) {
   const { t } = useTranslation();
   const loc = useLocalized();
@@ -66,8 +67,9 @@ export function CampaignScreen({ id }: { id: string }) {
     [backend, id, k, qc],
   );
 
-  const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
-  const extraTabs: TabId[] = started ? ["research", "market", "players", "settings"] : [];
+  const realmTabs: TabId[] = ["edicts"];
+  const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const extraTabs: TabId[] = started ? ["research", "market", ...realmTabs, "players", "settings"] : [];
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
   const [dir, setDir] = useState<"forward" | "back">("forward");
@@ -186,6 +188,7 @@ export function CampaignScreen({ id }: { id: string }) {
               )}
               {current === "research" && view && mode && <ResearchTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} canBuyFromMerchant={!!view.me && detail.status === "active" && view.phase !== "ended"} busy={busy} onCommand={onCommand} />}
+              {current === "edicts" && view && mode && <EdictsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "players" && <PlayersTab detail={detail} view={view} mode={mode} busy={busy} error={error} onStart={onStart} />}
               {current === "settings" && (
                 <SettingsTab

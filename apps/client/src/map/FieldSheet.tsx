@@ -50,6 +50,12 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
           {terrain ? loc(terrain.name) : t("campaign.unknownTerrain")} · {t(`campaign.stage_${field.stage}`)}
         </span>
       </header>
+      {(field.infected || field.blocked) && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {field.infected && <span className="wf-tag wf-tag-plague">{t("realm.infected")}</span>}
+          {field.blocked && <span className="wf-tag">{t("realm.blocked")}</span>}
+        </div>
+      )}
       {field.control !== null && (
         <div style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
           <span className="wf-muted">{t("campaign.control")}</span>

@@ -150,6 +150,17 @@ export function HexMap({ view, mode, atlasView, me, selected, onSelect }: Props)
             const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
             return list.map((f, i) => <ForceMark key={f.id} f={f} color={colors[f.ownerId] ?? "#999"} x={x + (i - (list.length - 1) / 2) * 14} y={y + 9} />);
           })}
+          {view.fields
+            .filter((f) => f.infected || f.blocked)
+            .map((f) => {
+              const { x, y } = hexToPixel(f.q, f.r, SIZE);
+              return (
+                <g key={`plague-${f.id}`} transform={`translate(${x + SIZE * 0.42} ${y - SIZE * 0.36})`} pointerEvents="none" className="wf-plague-mark">
+                  {f.infected && <circle r={4.5} fill={ink ? "#5d7a2a" : "#9bff5a"} stroke={ink ? "#2f3d14" : "#1c3a0c"} strokeWidth={1.2} />}
+                  {f.blocked && <path d="M-5 5 L5 -5 M-1 5 L5 -1 M-5 1 L1 -5" transform="translate(-10 0)" stroke={ink ? "#5e4a2e" : "#8a93a6"} strokeWidth={1.6} strokeLinecap="round" />}
+                </g>
+              );
+            })}
           {view.battles.map((b) => {
             const fv = fields.get(b.fieldId);
             if (!fv) return null;

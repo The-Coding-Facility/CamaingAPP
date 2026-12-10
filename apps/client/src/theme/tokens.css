@@ -901,3 +901,33 @@ html[data-theme="fantasy"] .wf-node {
     animation: none;
   }
 }
+
+/* Realm */
+.wf-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border: 1px solid var(--wf-line, currentColor);
+  border-radius: 999px;
+  font-size: 13px;
+}
+.wf-tag-plague {
+  border-color: #6c9a2e;
+  color: #6c9a2e;
+}
+html[data-theme="scifi"] .wf-tag-plague {
+  border-color: #9bff5a;
+  color: #9bff5a;
+}
+.wf-plague-mark {
+  animation: wf-plague 2.4s ease-in-out infinite;
+}
+@keyframes wf-plague {
+  50% {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wf-plague-mark {
+    animation: none;
+  }
+}

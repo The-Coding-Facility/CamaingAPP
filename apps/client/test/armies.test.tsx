@@ -42,7 +42,7 @@ describe("armies tab", () => {
     setup(game());
     const tabs = await screen.findAllByRole("tab");
     expect(tabs.slice(0, 4).map((t) => t.textContent)).toEqual(["Overview", "Atlas", "Armies", "Economy"]);
-    expect(tabs.filter((t) => t.className.includes("wf-tab-extra")).map((t) => t.textContent)).toEqual(["Research", "Market", "Settings"]);
+    expect(tabs.filter((t) => t.className.includes("wf-tab-extra")).map((t) => t.textContent)).toEqual(["Research", "Market", "Edicts", "Settings"]);
   });
 
   it("recruits with name, type, models, price and equipment", async () => {
