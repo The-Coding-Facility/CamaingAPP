@@ -937,3 +937,23 @@ html[data-theme="scifi"] .wf-tag-plague {
 .wf-appt-agreed {
   border-left: 4px solid var(--wf-good);
 }
+
+/* Field Manual */
+.wf-pin {
+  padding: 8px 10px;
+  border-left: 3px solid var(--wf-accent);
+  background: color-mix(in srgb, var(--wf-accent) 8%, transparent);
+}
+.wf-pin-done {
+  border-left-color: var(--wf-good);
+}
+.wf-pin-idea {
+  border-left-color: var(--wf-text-3);
+}
+html[data-theme="fantasy"] .wf-pin {
+  transform: rotate(-0.6deg);
+  box-shadow: 1px 2px 4px rgba(60, 40, 20, 0.25);
+}
+html[data-theme="fantasy"] .wf-pin:nth-child(odd) {
+  transform: rotate(0.7deg);
+}

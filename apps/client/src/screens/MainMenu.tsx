@@ -29,9 +29,9 @@ function useEntries() {
   const entries = [
     { key: "start", title: t("menu.start"), sub: t("menu.startSub"), icon: <CrownIcon />, to: "/new" },
     { key: "join", title: t("menu.join"), sub: t("menu.joinSub"), icon: <SwordsIcon />, to: "/join", disabled: backend.kind === "local", badge: backend.kind === "local" ? t("menu.serverOnly") : undefined },
-    { key: "manual", title: t("menu.manual"), sub: t("menu.manualSub"), icon: <BookIcon />, disabled: true, badge: t("menu.comingSoon") },
+    { key: "manual", title: t("menu.manual"), sub: t("menu.manualSub"), icon: <BookIcon />, to: "/manual" },
   ];
-  if (me?.role === "admin") entries.push({ key: "command", title: t("menu.command"), sub: t("menu.commandSub"), icon: <ShieldIcon />, disabled: true, badge: t("menu.comingSoon") });
+  if (me?.role === "admin" && backend.kind === "remote") entries.push({ key: "command", title: t("menu.command"), sub: t("menu.commandSub"), icon: <ShieldIcon />, to: "/command", disabled: false, badge: undefined });
   return entries;
 }
 

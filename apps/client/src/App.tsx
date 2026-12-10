@@ -10,6 +10,7 @@ import { checkServer } from "./backend/remote.js";
 import { CampaignRoute } from "./campaign/CampaignScreen.js";
 import { CampaignList } from "./screens/CampaignList.js";
 import { CreateWizard } from "./screens/CreateWizard/index.js";
+import { FieldManual } from "./screens/FieldManual.js";
 import { JoinScreen } from "./screens/JoinScreen.js";
 import { LoginScreen } from "./screens/LoginScreen.js";
 import { MainMenu } from "./screens/MainMenu.js";
@@ -77,6 +78,7 @@ export function Gate() {
       <Route path="/new" element={<CreateWizard />} />
       <Route path="/join" element={<JoinScreen />} />
       <Route path="/c/:id" element={<CampaignRoute />} />
+      <Route path="/manual" element={<FieldManual />} />
       <Route path="*" element={<MainMenu />} />
     </Routes>
   );

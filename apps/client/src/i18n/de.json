@@ -957,5 +957,19 @@
       "email": "E-Mail-Benachrichtigungen",
       "emailHint": "Neue Runden, deine Schlachten und Terminerinnerungen per E-Mail."
     }
+  },
+  "manual": {
+    "title": "Feldhandbuch",
+    "kicker": "Handbuch · Roadmap · Neuerungen",
+    "handbook": "Handbuch",
+    "roadmap": "Roadmap",
+    "notes": "Neuerungen",
+    "search": "Im Handbuch suchen",
+    "noHits": "Nichts gefunden.",
+    "status_idea": "Ideen",
+    "status_planned": "Geplant",
+    "status_progress": "In Arbeit",
+    "status_done": "Fertig",
+    "timeline": "Zeitleiste"
   }
 }

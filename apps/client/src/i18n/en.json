@@ -957,5 +957,19 @@
       "email": "E-mail notifications",
       "emailHint": "New rounds, your battles and appointment reminders by e-mail."
     }
+  },
+  "manual": {
+    "title": "Field Manual",
+    "kicker": "Handbook · Roadmap · Notes",
+    "handbook": "Handbook",
+    "roadmap": "Roadmap",
+    "notes": "Update notes",
+    "search": "Search the handbook",
+    "noHits": "Nothing found.",
+    "status_idea": "Ideas",
+    "status_planned": "Planned",
+    "status_progress": "In progress",
+    "status_done": "Done",
+    "timeline": "Timeline"
   }
 }
