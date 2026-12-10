@@ -20,7 +20,7 @@ describe("content", () => {
   it("a new server holds the default Field Manual", async () => {
     const c = await content();
     expect(c.handbook.map((e: { id: string }) => e.id)).toEqual(DEFAULT_CONTENT.handbook.map((e) => e.id));
-    expect(c.notes[0].version).toBe("0.5.0");
+    expect(c.notes[0].version).toBe("0.6.0");
     expect(c.tutorials.length).toBe(DEFAULT_CONTENT.tutorials.length);
     expect(c.announcements).toEqual([]);
     expect(c.versionText).toBeNull();
@@ -51,10 +51,34 @@ describe("content", () => {
     expect((await content(admin)).announcements.map((a: { id: string }) => a.id).sort()).toEqual(["a1", "a2"]);
   });
 
-  it("seeds only once, so deleted defaults stay deleted", async () => {
+  it("keeps deleted defaults deleted when it seeds again", async () => {
     await del(admin, "roadmap", "foundation");
     seedContent(t.db);
     expect((await content()).roadmap.some((r: { id: string }) => r.id === "foundation")).toBe(false);
+  });
+
+  it("adds new default entries to a server that was set up with an older version", async () => {
+    // A 0.5.0 server: content seeded once, no record of which defaults it holds, no 0.6.0 note.
+    t.db.run("DELETE FROM content WHERE kind = 'notes' AND id = 'v0-6-0'");
+    t.db.run("DELETE FROM settings WHERE key = 'content_defaults'");
+    seedContent(t.db);
+    expect((await content()).notes[0].version).toBe("0.6.0");
+  });
+
+  it("never overwrites what an admin changed, but updates untouched defaults", async () => {
+    const edited = { ...DEFAULT_CONTENT.handbook[0]!, question: { en: "Our house rule", de: "Unsere Hausregel" } };
+    await put(admin, "handbook", edited);
+    // An untouched entry whose default changes in a new version.
+    const untouched = DEFAULT_CONTENT.roadmap.find((r) => r.id === "abilities")!;
+    const old = { ...untouched, status: "planned" };
+    t.db.run("UPDATE content SET json = ? WHERE kind = 'roadmap' AND id = 'abilities'", JSON.stringify(old));
+    const record = JSON.parse(t.db.get<{ value: string }>("SELECT value FROM settings WHERE key = 'content_defaults'")!.value) as Record<string, string>;
+    record["roadmap:abilities"] = JSON.stringify(old);
+    t.db.run("UPDATE settings SET value = ? WHERE key = 'content_defaults'", JSON.stringify(record));
+    seedContent(t.db);
+    const c = await content();
+    expect(c.handbook[0].question.en).toBe("Our house rule");
+    expect(c.roadmap.find((r: { id: string }) => r.id === "abilities").status).toBe("done");
   });
 
   it("answers a registration with the admin's welcome message", async () => {

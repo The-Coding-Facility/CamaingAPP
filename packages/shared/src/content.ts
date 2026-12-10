@@ -45,7 +45,7 @@ export interface ContentDto {
 
 /** Pages with a tutorial card. */
 export const TUTORIAL_PAGES = [
-  "menu", "campaigns", "wizard", "join", "manual", "overview", "atlas", "armies", "economy", "research", "market",
+  "menu", "campaigns", "wizard", "join", "manual", "overview", "atlas", "armies", "economy", "research", "abilities", "market",
   "edicts", "diplomacy", "messages", "calendar", "quests", "events", "logs", "players", "settings",
 ] as const;
 export type TutorialPage = (typeof TUTORIAL_PAGES)[number];

@@ -18,15 +18,34 @@ export function putContent(db: Db, kind: ContentKind, item: { id: string }): voi
   db.run("INSERT INTO content (kind, id, json) VALUES (?, ?, ?) ON CONFLICT(kind, id) DO UPDATE SET json = excluded.json", kind, item.id, JSON.stringify(item));
 }
 export function deleteContent(db: Db, kind: ContentKind, id: string): boolean {
-  return db.run("DELETE FROM content WHERE kind = ? AND id = ?", kind, id).changes > 0;
+  const gone = db.run("DELETE FROM content WHERE kind = ? AND id = ?", kind, id).changes > 0;
+  // Remember it, so a later version's defaults do not bring it back.
+  if (gone) setSetting(db, "content_deleted", [...new Set([...(getSetting<string[]>(db, "content_deleted") ?? []), `${kind}:${id}`])]);
+  return gone;
 }
 
-/** Puts the default Field Manual and tutorials into a new server, once. */
+/**
+ * Brings the default Field Manual, roadmap, update notes and tutorials of this version into the server
+ * (on every start): new defaults are added, defaults the admin never touched follow their new text, and
+ * whatever an admin changed or deleted stays as the admin left it.
+ */
 export function seedContent(db: Db): void {
-  if (getSetting(db, "content_seeded")) return;
   db.transaction(() => {
-    for (const kind of ["handbook", "roadmap", "notes", "tutorials"] as const) for (const item of DEFAULT_CONTENT[kind]) putContent(db, kind, item);
-    setSetting(db, "content_seeded", true);
+    const deleted = new Set(getSetting<string[]>(db, "content_deleted") ?? []);
+    // The defaults as last written by this function (absent on servers set up with 0.5.0).
+    const last = getSetting<Record<string, string>>(db, "content_defaults") ?? {};
+    const next: Record<string, string> = {};
+    for (const kind of ["handbook", "roadmap", "notes", "tutorials"] as const) {
+      for (const item of DEFAULT_CONTENT[kind]) {
+        const key = `${kind}:${item.id}`;
+        const json = JSON.stringify(item);
+        next[key] = json;
+        if (deleted.has(key)) continue;
+        const stored = db.get<{ json: string }>("SELECT json FROM content WHERE kind = ? AND id = ?", kind, item.id)?.json;
+        if (stored === undefined || (stored === last[key] && stored !== json)) putContent(db, kind, item);
+      }
+    }
+    setSetting(db, "content_defaults", next);
   });
 }
 

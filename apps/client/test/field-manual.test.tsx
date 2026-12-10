@@ -40,7 +40,7 @@ describe("field manual", () => {
     expect(screen.getByRole("region", { name: "Planned" })).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Update notes" })));
     const notes = screen.getAllByRole("article");
-    expect(within(notes[0]!).getByText("0.5.0")).toBeTruthy();
+    expect(within(notes[0]!).getByText("0.6.0")).toBeTruthy();
   });
 
   it("speaks German", async () => {

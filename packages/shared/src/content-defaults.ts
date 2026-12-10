@@ -155,6 +155,36 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
       de: "Ja. Wähle Lokal spielen und im Kampagnen-Assistenten Pass & Play. Nachdem ein Spieler bereit ist, verdeckt ein Übergabebildschirm die Ansicht, bis der nächste Spieler bestätigt (mit optionaler PIN).",
     },
   },
+  {
+    id: "path",
+    order: 16,
+    tags: ["research"],
+    question: { en: "Can I research Art of War, Economic Miracle and Union Power?", de: "Kann ich Kriegskunst, Wirtschaftswunder und Unionsmacht erforschen?" },
+    answer: {
+      en: "Only one of them. They are your realm's path: choosing one is final and closes the other two. The Foundations stay open to everyone.",
+      de: "Nur eine davon. Sie sind der Weg deines Reiches: Die Wahl ist endgültig und schließt die anderen beiden. Die Grundlagenforschung bleibt für alle offen.",
+    },
+  },
+  {
+    id: "abilities",
+    order: 17,
+    tags: ["research"],
+    question: { en: "How do abilities work?", de: "Wie funktionieren Fähigkeiten?" },
+    answer: {
+      en: "Research unlocks them. Passive abilities simply work. Active ones (Forced March, Spread Rumors, Ceasefire) cost prestige and need a few rounds before they can be used again; use them in Realm › Abilities.",
+      de: "Die Forschung schaltet sie frei. Passive Fähigkeiten wirken einfach. Aktive (Gewaltmarsch, Gerüchte verbreiten, Waffenstillstand) kosten Ansehen und brauchen ein paar Runden, bis sie wieder bereit sind; du setzt sie unter Reich › Fähigkeiten ein.",
+    },
+  },
+  {
+    id: "missions",
+    order: 18,
+    tags: ["quests"],
+    question: { en: "What are start missions?", de: "Was sind Startmissionen?" },
+    answer: {
+      en: "If the host switches them on, every realm picks one secret goal at the start. It works like a quest: the host decides whether you made it, then the reward or the penalty follows.",
+      de: "Wenn der Spielleiter sie einschaltet, wählt jedes Reich zu Beginn ein geheimes Ziel. Es funktioniert wie ein Quest: Der Spielleiter entscheidet, ob du es geschafft hast, dann folgen Belohnung oder Strafe.",
+    },
+  },
 ];
 
 export const DEFAULT_ROADMAP: RoadmapItem[] = [
@@ -163,13 +193,15 @@ export const DEFAULT_ROADMAP: RoadmapItem[] = [
   { id: "military", order: 3, status: "done", target: "0.3", title: { en: "Military", de: "Militär" }, text: { en: "Armies, recruitment, supply, battles and merchants.", de: "Armeen, Rekrutierung, Versorgung, Schlachten und Händler." } },
   { id: "realm", order: 4, status: "done", target: "0.4", title: { en: "Realm & host tools", de: "Reich & Spielleiter-Werkzeuge" }, text: { en: "Edicts, disease, diplomacy, quests, messages, calendar and victory.", de: "Edikte, Seuche, Diplomatie, Quests, Nachrichten, Kalender und Sieg." } },
   { id: "shell", order: 5, status: "done", target: "0.5", title: { en: "Shell & polish", de: "Rahmen & Feinschliff" }, text: { en: "Field Manual, Command, tutorials, friends, Pass & Play, sound and speed.", de: "Feldhandbuch, Oberkommando, Tutorials, Freunde, Pass & Play, Klang und Tempo." } },
-  { id: "abilities", order: 6, status: "planned", target: "next", title: { en: "Abilities", de: "Fähigkeiten" }, text: { en: "Forced march, rumors, ceasefire and the other research abilities as actions.", de: "Gewaltmarsch, Gerüchte, Waffenstillstand und die übrigen Forschungsfähigkeiten als Aktionen." } },
-  { id: "missions", order: 7, status: "planned", target: "next", title: { en: "Start missions", de: "Startmissionen" }, text: { en: "Secret goals for every realm at the start of a campaign.", de: "Geheime Ziele für jedes Reich zu Beginn einer Kampagne." } },
-  { id: "balance", order: 8, status: "idea", target: "later", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
-  { id: "second-mode", order: 9, status: "idea", target: "later", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "A science-fiction mode with its own YAML files.", de: "Ein Science-Fiction-Modus mit eigenen YAML-Dateien." } },
+  { id: "abilities", order: 6, status: "done", target: "0.6", title: { en: "Abilities", de: "Fähigkeiten" }, text: { en: "Forced march, rumors, ceasefire and the other research abilities as actions.", de: "Gewaltmarsch, Gerüchte, Waffenstillstand und die übrigen Forschungsfähigkeiten als Aktionen." } },
+  { id: "missions", order: 7, status: "done", target: "0.6", title: { en: "Start missions", de: "Startmissionen" }, text: { en: "Secret goals for every realm at the start of a campaign.", de: "Geheime Ziele für jedes Reich zu Beginn einer Kampagne." } },
+  { id: "embassies", order: 8, status: "planned", target: "next", title: { en: "Embassies", de: "Botschaften" }, text: { en: "Embassies in foreign realms with spy networks and treaties; Diplomatic Ambition makes them faster.", de: "Botschaften in fremden Reichen mit Spionagenetz und Verträgen; Diplomatisches Bestreben macht sie schneller." } },
+  { id: "balance", order: 9, status: "idea", target: "later", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
+  { id: "second-mode", order: 10, status: "idea", target: "later", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "A science-fiction mode with its own YAML files.", de: "Ein Science-Fiction-Modus mit eigenen YAML-Dateien." } },
 ];
 
 export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-6-0", version: "0.6.0", date: "2026-12-11", text: { en: "Campaign menu in groups, research path as a decision, a parchment map in Fantasy, abilities as real actions and effects, and secret start missions.", de: "Kampagnenmenü in Gruppen, der Forschungsweg als Entscheidung, eine Pergamentkarte in Fantasy, Fähigkeiten als echte Aktionen und Wirkungen und geheime Startmissionen." } },
   { id: "v0-5-0", version: "0.5.0", date: "2026-12-10", text: { en: "Field Manual, Command for admins, feedback, announcements, friends and invitations, tutorials, Pass & Play with PINs, sound, battle mode keeps the screen on, smoother animations and a faster first start on phones.", de: "Feldhandbuch, Oberkommando für Admins, Rückmeldungen, Ankündigungen, Freunde und Einladungen, Tutorials, Reihum spielen (Pass & Play) mit PIN, Klang, der Schlachtmodus hält den Bildschirm an, flüssigere Animationen und ein schnellerer erster Start auf Handys." } },
   { id: "v0-4-0", version: "0.4.0", date: "2026-12-10", text: { en: "Realms start without an army and with 400 research points. Edicts, disease, random events and catastrophes, diplomacy, quests, messages, calendar, chronicle, e-mail notifications, inactive host and victory.", de: "Reiche beginnen ohne Armee und mit 400 Forschungspunkten. Edikte, Seuche, Zufallsereignisse und Katastrophen, Diplomatie, Quests, Nachrichten, Kalender, Chronik, E-Mail-Benachrichtigungen, inaktiver Spielleiter und Sieg." } },
   { id: "v0-3-0", version: "0.3.0", date: "2026-12-10", text: { en: "Armies with characters and units, recruitment, supply, battles with an intermission, injuries, rewards, merchants and the battle window.", de: "Armeen mit Charakteren und Einheiten, Rekrutierung, Versorgung, Schlachten mit Unterbrechung, Verletzungen, Belohnungen, Händler und das Schlachtfenster." } },
@@ -190,6 +222,7 @@ export const DEFAULT_TUTORIALS: Tutorial[] = [
   tut("armies", ["Armies", "Recruit, split and merge forces, set their supply and look after the wounded."], ["Armeen", "Rekrutiere, teile und vereine Truppen, lege ihre Versorgung fest und kümmere dich um Verwundete."]),
   tut("economy", ["Economy", "Income and costs per round, workers per building and your population."], ["Wirtschaft", "Einnahmen und Kosten pro Runde, Arbeiter je Gebäude und deine Bevölkerung."]),
   tut("research", ["Research", "Spend research points on the tree; discoveries finish at the start of the next round."], ["Forschung", "Gib Forschungspunkte im Baum aus; Entdeckungen werden zu Beginn der nächsten Runde fertig."]),
+  tut("abilities", ["Abilities", "What your research unlocked. Passive abilities simply work; active ones cost prestige and then need a few rounds to be ready again."], ["Fähigkeiten", "Was deine Forschung freigeschaltet hat. Passive Fähigkeiten wirken einfach; aktive kosten Ansehen und brauchen dann ein paar Runden, bis sie wieder bereit sind."]),
   tut("market", ["Market", "Buy and sell at world prices that move with every trade; merchants bring special offers."], ["Markt", "Kaufe und verkaufe zu Weltpreisen, die sich mit jedem Handel bewegen; Händler bringen Sonderangebote."]),
   tut("edicts", ["Edicts", "Interventions act once and then cool down; decrees last and cost upkeep every round."], ["Edikte", "Eingriffe wirken einmal und klingen dann ab; Erlasse bleiben bestehen und kosten jede Runde Unterhalt."]),
   tut("diplomacy", ["Diplomacy", "Offers need a round to arrive. Accept, decline or cancel treaties and trade with partners."], ["Diplomatie", "Angebote brauchen eine Runde. Nimm Verträge an, lehne ab oder kündige sie, und handle mit Partnern."]),
