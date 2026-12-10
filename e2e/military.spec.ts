@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import { expect, test, type Page } from "@playwright/test";
 import { prepare, shot } from "./helpers.js";
 
@@ -28,6 +29,9 @@ const openBattles = async (page: Page) => {
 /** Test helper: moves Brand's first force next to Anna's vanguard onto a field Brand owns (edits Test-mode storage). */
 async function faceOff(page: Page): Promise<string> {
   const id = await page.evaluate(async () => {
+    type Field = { id: string; q: number; r: number; ownerId: string | null; terrain: string; baseTerrain: string };
+    type Force = { ownerId: string; name: string; fieldId: string };
+    type Rec = { state: { players: Record<string, unknown>; forces: Record<string, Force>; fields: Record<string, Field> } };
     const db = await new Promise<IDBDatabase>((res, rej) => {
       const r = indexedDB.open("warforge-local", 1);
       r.onsuccess = () => res(r.result);
@@ -35,21 +39,21 @@ async function faceOff(page: Page): Promise<string> {
     });
     const tx = db.transaction("campaigns", "readwrite");
     const store = tx.objectStore("campaigns");
-    const all = await new Promise<any[]>((res) => {
+    const all = await new Promise<Rec[]>((res) => {
       const r = store.getAll();
       r.onsuccess = () => res(r.result);
     });
-    const rec = all[0];
+    const rec = all[0]!;
     const s = rec.state;
     const [a, b] = Object.keys(s.players);
-    const af = Object.values<any>(s.forces).find((f) => f.ownerId === a && f.name === "Vanguard");
+    const af = Object.values(s.forces).find((f) => f.ownerId === a && f.name === "Vanguard")!;
     const at = s.fields[af.fieldId];
-    const dist = (x: any, y: any) => (Math.abs(x.q - y.q) + Math.abs(x.r - y.r) + Math.abs(x.q + x.r - y.q - y.r)) / 2;
-    const target = Object.values<any>(s.fields).find((f) => !f.ownerId && dist(f, at) === 1);
-    target.ownerId = b;
+    const dist = (x: Field, y: Field) => (Math.abs(x.q - y.q) + Math.abs(x.r - y.r) + Math.abs(x.q + x.r - y.q - y.r)) / 2;
+    const target = Object.values(s.fields).find((f) => !f.ownerId && dist(f, at!) === 1)!;
+    target.ownerId = b!;
     target.terrain = "plains";
     target.baseTerrain = "plains";
-    Object.values<any>(s.forces).find((f) => f.ownerId === b).fieldId = target.id;
+    Object.values(s.forces).find((f) => f.ownerId === b)!.fieldId = target.id;
     store.put(rec);
     await new Promise((res) => (tx.oncomplete = res));
     db.close();
