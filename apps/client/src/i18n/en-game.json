@@ -923,7 +923,27 @@
     "choosePath": "Choose {{name}}",
     "choose": "Choose",
     "pathConfirm": "This choice is final: {{name}} becomes your path and closes the other two.",
-    "pathAbove": "see “Choose your path” above"
+    "pathAbove": "see “Choose your path” above",
+    "about": "About {{name}}",
+    "kind": {
+      "building": "Building",
+      "extension": "Extension",
+      "capital": "Capital level",
+      "treaty": "Treaty",
+      "ability": "Ability",
+      "branch": "Path",
+      "faction": "Faction",
+      "road": "Roads",
+      "other": "Other"
+    },
+    "info": {
+      "cost": "Costs {{list}}",
+      "extensionOf": "Extension of: {{name}}",
+      "capital": "Up to {{people}} people · {{research}} research points per round",
+      "branch": "Opens this path's chapters of research. A final choice: the other two paths close.",
+      "faction": "Depends on your faction; the host explains what it brings.",
+      "road": "Lets you build roads on your fields; armies march further on them."
+    }
   },
   "market": {
     "prices": "World market",

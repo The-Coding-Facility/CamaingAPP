@@ -923,7 +923,27 @@
     "choosePath": "{{name}} wählen",
     "choose": "Wählen",
     "pathConfirm": "Diese Wahl ist endgültig: {{name}} wird dein Weg und schließt die anderen beiden.",
-    "pathAbove": "siehe „Wähle deinen Weg“ oben"
+    "pathAbove": "siehe „Wähle deinen Weg“ oben",
+    "about": "Info zu {{name}}",
+    "kind": {
+      "building": "Gebäude",
+      "extension": "Erweiterung",
+      "capital": "Hauptstadt-Stufe",
+      "treaty": "Vertrag",
+      "ability": "Fähigkeit",
+      "branch": "Weg",
+      "faction": "Fraktion",
+      "road": "Straßen",
+      "other": "Sonstiges"
+    },
+    "info": {
+      "cost": "Kostet {{list}}",
+      "extensionOf": "Erweiterung von: {{name}}",
+      "capital": "Bis zu {{people}} Einwohner · {{research}} Forschungspunkte pro Runde",
+      "branch": "Öffnet die Forschungskapitel dieses Weges. Endgültig: Die anderen beiden Wege schließen sich.",
+      "faction": "Hängt von deiner Fraktion ab; der Spielleiter erklärt, was sie bringt.",
+      "road": "Erlaubt Straßen auf deinen Feldern; Armeen kommen auf ihnen weiter voran."
+    }
   },
   "market": {
     "prices": "Weltmarkt",

@@ -1080,3 +1080,36 @@ html[data-theme="fantasy"] .wf-path-card {
   background: rgba(246, 236, 210, 0.06);
   border-color: rgba(168, 123, 42, 0.6);
 }
+
+/* Research entries (0.8.0): the "i" that opens what an entry is for, and the info block. */
+.wf-info-toggle {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--wf-line-strong, var(--wf-line));
+  background: transparent;
+  color: var(--wf-text-2);
+  font: italic 600 13px/1 var(--wf-font-display);
+  cursor: pointer;
+}
+.wf-info-toggle[aria-expanded="true"] {
+  background: var(--wf-accent);
+  border-color: var(--wf-accent);
+  color: var(--wf-bg, #fff);
+}
+.wf-research-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--wf-accent);
+  background: color-mix(in srgb, var(--wf-accent) 6%, transparent);
+  font-size: 13px;
+}
+.wf-research-info ul {
+  margin: 0;
+  padding-left: 16px;
+  color: var(--wf-text-2);
+}

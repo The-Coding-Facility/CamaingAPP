@@ -7,6 +7,7 @@ import { Button } from "../components/Button.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { useLocalized, type Localized } from "../state/localized.js";
 import { fmt, partName } from "./economy-text.js";
+import { KindIcon, nodeKind, ResearchInfo } from "./research-info.js";
 
 interface Props {
   view: PlayerView;
@@ -52,6 +53,8 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
   const loc = useLocalized();
   const me = view.me!;
   const points = me.resources.research_points ?? 0;
+  // Entries whose info ("i") is open (0.8.0).
+  const [info, setInfo] = useState<Set<string>>(new Set());
   const levels = mode.buildings.capital?.levels ?? {};
   const chosen = [...me.research.done, ...me.research.pending]
     .flatMap((n) => Object.values(mode.research).flatMap((tier) => Object.values(tier.groups).flatMap((g) => (g.nodes[n] ? g.nodes[n]!.unlocks : []))))
@@ -117,10 +120,22 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                     const unlocks = unlockText(mode, loc, t, node.unlocks);
                     return (
                       <li key={nid} className="wf-node" data-state={st === "available" ? (points >= cost ? "available" : "waiting") : st === "done" || st === "pending" ? st : "locked"} aria-label={name}>
-                        <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <KindIcon kind={nodeKind(node)} />
                           <strong style={{ flex: 1 }}>{name}</strong>
                           <span className="wf-mono" style={{ fontSize: 12 }}>{t("research.cost", { n: cost })}</span>
+                          <button
+                            type="button"
+                            className="wf-info-toggle"
+                            aria-label={t("research.about", { name })}
+                            aria-expanded={info.has(nid)}
+                            aria-controls={`info-${nid}`}
+                            onClick={() => setInfo((s) => (s.has(nid) ? new Set([...s].filter((x) => x !== nid)) : new Set([...s, nid])))}
+                          >
+                            i
+                          </button>
                         </div>
+                        {info.has(nid) && <ResearchInfo id={`info-${nid}`} mode={mode} node={node} label={t("research.about", { name })} />}
                         {unlocks && <span className="wf-muted" style={{ fontSize: 12 }}>{t("research.unlocks", { list: unlocks })}</span>}
                         {st === "done" && <span style={{ fontSize: 12, color: "var(--wf-good)" }}>✓ {t("research.done")}</span>}
                         {st === "pending" && <span style={{ fontSize: 12, color: "var(--wf-info)" }}>{t("research.pending")}</span>}
