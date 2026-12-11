@@ -26,7 +26,8 @@ export const RulesSchema = z
         slowTerrainSurcharge: nonNeg,
       })
       .strict(),
-    control: z.object({ perRound: z.number().int().min(1).max(100), claimAt: z.number().int().min(1).max(100) }).strict(),
+    // borderPerRound (0.8.0): control an unclaimed field gains per round for each realm whose land it borders.
+    control: z.object({ perRound: z.number().int().min(1).max(100), borderPerRound: z.number().int().min(0).max(100).default(25), claimAt: z.number().int().min(1).max(100) }).strict(),
     claim: z.object({ prestige: nonNeg, ap: nonNeg }).strict(),
     prestige: z.object({ perClaimedFields: z.number().int().min(1), gain: nonNeg }).strict(),
     victory: z
@@ -50,6 +51,9 @@ export const RulesSchema = z
         capitalUpgradeTime: z.number().int().min(0),
         harvestSeason: z.enum(["spring", "summer", "autumn", "winter"]),
         market: z.object({ stepPct: nonNeg, driftPct: z.number().min(0).max(100) }).strict(),
+        /** 0.8.0: gold per head of population per round; prestige per round from the capital. */
+        goldPerPopulation: nonNeg.default(5),
+        capitalPrestigePerRound: nonNeg.default(1),
       })
       .strict(),
     /** Numbers of the research abilities (spec §9.12). */
@@ -252,7 +256,8 @@ export const BuildingSchema = z
   })
   .strict();
 
-export const ResearchNodeSchema = z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), unlocks: z.array(z.string()) }).strict();
+/** `text` (0.8.0): one sentence on what the entry is for, shown behind its "i". */
+export const ResearchNodeSchema = z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), unlocks: z.array(z.string()), text: LocalizedTextSchema.optional() }).strict();
 export const ResearchTierSchema = z
   .object({
     name: LocalizedTextSchema,

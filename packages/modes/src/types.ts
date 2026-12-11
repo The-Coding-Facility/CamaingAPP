@@ -34,7 +34,7 @@ export type AbilityDef = z.infer<typeof AbilitySchema>;
 export type MissionDef = z.infer<typeof MissionSchema>;
 
 /** Shape version of ModeData. Campaign snapshots of an older format are refreshed from the mode files. */
-export const MODE_DATA_FORMAT = 5;
+export const MODE_DATA_FORMAT = 6;
 
 /** True when a stored mode snapshot can be used by this app version. */
 export const isCurrentModeFormat = (data: { format?: unknown }): boolean => data.format === MODE_DATA_FORMAT;

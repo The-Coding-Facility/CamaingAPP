@@ -6,7 +6,8 @@
 #     summerMultiplierFromMove  in summer, moves from the 2nd on cost this many times more
 #     winterFirstMoveCost       in winter, the 1st move already costs this much
 #     slowTerrainSurcharge      extra AP into slow terrain you do not own (jungle, swamp, mountains)
-#   control     control gained per round by standing on a field; claim possible at claimAt %
+#   control     control gained per round by standing on a field (perRound) and, without troops, on an
+#               unclaimed field that borders your land (borderPerRound); claim possible at claimAt %
 #   claim       cost of claiming a field (builds a settlement)
 #   prestige    gain `gain` prestige per round for every `perClaimedFields` claimed fields
 #   seasons     rounds per season (a year has four seasons)
@@ -20,7 +21,7 @@ move:
   summerMultiplierFromMove: 2
   winterFirstMoveCost: 2
   slowTerrainSurcharge: 1 # TEMPORARY
-control: { perRound: 25, claimAt: 100 }
+control: { perRound: 25, borderPerRound: 25, claimAt: 100 } # borderPerRound TEMPORARY (0.8.0)
 claim:
   prestige: 5
   ap: 1 # TEMPORARY
@@ -46,6 +47,8 @@ economy:
   extensionBuildTime: 1 # TEMPORARY rounds for an extension
   capitalUpgradeTime: 1 # TEMPORARY rounds for a capital upgrade
   harvestSeason: autumn # foodPerYear / prestigePerYear arrive in the first round of this season
+  goldPerPopulation: 5 # TEMPORARY gold per head of population per round (0.8.0)
+  capitalPrestigePerRound: 1 # TEMPORARY prestige per round from the capital (0.8.0)
   market:
     stepPct: 2 # each bought unit raises, each sold unit lowers the price by this %
     driftPct: 10 # each round prices move this % of the gap back toward the start price

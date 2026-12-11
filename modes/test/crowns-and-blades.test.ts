@@ -56,7 +56,7 @@ describe("Crowns and Blades core data", () => {
   it("uses the design's rule defaults", () => {
     const r = load().rules;
     expect(r.ap).toEqual({ perRound: 3, max: 6 });
-    expect(r.control).toEqual({ perRound: 25, claimAt: 100 });
+    expect(r.control).toEqual({ perRound: 25, borderPerRound: 25, claimAt: 100 });
     expect(r.claim.prestige).toBe(5);
     expect(r.vision).toEqual({ unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 });
     expect(r.seasons.roundsPerSeason).toBe(3);

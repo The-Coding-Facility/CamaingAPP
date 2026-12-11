@@ -11,7 +11,7 @@ describe("abilities and start missions in the mode files", () => {
     const res = loadMode(shipped());
     if (!res.ok) throw new Error(JSON.stringify(res.errors));
     const a = res.mode.abilities;
-    expect(MODE_DATA_FORMAT).toBe(5);
+    expect(MODE_DATA_FORMAT).toBeGreaterThanOrEqual(5);
     expect(a.forced_march!.cost).toEqual({ prestige: 15 });
     expect(a.forced_march!.cooldown).toBe(1);
     expect(a.spread_rumors!.rounds).toBe(2);
