@@ -40,7 +40,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await page.getByRole("combobox").selectOption({ label: "Host" });
     await page.getByRole("button", { name: "Next round" }).click();
     await expect(page.getByText(/Round 3 ·/).first()).toBeVisible();
-    await page.getByRole("tab", { name: "Overview" }).click();
+    await openTab(page, "Overview");
     await page.waitForTimeout(900);
     await shot(page, `local-${theme}-overview`);
   });

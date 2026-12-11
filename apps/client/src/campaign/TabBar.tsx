@@ -78,7 +78,8 @@ export function TabBar({ tabs, current, onChange }: Props) {
         })}
       </div>
       {open && open.tabs.length > 1 && (
-        <div className="wf-subtabs" role="tablist" aria-label={t(`campaign.group_${open.id}`)}>
+        // One row per group (keyed): a new group's row starts at its first page, not scrolled to where the last row was.
+        <div key={open.id} className="wf-subtabs" role="tablist" aria-label={t(`campaign.group_${open.id}`)}>
           {open.tabs.map((id) => (
             <SubTab key={id} id={id} current={current} onChange={onChange} label={t(tabLabel(id))} />
           ))}
@@ -89,8 +90,14 @@ export function TabBar({ tabs, current, onChange }: Props) {
 }
 
 function SubTab({ id, current, onChange, label }: { id: TabId; current: TabId; onChange(t: TabId): void; label: string }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const active = current === id;
+  // The page shown is always in sight in a row wider than the phone.
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [active]);
   return (
-    <button type="button" role="tab" className="wf-subtab" aria-selected={current === id} onClick={() => onChange(id)}>
+    <button ref={ref} type="button" role="tab" className="wf-subtab" aria-selected={active} onClick={() => onChange(id)}>
       <TabIcon id={id} />
       {label}
     </button>

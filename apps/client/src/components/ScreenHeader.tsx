@@ -7,13 +7,14 @@ export function ScreenHeader({ title, kicker, back = "/", right }: { title: stri
   const { t } = useTranslation();
   const navigate = useNavigate();
   return (
-    <header style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
+    // The buttons on the right move below the title when the title would get too narrow to read (phones).
+    <header style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
       <button type="button" className="wf-btn wf-btn-ghost" aria-label={t("common.back")} onClick={() => (typeof back === "number" ? navigate(back) : navigate(back))} style={{ minHeight: 44, padding: "0 8px" }}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           <path d="m15 6-6 6 6 6" />
         </svg>
       </button>
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ flex: "1 1 150px", minWidth: 0 }}>
         {kicker && (
           <p className="wf-kicker" style={{ margin: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
             {kicker}
@@ -23,7 +24,7 @@ export function ScreenHeader({ title, kicker, back = "/", right }: { title: stri
           {title}
         </h1>
       </div>
-      {right}
+      {right && <div style={{ marginLeft: "auto" }}>{right}</div>}
     </header>
   );
 }

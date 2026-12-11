@@ -89,7 +89,7 @@ for (const [i, layout] of [
     await host.getByRole("button", { name: "Next round" }).click();
     await expect(anna.getByText(/Round 3 ·/).first()).toBeVisible();
     await shot(host, `remote-${i}-host`);
-    await anna.getByRole("tab", { name: "Overview" }).click();
+    await openTab(anna, "Overview");
     await anna.waitForTimeout(900);
     await shot(anna, `remote-${i}-overview`);
   });

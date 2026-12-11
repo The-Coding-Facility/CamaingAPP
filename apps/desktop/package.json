@@ -1,7 +1,7 @@
 {
   "name": "@warforge/desktop",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "War-Forge — campaign manager for tabletop wars (Windows app)",
   "author": "The Coding Facility",
   "main": "dist-electron/main.cjs",

@@ -35,6 +35,14 @@ describe("campaign menu in groups", () => {
     expect(screen.queryByRole("tablist", { name: "Map" })).toBeNull();
   });
 
+  it("starts each group's row fresh, so it is not scrolled to where the last group's row was", async () => {
+    renderApp(<Harness start="quests" />);
+    const court = screen.getByRole("tablist", { name: "Court" });
+    await click(within(groups()).getByRole("tab", { name: "Realm" }));
+    const realm = screen.getByRole("tablist", { name: "Realm" });
+    expect(realm).not.toBe(court);
+  });
+
   it("opens a group's pages below it", async () => {
     renderApp(<Harness />);
     await click(within(groups()).getByRole("tab", { name: "Realm" }));

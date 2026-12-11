@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, type Page } from "@playwright/test";
 
 export const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${name}.png` });
@@ -12,12 +13,25 @@ export async function prepare(page: Page, theme: "fantasy" | "scifi", extra: Rec
   );
 }
 
-/** Opens a campaign tab directly or, on phones, through "More". */
+const game = JSON.parse(readFileSync(new URL("../apps/client/src/i18n/en-game.json", import.meta.url), "utf8")) as { campaign: Record<string, string> };
+/** The campaign menu (0.6.0): group → its pages, as in apps/client/src/campaign/TabBar.tsx. */
+const GROUPS: Record<string, string[]> = {
+  situation: ["overview", "events_tab", "logs"],
+  map: ["atlas"],
+  army: ["armies"],
+  realm: ["economy", "research", "abilities", "market", "edicts"],
+  court: ["diplomacy", "messages", "calendar", "quests"],
+  campaign: ["players", "settings"],
+};
+
+/** Opens a campaign page by its English label: first its group in "Sections", then the page in the group's row. */
 export async function openTab(page: Page, name: string) {
-  const tab = page.getByRole("tab", { name, exact: true });
-  if (await tab.isVisible()) return tab.click();
-  await page.getByRole("button", { name: "More", exact: true }).click();
-  await page.getByRole("dialog", { name: "More" }).getByRole("button", { name }).click();
+  const entry = Object.entries(GROUPS).find(([, tabs]) => tabs.some((k) => game.campaign[k] === name));
+  if (!entry) throw new Error(`No campaign page called ${name}`);
+  const group = game.campaign[`group_${entry[0]}`]!;
+  await page.getByRole("tablist", { name: "Sections" }).getByRole("tab", { name: group, exact: true }).click();
+  const row = page.getByRole("tablist", { name: group, exact: true });
+  if (await row.isVisible().catch(() => false)) await row.getByRole("tab", { name, exact: true }).click();
 }
 
 /** Recruits a unit at the capital from the Armies tab: realms start without an army. */
