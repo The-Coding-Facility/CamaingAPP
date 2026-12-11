@@ -31,8 +31,8 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
     tags: ["map"],
     question: { en: "How do I claim a field?", de: "Wie beanspruche ich ein Feld?" },
     answer: {
-      en: "Fields next to your land gain control each round. Once your control reaches the mark shown in the field sheet you can claim the field and build a settlement on it.",
-      de: "Felder neben deinem Land gewinnen jede Runde Kontrolle. Sobald deine Kontrolle die Marke im Feldblatt erreicht, kannst du das Feld beanspruchen und eine Siedlung darauf bauen.",
+      en: "Unclaimed fields next to your land gain 25 % control each round, no troops needed; a force of yours standing there adds another 25 %. Fields farther away need a force. At 100 % you can claim the field (prestige and AP); a settlement appears on it. The field sheet shows your share, the gain per round and how many rounds are left.",
+      de: "Unbeanspruchte Felder neben deinem Land gewinnen jede Runde 25 % Kontrolle, ganz ohne Truppen; steht eine deiner Truppen darauf, kommen weitere 25 % dazu. Weiter entfernte Felder brauchen eine Truppe. Bei 100 % kannst du das Feld beanspruchen (Ansehen und AP); darauf entsteht eine Siedlung. Das Feldblatt zeigt deinen Anteil, den Zuwachs pro Runde und wie viele Runden noch fehlen.",
     },
   },
   {
@@ -195,6 +195,16 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
       de: "Nur mit erweiterter Diplomatie. Biete einem Reich Verhandlungen an; stimmt es zu, baust du eine Botschaft auf einem seiner Felder, das du siehst (Hof › Diplomatie). In der fertigen Botschaft baust du Handelsvertrag, Friedensvertrag, Bündnis oder Blutpakt aus: Erst dann kannst du diesem Reich den Vertrag anbieten. Ein Spionagenetz zeigt dir das ganze Reich. Das Reich kann deine Botschaft ausweisen; geschlossene Verträge bleiben.",
     },
   },
+  {
+    id: "research-info",
+    order: 20,
+    tags: ["research"],
+    question: { en: "What do the small icons and the “i” in the research tree mean?", de: "Was bedeuten die kleinen Symbole und das „i“ im Forschungsbaum?" },
+    answer: {
+      en: "The icon shows what an entry unlocks: a building, an extension, a capital level, a treaty, an ability, a path or something of your faction. Tap the “i” to read what it is for, what it costs and what it does.",
+      de: "Das Symbol zeigt, was ein Eintrag freischaltet: ein Gebäude, eine Erweiterung, eine Hauptstadt-Stufe, einen Vertrag, eine Fähigkeit, einen Weg oder etwas deiner Fraktion. Tippe auf das „i“, um zu lesen, wofür er gut ist, was er kostet und was er bewirkt.",
+    },
+  },
 ];
 
 export const DEFAULT_ROADMAP: RoadmapItem[] = [
@@ -211,6 +221,7 @@ export const DEFAULT_ROADMAP: RoadmapItem[] = [
 ];
 
 export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-8-0", version: "0.8.0", date: "2026-12-11", text: { en: "Fields next to your land gain control on their own (troops speed it up) and the field sheet explains it; 5 gold per head of population and +1 prestige from the capital every round; research entries with icons and an “i” that explains them; the Fantasy map group is called Atlas; a guide to editing the game files.", de: "Felder neben deinem Land gewinnen von selbst Kontrolle (Truppen beschleunigen das), und das Feldblatt erklärt es; 5 Gold pro Einwohner und +1 Ansehen von der Hauptstadt jede Runde; Forschungseinträge mit Symbolen und einem „i“, das sie erklärt; die Karten-Gruppe heißt in Fantasy Atlas; eine Anleitung zum Bearbeiten der Spieldateien." } },
   { id: "v0-7-0", version: "0.7.0", date: "2026-12-11", text: { en: "Embassies: open negotiations, build an embassy in another realm, add treaty extensions and a spy network; with advanced diplomacy, treaties need the matching embassy extension. Realms can expel embassies.", de: "Botschaften: Verhandlungen aufnehmen, eine Botschaft in einem anderen Reich bauen, Vertrags-Erweiterungen und ein Spionagenetz ausbauen; mit erweiterter Diplomatie brauchen Verträge die passende Erweiterung. Reiche können Botschaften ausweisen." } },
   { id: "v0-6-0", version: "0.6.0", date: "2026-12-11", text: { en: "Campaign menu in groups, research path as a decision, a parchment map in Fantasy, terrain icons on every field, abilities as real actions and effects, and secret start missions.", de: "Kampagnenmenü in Gruppen, der Forschungsweg als Entscheidung, eine Pergamentkarte in Fantasy, Gelände-Symbole auf jedem Feld, Fähigkeiten als echte Aktionen und Wirkungen und geheime Startmissionen." } },
   { id: "v0-5-0", version: "0.5.0", date: "2026-12-10", text: { en: "Field Manual, Command for admins, feedback, announcements, friends and invitations, tutorials, Pass & Play with PINs, sound, battle mode keeps the screen on, smoother animations and a faster first start on phones.", de: "Feldhandbuch, Oberkommando für Admins, Rückmeldungen, Ankündigungen, Freunde und Einladungen, Tutorials, Reihum spielen (Pass & Play) mit PIN, Klang, der Schlachtmodus hält den Bildschirm an, flüssigere Animationen und ein schnellerer erster Start auf Handys." } },
@@ -229,7 +240,7 @@ export const DEFAULT_TUTORIALS: Tutorial[] = [
   tut("join", ["Joining", "Enter the invite code from your host, then pick a faction and a color."], ["Beitreten", "Gib den Einladungscode deines Spielleiters ein und wähle dann Fraktion und Farbe."]),
   tut("manual", ["The Field Manual", "Search the handbook, see what is planned on the roadmap and read what changed in each version."], ["Das Feldhandbuch", "Durchsuche das Handbuch, sieh auf der Roadmap, was geplant ist, und lies, was sich in jeder Version geändert hat."]),
   tut("overview", ["Overview", "Your realm at a glance: resources, the latest events and who is ready."], ["Übersicht", "Dein Reich auf einen Blick: Ressourcen, die neuesten Ereignisse und wer bereit ist."]),
-  tut("atlas", ["The Atlas", "Tap a field for details, building and claiming; tap one of your armies, then a neighbouring field to plan a move."], ["Der Atlas", "Tippe ein Feld für Details, Bauen und Beanspruchen an; tippe eine deiner Armeen und dann ein Nachbarfeld, um einen Zug zu planen."]),
+  tut("atlas", ["The Atlas", "Tap a field for details, building and claiming — fields next to your land gain control each round; tap one of your armies, then a neighbouring field to plan a move."], ["Der Atlas", "Tippe ein Feld für Details, Bauen und Beanspruchen an — Felder neben deinem Land gewinnen jede Runde Kontrolle; tippe eine deiner Armeen und dann ein Nachbarfeld, um einen Zug zu planen."]),
   tut("armies", ["Armies", "Recruit, split and merge forces, set their supply and look after the wounded."], ["Armeen", "Rekrutiere, teile und vereine Truppen, lege ihre Versorgung fest und kümmere dich um Verwundete."]),
   tut("economy", ["Economy", "Income and costs per round, workers per building and your population."], ["Wirtschaft", "Einnahmen und Kosten pro Runde, Arbeiter je Gebäude und deine Bevölkerung."]),
   tut("research", ["Research", "Spend research points on the tree; discoveries finish at the start of the next round."], ["Forschung", "Gib Forschungspunkte im Baum aus; Entdeckungen werden zu Beginn der nächsten Runde fertig."]),

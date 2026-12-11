@@ -20,7 +20,7 @@ describe("content", () => {
   it("a new server holds the default Field Manual", async () => {
     const c = await content();
     expect(c.handbook.map((e: { id: string }) => e.id)).toEqual(DEFAULT_CONTENT.handbook.map((e) => e.id));
-    expect(c.notes[0].version).toBe("0.7.0");
+    expect(c.notes[0].version).toBe("0.8.0");
     expect(c.handbook.map((e: { id: string }) => e.id)).toContain("embassies");
     expect(c.roadmap.find((r: { id: string }) => r.id === "embassies")).toMatchObject({ status: "done", target: "0.7" });
     expect(c.tutorials.length).toBe(DEFAULT_CONTENT.tutorials.length);
@@ -64,7 +64,7 @@ describe("content", () => {
     t.db.run("DELETE FROM content WHERE kind = 'notes' AND id = 'v0-6-0'");
     t.db.run("DELETE FROM settings WHERE key = 'content_defaults'");
     seedContent(t.db);
-    expect((await content()).notes[0].version).toBe("0.7.0");
+    expect((await content()).notes[0].version).toBe("0.8.0");
   });
 
   it("never overwrites what an admin changed, but updates untouched defaults", async () => {

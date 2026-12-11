@@ -15,6 +15,12 @@ describe("default content", () => {
     expect(DEFAULT_CONTENT.tutorials.map((t) => t.id).sort()).toEqual([...TUTORIAL_PAGES].sort());
     expect(DEFAULT_CONTENT.handbook.length).toBeGreaterThanOrEqual(12);
     expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.7.0");
+    expect(DEFAULT_CONTENT.notes[0]!.version).toBe("0.8.0");
+    const claiming = DEFAULT_CONTENT.handbook.find((e) => e.id === "claiming")!.answer;
+    expect(claiming.en).toMatch(/25 %/);
+    expect(claiming.en).toMatch(/force/);
+    expect(claiming.de).toMatch(/25 %/);
+    expect(DEFAULT_CONTENT.handbook.some((e) => e.id === "research-info")).toBe(true);
     expect(DEFAULT_CONTENT.tutorials.find((t) => t.id === "diplomacy")!.text.en).toMatch(/embass/i);
   });
 

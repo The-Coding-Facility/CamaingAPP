@@ -1,0 +1,123 @@
+---
+title: "War-Forge — Editing Game Values"
+subtitle: "Where every number of Crowns and Blades lives, and how to change it"
+---
+
+All rules, costs, texts and numbers of the game mode *Crowns and Blades* are plain text files (YAML) — no programming needed. This guide says where they are, how a change takes effect, and which file holds what.
+
+# 1. Where the files are
+
+| Where you play | Folder | When a change takes effect |
+|---|---|---|
+| **Your server** | `/opt/warforge/modes/crowns-and-blades/` | About one second after saving. Check with `sudo warforge validate-modes`. |
+| **Windows app** (Test mode) | `Documents\War-Forge\modes\crowns-and-blades\` | After closing and reopening the app. |
+| **The project** (GitHub) | `modes/crowns-and-blades/` | With the next version you build — the Android app, the browser preview and new installers use these. |
+| Android app, browser preview | — | Cannot be edited; they use the files shipped with the version. |
+
+**Who gets the change:** new campaigns. Running campaigns keep the values they were started with, so nobody's game changes in the middle of a war. (Only when an app update changes the file format do running campaigns switch to the current files once.)
+
+**If a file has an error:** the server keeps using the last good version, `validate-modes` names the file and line (e.g. `rules.yaml:42`), and admins see it under *Command → Administration*. The Windows app uses the shipped files of that mode instead of your edited copy until the error is fixed.
+
+**Start over:** on the server, copy a file back from `/opt/warforge/modes-default/crowns-and-blades/`. In the Windows app, delete the file — the shipped one is copied back on the next start. Updates never overwrite your edited files.
+
+# 2. Editing safely
+
+```text
+economy:
+  goldPerPopulation: 5 # TEMPORARY gold per head of population per round (0.8.0)
+```
+
+- **Indent with spaces**, never tabs, and keep the indentation of the line you change.
+- Change the **value**, not the name before the colon. Ids such as `farm` or `f1_a` are used elsewhere — renaming them breaks links.
+- Texts always come in both languages: `{ en: "Farm", de: "Hof" }`. Put a text in quotes when it contains `:`, `,`, `#` or `{`.
+- `null` means "none" (no limit, no requirement). `true` / `false` switch things on and off.
+- `# TEMPORARY` marks a first guess meant to be tuned. Delete the comment once you are happy with a value.
+- After larger changes, raise `version` in `mode.yaml` (for example `"0.1.0"` → `"0.1.1"`), so hosts see that the mode data changed.
+
+# 3. The values asked for most
+
+| What | File → key | Now |
+|---|---|---|
+| Gold per head of population per round | `rules.yaml` → `economy.goldPerPopulation` | 5 |
+| Prestige per round from the capital | `rules.yaml` → `economy.capitalPrestigePerRound` | 1 |
+| Control per round on fields next to your land | `rules.yaml` → `control.borderPerRound` | 25 |
+| Control per round from a force standing on a field | `rules.yaml` → `control.perRound` | 25 |
+| Control needed to claim | `rules.yaml` → `control.claimAt` | 100 |
+| Cost of claiming a field | `rules.yaml` → `claim.prestige`, `claim.ap` | 5, 1 |
+| Prestige for land | `rules.yaml` → `prestige.perClaimedFields`, `prestige.gain` | every 5 fields +1 |
+| Action points per round / maximum | `rules.yaml` → `ap.perRound`, `ap.max` | 3, 6 |
+| Food each person eats per round | `rules.yaml` → `economy.foodPerPopulation` | 1 |
+| Population growth | `rules.yaml` → `economy.growthEveryRounds` (`…Spring`) | every 2 rounds (spring 1) |
+| Hunger | `rules.yaml` → `economy.starvation` | — |
+| Starting gold (wizard default) | `rules.yaml` → `startingGold` | 500 |
+| Starting resources (population, food, wood, stone, prestige, research points …) | `resources.yaml` → `<resource>.start` | e.g. research points 400 |
+| Storage limits, market prices | `resources.yaml` → `max`, `market` | — |
+| Market price movement | `rules.yaml` → `economy.market.stepPct`, `driftPct` | 2 %, 10 % |
+| Capital levels (people, research, gold store, upgrade cost) | `buildings.yaml` → `capital.levels` | — |
+| Building and extension costs, workers, effects, build time | `buildings.yaml` | — |
+| Research costs and the "i" texts | `research.yaml` → `cost`, `text` | — |
+| Start troops | `units.yaml` → `startForces` | none |
+| Unit limits, recruitment time, population per unit | `units.yaml` | — |
+
+# 4. File by file
+
+| File | What it holds |
+|---|---|
+| `mode.yaml` | Name, version, default look (Fantasy/Sci-Fi), the "work in progress" badge. |
+| `rules.yaml` | Core rules: action points, movement, control and claiming, prestige, victory score, seasons, vision, starting gold, economy (food, growth, hunger, gold per head, capital prestige, market), numbers of the research abilities. |
+| `resources.yaml` | Every resource: names, starting amount, storage limit, market price (start/min/max), sale-only goods. |
+| `terrain.yaml` | Terrain types: map colour, building slots, passable, claimable, slow ground, battle advantage, build time, seasonal changes (rivers freezing). |
+| `buildings.yaml` | Buildings and their extensions: cost, upkeep (workers, food), build time, effects, required research; the capital and its levels. |
+| `research.yaml` | The research tree: chapters, the capital level each needs, groups, costs, what each entry unlocks, and the purpose sentence behind the "i". |
+| `abilities.yaml` | Research abilities: name, text, prestige cost, cooldown, duration. Their numbers (e.g. Spy Network range) are in `rules.yaml` → `abilities`. |
+| `units.yaml` | Unit types and limits, population per unit, recruitment time, army supply, start troops. |
+| `battle.yaml` | Battles: table sizes, tactical advantage, retreat, reinforcements, rewards, plunder, injuries. |
+| `factions.yaml` | Factions with their own resource and traits. |
+| `diplomacy.yaml` | Treaties: what each allows, research needed, advanced-only, notice period; how long offers travel. |
+| `edicts.yaml` | Interventions, rituals and decrees: cost, cooldown, effect, upkeep. |
+| `events.yaml` | Random events and catastrophes: chance, weight, effects. |
+| `missions.yaml` | Start missions: story, objective, reward, penalty, deadline. |
+| `merchants.yaml` | Merchants after big battles: offer types and prices. |
+| `seasons.yaml`, `weather.yaml` | Seasons and their texts; weather chances and effects on moves, battles and harvests. |
+| `mapgen.yaml` | Map generator defaults for the campaign wizard (size, rivers, ruins, camps, terrain weights). |
+| `labels.yaml` | Terms a host may rename per campaign (wizard step 4). |
+
+Every file starts with a comment block that explains each key — read it before you change a value.
+
+# 5. Examples
+
+**Less gold per head** — in `rules.yaml`:
+
+```text
+  goldPerPopulation: 3
+```
+
+**Claiming without border control** (only with troops, as before 0.8.0):
+
+```text
+control: { perRound: 25, borderPerRound: 0, claimAt: 100 }
+```
+
+**A cheaper farm** — in `buildings.yaml`, under `farm:`:
+
+```text
+  cost: { gold: 400, wood: 150 }
+```
+
+**Your own "i" text for the Farm** — in `research.yaml`, the line of `f1_a`:
+
+```text
+f1_a: { name: { en: "Farm", de: "Hof" }, cost: 100, unlocks: ["building:farm"],
+        text: { en: "Feeds your people.", de: "Ernährt dein Volk." } }
+```
+
+(Keep it on one line in the file; it is wrapped here only for the page.)
+
+# 6. Quick help
+
+| Problem | Fix |
+|---|---|
+| Nothing changed | Running campaigns keep their values — start a new one. Windows app: restart it. |
+| "validate-modes" shows an error | Open the file at the line shown; usually indentation, a missing quote or a missing language. |
+| A building or research entry is gone | An id was renamed or a line deleted — restore the file (section 1). |
+| You want the original value back | Compare with the shipped file in `modes-default` (server) or in the project on GitHub. |
