@@ -145,3 +145,34 @@ export function applyEmbassyCommand(state: GameState, mode: ModeData, actor: Pla
     }
   }
 }
+
+/**
+ * Round start: embassies that became ready are announced; an embassy whose field no longer belongs to its host
+ * realm, or whose owner or host has fallen, is lost. Mutates `state`.
+ */
+export function runEmbassies(state: GameState, events: GameEvent[]): void {
+  const kept: Embassy[] = [];
+  for (const e of state.diplomacy.embassies) {
+    const data = { ownerId: e.ownerId, hostId: e.hostId, fieldId: e.fieldId, playerId: e.ownerId, to: e.hostId };
+    if (state.fields[e.fieldId]?.ownerId !== e.hostId || state.players[e.ownerId]?.eliminated || state.players[e.hostId]?.eliminated) {
+      events.push({ round: state.round, kind: "embassyLost", visibleTo: [e.ownerId, e.hostId], data });
+      continue;
+    }
+    if (e.readyRound === state.round) events.push({ round: state.round, kind: "embassyBuilt", visibleTo: [e.ownerId, e.hostId], data });
+    kept.push(e);
+  }
+  state.diplomacy.embassies = kept;
+}
+
+/** Fields an embassy shows its owner: its own field, and with a spy network every field of the host realm. */
+export function embassySight(state: GameState, mode: ModeData, pid: PlayerId): Set<FieldId> {
+  const seen = new Set<FieldId>();
+  const exts = mode.buildings[EMBASSY]?.extensions ?? {};
+  for (const e of state.diplomacy?.embassies ?? []) {
+    if (e.ownerId !== pid) continue;
+    seen.add(e.fieldId);
+    if (!embassyReady(e, state.round) || !e.extensions.some((x) => exts[x]?.effect.visionIntoRealm)) continue;
+    for (const id of state.fieldOrder) if (state.fields[id]!.ownerId === e.hostId) seen.add(id);
+  }
+  return seen;
+}

@@ -11,6 +11,7 @@ import { finishEconomy, runEconomy } from "./round-economy.js";
 import { payDecrees } from "./edicts.js";
 import { rollRandomEvents } from "./events.js";
 import { runDiplomacy } from "./diplomacy.js";
+import { runEmbassies } from "./embassies.js";
 import { announceQuests, expireQuests } from "./quests.js";
 import { checkVictory } from "./victory.js";
 import { expireRealmEffects, spreadDisease } from "./realm.js";
@@ -128,6 +129,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   state.weather.next = rollWeather(state, mode);
   expireRealmEffects(state);
   runDiplomacy(state, events);
+  runEmbassies(state, events);
   announceQuests(state, events);
   rollRandomEvents(state, mode, events);
   for (const id of Object.keys(state.players)) updateExplored(state, mode, id);

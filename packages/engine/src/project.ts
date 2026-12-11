@@ -266,7 +266,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     treaties: structuredClone(state.diplomacy.treaties.filter((t) => involves(t.parties))),
     shipments: structuredClone(state.diplomacy.shipments.filter((x) => involves([x.from, x.to]))),
     negotiations: structuredClone(state.diplomacy.negotiations.filter((n) => involves(n.parties))),
-    embassies: structuredClone(state.diplomacy.embassies.filter((e) => involves([e.ownerId, e.hostId]))),
+    // Onlookers learn of an embassy only while they see its field.
+    embassies: structuredClone(state.diplomacy.embassies.filter((e) => involves([e.ownerId, e.hostId]) || visible.has(e.fieldId))),
   };
   const quests = structuredClone(
     state.quests.filter((q) => isHost || (q.showFromRound <= state.round && (q.visibleTo === "all" || q.visibleTo.includes(viewer) || q.participants.includes(viewer)))),

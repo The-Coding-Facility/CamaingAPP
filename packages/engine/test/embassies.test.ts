@@ -5,8 +5,10 @@ import { economyOf } from "../src/economy.js";
 import { embassyReady, embassyStaff } from "../src/embassies.js";
 import { applyHostCommand } from "../src/host-commands.js";
 import { migrateState } from "../src/migrate.js";
+import { projectFor } from "../src/project.js";
 import { endRound } from "../src/round.js";
 import type { GameState } from "../src/types.js";
+import { visibleFieldIds } from "../src/vision.js";
 import { crowns } from "./helpers.js";
 import { realmGame } from "./realm-fixture.js";
 
@@ -179,5 +181,54 @@ describe("embassies", () => {
     const s = embassyAt(talks());
     expect(embassyStaff(s, mode, "A")).toBe(1);
     expect(code(() => recruit(tight(s)))).toBe("NOT_ENOUGH_POPULATION");
+  });
+});
+
+describe("embassies across rounds", () => {
+  it("announces a finished embassy at round start", () => {
+    const r = endRound(embassyAt(talks()), mode);
+    expect(r.events).toContainEqual(expect.objectContaining({ kind: "embassyBuilt", visibleTo: ["A", "B"] }));
+    expect(endRound(r.state, mode).events.map((e) => e.kind)).not.toContain("embassyBuilt");
+  });
+
+  it("loses the embassy when the field changes hands or a realm falls", () => {
+    for (const change of [(s: GameState) => (s.fields["3,0"]!.ownerId = "A"), (s: GameState) => (s.players.B!.eliminated = true)]) {
+      const s0 = ready();
+      change(s0);
+      const r = endRound(s0, mode);
+      expect(r.state.diplomacy.embassies).toEqual([]);
+      expect(r.events).toContainEqual(expect.objectContaining({ kind: "embassyLost", visibleTo: ["A", "B"] }));
+    }
+  });
+
+  it("shows the embassy field, and with a spy network the whole host realm", () => {
+    const far = (s: GameState) => {
+      s.fields["-3,0"]!.ownerId = "B";
+      s.players.A!.research.done.push("union_1_b");
+    };
+    const s0 = ready(far);
+    s0.forces.a1!.fieldId = "-3,3"; // A's army out of sight of 3,0
+    const seen = visibleFieldIds(s0, mode, "A");
+    expect(seen.has("-3,0")).toBe(false);
+    const s1 = cmd(s0, "A", { type: "buildEmbassyExtension", embassyId: emb(s0).id, extensionId: "spy_network" });
+    const spied = visibleFieldIds(s1, mode, "A");
+    expect(spied.has("-3,0")).toBe(true);
+    expect(spied.has("3,0")).toBe(true);
+  });
+
+  it("shows the embassy to owner, host realm, game host and onlookers who see its field", () => {
+    const s = ready((st) => {
+      st.players.C = { ...structuredClone(st.players.B!), id: "C", name: "Cleo" };
+      st.fields["-3,3"]!.ownerId = "C"; // far from the embassy; keeps Cleo in the game
+    });
+    const embassiesFor = (st: GameState, who: string) => projectFor(st, mode, who).diplomacy.embassies.length;
+    expect(embassiesFor(s, "A")).toBe(1);
+    expect(embassiesFor(s, "B")).toBe(1);
+    expect(embassiesFor(s, "host")).toBe(1);
+    expect(embassiesFor(s, "C")).toBe(0);
+    const open = structuredClone(s);
+    open.settings.fogOfWar = false;
+    expect(embassiesFor(open, "C")).toBe(1);
+    expect(projectFor(open, mode, "C").diplomacy.negotiations).toEqual([]);
   });
 });
