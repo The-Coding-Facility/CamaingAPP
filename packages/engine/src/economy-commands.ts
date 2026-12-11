@@ -21,7 +21,6 @@ export const ECONOMY_COMMANDS = new Set<EconomyCommand["type"]>(["build", "exten
 /** Buildings that cannot be placed by the build command. */
 const NOT_BUILDABLE = new Set(["capital", "settlement", "road"]);
 /** Placeable only from later stages. */
-const STAGE_LOCKED = new Set(["embassy"]);
 /** At most one per field (grand site) or per player (faction building). */
 const ONE_PER_FIELD = new Set(["grand_site"]);
 const ONE_PER_PLAYER = new Set(["faction_building"]);
@@ -126,7 +125,7 @@ export function buildBlocker(state: GameState, mode: ModeData, actor: PlayerId, 
   if (field.ownerId !== actor) return "NOT_YOUR_FIELD";
   const def = mode.buildings[buildingId];
   if (!def || NOT_BUILDABLE.has(buildingId)) return "UNKNOWN_BUILDING";
-  if (STAGE_LOCKED.has(buildingId)) return "STAGE_LOCKED";
+  if (def.effect.onlyInForeignTerritory) return "FOREIGN_ONLY";
   if (def.requires && !p.research.done.includes(def.requires)) return "RESEARCH_REQUIRED";
   if (ONE_PER_FIELD.has(buildingId) && field.buildings.some((b) => b.typeId === buildingId)) return "ALREADY_BUILT";
   if (ONE_PER_PLAYER.has(buildingId) && state.fieldOrder.some((id) => state.fields[id]!.ownerId === actor && state.fields[id]!.buildings.some((b) => b.typeId === buildingId))) return "ALREADY_BUILT";

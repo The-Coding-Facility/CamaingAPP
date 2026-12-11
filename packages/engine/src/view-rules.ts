@@ -29,7 +29,9 @@ function stateOfView(view: PlayerView): { state: GameState; actor: string } {
   const forces = Object.fromEntries(view.forces.filter((f) => f.ownerId === actor && f.soldiers).map((f) => [f.id, { id: f.id, ownerId: f.ownerId, name: f.name ?? "", fieldId: f.fieldId, soldiers: f.soldiers!, plannedPath: f.plannedPath ?? [], movesThisRound: f.movesThisRound ?? 0, supply: f.supply ?? {} }]));
   const recruitments = view.me?.recruitments ?? [];
   const merges = view.me?.merges ?? [];
-  return { state: { fields, fieldOrder: view.fields.map((f) => f.id), players, forces, recruitments, merges } as unknown as GameState, actor };
+  // Embassies bind staff (0.7.0): the viewer's own are in its view.
+  const diplomacy = { embassies: view.diplomacy.embassies ?? [], negotiations: view.diplomacy.negotiations ?? [] };
+  return { state: { fields, fieldOrder: view.fields.map((f) => f.id), players, forces, recruitments, merges, diplomacy } as unknown as GameState, actor };
 }
 
 /** Why the viewer cannot build `buildingId` on the field (null = possible). */

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { armyPopulation, soldierPopulation } from "../src/army.js";
 import { applyCommand } from "../src/commands.js";
+import { economyOf } from "../src/economy.js";
+import { embassyReady, embassyStaff } from "../src/embassies.js";
+import { applyHostCommand } from "../src/host-commands.js";
 import { migrateState } from "../src/migrate.js";
 import { endRound } from "../src/round.js";
 import type { GameState } from "../src/types.js";
@@ -70,5 +74,110 @@ describe("negotiations", () => {
     expect(s.version).toBe(6);
     expect(s.diplomacy.negotiations).toEqual([]);
     expect(s.diplomacy.embassies).toEqual([]);
+  });
+});
+
+/** A has learned the embassy, negotiations A–B stand, advanced diplomacy on (fog of war on). */
+const talks = (build: (s: GameState) => void = () => undefined) =>
+  advanced((s) => {
+    s.players.A!.research.done.push("f1_m");
+    s.diplomacy.negotiations.push({ parties: ["A", "B"], since: s.round });
+    build(s);
+  });
+const embassyAt = (s: GameState, fieldId = "3,0") => cmd(s, "A", { type: "buildEmbassy", hostId: "B", fieldId });
+const ready = (build: (s: GameState) => void = () => undefined) => next(embassyAt(talks(build)));
+const emb = (s: GameState) => s.diplomacy.embassies[0]!;
+
+describe("embassies", () => {
+  it("builds an embassy on a field of the other realm", () => {
+    const s0 = talks();
+    const before = economyOf(s0, mode, "A").population;
+    const s = embassyAt(s0);
+    expect(s.players.A!.resources.gold).toBe(1000 - 500);
+    expect(s.diplomacy.embassies).toEqual([{ id: expect.any(String), ownerId: "A", hostId: "B", fieldId: "3,0", readyRound: s.round + 1, extensions: [] }]);
+    const after = economyOf(s, mode, "A").population;
+    expect(after.envoys).toBe(1);
+    expect(after.idle).toBe(before.idle - 1);
+  });
+
+  it("is finished at once with Diplomatic Ambition", () => {
+    const s = embassyAt(talks((st) => st.players.A!.research.done.push("union_1_c")));
+    expect(emb(s).readyRound).toBe(s.round);
+    expect(embassyReady(emb(s), s.round)).toBe(true);
+  });
+
+  it("refuses an embassy without its conditions", () => {
+    expect(code(() => embassyAt(talks((s) => (s.players.A!.research.done = []))))).toBe("RESEARCH_REQUIRED");
+    expect(code(() => embassyAt(talks((s) => (s.diplomacy.negotiations = []))))).toBe("NO_NEGOTIATIONS");
+    expect(code(() => embassyAt(talks(), "1,0"))).toBe("NOT_THEIR_FIELD");
+    const far = talks((s) => {
+      s.fields["-3,0"]!.ownerId = "B";
+    });
+    expect(code(() => embassyAt(far, "-3,0"))).toBe("NOT_VISIBLE");
+    expect(code(() => embassyAt(embassyAt(talks())))).toBe("ALREADY");
+    expect(code(() => embassyAt(talks((s) => (s.players.A!.resources.gold = 499))))).toBe("NOT_ENOUGH_RESOURCES");
+    const crowded = talks((s) => (s.players.A!.resources.population = economyOf(s, mode, "A").population.army));
+    expect(code(() => embassyAt(crowded))).toBe("NOT_ENOUGH_POPULATION");
+    expect(code(() => embassyAt(talks((s) => (s.settings.advancedDiplomacy = false))))).toBe("ADVANCED_DIPLOMACY_OFF");
+    expect(code(() => cmd(talks(), "A", { type: "build", fieldId: "1,0", buildingId: "embassy" }))).toBe("FOREIGN_ONLY");
+  });
+
+  it("builds extensions only in a finished embassy", () => {
+    const building = embassyAt(talks((s) => s.players.A!.research.done.push("f1_g")));
+    expect(code(() => cmd(building, "A", { type: "buildEmbassyExtension", embassyId: emb(building).id, extensionId: "trade_agreement" }))).toBe("NOT_READY");
+    const s0 = next(building);
+    const gold = s0.players.A!.resources.gold;
+    const s = cmd(s0, "A", { type: "buildEmbassyExtension", embassyId: emb(s0).id, extensionId: "trade_agreement" });
+    expect(s.players.A!.resources.gold).toBe(gold - 100);
+    expect(emb(s).extensions).toEqual(["trade_agreement"]);
+    expect(code(() => cmd(s, "A", { type: "buildEmbassyExtension", embassyId: emb(s).id, extensionId: "trade_agreement" }))).toBe("ALREADY");
+    expect(code(() => cmd(s, "A", { type: "buildEmbassyExtension", embassyId: emb(s).id, extensionId: "peace_treaty" }))).toBe("RESEARCH_REQUIRED");
+    expect(code(() => cmd(s, "A", { type: "buildEmbassyExtension", embassyId: emb(s).id, extensionId: "moat" }))).toBe("UNKNOWN_EXTENSION");
+    expect(code(() => cmd(s, "B", { type: "buildEmbassyExtension", embassyId: emb(s).id, extensionId: "peace_treaty" }))).toBe("NOT_YOURS");
+  });
+
+  it("gates treaties behind the matching extension", () => {
+    const s0 = ready((s) => s.players.A!.research.done.push("f1_g"));
+    const offer = (s: GameState) => cmd(s, "A", { type: "proposeTreaty", to: "B", kind: "trade_agreement" });
+    expect(code(() => offer(s0))).toBe("EMBASSY_NEEDED");
+    const s1 = cmd(s0, "A", { type: "buildEmbassyExtension", embassyId: emb(s0).id, extensionId: "trade_agreement" });
+    expect(offer(s1).diplomacy.offers.at(-1)).toMatchObject({ from: "A", to: "B", kind: "trade_agreement" });
+    // No gate for the non-aggression pact, for the host, or without advanced diplomacy.
+    expect(cmd(s0, "B", { type: "proposeTreaty", to: "A", kind: "non_aggression" }).diplomacy.offers).toHaveLength(1);
+    expect(applyHostCommand(s0, mode, { type: "createOffer", from: "A", to: "B", kind: "trade_agreement" }).state.diplomacy.offers).toHaveLength(1);
+    const off = structuredClone(s0);
+    off.settings.advancedDiplomacy = false;
+    expect(offer(off).diplomacy.offers).toHaveLength(1);
+  });
+
+  it("lets the host realm expel an embassy", () => {
+    const s0 = ready((s) => s.players.A!.research.done.push("f1_g"));
+    const s1 = cmd(s0, "A", { type: "buildEmbassyExtension", embassyId: emb(s0).id, extensionId: "trade_agreement" });
+    const withTreaty = structuredClone(s1);
+    withTreaty.diplomacy.treaties.push({ id: "t1", kind: "trade_agreement", parties: ["A", "B"], since: withTreaty.round, endsRound: null });
+    expect(code(() => cmd(withTreaty, "A", { type: "expelEmbassy", embassyId: emb(withTreaty).id }))).toBe("NOT_YOURS");
+    const gold = withTreaty.players.A!.resources.gold;
+    const r = run(withTreaty, "B", { type: "expelEmbassy", embassyId: emb(withTreaty).id });
+    expect(r.state.diplomacy.embassies).toEqual([]);
+    expect(r.state.diplomacy.negotiations).toEqual([]);
+    expect(r.state.players.A!.resources.gold).toBe(gold);
+    expect(r.events).toContainEqual(expect.objectContaining({ kind: "embassyExpelled", visibleTo: ["A", "B"] }));
+    // The treaty stays; a new offer of its kind needs an embassy again.
+    expect(r.state.diplomacy.treaties.map((t) => t.kind)).toEqual(["trade_agreement"]);
+    r.state.diplomacy.treaties = [];
+    expect(code(() => cmd(r.state, "A", { type: "proposeTreaty", to: "B", kind: "trade_agreement" }))).toBe("EMBASSY_NEEDED");
+  });
+
+  it("counts embassy staff when recruiting", () => {
+    const soldier = { kind: "unit" as const, name: "Spears", typeId: "infantry", models: 10, points: 100, equipment: [], skills: [] };
+    const tight = (s: GameState) => {
+      s.players.A!.resources.population = armyPopulation(s, mode, "A") + soldierPopulation(mode, soldier);
+      return s;
+    };
+    const recruit = (s: GameState) => cmd(s, "A", { type: "recruit", fieldId: "0,0", siteId: "capA", soldier });
+    expect(recruit(tight(talks())).recruitments).toHaveLength(1);
+    const s = embassyAt(talks());
+    expect(embassyStaff(s, mode, "A")).toBe(1);
+    expect(code(() => recruit(tight(s)))).toBe("NOT_ENOUGH_POPULATION");
   });
 });

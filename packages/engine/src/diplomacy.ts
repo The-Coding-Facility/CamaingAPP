@@ -1,7 +1,7 @@
 import type { ModeData, TreatyDef } from "@warforge/modes";
 import { newId } from "./army.js";
 import { nodeUnlocks } from "./economy.js";
-import { checkNegotiationOffer, openNegotiationsBetween } from "./embassies.js";
+import { checkNegotiationOffer, embassyIn, embassyReady, openNegotiationsBetween, treatyExtension } from "./embassies.js";
 import { RuleError } from "./errors.js";
 import type { GameEvent, GameState, Offer, PlayerId, TreatyKind } from "./types.js";
 
@@ -68,6 +68,12 @@ export function treatyBlocker(state: GameState, mode: ModeData, pid: PlayerId, t
   if (byHost) return null;
   if (def.advanced && !state.settings.advancedDiplomacy) return "ADVANCED_DIPLOMACY_OFF";
   if (def.requires && !state.players[pid]!.research.done.some((n) => nodeUnlocks(mode, n).includes(def.requires!))) return "RESEARCH_NEEDED";
+  // Advanced diplomacy (0.7.0): a treaty that an embassy extension grants needs the proposer's embassy with it.
+  const ext = state.settings.advancedDiplomacy ? treatyExtension(mode, kind) : null;
+  if (ext) {
+    const e = embassyIn(state.diplomacy.embassies, pid, to);
+    if (!e || !embassyReady(e, state.round) || !e.extensions.includes(ext)) return "EMBASSY_NEEDED";
+  }
   return null;
 }
 

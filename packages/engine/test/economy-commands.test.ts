@@ -57,7 +57,7 @@ describe("build", () => {
       st.players.A!.resources.wood = 10;
     });
     expect(code(() => run(poor, { type: "build", fieldId: "1,0", buildingId: "farm" }))).toBe("NOT_ENOUGH_RESOURCES");
-    expect(code(() => run(s0, { type: "build", fieldId: "1,0", buildingId: "embassy" }))).toBe("STAGE_LOCKED");
+    expect(code(() => run(s0, { type: "build", fieldId: "1,0", buildingId: "embassy" }))).toBe("FOREIGN_ONLY");
     expect(code(() => run(s0, { type: "build", fieldId: "1,0", buildingId: "dragon_lair" }))).toBe("UNKNOWN_BUILDING");
   });
 });

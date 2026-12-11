@@ -1,4 +1,5 @@
 import { armyPopulation, traitEffect } from "./army.js";
+import { embassyStaff } from "./embassies.js";
 import { fieldOutputPct, realmMods } from "./realm.js";
 import type { BuildingDef, EffectDef, ExtensionDef, ModeData } from "@warforge/modes";
 import type { BuildingInstance, FieldId, GameState, PlayerId } from "./types.js";
@@ -40,7 +41,8 @@ export interface PartOutput {
 }
 
 export interface Economy {
-  population: { total: number; cap: number; workersNeeded: number; workers: number; idle: number; army: number };
+  /** `envoys`: staff of the realm's embassies (0.7.0). */
+  population: { total: number; cap: number; workersNeeded: number; workers: number; idle: number; army: number; envoys: number };
   /** Per-round income and spending (stocks are not checked here; see the round pipeline). */
   perRound: Record<string, ResourceFlow>;
   /** Amounts arriving at the next harvest. */
@@ -144,7 +146,8 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
 
   const total = player.resources.population ?? 0;
   const army = armyPopulation(state, mode, pid);
-  let available = Math.max(0, total - army);
+  const envoys = embassyStaff(state, mode, pid);
+  let available = Math.max(0, total - army - envoys);
   const units: UnitStatus[] = [];
   const active: Part[] = [];
   let workersNeeded = 0;
@@ -248,7 +251,7 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const goldMax = level?.goldMax == null ? null : Math.floor(level.goldMax * (1 + storagePct / 100));
 
   return {
-    population: { total, cap, workersNeeded, workers, idle: Math.max(0, total - army - workers), army },
+    population: { total, cap, workersNeeded, workers, idle: Math.max(0, total - army - envoys - workers), army, envoys },
     perRound: flows,
     harvest,
     researchPerRound,

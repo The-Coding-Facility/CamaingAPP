@@ -5,6 +5,7 @@ import { applyBattleCommand, BATTLE_COMMANDS, type BattleCommand } from "./battl
 import { merchantBuy } from "./merchant.js";
 import { applyEconomyCommand, ECONOMY_COMMANDS, type EconomyCommand } from "./economy-commands.js";
 import { applyDiplomacyCommand, DIPLOMACY_COMMANDS, relation, type DiplomacyCommand } from "./diplomacy.js";
+import { applyEmbassyCommand, EMBASSY_COMMANDS, type EmbassyCommand } from "./embassies.js";
 import { applyEdictCommand, EDICT_COMMANDS, type EdictCommand } from "./edicts.js";
 import { realmMods } from "./realm.js";
 import { applySocialCommand, SOCIAL_COMMANDS, type SocialCommand } from "./social.js";
@@ -29,6 +30,7 @@ export type Command =
   | DiplomacyCommand
   | SocialCommand
   | AbilityCommand
+  | EmbassyCommand
   | { type: "chooseMission"; missionId: string };
 
 /** Commands a player may give while battles are fought (intermission). */
@@ -150,6 +152,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       else if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
       else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);
       else if (ABILITY_COMMANDS.has(cmd.type)) applyAbilityCommand(state, mode, actor, cmd as AbilityCommand, events);
+      else if (EMBASSY_COMMANDS.has(cmd.type)) applyEmbassyCommand(state, mode, actor, cmd as EmbassyCommand, events);
       else throw new RuleError("UNKNOWN_COMMAND", JSON.stringify(cmd));
     }
   }
