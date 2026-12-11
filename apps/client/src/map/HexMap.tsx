@@ -5,7 +5,7 @@ import { distance, type FieldView, type ForceView, type PlayerId, type PlayerVie
 import type { ModeData } from "@warforge/modes";
 import { useLocalized } from "../state/localized.js";
 import { useTheme } from "../theme/ThemeProvider.js";
-import { fieldFill, type AtlasView } from "./colors.js";
+import { aged, fieldFill, type AtlasView } from "./colors.js";
 import { hexBounds, hexCorners, hexToPixel } from "./hexLayout.js";
 
 const SIZE = 30;
@@ -43,6 +43,8 @@ function ForceMark({ f, color, x, y }: { f: ForceView; color: string; x: number;
  * and panning or zooming moves one wrapper without redrawing the hexes.
  */
 export const HexMap = memo(function HexMap({ view, mode, atlasView, me, selected, onSelect }: Props) {
+  const { theme } = useTheme();
+  const parchment = theme === "fantasy";
   const wrap = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const [tf, setTf] = useState({ x: 0, y: 0, s: 1 });
@@ -72,8 +74,9 @@ export const HexMap = memo(function HexMap({ view, mode, atlasView, me, selected
   }, [view.fields]);
 
   return (
-    <div ref={wrap} className="wf-map" style={{ position: "relative", overflow: "hidden", touchAction: "none", width: "100%", aspectRatio: `${bounds.w} / ${bounds.h}`, maxHeight: "62vh", minHeight: 260, cursor: "grab" }}>
-      <div style={{ width: "100%", height: "100%", transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.s})`, transformOrigin: "center" }}>
+    <div ref={wrap} className={parchment ? "wf-map wf-map-aged" : "wf-map"} style={{ position: "relative", overflow: "hidden", touchAction: "none", width: "100%", aspectRatio: `${bounds.w} / ${bounds.h}`, maxHeight: "62vh", minHeight: 260, cursor: "grab" }}>
+      {/* Fantasy: the paper (grain and stains, a cached CSS background) moves with the map. */}
+      <div className={parchment ? "wf-parchment" : undefined} data-testid={parchment ? "parchment" : undefined} style={{ width: "100%", height: "100%", transform: `translate(${tf.x}px, ${tf.y}px) scale(${tf.s})`, transformOrigin: "center" }}>
         <MapLayers view={view} mode={mode} atlasView={atlasView} me={me} selected={selected} onSelect={onSelect} dragged={dragged} viewBox={`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`} />
       </div>
     </div>
@@ -87,10 +90,12 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
   const { theme } = useTheme();
   const colors = useMemo(() => Object.fromEntries(view.players.map((p) => [p.id, p.color])), [view.players]);
   const names = useMemo(() => Object.fromEntries(view.players.map((p) => [p.id, p.name])), [view.players]);
-  const terrainColors = useMemo(() => Object.fromEntries(Object.entries(mode.terrain).map(([id, d]) => [id, d.color])), [mode.terrain]);
-  const fields = useMemo(() => new Map(view.fields.map((f) => [f.id, f])), [view.fields]);
-  const corners = CORNERS;
   const ink = theme === "fantasy";
+  const terrainColors = useMemo(() => Object.fromEntries(Object.entries(mode.terrain).map(([id, d]) => [id, ink ? aged(d.color) : d.color])), [mode.terrain, ink]);
+  const fields = useMemo(() => new Map(view.fields.map((f) => [f.id, f])), [view.fields]);
+  // Realm colours as faded ink on the parchment.
+  const fillColors = useMemo(() => (ink ? Object.fromEntries(Object.entries(colors).map(([id, c]) => [id, aged(c)])) : colors), [colors, ink]);
+  const corners = CORNERS;
 
   const roads = useMemo(() => {
     const out: [FieldView, FieldView][] = [];
@@ -111,9 +116,28 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
     return out;
   }, [view.forces]);
 
+  // Fantasy: all hex outlines as one wobbly ink path (one filter for the whole map, not one per field).
+  const inkLines = useMemo(() => {
+    if (!ink) return "";
+    const pts = CORNERS.split(" ");
+    return view.fields
+      .map((f) => {
+        const { x, y } = hexToPixel(f.q, f.r, SIZE);
+        return "M" + pts.map((p) => { const [a, b] = p.split(","); return `${(Number(a) + x).toFixed(1)},${(Number(b) + y).toFixed(1)}`; }).join("L") + "Z";
+      })
+      .join("");
+  }, [ink, view.fields]);
+  const [vbX, vbY, vbW, vbH] = viewBox.split(" ").map(Number) as [number, number, number, number];
+
   return (
-    <svg viewBox={viewBox} width="100%" height="100%" role="group" aria-label={t("campaign.atlas")} style={{ display: "block" }}>
+    <svg viewBox={viewBox} width="100%" height="100%" role="group" aria-label={t("campaign.atlas")} style={{ display: "block", mixBlendMode: ink ? "multiply" : undefined }}>
       <defs>
+        {ink && (
+          <filter id="wf-ink" x="-5%" y="-5%" width="110%" height="110%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="wobble" />
+            <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
+          </filter>
+        )}
         <filter id="wf-glow">
           <feGaussianBlur stdDeviation="2" result="b" />
           <feMerge>
@@ -124,7 +148,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
       </defs>
       {view.fields.map((f) => {
         const { x, y } = hexToPixel(f.q, f.r, SIZE);
-        const base = fieldFill(f, atlasView, me, colors, terrainColors);
+        const base = fieldFill(f, atlasView, me, fillColors, terrainColors);
         // In the book, unexplored land is blank parchment ("terra incognita"); diplomatic view keeps it black.
         const c = ink && f.visibility === "unexplored" && atlasView !== "diplomatic" ? { fill: "#d6c29a", stroke: "rgba(43,27,16,.25)", opacity: 0.55 } : base;
         const capital = f.buildings?.some((bd) => bd.typeId === "capital");
@@ -144,8 +168,8 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(f.id)}
             style={{ cursor: "pointer" }}
           >
-            <polygon points={corners} fill={c.fill} fillOpacity={c.opacity} stroke={ink ? "rgba(43,27,16,.55)" : c.stroke} strokeWidth={ink ? 1.1 : 1.4} />
-            {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={INNER_CORNERS} fill="none" stroke={colors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+            <polygon points={corners} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "none" : c.stroke} strokeWidth={ink ? 0 : 1.4} />
+            {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={INNER_CORNERS} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
             {f.visibility === "explored" && <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />}
             {capital && (
               <path d="M-9 5 h18 M-9 5 l-1-10 5 4 5-7 5 7 5-4-1 10" transform="translate(0 -8)" fill="none" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.8} strokeLinejoin="round" pointerEvents="none" />
@@ -154,6 +178,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
           </g>
         );
       })}
+      {ink && <path data-testid="ink-lines" d={inkLines} fill="none" stroke="rgba(43,27,16,.6)" strokeWidth={1.1} strokeLinejoin="round" filter="url(#wf-ink)" pointerEvents="none" />}
       {roads.map(([a, c]) => {
         const p = hexToPixel(a.q, a.r, SIZE);
         const q = hexToPixel(c.q, c.r, SIZE);
@@ -193,6 +218,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
           </g>
         );
       })}
+      {ink && <Compass x={vbX + vbW - 30} y={vbY + vbH - 30} />}
       {selected &&
         (() => {
           const f = fields.get(selected);
@@ -213,3 +239,19 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
     </svg>
   );
 });
+
+/** Fantasy: a small compass rose in the corner of the map. */
+function Compass({ x, y }: { x: number; y: number }) {
+  return (
+    <g data-testid="compass" transform={`translate(${x} ${y})`} pointerEvents="none" aria-hidden="true" opacity={0.75}>
+      <circle r={17} fill="none" stroke="#5b3b1c" strokeWidth={0.8} />
+      <circle r={13} fill="none" stroke="#5b3b1c" strokeWidth={0.5} strokeDasharray="1.5 2" />
+      <path d="M0 -21 L4 0 L0 21 L-4 0 Z" fill="#5b3b1c" />
+      <path d="M-21 0 L0 -4 L21 0 L0 4 Z" fill="#8a6a3e" />
+      <path d="M0 -21 L4 0 L0 0 Z" fill="#8e1b1b" />
+      <text y={-24} textAnchor="middle" fontSize={8} fontFamily="var(--wf-font-display)" fill="#3a2414">
+        N
+      </text>
+    </g>
+  );
+}

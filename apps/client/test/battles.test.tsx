@@ -97,6 +97,39 @@ describe("battle window", () => {
     expect(screen.getAllByLabelText(/Manual roll/).length).toBeGreaterThan(0);
   });
 
+  it("offers Last Will when a mage falls and the realm has the ability", async () => {
+    const fallenMage = (learned: boolean) =>
+      war(base, (st) => {
+        const b = st.battles[1]!;
+        const f1 = forceOf(st, "p1");
+        f1.soldiers.push({ id: "mage1", kind: "character", name: "Magister Vell", typeId: "mage", models: 1, points: 120, equipment: [], skills: [], wounds: [] });
+        b.status = "decided";
+        b.result = { winner: "p2", outcomes: { mage1: "fallen" } };
+        b.fates = { mage1: { done: false } };
+        if (learned) st.players.p1!.research.done.push("war_2_a");
+      });
+    setup(fallenMage(true));
+    await openWindow();
+    const box = await screen.findByRole("group", { name: "Last Will: Magister Vell" });
+    expect(within(box).getByText(/doubles/)).toBeTruthy();
+    await act(async () => fireEvent.click(within(box).getByRole("button", { name: "Roll 2D6" })));
+    expect(within(box).getByText(/^\d \+ \d/)).toBeTruthy();
+  });
+
+  it("offers no Last Will without the ability", async () => {
+    const s = war(base, (st) => {
+      const b = st.battles[1]!;
+      forceOf(st, "p1").soldiers.push({ id: "mage1", kind: "character", name: "Magister Vell", typeId: "mage", models: 1, points: 120, equipment: [], skills: [], wounds: [] });
+      b.status = "decided";
+      b.result = { winner: "p2", outcomes: { mage1: "fallen" } };
+      b.fates = { mage1: { done: false } };
+    });
+    setup(s);
+    await openWindow();
+    await screen.findAllByRole("button", { name: /^Roll/ });
+    expect(screen.queryByRole("group", { name: /Last Will/ })).toBeNull();
+  });
+
   it("has no manual dice field when the host locked manual entry", async () => {
     const s = war({ ...base, lockManualDice: true }, (st) => {
       const b = st.battles[1]!;

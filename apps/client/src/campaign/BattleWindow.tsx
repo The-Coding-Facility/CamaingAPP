@@ -210,6 +210,13 @@ function BattleCard({ b, view, mode, busy, lockManualDice, canFight, onCommand, 
         </div>
       )}
 
+      {b.status !== "open" &&
+        b.result &&
+        view.me?.abilities.some((a) => a.id === "last_will") &&
+        Object.entries(b.result.outcomes)
+          .filter(([sid, outcome]) => outcome === "fallen" && soldiersOf(me!).some((x) => x.id === sid && x.kind === "character" && x.typeId === "mage"))
+          .map(([sid]) => <LastWill key={sid} name={allSoldiers.find((x) => x.id === sid)?.name ?? "?"} mode={mode} />)}
+
       {b.choiceNeeded && (b.result?.winner === me || isHost) && (canFight || isHost) && (
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
           <span style={{ fontSize: 13 }}>{t("battle.choose")}</span>
@@ -330,6 +337,33 @@ function FateRow({ soldier, fate, mode, canRoll, lockManualDice, busy, onRoll }:
             </>
           )}
         </span>
+      )}
+    </div>
+  );
+}
+
+/** One die from the browser's random source (a table helper: Last Will changes nothing in the game state). */
+const d6 = () => (crypto.getRandomValues(new Uint32Array(1))[0]! % 6) + 1;
+
+/** Last Will (0.6.0): a fallen mage of a realm with the ability rolls 2D6 — doubles except double 1 grant one more spell. */
+function LastWill({ name, mode }: { name: string; mode: ModeData }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const [roll, setRoll] = useState<[number, number] | null>(null);
+  const lucky = roll !== null && roll[0] === roll[1] && roll[0] !== 1;
+  return (
+    <div role="group" aria-label={t("battle.lastWill", { name })} className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 6, padding: 10 }}>
+      <strong style={{ fontSize: 13 }}>{t("battle.lastWill", { name })}</strong>
+      <span className="wf-muted" style={{ fontSize: 12 }}>{loc(mode.abilities.last_will?.text)}</span>
+      {roll ? (
+        <span role="status" style={{ fontSize: 13, color: lucky ? "var(--wf-good)" : undefined }}>
+          {roll[0]} + {roll[1]}: {t(lucky ? "battle.lastWillYes" : "battle.lastWillNo")}
+        </span>
+      ) : (
+        <Button variant="primary" style={{ minHeight: 32, alignSelf: "flex-start" }} onClick={() => setRoll([d6(), d6()])}>
+          <span aria-hidden="true">🎲 </span>
+          {t("battle.lastWillRoll")}
+        </Button>
       )}
     </div>
   );

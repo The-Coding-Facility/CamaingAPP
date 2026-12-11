@@ -19,6 +19,27 @@ function tint(hex: string, amount: number): string {
   return `#${[16, 8, 0].map((s) => ch(s).toString(16).padStart(2, "0")).join("")}`;
 }
 
+/** Paper tone the Fantasy map's colours are aged towards. */
+const PAPER = [216, 191, 143] as const;
+
+/**
+ * Fantasy: a colour as old ink on parchment — a third of its saturation gone, then mixed 35 % with the paper tone.
+ * Used for terrain and owner colours on the parchment map.
+ */
+export function aged(hex: string): string {
+  const n = parseInt(hex.slice(1, 7), 16);
+  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const grey = 0.3 * rgb[0]! + 0.59 * rgb[1]! + 0.11 * rgb[2]!;
+  return `#${rgb
+    .map((c, i) => {
+      const muted = c + (grey - c) * 0.35;
+      return Math.round(muted + (PAPER[i]! - muted) * 0.35)
+        .toString(16)
+        .padStart(2, "0");
+    })
+    .join("")}`;
+}
+
 const isCapital = (f: FieldView) => !!f.buildings?.some((b) => b.typeId === "capital");
 
 /**
