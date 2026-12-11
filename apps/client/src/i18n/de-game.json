@@ -265,7 +265,15 @@
     "MARKET_BARRED": "Gerüchte halten dich vom Weltmarkt fern.",
     "CEASEFIRE": "Ein Waffenstillstand hält dich aus diesem Reich fern.",
     "NOT_OFFERED": "Diese Mission wurde dir nicht angeboten.",
-    "ALREADY_CHOSEN": "Du hast deine Mission schon gewählt."
+    "ALREADY_CHOSEN": "Du hast deine Mission schon gewählt.",
+    "EMBASSY_NEEDED": "Braucht deine Botschaft in diesem Reich mit dieser Erweiterung.",
+    "NO_NEGOTIATIONS": "Nimm zuerst Verhandlungen mit diesem Reich auf.",
+    "NOT_THEIR_FIELD": "Das Feld gehört nicht diesem Reich.",
+    "NOT_VISIBLE": "Du siehst dieses Feld gerade nicht.",
+    "NOT_READY": "Die Botschaft ist noch im Bau.",
+    "UNKNOWN_EXTENSION": "Diese Erweiterung gibt es nicht.",
+    "UNKNOWN_EMBASSY": "Diese Botschaft gibt es nicht mehr.",
+    "FOREIGN_ONLY": "Nur in einem anderen Reich baubar, über die Diplomatie."
   },
   "realm": {
     "infected": "Verseucht",
@@ -292,6 +300,27 @@
       "revoke": "Aufheben",
       "proclaimNamed": "{{name}} verkünden",
       "revokeNamed": "{{name}} aufheben"
+    },
+    "embassy": {
+      "title": "Botschaft",
+      "none": "Noch keine Verhandlungen.",
+      "open": "Verhandlungen aufnehmen",
+      "offered": "Verhandlungen angeboten.",
+      "talking": "Verhandlungen laufen seit Runde {{round}}.",
+      "buildEmbassy": "Botschaft bauen",
+      "building": "Im Bau, fertig in Runde {{round}}.",
+      "mine": "Deine Botschaft: {{field}}",
+      "built": "Gebaut",
+      "build": "Bauen",
+      "buildExt": "{{name}} bauen",
+      "theirs": "Botschaft von {{name}} in deinem Reich: {{field}}",
+      "expel": "Ausweisen",
+      "expelTitle": "Botschaft von {{name}} ausweisen?",
+      "expelText": "Die Botschaft schließt und die Verhandlungen enden; nichts wird erstattet. Geschlossene Verträge bleiben.",
+      "pickTitle": "Botschaft in {{name}} bauen",
+      "pickText": "Wähle eines ihrer Felder, das du siehst. Kosten: {{cost}} · Personal: {{staff}} Bevölkerung.",
+      "noFields": "Du siehst gerade keines ihrer Felder.",
+      "field": "Feld {{q}},{{r}} · {{terrain}}"
     },
     "diplomacy": {
       "hint": "Angebote brauchen {{n}} Runde, bis sie ankommen — der Diplomat ist unterwegs.",
@@ -697,7 +726,8 @@
       "NOT_YOUR_FIELD": "Nicht dein Feld",
       "UNKNOWN_BUILDING": "Nicht baubar",
       "UNKNOWN_FIELD": "Unbekanntes Feld",
-      "CAPITAL_LEVEL": "Nicht die nächste Stufe"
+      "CAPITAL_LEVEL": "Nicht die nächste Stufe",
+      "FOREIGN_ONLY": "Nur in einem anderen Reich (Diplomatie)"
     },
     "effect": {
       "produces": "+{{list}} pro Runde",

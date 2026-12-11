@@ -265,7 +265,15 @@
     "MARKET_BARRED": "Rumors keep you off the world market.",
     "CEASEFIRE": "A ceasefire keeps you out of this realm.",
     "NOT_OFFERED": "This mission was not offered to you.",
-    "ALREADY_CHOSEN": "You already chose your mission."
+    "ALREADY_CHOSEN": "You already chose your mission.",
+    "EMBASSY_NEEDED": "Needs your embassy in this realm with that extension.",
+    "NO_NEGOTIATIONS": "Open negotiations with this realm first.",
+    "NOT_THEIR_FIELD": "That field does not belong to this realm.",
+    "NOT_VISIBLE": "You do not see that field right now.",
+    "NOT_READY": "The embassy is still under construction.",
+    "UNKNOWN_EXTENSION": "There is no such extension.",
+    "UNKNOWN_EMBASSY": "That embassy no longer exists.",
+    "FOREIGN_ONLY": "Only buildable in another realm, through diplomacy."
   },
   "realm": {
     "infected": "Infected",
@@ -292,6 +300,27 @@
       "revoke": "Revoke",
       "proclaimNamed": "Proclaim {{name}}",
       "revokeNamed": "Revoke {{name}}"
+    },
+    "embassy": {
+      "title": "Embassy",
+      "none": "No negotiations yet.",
+      "open": "Open negotiations",
+      "offered": "Negotiations offered.",
+      "talking": "Negotiations open since round {{round}}.",
+      "buildEmbassy": "Build embassy",
+      "building": "Under construction, ready in round {{round}}.",
+      "mine": "Your embassy: {{field}}",
+      "built": "Built",
+      "build": "Build",
+      "buildExt": "Build {{name}}",
+      "theirs": "Embassy of {{name}} in your realm: {{field}}",
+      "expel": "Expel",
+      "expelTitle": "Expel the embassy of {{name}}?",
+      "expelText": "The embassy closes and negotiations end; nothing is refunded. Treaties already made stay.",
+      "pickTitle": "Build an embassy in {{name}}",
+      "pickText": "Pick one of their fields you can see. Cost: {{cost}} · staff: {{staff}} population.",
+      "noFields": "You see none of their fields right now.",
+      "field": "Field {{q}},{{r}} · {{terrain}}"
     },
     "diplomacy": {
       "hint": "Offers need {{n}} round to arrive — the diplomat travels.",
@@ -697,7 +726,8 @@
       "NOT_YOUR_FIELD": "Not your field",
       "UNKNOWN_BUILDING": "Not buildable",
       "UNKNOWN_FIELD": "Unknown field",
-      "CAPITAL_LEVEL": "Not the next level"
+      "CAPITAL_LEVEL": "Not the next level",
+      "FOREIGN_ONLY": "Only in another realm (Diplomacy)"
     },
     "effect": {
       "produces": "+{{list}} per round",

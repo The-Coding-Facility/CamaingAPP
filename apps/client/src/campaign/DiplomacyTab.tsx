@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { nodeUnlocks, type Command, type HostCommand, type Offer, type PlayerView, type TreatyKind } from "@warforge/engine";
+import { embassyIn, embassyReady, nodeUnlocks, treatyExtension, type Command, type HostCommand, type Offer, type PlayerView, type TreatyKind } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import type { CampaignSettings } from "@warforge/shared";
 import { Button } from "../components/Button.js";
 import { useLocalized } from "../state/localized.js";
 import { amountsText, resourceName } from "./economy-text.js";
+import { EmbassyPanel } from "./EmbassyPanel.js";
 import { blockerText, speakerName } from "./realm-text.js";
 
 interface Props {
@@ -29,6 +30,11 @@ function blocker(view: PlayerView, mode: ModeData, settings: CampaignSettings, t
   if (view.diplomacy.offers.some((o) => o.kind === kind && pair(o.from, o.to))) return "ALREADY";
   if (def.advanced && !settings.advancedDiplomacy) return "ADVANCED_DIPLOMACY_OFF";
   if (def.requires && !me.research.done.some((n) => nodeUnlocks(mode, n).includes(def.requires!))) return "RESEARCH_NEEDED";
+  const ext = settings.advancedDiplomacy ? treatyExtension(mode, kind) : null;
+  if (ext) {
+    const e = embassyIn(view.diplomacy.embassies, me.id, to);
+    if (!e || !embassyReady(e, view.round) || !e.extensions.includes(ext)) return "EMBASSY_NEEDED";
+  }
   return null;
 }
 
@@ -147,6 +153,7 @@ function RealmCard({ id, name, color, view, mode, settings, can, onCommand }: { 
         </Button>
       </div>
       <span className="wf-muted" style={{ fontSize: 14 }}>{block ? blockerText(mode, loc, t, view, block) : loc(mode.diplomacy.treaties[kind].text)}</span>
+      {settings.advancedDiplomacy && <EmbassyPanel id={id} name={name} view={view} mode={mode} can={can} onCommand={onCommand} />}
     </article>
   );
 }
