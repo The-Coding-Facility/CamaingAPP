@@ -73,7 +73,7 @@
 
 - [ ] **Step 1: Write the failing test:** every node of the shipped tree has `text.en` and `text.de`, each 20–160 characters, none equal to the node name.
 - [ ] **Step 2: Run** — Expected: FAIL.
-- [ ] **Step 3: Write** one sentence per node (87) in English and German: what it is for in play (not the numbers — those come from the data). Mark the block `# TEMPORARY wording — edit freely`.
+- [ ] **Step 3: Write** one sentence per node (88) in English and German: what it is for in play (not the numbers — those come from the data). Mark the block `# TEMPORARY wording — edit freely`.
 - [ ] **Step 4: Run** full check — Expected: PASS.
 - [ ] **Step 5: Commit** `feat: purpose sentences for every research entry`.
 

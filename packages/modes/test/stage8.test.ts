@@ -38,12 +38,28 @@ describe("mode data for 0.8.0", () => {
 
   it("accepts a purpose text on research entries in both languages only", () => {
     const files = shipped();
-    const withText = files["research.yaml"]!.replace(
-      'f1_a: { name: { en: "Farm", de: "Hof" }, cost: 100, unlocks: ["building:farm"] }',
-      'f1_a: { name: { en: "Farm", de: "Hof" }, cost: 100, unlocks: ["building:farm"], text: { en: "Feeds your people.", de: "Ernährt dein Volk." } }',
-    );
-    expect(load({ ...files, "research.yaml": withText }).research.foundational_1!.groups.agriculture!.nodes.f1_a!.text).toEqual({ en: "Feeds your people.", de: "Ernährt dein Volk." });
-    const half = withText.replace(', de: "Ernährt dein Volk."', "");
+    const f1a = /(f1_a: \{.*?), text: \{ en: "[^"]*", de: "[^"]*" \}/;
+    const custom = files["research.yaml"]!.replace(f1a, '$1, text: { en: "Feeds your people.", de: "Ernährt dein Volk." }');
+    expect(load({ ...files, "research.yaml": custom }).research.foundational_1!.groups.agriculture!.nodes.f1_a!.text).toEqual({ en: "Feeds your people.", de: "Ernährt dein Volk." });
+    const half = custom.replace(', de: "Ernährt dein Volk."', "");
     expect(loadMode({ ...files, "research.yaml": half }).ok).toBe(false);
+    const none = files["research.yaml"]!.replace(f1a, "$1");
+    expect(load({ ...files, "research.yaml": none }).research.foundational_1!.groups.agriculture!.nodes.f1_a!.text).toBeUndefined();
+  });
+});
+
+describe("research purpose texts", () => {
+  it("explains every shipped research entry in both languages", () => {
+    const m = load(shipped());
+    const nodes = Object.values(m.research).flatMap((tier) => Object.values(tier.groups).flatMap((g) => Object.entries(g.nodes)));
+    expect(nodes.length).toBe(88);
+    for (const [id, n] of nodes) {
+      expect(n.text, id).toBeDefined();
+      for (const lang of ["en", "de"] as const) {
+        expect(n.text![lang].length, `${id} ${lang}`).toBeGreaterThanOrEqual(20);
+        expect(n.text![lang].length, `${id} ${lang}`).toBeLessThanOrEqual(160);
+        expect(n.text![lang], `${id} ${lang}`).not.toBe(n.name[lang]);
+      }
+    }
   });
 });
