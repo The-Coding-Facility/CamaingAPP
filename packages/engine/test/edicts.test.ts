@@ -114,7 +114,9 @@ describe("decrees", () => {
     const s = applyCommand(realmGame(), mode, "A", { type: "setDecree", decreeId: "tax_reform", on: true }).state;
     expect(s.players.A!.edicts.decrees).toEqual(["tax_reform"]);
     const goldIn = (st: GameState) => economyOf(st, mode, "A").perRound.gold!.in.reduce((sum, x) => sum + x.amount, 0);
-    expect(goldIn(s)).toBe(goldIn(realmGame()) + Math.floor(goldIn(realmGame()) * 0.15));
+    // The 15 % apply to building gold, not to the gold per head (0.8.0).
+    const head = (st: GameState) => economyOf(st, mode, "A").perRound.gold!.in.find((x) => x.label === "population")?.amount ?? 0;
+    expect(goldIn(s)).toBe(goldIn(realmGame()) + Math.floor((goldIn(realmGame()) - head(realmGame())) * 0.15));
     const paid = next(s);
     expect(paid.players.A!.resources.prestige).toBeLessThan(realmGame().players.A!.resources.prestige! + 1);
     const broke = next(applyCommand(realmGame((st) => (st.players.A!.resources.prestige = 0)), mode, "A", { type: "setDecree", decreeId: "tax_reform", on: true }).state);

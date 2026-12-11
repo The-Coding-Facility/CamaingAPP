@@ -69,8 +69,9 @@ describe("economy round pipeline", () => {
     for (let i = 0; i < 4; i++) s = next(s);
     expect(s.players.A!.starvingRounds).toBe(5);
     const goldBefore = s.players.A!.resources.gold!;
+    const headGold = s.players.A!.resources.population! * mode.rules.economy.goldPerPopulation; // 0.8.0 income
     s = next(s);
-    expect(s.players.A!.resources.gold).toBe(goldBefore - 20 * Math.ceil(s.players.A!.resources.population! / 10 + 0.0001));
+    expect(s.players.A!.resources.gold).toBe(goldBefore + headGold - 20 * Math.ceil(s.players.A!.resources.population! / 10 + 0.0001));
     expect(s.players.A!.resources.food).toBe(0);
   });
 

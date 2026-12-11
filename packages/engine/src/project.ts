@@ -14,6 +14,7 @@ import { score } from "./victory.js";
 import type { Appointment, Ban, Embassy, Message, Negotiation, Offer, Quest, Shipment, Treaty } from "./types.js";
 import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
+import { controlGain } from "./control.js";
 import { abilitiesOf, type AbilityOption } from "./abilities.js";
 
 export type FieldStage = "natural" | "claimed" | "built" | "full";
@@ -27,6 +28,8 @@ export interface FieldView {
   ownerId: PlayerId | null | "unknown";
   /** Viewer's control in %: own claimed 100, enemy claimed -100. null = unknown. */
   control: number | null;
+  /** 0.8.0: control the viewer gains here per round (visible unclaimed fields, players only). */
+  controlGain?: number;
   stage: FieldStage | "unknown";
   road: boolean | null;
   /** Own fields (and the host) get full details; others only finished buildings: type, level, extensions. */
@@ -188,7 +191,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         ? structuredClone(f.buildings)
         : f.buildings.filter((b) => !b.roundsLeft).map((b) => ({ typeId: b.typeId, ...(b.level ? { level: b.level } : {}), extensions: [...b.extensions] }));
       const blocked = (f.blockedUntil ?? 0) >= state.round || (f.unrestUntil ?? 0) >= state.round;
-      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings, camp: f.camp, ...(f.infected ? { infected: true } : {}), ...(blocked ? { blocked: true } : {}) };
+      const gain = f.ownerId === null && !isHost && state.players[viewer] ? { controlGain: controlGain(state, mode, viewer, id) } : {};
+      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings, camp: f.camp, ...gain, ...(f.infected ? { infected: true } : {}), ...(blocked ? { blocked: true } : {}) };
     }
     if (explored.has(id)) {
       return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "explored", ownerId: "unknown", control: null, stage: "unknown", road: null, buildings: null, camp: null };

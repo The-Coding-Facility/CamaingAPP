@@ -184,6 +184,11 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     inc(fixedIncome, "research_points", level.researchPerRound);
     add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: level.researchPerRound });
   }
+  // 0.8.0: prestige from the capital.
+  if (capital && rules.capitalPrestigePerRound > 0) {
+    inc(fixedIncome, "prestige", rules.capitalPrestigePerRound);
+    add(flows, "prestige", "in", { label: "capital", fieldId: capital.fieldId, amount: rules.capitalPrestigePerRound });
+  }
 
   // Upkeep of every finished part that is switched on (food/gold), even when understaffed.
   for (const p of parts) {
@@ -239,6 +244,13 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     const gold = flows.gold?.in.reduce((s, x) => s + x.amount, 0) ?? 0;
     const extra = Math.floor((gold * mods.goldIncomePct) / 100);
     if (extra) add(flows, "gold", extra > 0 ? "in" : "out", { label: "edicts", amount: Math.abs(extra) });
+  }
+
+  // 0.8.0: gold per head of population (after Royal Interest and edicts, which the round pays on building gold only).
+  const headGold = Math.floor(total * rules.goldPerPopulation);
+  if (headGold > 0) {
+    inc(fixedIncome, "gold", headGold);
+    add(flows, "gold", "in", { label: "population", amount: headGold });
   }
 
   const foodForPopulation = traits.noFood ? 0 : Math.ceil(total * rules.foodPerPopulation * (1 + traits.food / 100));

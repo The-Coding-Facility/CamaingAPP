@@ -10,24 +10,13 @@ import { runArmy } from "./round-army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
 import { payDecrees } from "./edicts.js";
 import { rollRandomEvents } from "./events.js";
+import { gainControl } from "./control.js";
 import { runDiplomacy } from "./diplomacy.js";
 import { runEmbassies } from "./embassies.js";
 import { announceQuests, expireQuests } from "./quests.js";
 import { checkVictory } from "./victory.js";
 import { expireRealmEffects, spreadDisease } from "./realm.js";
 import { updateExplored } from "./vision.js";
-
-function gainControl(state: GameState, mode: ModeData): void {
-  const step = mode.rules.control.perRound;
-  const touched = new Set<string>();
-  for (const f of Object.values(state.forces)) {
-    const field = state.fields[f.fieldId]!;
-    const key = `${f.ownerId}|${field.id}`;
-    if (field.ownerId !== null || touched.has(key)) continue;
-    touched.add(key);
-    field.controlBy[f.ownerId] = Math.min(100, (field.controlBy[f.ownerId] ?? 0) + step);
-  }
-}
 
 function payPrestige(state: GameState, mode: ModeData): void {
   const { perClaimedFields, gain } = mode.rules.prestige;
