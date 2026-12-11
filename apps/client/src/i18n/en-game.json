@@ -313,6 +313,7 @@
       "propose": "Propose",
       "proposeTo": "Propose to {{name}}",
       "swapText": "gives {{give}}, wants {{get}}",
+      "negotiations": "Negotiations",
       "trade": "Trade",
       "tradeWith": "Trade with",
       "give": "Give",

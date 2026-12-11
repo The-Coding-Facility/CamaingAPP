@@ -36,7 +36,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   }
 
   const state: GameState = {
-    version: 5,
+    version: 6,
     seq: 0,
     market: startPrices(mode),
     modeId: mode.meta.id,
@@ -55,7 +55,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     merchants: [],
     lastAttacked: {},
     log: [{ round: 1, kind: "gameStarted", visibleTo: "all", data: {} }],
-    diplomacy: { offers: [], treaties: [], shipments: [] },
+    diplomacy: { offers: [], treaties: [], shipments: [], negotiations: [], embassies: [] },
     quests: [],
     messages: [],
     appointments: [],

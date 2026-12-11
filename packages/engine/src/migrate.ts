@@ -21,10 +21,11 @@ const SETTING_DEFAULTS = { dominationPct: 60, roundLimit: 36, inactiveHost: fals
  * same object when nothing is missing; never mutates `input`.
  */
 export function migrateState(input: GameState, mode: ModeData): GameState {
-  if (input.version === 5) return input;
+  if (input.version === 6) return input;
   const state = structuredClone(input) as GameState;
-  if (state.version === 4) return addAbilities(state);
-  if (state.version === 3) return addAbilities(addRealm(state));
+  if (state.version === 5) return addEmbassies(state);
+  if (state.version === 4) return addEmbassies(addAbilities(state));
+  if (state.version === 3) return addEmbassies(addAbilities(addRealm(state)));
   if (state.version !== 2) {
     state.seq ??= 0;
     state.market ??= startPrices(mode);
@@ -66,7 +67,15 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
   state.merchants ??= [];
   state.lastAttacked ??= {};
   for (const p of Object.values(state.players)) p.items ??= [];
-  return addAbilities(addRealm(state));
+  return addEmbassies(addAbilities(addRealm(state)));
+}
+
+/** v6: negotiations and embassies. */
+function addEmbassies(state: GameState): GameState {
+  state.diplomacy.negotiations ??= [];
+  state.diplomacy.embassies ??= [];
+  state.version = 6;
+  return state;
 }
 
 /** v5: ability cooldowns and bans. */
@@ -89,7 +98,7 @@ function addRealm(state: GameState): GameState {
     p.spying ??= [];
     p.fallen ??= [];
   }
-  state.diplomacy ??= { offers: [], treaties: [], shipments: [] };
+  state.diplomacy ??= { offers: [], treaties: [], shipments: [], negotiations: [], embassies: [] };
   state.quests ??= [];
   state.messages ??= [];
   state.appointments ??= [];

@@ -11,7 +11,7 @@ import type { Mods } from "@warforge/modes";
 import { edictBlocker, edictCost } from "./edicts.js";
 import { realmMods } from "./realm.js";
 import { score } from "./victory.js";
-import type { Appointment, Ban, Message, Offer, Quest, Shipment, Treaty } from "./types.js";
+import type { Appointment, Ban, Embassy, Message, Negotiation, Offer, Quest, Shipment, Treaty } from "./types.js";
 import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
 import { abilitiesOf, type AbilityOption } from "./abilities.js";
@@ -149,7 +149,7 @@ export interface PlayerView {
   /** World-market prices (current and start) of tradable resources. */
   market: { prices: Record<string, number>; start: Record<string, number> };
   battles: BattleView[];
-  diplomacy: { offers: Offer[]; treaties: Treaty[]; shipments: Shipment[] };
+  diplomacy: { offers: Offer[]; treaties: Treaty[]; shipments: Shipment[]; negotiations: Negotiation[]; embassies: Embassy[] };
   quests: Quest[];
   messages: Message[];
   appointments: Appointment[];
@@ -265,6 +265,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     offers: structuredClone(state.diplomacy.offers.filter((o) => isHost || o.from === viewer || (o.to === viewer && o.arrivesRound <= state.round))),
     treaties: structuredClone(state.diplomacy.treaties.filter((t) => involves(t.parties))),
     shipments: structuredClone(state.diplomacy.shipments.filter((x) => involves([x.from, x.to]))),
+    negotiations: structuredClone(state.diplomacy.negotiations.filter((n) => involves(n.parties))),
+    embassies: structuredClone(state.diplomacy.embassies.filter((e) => involves([e.ownerId, e.hostId]))),
   };
   const quests = structuredClone(
     state.quests.filter((q) => isHost || (q.showFromRound <= state.round && (q.visibleTo === "all" || q.visibleTo.includes(viewer) || q.participants.includes(viewer)))),

@@ -1,6 +1,7 @@
 import type { ModeData, TreatyDef } from "@warforge/modes";
 import { newId } from "./army.js";
 import { nodeUnlocks } from "./economy.js";
+import { checkNegotiationOffer, openNegotiationsBetween } from "./embassies.js";
 import { RuleError } from "./errors.js";
 import type { GameEvent, GameState, Offer, PlayerId, TreatyKind } from "./types.js";
 
@@ -10,9 +11,10 @@ export type DiplomacyCommand =
   | { type: "answerOffer"; offerId: string; accept: boolean }
   | { type: "withdrawOffer"; offerId: string }
   | { type: "cancelTreaty"; treatyId: string }
-  | { type: "sendResources"; to: PlayerId; resources: Record<string, number> };
+  | { type: "sendResources"; to: PlayerId; resources: Record<string, number> }
+  | { type: "openNegotiations"; to: PlayerId };
 
-export const DIPLOMACY_COMMANDS = new Set<string>(["proposeTreaty", "proposeSwap", "answerOffer", "withdrawOffer", "cancelTreaty", "sendResources"]);
+export const DIPLOMACY_COMMANDS = new Set<string>(["proposeTreaty", "proposeSwap", "answerOffer", "withdrawOffer", "cancelTreaty", "sendResources", "openNegotiations"]);
 
 export interface Relation {
   noAttack: boolean;
@@ -102,6 +104,11 @@ export function applyDiplomacyCommand(state: GameState, mode: ModeData, actor: P
       createOffer(state, mode, { from: actor, to: cmd.to, kind: cmd.kind, byHost: false }, events);
       break;
     }
+    case "openNegotiations": {
+      checkNegotiationOffer(state, mode, actor, cmd.to);
+      createOffer(state, mode, { from: actor, to: cmd.to, kind: "negotiations", byHost: false }, events);
+      break;
+    }
     case "proposeSwap": {
       if (!state.players[cmd.to] || cmd.to === actor) throw new RuleError("UNKNOWN_PLAYER");
       if (!relation(state, mode, actor, cmd.to).trade) throw new RuleError("NO_TRADE_AGREEMENT");
@@ -122,6 +129,8 @@ export function applyDiplomacyCommand(state: GameState, mode: ModeData, actor: P
           take(state, actor, o.get!);
           ship(state, mode, o.from, o.to, o.give!);
           ship(state, mode, o.to, o.from, o.get!);
+        } else if (o.kind === "negotiations") {
+          openNegotiationsBetween(state, o.from, o.to);
         } else if (!state.diplomacy.treaties.some((t) => t.kind === o.kind && between(t.parties, o.from, o.to) && isActive(state, t))) {
           state.diplomacy.treaties.push({ id: newId(state, "t"), kind: o.kind, parties: [o.from, o.to], since: state.round, endsRound: null });
           events.push({ round: state.round, kind: "treatyMade", visibleTo: [o.from, o.to], data: { kind: o.kind, parties: [o.from, o.to] } });

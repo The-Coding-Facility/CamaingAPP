@@ -41,6 +41,7 @@ function OfferText({ o, mode }: { o: Offer; mode: ModeData }) {
   const { t } = useTranslation();
   const loc = useLocalized();
   if (o.kind === "swap") return <>{t("realm.diplomacy.swapText", { give: amountsText(mode, loc, o.give ?? {}), get: amountsText(mode, loc, o.get ?? {}) })}</>;
+  if (o.kind === "negotiations") return <>{t("realm.diplomacy.negotiations")}</>;
   return <>{loc(mode.diplomacy.treaties[o.kind].name)}</>;
 }
 

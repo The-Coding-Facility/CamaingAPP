@@ -240,12 +240,28 @@ export interface Offer {
   id: string;
   from: PlayerId;
   to: PlayerId;
-  kind: TreatyKind | "swap";
+  kind: TreatyKind | "swap" | "negotiations";
   /** Swap: what the sender gives and wants. */
   give?: Record<string, number>;
   get?: Record<string, number>;
   arrivesRound: number;
   byHost: boolean;
+}
+
+/** Two realms that opened negotiations: each may build one embassy in the other (0.7.0). */
+export interface Negotiation {
+  parties: [PlayerId, PlayerId];
+  since: number;
+}
+
+/** An embassy of `ownerId` on a field of `hostId` (0.7.0); finished from `readyRound` on. */
+export interface Embassy {
+  id: string;
+  ownerId: PlayerId;
+  hostId: PlayerId;
+  fieldId: FieldId;
+  readyRound: number;
+  extensions: string[];
 }
 
 export interface Treaty {
@@ -313,7 +329,7 @@ export interface Appointment {
 
 export interface GameState {
   /** 1 = v0.1 save, 2 = economy (v0.2), 3 = military, 4 = realm; older saves are migrated on load. */
-  version: 1 | 2 | 3 | 4 | 5;
+  version: 1 | 2 | 3 | 4 | 5 | 6;
   /** Counter for unique ids (buildings, soldiers, forces, battles …). */
   seq: number;
   /** Current world-market price per tradable resource. */
@@ -337,7 +353,7 @@ export interface GameState {
   /** Round in which each field was last attacked (defender reinforcement range). */
   lastAttacked: Record<FieldId, number>;
   log: GameEvent[];
-  diplomacy: { offers: Offer[]; treaties: Treaty[]; shipments: Shipment[] };
+  diplomacy: { offers: Offer[]; treaties: Treaty[]; shipments: Shipment[]; negotiations: Negotiation[]; embassies: Embassy[] };
   quests: Quest[];
   messages: Message[];
   appointments: Appointment[];
