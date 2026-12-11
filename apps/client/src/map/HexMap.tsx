@@ -6,6 +6,7 @@ import type { ModeData } from "@warforge/modes";
 import { useLocalized } from "../state/localized.js";
 import { useTheme } from "../theme/ThemeProvider.js";
 import { aged, fieldFill, type AtlasView } from "./colors.js";
+import { TerrainSymbols } from "./terrain-icons.js";
 import { hexBounds, hexCorners, hexToPixel } from "./hexLayout.js";
 
 const SIZE = 30;
@@ -110,6 +111,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
     return `${t("campaign.field", { q: f.q, r: f.r })} · ${terrain}${owner}`;
   };
 
+  const battleFields = useMemo(() => new Set(view.battles.map((b) => b.fieldId)), [view.battles]);
   const forcesByField = useMemo(() => {
     const out = new Map<string, ForceView[]>();
     for (const f of view.forces) out.set(f.fieldId, [...(out.get(f.fieldId) ?? []), f]);
@@ -132,6 +134,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
   return (
     <svg viewBox={viewBox} width="100%" height="100%" role="group" aria-label={t("campaign.atlas")} style={{ display: "block", mixBlendMode: ink ? "multiply" : undefined }}>
       <defs>
+        <TerrainSymbols mode={mode} name={(id) => loc(mode.terrain[id]?.name) || id} />
         {ink && (
           <filter id="wf-ink" x="-5%" y="-5%" width="110%" height="110%">
             <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="wobble" />
@@ -153,6 +156,10 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
         const c = ink && f.visibility === "unexplored" && atlasView !== "diplomatic" ? { fill: "#d6c29a", stroke: "rgba(43,27,16,.25)", opacity: 0.55 } : base;
         const capital = f.buildings?.some((bd) => bd.typeId === "capital");
         const settlement = f.buildings?.some((bd) => bd.typeId === "settlement");
+        // Terrain icon in the middle of every field that has been seen; the crown, settlement or battle keep the middle,
+        // an army standing there pushes the icon up.
+        const terrainIcon = f.visibility !== "unexplored" && !!mode.terrain[f.terrain] && !capital && !settlement && !battleFields.has(f.id);
+        const iconY = forcesByField.has(f.id) ? -18 : -8;
         return (
           <g
             key={f.id}
@@ -170,6 +177,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
           >
             <polygon points={corners} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "none" : c.stroke} strokeWidth={ink ? 0 : 1.4} />
             {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={INNER_CORNERS} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+            {terrainIcon && <use href={`#wf-terrain-${f.terrain}`} x={-8} y={iconY} width={16} height={16} color={ink ? "#3a2414" : "#eaf6ff"} opacity={ink ? 0.72 : 0.55} pointerEvents="none" />}
             {f.visibility === "explored" && <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />}
             {capital && (
               <path d="M-9 5 h18 M-9 5 l-1-10 5 4 5-7 5 7 5-4-1 10" transform="translate(0 -8)" fill="none" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.8} strokeLinejoin="round" pointerEvents="none" />

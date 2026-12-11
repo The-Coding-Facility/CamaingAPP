@@ -28,6 +28,8 @@ already start without troops.
 - Task 11: Ruling: the e2e checks that the path decision is offered and locked behind a Great Castle in a fresh campaign; the confirm step is covered by `research-path.test.tsx` — cost if wrong: none.
 - Task 11: Ruling: two phone fixes found in the screenshots — the campaign title was squeezed to nothing (the header buttons now move below the title when needed) and a group's row kept the previous group's scroll position (each group gets its own row; the page shown scrolls into sight) — cost if wrong: one more header line on phones.
 
+- Follow-up (owner's request after the review): Ruling: a small terrain icon sits in the middle of every field that has been seen (explored fields dimmed with the field); the capital's crown, a settlement or a battle keep the middle and hide it, an army on the field pushes it up; a terrain a mode adds without a drawing shows the first letter of its name — cost if wrong: on fields with a crown, settlement or battle the terrain shows only by its colour.
+
 ## Final review
 
 Self-review of the whole branch (no reviewer agent was started in this session). Checked the plan's review focus:
