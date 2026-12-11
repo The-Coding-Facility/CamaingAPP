@@ -28,8 +28,13 @@ const GROUPS: Record<string, string[]> = {
 export async function openTab(page: Page, name: string) {
   const entry = Object.entries(GROUPS).find(([, tabs]) => tabs.some((k) => game.campaign[k] === name));
   if (!entry) throw new Error(`No campaign page called ${name}`);
-  const group = game.campaign[`group_${entry[0]}`]!;
-  await page.getByRole("tablist", { name: "Sections" }).getByRole("tab", { name: group, exact: true }).click();
+  const sections = page.getByRole("tablist", { name: "Sections" });
+  // Fantasy names the map group "Atlas" (0.8.0).
+  const labels = [game.campaign[`group_${entry[0]}`]!, ...(entry[0] === "map" ? [game.campaign.group_map_fantasy!] : [])];
+  let group = labels[0]!;
+  for (const l of labels) if ((await sections.getByRole("tab", { name: l, exact: true }).count()) > 0) group = l;
+  await sections.getByRole("tab", { name: group, exact: true }).click();
+  if (entry[1].length < 2) return; // one page: no row (the Atlas page's own view switch is also called "Atlas")
   const row = page.getByRole("tablist", { name: group, exact: true });
   if (await row.isVisible().catch(() => false)) await row.getByRole("tab", { name, exact: true }).click();
 }

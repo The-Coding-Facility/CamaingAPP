@@ -50,8 +50,12 @@ export async function openCampaignTab(name: string | RegExp) {
   const tab = (id === "events_tab" ? "events" : id) as TabId;
   const group = TAB_GROUPS.find((g) => g.tabs.includes(tab))!;
   const sections = await screen.findByRole("tablist", { name: "Sections" });
-  await act(async () => fireEvent.click(within(sections).getByRole("tab", { name: (enGame.campaign as Record<string, string>)[`group_${group.id}`]! })));
-  const row = screen.queryByRole("tablist", { name: (enGame.campaign as Record<string, string>)[`group_${group.id}`]! });
+  // Fantasy names the map group "Atlas" (0.8.0).
+  const texts = enGame.campaign as Record<string, string>;
+  const label = [texts[`group_${group.id}`]!, ...(group.id === "map" ? [texts.group_map_fantasy!] : [])].find((l) => within(sections).queryByRole("tab", { name: l }))!;
+  await act(async () => fireEvent.click(within(sections).getByRole("tab", { name: label })));
+  // A group with one page has no row (and in Fantasy the Atlas page's own view switch is also called "Atlas").
+  const row = group.tabs.length > 1 ? screen.queryByRole("tablist", { name: label }) : null;
   if (row) await act(async () => fireEvent.click(within(row).getByRole("tab", { name })));
   // Let the page transition finish, so only the new page is on screen.
   await waitFor(() => expect(document.querySelectorAll("[data-page]").length).toBe(1));

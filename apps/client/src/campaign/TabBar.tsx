@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useTheme } from "../theme/ThemeProvider.js";
 
 export type TabId = "overview" | "atlas" | "armies" | "economy" | "research" | "abilities" | "market" | "edicts" | "diplomacy" | "messages" | "calendar" | "quests" | "events" | "logs" | "players" | "settings";
 export type GroupId = "situation" | "map" | "army" | "realm" | "court" | "campaign";
@@ -32,6 +33,9 @@ const tabLabel = (id: TabId) => (id === "events" ? "campaign.events_tab" : `camp
  */
 export function TabBar({ tabs, current, onChange }: Props) {
   const { t } = useTranslation();
+  const { theme } = useTheme();
+  // Fantasy calls the map group "Atlas" (owner, 0.8.0).
+  const groupLabel = (id: GroupId) => (id === "map" && theme === "fantasy" ? t("campaign.group_map_fantasy") : t(`campaign.group_${id}`));
   const last = useRef<Partial<Record<GroupId, TabId>>>({});
   const groups = TAB_GROUPS.map((g) => ({ ...g, tabs: g.tabs.filter((x) => tabs.includes(x)) })).filter((g) => g.tabs.length > 0);
   const active = groupOf(current);
@@ -55,7 +59,7 @@ export function TabBar({ tabs, current, onChange }: Props) {
     <nav className="wf-menu">
       <div className="wf-groups" role="tablist" aria-label={t("campaign.sections")}>
         {groups.map((g) => {
-          const label = t(`campaign.group_${g.id}`);
+          const label = groupLabel(g.id);
           const icon = g.id === "campaign";
           return (
             <button
@@ -79,7 +83,7 @@ export function TabBar({ tabs, current, onChange }: Props) {
       </div>
       {open && open.tabs.length > 1 && (
         // One row per group (keyed): a new group's row starts at its first page, not scrolled to where the last row was.
-        <div key={open.id} className="wf-subtabs" role="tablist" aria-label={t(`campaign.group_${open.id}`)}>
+        <div key={open.id} className="wf-subtabs" role="tablist" aria-label={groupLabel(open.id)}>
           {open.tabs.map((id) => (
             <SubTab key={id} id={id} current={current} onChange={onChange} label={t(tabLabel(id))} />
           ))}

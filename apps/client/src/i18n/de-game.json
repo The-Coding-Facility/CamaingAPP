@@ -160,7 +160,16 @@
     "group_realm": "Reich",
     "group_court": "Hof",
     "group_campaign": "Kampagne",
-    "abilities": "Fähigkeiten"
+    "abilities": "Fähigkeiten",
+    "controlYou": "Du kontrollierst {{n}} % dieses Feldes.",
+    "controlGain_border": "+{{n}} % pro Runde (grenzt an dein Land)",
+    "controlGain_force": "+{{n}} % pro Runde (deine Truppe steht hier)",
+    "controlGain_borderAndForce": "+{{n}} % pro Runde (grenzt an dein Land, deine Truppe steht hier)",
+    "claimableIn_one": "In der nächsten Runde beanspruchbar.",
+    "claimableIn_other": "In {{count}} Runden beanspruchbar.",
+    "controlHow": "Ziehe eine Truppe hierher, um Kontrolle zu gewinnen.",
+    "claimNeeds": "Braucht {{n}} % Kontrolle.",
+    "group_map_fantasy": "Atlas"
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",

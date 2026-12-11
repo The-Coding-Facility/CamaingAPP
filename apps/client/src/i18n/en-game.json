@@ -160,7 +160,16 @@
     "group_realm": "Realm",
     "group_court": "Court",
     "group_campaign": "Campaign",
-    "abilities": "Abilities"
+    "abilities": "Abilities",
+    "controlYou": "You control {{n}} % of this field.",
+    "controlGain_border": "+{{n}} % per round (borders your land)",
+    "controlGain_force": "+{{n}} % per round (your force stands here)",
+    "controlGain_borderAndForce": "+{{n}} % per round (borders your land, your force stands here)",
+    "claimableIn_one": "Claimable next round.",
+    "claimableIn_other": "Claimable in {{count}} rounds.",
+    "controlHow": "Move a force here to gain control.",
+    "claimNeeds": "Needs {{n}} % control.",
+    "group_map_fantasy": "Atlas"
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",

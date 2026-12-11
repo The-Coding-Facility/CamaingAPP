@@ -76,6 +76,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
           <span className="wf-mono">{Math.abs(control)}%</span>
         </div>
       )}
+      {canClaimHere && <ControlNote control={control} gain={field.controlGain ?? 0} claimAt={claimAt} forceHere={forcesHere.some((f) => f.ownerId === me?.id)} perRound={mode.rules.control.perRound} />}
       <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
         {field.road === null ? "" : field.road ? t("campaign.road") : t("campaign.noRoad")}
         {capital ? ` · ${t("campaign.capital")}` : settlement ? ` · ${t("campaign.settlement")}` : ""}
@@ -129,4 +130,29 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
 /** True when another player's force stands on the field. */
 function forcesHereHostile(view: PlayerView, fieldId: string, me: string | undefined): boolean {
   return view.forces.some((f) => f.fieldId === fieldId && f.ownerId !== me);
+}
+
+/**
+ * How the viewer's control on an unclaimed field grows (0.8.0): the share, the gain per round with its reasons,
+ * the rounds until it can be claimed, or how to start gaining control.
+ */
+function ControlNote({ control, gain, claimAt, forceHere, perRound }: { control: number; gain: number; claimAt: number; forceHere: boolean; perRound: number }) {
+  const { t } = useTranslation();
+  const border = gain - (forceHere ? perRound : 0) > 0;
+  const why = border && forceHere ? "borderAndForce" : border ? "border" : "force";
+  const missing = Math.max(0, claimAt - control);
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 2, fontSize: 13 }}>
+      <span>{t("campaign.controlYou", { n: control })}</span>
+      {gain > 0 ? (
+        <>
+          <span className="wf-muted">{t(`campaign.controlGain_${why}`, { n: gain })}</span>
+          {missing > 0 && <span className="wf-muted">{t("campaign.claimableIn", { count: Math.ceil(missing / gain) })}</span>}
+        </>
+      ) : (
+        missing > 0 && <span className="wf-muted">{t("campaign.controlHow")}</span>
+      )}
+      {missing > 0 && <span style={{ color: "var(--wf-warn)" }}>{t("campaign.claimNeeds", { n: claimAt })}</span>}
+    </div>
+  );
 }
