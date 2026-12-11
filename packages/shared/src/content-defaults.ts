@@ -185,6 +185,16 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
       de: "Wenn der Spielleiter sie einschaltet, wählt jedes Reich zu Beginn ein geheimes Ziel. Es funktioniert wie ein Quest: Der Spielleiter entscheidet, ob du es geschafft hast, dann folgen Belohnung oder Strafe.",
     },
   },
+  {
+    id: "embassies",
+    order: 19,
+    tags: ["diplomacy"],
+    question: { en: "How do embassies work?", de: "Wie funktionieren Botschaften?" },
+    answer: {
+      en: "Only with advanced diplomacy. Offer a realm to open negotiations; once it agrees, build an embassy on one of its fields you can see (Court › Diplomacy). In the finished embassy you add trade agreement, peace treaty, alliance or blood pact: only then can you offer that treaty to this realm. A spy network shows you the whole realm. The realm can expel your embassy; treaties already made stay.",
+      de: "Nur mit erweiterter Diplomatie. Biete einem Reich Verhandlungen an; stimmt es zu, baust du eine Botschaft auf einem seiner Felder, das du siehst (Hof › Diplomatie). In der fertigen Botschaft baust du Handelsvertrag, Friedensvertrag, Bündnis oder Blutpakt aus: Erst dann kannst du diesem Reich den Vertrag anbieten. Ein Spionagenetz zeigt dir das ganze Reich. Das Reich kann deine Botschaft ausweisen; geschlossene Verträge bleiben.",
+    },
+  },
 ];
 
 export const DEFAULT_ROADMAP: RoadmapItem[] = [
@@ -195,12 +205,13 @@ export const DEFAULT_ROADMAP: RoadmapItem[] = [
   { id: "shell", order: 5, status: "done", target: "0.5", title: { en: "Shell & polish", de: "Rahmen & Feinschliff" }, text: { en: "Field Manual, Command, tutorials, friends, Pass & Play, sound and speed.", de: "Feldhandbuch, Oberkommando, Tutorials, Freunde, Pass & Play, Klang und Tempo." } },
   { id: "abilities", order: 6, status: "done", target: "0.6", title: { en: "Abilities", de: "Fähigkeiten" }, text: { en: "Forced march, rumors, ceasefire and the other research abilities as actions.", de: "Gewaltmarsch, Gerüchte, Waffenstillstand und die übrigen Forschungsfähigkeiten als Aktionen." } },
   { id: "missions", order: 7, status: "done", target: "0.6", title: { en: "Start missions", de: "Startmissionen" }, text: { en: "Secret goals for every realm at the start of a campaign.", de: "Geheime Ziele für jedes Reich zu Beginn einer Kampagne." } },
-  { id: "embassies", order: 8, status: "planned", target: "next", title: { en: "Embassies", de: "Botschaften" }, text: { en: "Embassies in foreign realms with spy networks and treaties; Diplomatic Ambition makes them faster.", de: "Botschaften in fremden Reichen mit Spionagenetz und Verträgen; Diplomatisches Bestreben macht sie schneller." } },
-  { id: "balance", order: 9, status: "idea", target: "later", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
+  { id: "embassies", order: 8, status: "done", target: "0.7", title: { en: "Embassies", de: "Botschaften" }, text: { en: "Negotiations, embassies in foreign realms, treaties through embassy extensions, the spy network and expulsion; Diplomatic Ambition builds them faster.", de: "Verhandlungen, Botschaften in fremden Reichen, Verträge über Botschafts-Erweiterungen, das Spionagenetz und Ausweisen; Diplomatisches Bestreben baut sie schneller." } },
+  { id: "balance", order: 9, status: "planned", target: "next", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
   { id: "second-mode", order: 10, status: "idea", target: "later", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "A science-fiction mode with its own YAML files.", de: "Ein Science-Fiction-Modus mit eigenen YAML-Dateien." } },
 ];
 
 export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-7-0", version: "0.7.0", date: "2026-12-11", text: { en: "Embassies: open negotiations, build an embassy in another realm, add treaty extensions and a spy network; with advanced diplomacy, treaties need the matching embassy extension. Realms can expel embassies.", de: "Botschaften: Verhandlungen aufnehmen, eine Botschaft in einem anderen Reich bauen, Vertrags-Erweiterungen und ein Spionagenetz ausbauen; mit erweiterter Diplomatie brauchen Verträge die passende Erweiterung. Reiche können Botschaften ausweisen." } },
   { id: "v0-6-0", version: "0.6.0", date: "2026-12-11", text: { en: "Campaign menu in groups, research path as a decision, a parchment map in Fantasy, terrain icons on every field, abilities as real actions and effects, and secret start missions.", de: "Kampagnenmenü in Gruppen, der Forschungsweg als Entscheidung, eine Pergamentkarte in Fantasy, Gelände-Symbole auf jedem Feld, Fähigkeiten als echte Aktionen und Wirkungen und geheime Startmissionen." } },
   { id: "v0-5-0", version: "0.5.0", date: "2026-12-10", text: { en: "Field Manual, Command for admins, feedback, announcements, friends and invitations, tutorials, Pass & Play with PINs, sound, battle mode keeps the screen on, smoother animations and a faster first start on phones.", de: "Feldhandbuch, Oberkommando für Admins, Rückmeldungen, Ankündigungen, Freunde und Einladungen, Tutorials, Reihum spielen (Pass & Play) mit PIN, Klang, der Schlachtmodus hält den Bildschirm an, flüssigere Animationen und ein schnellerer erster Start auf Handys." } },
   { id: "v0-4-0", version: "0.4.0", date: "2026-12-10", text: { en: "Realms start without an army and with 400 research points. Edicts, disease, random events and catastrophes, diplomacy, quests, messages, calendar, chronicle, e-mail notifications, inactive host and victory.", de: "Reiche beginnen ohne Armee und mit 400 Forschungspunkten. Edikte, Seuche, Zufallsereignisse und Katastrophen, Diplomatie, Quests, Nachrichten, Kalender, Chronik, E-Mail-Benachrichtigungen, inaktiver Spielleiter und Sieg." } },
@@ -225,7 +236,7 @@ export const DEFAULT_TUTORIALS: Tutorial[] = [
   tut("abilities", ["Abilities", "What your research unlocked. Passive abilities simply work; active ones cost prestige and then need a few rounds to be ready again."], ["Fähigkeiten", "Was deine Forschung freigeschaltet hat. Passive Fähigkeiten wirken einfach; aktive kosten Ansehen und brauchen dann ein paar Runden, bis sie wieder bereit sind."]),
   tut("market", ["Market", "Buy and sell at world prices that move with every trade; merchants bring special offers."], ["Markt", "Kaufe und verkaufe zu Weltpreisen, die sich mit jedem Handel bewegen; Händler bringen Sonderangebote."]),
   tut("edicts", ["Edicts", "Interventions act once and then cool down; decrees last and cost upkeep every round."], ["Edikte", "Eingriffe wirken einmal und klingen dann ab; Erlasse bleiben bestehen und kosten jede Runde Unterhalt."]),
-  tut("diplomacy", ["Diplomacy", "Offers need a round to arrive. Accept, decline or cancel treaties and trade with partners."], ["Diplomatie", "Angebote brauchen eine Runde. Nimm Verträge an, lehne ab oder kündige sie, und handle mit Partnern."]),
+  tut("diplomacy", ["Diplomacy", "Offers need a round to arrive. Accept, decline or cancel treaties and trade with partners. With advanced diplomacy, open negotiations and build an embassy: its extensions let you offer treaties."], ["Diplomatie", "Angebote brauchen eine Runde. Nimm Verträge an, lehne ab oder kündige sie, und handle mit Partnern. Mit erweiterter Diplomatie nimmst du Verhandlungen auf und baust eine Botschaft: Ihre Erweiterungen erlauben Vertragsangebote."]),
   tut("messages", ["Messages", "Write directly to a realm, proclaim to everyone or pray to the host."], ["Nachrichten", "Schreibe direkt an ein Reich, verkünde allen etwas oder bete zum Spielleiter."]),
   tut("calendar", ["Calendar", "Agree on game nights. Invitees accept, decline or suggest another time."], ["Kalender", "Verabredet Spielabende. Eingeladene sagen zu, ab oder schlagen eine andere Zeit vor."]),
   tut("quests", ["Quests", "Goals the host sets, with rewards and penalties and sometimes a deadline."], ["Quests", "Ziele, die der Spielleiter stellt, mit Belohnungen und Strafen und manchmal einer Frist."]),

@@ -14,7 +14,8 @@ describe("default content", () => {
   it("has a tutorial for every page, at least 12 handbook entries and notes up to 0.5.0", () => {
     expect(DEFAULT_CONTENT.tutorials.map((t) => t.id).sort()).toEqual([...TUTORIAL_PAGES].sort());
     expect(DEFAULT_CONTENT.handbook.length).toBeGreaterThanOrEqual(12);
-    expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.5.0");
+    expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.7.0");
+    expect(DEFAULT_CONTENT.tutorials.find((t) => t.id === "diplomacy")!.text.en).toMatch(/embass/i);
   });
 
   it("names no protected franchises", () => {
