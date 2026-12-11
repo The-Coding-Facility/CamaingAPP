@@ -8,7 +8,7 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.6.0
+## What is in version 0.7.0
 
 | Version | Contents |
 |---|---|
@@ -18,8 +18,9 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 | 0.4.0 — Realm & host tools | realms start without an army and with 400 research points; edicts (interventions, faction rituals, decrees with upkeep), disease and quarantine, random events and catastrophes, diplomacy (offers that travel a round, non-aggression pact, trade agreement with deliveries and swaps, peace treaty, alliance with shared vision and passage, blood pact, teams), quests, direct messages, proclamations and prayers, calendar with counter-proposals and battles to schedule, events and a filterable chronicle with an economy chart, notifications, e-mail for new rounds, battles and appointment reminders, inactive host, victory (annihilation, domination, round limit, host decision) with spectators; host tools for resources, announcements, catastrophes, removing players and live settings |
 | 0.5.0 — Shell & polish | Field Manual (searchable handbook, roadmap pin board and timeline, update notes); Command for admins (users: ban, unban, log out; campaigns: open, archive, delete; ideas & bugs; Field Manual and tutorial editor; version text, welcome message, announcements, mode WIP flags and mode file errors); feedback button; announcements; friends and campaign invitations; welcome message after registering; tips on every page (first time, always or off); Pass & Play in Test mode with a hand-over screen and optional PINs; synthesized sound effects; battle mode keeps the screen on; round banner, counting numbers and rolling dice; faster first start on phones (screens, game texts, German and the offline engine load on demand); complete German |
 | 0.6.0 — Abilities | campaign menu in five groups (Situation, Map, Army, Realm, Court) plus the campaign gear, each with its own row of pages; research path: Art of War, Economic Miracle and Union Power are one final choice, the Foundations stay open to everyone; abilities as real rules (Forced March, Spread Rumors, Ceasefire, Last Will, Spy Network, Supply Diversion, buying iron, sale goods and prestige with research points, and more) on their own Abilities page; start missions: each player secretly picks one of several missions, the host sees the choices and decides the result; the Fantasy atlas as an old parchment map (paper grain, stains, folds, worn edges, ink outlines, compass rose); a small terrain icon in the middle of every field that has been seen, in both looks; default handbook entries and notes merge into existing servers |
+| 0.7.0 — Embassies | with advanced diplomacy: open negotiations with a realm, build an embassy on one of its fields, add treaty extensions (trade agreement, peace treaty, alliance, blood pact) and a spy network; treaties need the matching embassy extension; realms can expel embassies; embassies show as flags on the atlas and bind one population as envoys; Diplomatic Ambition builds them at once |
 
-Campaigns saved by 0.1.0 to 0.5.0 open in 0.6.0: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 to 0.6.0 open in 0.7.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 
