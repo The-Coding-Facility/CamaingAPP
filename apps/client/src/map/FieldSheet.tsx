@@ -50,6 +50,17 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
           {terrain ? loc(terrain.name) : t("campaign.unknownTerrain")} · {t(`campaign.stage_${field.stage}`)}
         </span>
       </header>
+      {view.diplomacy.embassies.some((e) => e.fieldId === field.id) && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {view.diplomacy.embassies
+            .filter((e) => e.fieldId === field.id)
+            .map((e) => (
+              <span key={e.id} className="wf-tag">
+                {t("realm.embassy.of", { name: view.players.find((p) => p.id === e.ownerId)?.name ?? "?" })}
+              </span>
+            ))}
+        </div>
+      )}
       {(field.infected || field.blocked) && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {field.infected && <span className="wf-tag wf-tag-plague">{t("realm.infected")}</span>}

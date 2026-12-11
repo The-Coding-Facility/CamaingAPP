@@ -1,8 +1,11 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import type { GameState } from "@warforge/engine";
+import { projectFor, type GameState } from "@warforge/engine";
+import { eventText } from "../src/campaign/event-text.js";
+import { i18n } from "../src/i18n/index.js";
+import type { Localized } from "../src/state/localized.js";
 import { useSettings } from "../src/state/settings.js";
-import { click, openCampaignTab, realmState, renderCampaign } from "./campaign-harness.js";
+import { click, crownsMode, openCampaignTab, realmState, renderCampaign } from "./campaign-harness.js";
 
 beforeEach(() => useSettings.setState({ language: "en", theme: "scifi", reduceMotion: true }));
 
@@ -120,5 +123,73 @@ describe("embassies on the diplomacy page", () => {
     expect(within(dialog).getByText(/nothing is refunded/)).toBeTruthy();
     await click(within(dialog).getByRole("button", { name: "Expel" }));
     expect(sendCommand).toHaveBeenCalledWith("c1", { type: "expelEmbassy", embassyId: "e2" }, 1, undefined);
+  });
+});
+
+describe("embassies elsewhere in the app", () => {
+  /** Anna's embassy on a plain field of Brand next to nothing else. */
+  const onMap = (readyRound: number) =>
+    state((s) => {
+      talks(s);
+      const free = s.fieldOrder.find((id) => !s.fields[id]!.ownerId && s.fields[id]!.buildings.length === 0 && s.fields[id]!.terrain === "plains")!;
+      s.fields[free]!.ownerId = "p2";
+      s.diplomacy.embassies.push({ id: "e1", ownerId: "p1", hostId: "p2", fieldId: free, readyRound, extensions: [] });
+    });
+  const hexOf = (s: GameState) => {
+    const f = s.fields[s.diplomacy.embassies[0]!.fieldId]!;
+    return screen.getAllByRole("button").find((b) => b.getAttribute("aria-label")?.startsWith(`Field ${f.q},${f.r} `))!;
+  };
+
+  for (const theme of ["fantasy", "scifi"] as const) {
+    it(`flags the embassy on the atlas (${theme})`, async () => {
+      useSettings.setState({ theme });
+      const s = onMap(1);
+      renderCampaign(s);
+      await openCampaignTab("Atlas");
+      await screen.findByRole("group", { name: "Atlas" });
+      const hex = hexOf(s);
+      expect(hex.querySelector('[data-testid="embassy-flag"]')!.getAttribute("opacity")).toBe("1");
+      expect(hex.querySelector("use")).toBeTruthy();
+      await click(hex);
+      expect(await screen.findByText("Embassy of Anna")).toBeTruthy();
+    });
+  }
+
+  it("dims the flag while the embassy is built", async () => {
+    const s = onMap(3);
+    renderCampaign(s);
+    await openCampaignTab("Atlas");
+    await screen.findByRole("group", { name: "Atlas" });
+    expect(hexOf(s).querySelector('[data-testid="embassy-flag"]')!.getAttribute("opacity")).toBe("0.5");
+  });
+
+  it("names the embassy staff in the economy", async () => {
+    renderCampaign(onMap(1));
+    await openCampaignTab("Economy");
+    expect(await screen.findByText("Envoys: 1")).toBeTruthy();
+  });
+
+  it("names no envoys without an embassy", async () => {
+    renderCampaign(state());
+    await openCampaignTab("Economy");
+    await screen.findByText(/Workers/);
+    expect(screen.queryByText(/Envoys/)).toBeNull();
+  });
+
+  it("words every embassy event in English and German", () => {
+    const s = onMap(1);
+    const mode = crownsMode();
+    const view = projectFor(s, mode, "p1");
+    const loc = (x: Localized | undefined | null) => x?.en ?? "";
+    for (const lang of ["en", "de"] as const) {
+      const t = i18n.getFixedT(lang);
+      for (const kind of ["embassyBuilt", "embassyExtension", "embassyExpelled", "embassyLost"]) {
+        const text = eventText({ round: 1, kind, visibleTo: ["p1", "p2"], data: { playerId: "p1", to: "p2", extensionId: "spy_network", ownerId: "p1", hostId: "p2" } }, view, mode, loc, t);
+        expect(text, `${lang} ${kind}`).toMatch(/Anna/);
+        expect(text, `${lang} ${kind}`).toMatch(/Brand/);
+      }
+      expect(eventText({ round: 1, kind: "embassyExtension", visibleTo: ["p1"], data: { playerId: "p1", to: "p2", extensionId: "spy_network" } }, view, mode, loc, t)).toMatch(/Spy network/);
+      expect(eventText({ round: 1, kind: "offerAnswered", visibleTo: ["p1"], data: { kind: "negotiations", to: "p2", accepted: true } }, view, mode, loc, t)).not.toMatch(/negotiations\)/);
+    }
   });
 });

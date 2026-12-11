@@ -112,6 +112,11 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
   };
 
   const battleFields = useMemo(() => new Set(view.battles.map((b) => b.fieldId)), [view.battles]);
+  const embassiesByField = useMemo(() => {
+    const m = new Map<string, PlayerView["diplomacy"]["embassies"]>();
+    for (const e of view.diplomacy.embassies) m.set(e.fieldId, [...(m.get(e.fieldId) ?? []), e]);
+    return m;
+  }, [view.diplomacy.embassies]);
   const forcesByField = useMemo(() => {
     const out = new Map<string, ForceView[]>();
     for (const f of view.forces) out.set(f.fieldId, [...(out.get(f.fieldId) ?? []), f]);
@@ -178,6 +183,9 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
             <polygon points={corners} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "none" : c.stroke} strokeWidth={ink ? 0 : 1.4} />
             {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={INNER_CORNERS} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
             {terrainIcon && <use href={`#wf-terrain-${f.terrain}`} x={-8} y={iconY} width={16} height={16} color={ink ? "#3a2414" : "#eaf6ff"} opacity={ink ? 0.72 : 0.55} pointerEvents="none" />}
+            {embassiesByField.get(f.id)?.map((e, i) => (
+              <EmbassyFlag key={e.id} x={-SIZE * 0.5 + i * 7} y={-SIZE * 0.12} color={colors[e.ownerId] ?? "#999"} ink={ink} ready={view.round >= e.readyRound} />
+            ))}
             {f.visibility === "explored" && <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />}
             {capital && (
               <path d="M-9 5 h18 M-9 5 l-1-10 5 4 5-7 5 7 5-4-1 10" transform="translate(0 -8)" fill="none" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.8} strokeLinejoin="round" pointerEvents="none" />
@@ -260,6 +268,16 @@ function Compass({ x, y }: { x: number; y: number }) {
       <text y={-24} textAnchor="middle" fontSize={8} fontFamily="var(--wf-font-display)" fill="#3a2414">
         N
       </text>
+    </g>
+  );
+}
+
+/** An embassy (0.7.0): a small pennant in the owner's colour; dimmed while it is built. */
+function EmbassyFlag({ x, y, color, ink, ready }: { x: number; y: number; color: string; ink: boolean; ready: boolean }) {
+  return (
+    <g data-testid="embassy-flag" transform={`translate(${x} ${y})`} opacity={ready ? 1 : 0.5} pointerEvents="none">
+      <path d="M0 8 V-9" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.4} strokeLinecap="round" />
+      <path d="M0 -9 L9 -6 L0 -3 Z" fill={ink ? aged(color) : color} stroke={ink ? "#2b1b10" : "rgba(0,0,0,.45)"} strokeWidth={0.8} strokeLinejoin="round" />
     </g>
   );
 }

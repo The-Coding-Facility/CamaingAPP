@@ -24,12 +24,13 @@ export function eventText(e: GameEvent, view: PlayerView, mode: ModeData, loc: L
   const d = e.data;
   const name = (id: unknown) => (id === "host" ? t("campaign.host") : view.players.find((p) => p.id === id)?.name ?? String(id ?? ""));
   const edict = (id: unknown) => loc(mode.edicts.interventions[String(id)]?.name ?? mode.edicts.rituals[String(id)]?.name ?? mode.edicts.decrees[String(id)]?.name) || String(id);
-  const treaty = (k: unknown) => (k === "swap" ? t("realm.ev.swap") : loc(mode.diplomacy.treaties[k as keyof ModeData["diplomacy"]["treaties"]]?.name) || String(k));
+  const treaty = (k: unknown) => (k === "swap" ? t("realm.ev.swap") : k === "negotiations" ? t("realm.diplomacy.negotiations") : loc(mode.diplomacy.treaties[k as keyof ModeData["diplomacy"]["treaties"]]?.name) || String(k));
   const what =
     e.kind === "randomEvent" ? loc(mode.events.random.events[String(d.eventId)]?.name) :
     e.kind.startsWith("catastrophe") ? loc(mode.events.catastrophes[String(d.catastropheId)]?.name) :
     e.kind.startsWith("edict") ? edict(d.edictId) :
     e.kind.startsWith("decree") ? edict(d.decreeId) :
+    e.kind === "embassyExtension" ? loc(mode.buildings.embassy?.extensions[String(d.extensionId)]?.name) || String(d.extensionId) :
     ["offerArrived", "offerAnswered", "treatyMade", "treatyCancelled", "treatyEnded"].includes(e.kind) ? treaty(d.kind) :
     String(d.name ?? d.title ?? "");
   const winners = Array.isArray(d.winners) ? (d.winners as string[]).map(name).join(" & ") : "";

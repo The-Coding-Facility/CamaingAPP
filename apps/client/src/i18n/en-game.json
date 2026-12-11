@@ -132,6 +132,10 @@
     "ev_offerArrived": "A diplomat of {{player}} arrived: {{what}}.",
     "ev_offerAnswered": "{{other}} answered the offer ({{what}}): {{status}}.",
     "ev_treatyMade": "Treaty concluded: {{what}}.",
+    "ev_embassyBuilt": "The embassy of {{player}} in the realm of {{other}} is finished.",
+    "ev_embassyExtension": "{{player}}'s embassy in the realm of {{other}}: {{what}} built.",
+    "ev_embassyExpelled": "{{player}} expelled the embassy of {{other}}.",
+    "ev_embassyLost": "The embassy of {{player}} in the realm of {{other}} is lost.",
     "ev_treatyCancelled": "{{player}} cancelled the {{what}}.",
     "ev_treatyEnded": "The {{what}} has ended.",
     "ev_shipmentArrived": "A delivery arrived: {{goods}}.",
@@ -320,7 +324,8 @@
       "pickTitle": "Build an embassy in {{name}}",
       "pickText": "Pick one of their fields you can see. Cost: {{cost}} · staff: {{staff}} population.",
       "noFields": "You see none of their fields right now.",
-      "field": "Field {{q}},{{r}} · {{terrain}}"
+      "field": "Field {{q}},{{r}} · {{terrain}}",
+      "of": "Embassy of {{name}}"
     },
     "diplomacy": {
       "hint": "Offers need {{n}} round to arrive — the diplomat travels.",
@@ -671,6 +676,7 @@
     "population": "Population",
     "popOf": "{{total}} of {{cap}}",
     "workers": "Workers {{busy}}/{{needed}} · idle {{idle}}",
+    "envoys": "Envoys: {{n}}",
     "perRound": "per round",
     "stock": "Stock",
     "atHarvest": "+{{n}} at harvest ({{season}})",

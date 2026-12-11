@@ -70,6 +70,12 @@ function PlayerEconomy({ view, mode, canAct, busy, onCommand }: Props) {
           <span className="wf-mono">{t("economy.popOf", { total: eco.population.total, cap: eco.population.cap })}</span>
           <span className="wf-muted" style={{ fontSize: 13, marginLeft: "auto" }}>
             {t("economy.workers", { busy: eco.population.workers, needed: eco.population.workersNeeded, idle: eco.population.idle })}
+            {eco.population.envoys > 0 && (
+              <>
+                {" · "}
+                <span>{t("economy.envoys", { n: eco.population.envoys })}</span>
+              </>
+            )}
           </span>
         </div>
         {eco.goldMax !== null && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("economy.goldMax", { n: eco.goldMax })}</p>}
