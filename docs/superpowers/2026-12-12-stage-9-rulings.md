@@ -25,6 +25,12 @@ and what they do, one card at a time; +25 food from the capital; the start decre
 - Task 7: Ruling: Close Borders' own text no longer repeats the delay; the decree card shows cost and delay from the data — the e2e screenshot showed the delay twice — cost if wrong: none.
 - Task 7: Ruling: building cards are 168 px high (the plan named no size) — enough for two extension lines on a phone; longer texts scroll on the back — cost if wrong: looks only.
 
+## Final review
+
+Self-review by the author (no separate reviewer was used): the five Review Focus cases each have a test; full check
+688/688, e2e 31/31 on a phone in both looks, entry chunk 448.1 kB.
+
 ## Deferred
 
-(none yet)
+- Minor: a decree refused as ALREADY (only reachable from an outdated screen) shows the treaty wording "There already is such a treaty or offer."
+- Minor: NOT_ACTIVE (revoking a decree that already lapsed, from an outdated screen) has no text and shows the code.
