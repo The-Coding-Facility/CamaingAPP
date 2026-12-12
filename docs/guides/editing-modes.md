@@ -40,6 +40,7 @@ economy:
 |---|---|---|
 | Gold per head of population per round | `rules.yaml` → `economy.goldPerPopulation` | 5 |
 | Prestige per round from the capital | `rules.yaml` → `economy.capitalPrestigePerRound` | 1 |
+| Food per round from the capital | `rules.yaml` → `economy.capitalFoodPerRound` | 25 |
 | Control per round on fields next to your land | `rules.yaml` → `control.borderPerRound` | 25 |
 | Control per round from a force standing on a field | `rules.yaml` → `control.perRound` | 25 |
 | Control needed to claim | `rules.yaml` → `control.claimAt` | 100 |
@@ -55,6 +56,8 @@ economy:
 | Market price movement | `rules.yaml` → `economy.market.stepPct`, `driftPct` | 2 %, 10 % |
 | Capital levels (people, research, gold store, upgrade cost) | `buildings.yaml` → `capital.levels` | — |
 | Building and extension costs, workers, effects, build time | `buildings.yaml` | — |
+| Sign of a building or extension on the building cards | `buildings.yaml` → `icon` | e.g. farm `wheat` |
+| Decrees: upkeep, one-time cost, delay | `edicts.yaml` → `decrees.<id>.upkeep`, `cost`, `delay` | Close Borders: 1 AP + 1 prestige once, delay 1/1 |
 | Research costs and the "i" texts | `research.yaml` → `cost`, `text` | — |
 | Start troops | `units.yaml` → `startForces` | none |
 | Unit limits, recruitment time, population per unit | `units.yaml` | — |
@@ -64,17 +67,17 @@ economy:
 | File | What it holds |
 |---|---|
 | `mode.yaml` | Name, version, default look (Fantasy/Sci-Fi), the "work in progress" badge. |
-| `rules.yaml` | Core rules: action points, movement, control and claiming, prestige, victory score, seasons, vision, starting gold, economy (food, growth, hunger, gold per head, capital prestige, market), numbers of the research abilities. |
+| `rules.yaml` | Core rules: action points, movement, control and claiming, prestige, victory score, seasons, vision, starting gold, economy (food, growth, hunger, gold per head, capital prestige and food, market), numbers of the research abilities. |
 | `resources.yaml` | Every resource: names, starting amount, storage limit, market price (start/min/max), sale-only goods. |
 | `terrain.yaml` | Terrain types: map colour, building slots, passable, claimable, slow ground, battle advantage, build time, seasonal changes (rivers freezing). |
-| `buildings.yaml` | Buildings and their extensions: cost, upkeep (workers, food), build time, effects, required research; the capital and its levels. |
+| `buildings.yaml` | Buildings and their extensions: cost, upkeep (workers, food), build time, effects, required research, the sign on the building cards (`icon`); the capital and its levels. |
 | `research.yaml` | The research tree: chapters, the capital level each needs, groups, costs, what each entry unlocks, and the purpose sentence behind the "i". |
 | `abilities.yaml` | Research abilities: name, text, prestige cost, cooldown, duration. Their numbers (e.g. Spy Network range) are in `rules.yaml` → `abilities`. |
 | `units.yaml` | Unit types and limits, population per unit, recruitment time, army supply, start troops. |
 | `battle.yaml` | Battles: table sizes, tactical advantage, retreat, reinforcements, rewards, plunder, injuries. |
 | `factions.yaml` | Factions with their own resource and traits. |
 | `diplomacy.yaml` | Treaties: what each allows, research needed, advanced-only, notice period; how long offers travel. |
-| `edicts.yaml` | Interventions, rituals and decrees: cost, cooldown, effect, upkeep. |
+| `edicts.yaml` | Interventions, rituals and decrees: cost, cooldown, effect, upkeep; for decrees also a one-time `cost` and a `delay` (rounds until it starts / until revoking ends it). |
 | `events.yaml` | Random events and catastrophes: chance, weight, effects. |
 | `missions.yaml` | Start missions: story, objective, reward, penalty, deadline. |
 | `merchants.yaml` | Merchants after big battles: offer types and prices. |
@@ -97,6 +100,26 @@ Every file starts with a comment block that explains each key — read it before
 ```text
 control: { perRound: 25, borderPerRound: 0, claimAt: 100 }
 ```
+
+**A different sign for the farm** — in `buildings.yaml`, under `farm:`:
+
+```text
+  icon: field
+```
+
+Signs you can use: anvil, apple, arrow, banner, bed, block, book, cart, chest, coin, column, cow, crown, drop, eye,
+field, fire, flag, flask, gear, gem, hammer, helmet, herb, horse, hourglass, house, ingot, link, map, mill, moon,
+mug, paper, pick, potion, rail, road, saw, scroll, shield, skull, stairs, star, sword, tower, tree, wall, wheat.
+Any other name shows the first letter of the building's name.
+
+**Close Borders without the wait, but with upkeep** — in `edicts.yaml`, under `close_borders:`:
+
+```text
+    delay: { on: 0, off: 0 }
+    upkeep: { prestige: 1 }
+```
+
+`mods: { noGrowth: 1 }` is what stops the growth; any decree can use it.
 
 **A cheaper farm** — in `buildings.yaml`, under `farm:`:
 

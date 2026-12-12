@@ -111,8 +111,8 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
     tags: ["realm"],
     question: { en: "What are edicts?", de: "Was sind Edikte?" },
     answer: {
-      en: "Interventions are one-off actions with a cooldown (propaganda, spies, quarantine), rituals belong to one faction, and decrees last until revoked and cost upkeep every round.",
-      de: "Eingriffe sind einmalige Aktionen mit Abklingzeit (Propaganda, Spione, Quarantäne), Rituale gehören zu einer Fraktion, und Erlasse gelten bis zur Aufhebung und kosten jede Runde Unterhalt.",
+      en: "Interventions are one-off actions with a cooldown (propaganda, spies, quarantine), rituals belong to one faction, and decrees last until revoked and cost upkeep every round. Close Borders costs 1 AP and 1 prestige once: from the next round no new population joins your realm, and lifting it also takes a round.",
+      de: "Eingriffe sind einmalige Aktionen mit Abklingzeit (Propaganda, Spione, Quarantäne), Rituale gehören zu einer Fraktion, und Erlasse gelten bis zur Aufhebung und kosten jede Runde Unterhalt. „Grenzen schließen“ kostet einmalig 1 AP und 1 Ansehen: Ab der nächsten Runde kommt keine neue Bevölkerung in dein Reich, und das Aufheben dauert ebenfalls eine Runde.",
     },
   },
   {
@@ -205,6 +205,16 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
       de: "Das Symbol zeigt, was ein Eintrag freischaltet: ein Gebäude, eine Erweiterung, eine Hauptstadt-Stufe, einen Vertrag, eine Fähigkeit, einen Weg oder etwas deiner Fraktion. Tippe auf das „i“, um zu lesen, wofür er gut ist, was er kostet und was er bewirkt.",
     },
   },
+  {
+    id: "building-cards",
+    order: 21,
+    tags: ["economy"],
+    question: { en: "What do the cards under the map show?", de: "Was zeigen die Karten unter der Karte?" },
+    answer: {
+      en: "Tap a field: every building on it has a card with its sign in a hexagon. A red hexagon is inactive (switched off or without workers); a hammer with a number means it is still being built and how many rounds are left. The same hammer marks the field on the map. Tap a card to turn it: you see its extension slots, each with its sign, and what each extension does. Tapping another card turns the first one back.",
+      de: "Tippe auf ein Feld: Jedes Gebäude darauf hat eine Karte mit seinem Zeichen in einem Hexagon. Ein rotes Hexagon ist inaktiv (abgeschaltet oder ohne Arbeiter); ein Hammer mit einer Zahl heißt, dass es noch gebaut wird und wie viele Runden es noch dauert. Derselbe Hammer markiert das Feld auf der Karte. Tippe auf eine Karte, um sie umzudrehen: Du siehst ihre Erweiterungsplätze, jeden mit seinem Zeichen, und was jede Erweiterung bewirkt. Tippst du auf eine andere Karte, dreht sich die erste zurück.",
+    },
+  },
 ];
 
 export const DEFAULT_ROADMAP: RoadmapItem[] = [
@@ -221,6 +231,7 @@ export const DEFAULT_ROADMAP: RoadmapItem[] = [
 ];
 
 export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-9-0", version: "0.9.0", date: "2026-12-12", text: { en: "Building cards under the map: every building of a field with its sign, red when inactive, a hammer and the rounds left while it is built; tap a card to see its extensions and what they do. Fields being built on show the hammer on the map. The capital gives 25 food per round. New decree Close Borders: costs 1 AP and 1 prestige once, stops population growth from the next round, lifting it takes a round. Tax reform now really pays its extra gold.", de: "Gebäudekarten unter der Karte: jedes Gebäude eines Feldes mit seinem Zeichen, rot wenn inaktiv, mit Hammer und Restrunden während des Baus; tippe auf eine Karte, um ihre Erweiterungen und deren Wirkung zu sehen. Felder mit Bauarbeiten zeigen den Hammer auf der Karte. Die Hauptstadt gibt 25 Nahrung pro Runde. Neuer Erlass „Grenzen schließen“: kostet einmalig 1 AP und 1 Ansehen, stoppt das Bevölkerungswachstum ab der nächsten Runde, das Aufheben dauert eine Runde. Die Steuerreform zahlt ihr zusätzliches Gold jetzt wirklich aus." } },
   { id: "v0-8-0", version: "0.8.0", date: "2026-12-11", text: { en: "Fields next to your land gain control on their own (troops speed it up) and the field sheet explains it; 5 gold per head of population and +1 prestige from the capital every round; research entries with icons and an “i” that explains them; the Fantasy map group is called Atlas; a guide to editing the game files.", de: "Felder neben deinem Land gewinnen von selbst Kontrolle (Truppen beschleunigen das), und das Feldblatt erklärt es; 5 Gold pro Einwohner und +1 Ansehen von der Hauptstadt jede Runde; Forschungseinträge mit Symbolen und einem „i“, das sie erklärt; die Karten-Gruppe heißt in Fantasy Atlas; eine Anleitung zum Bearbeiten der Spieldateien." } },
   { id: "v0-7-0", version: "0.7.0", date: "2026-12-11", text: { en: "Embassies: open negotiations, build an embassy in another realm, add treaty extensions and a spy network; with advanced diplomacy, treaties need the matching embassy extension. Realms can expel embassies.", de: "Botschaften: Verhandlungen aufnehmen, eine Botschaft in einem anderen Reich bauen, Vertrags-Erweiterungen und ein Spionagenetz ausbauen; mit erweiterter Diplomatie brauchen Verträge die passende Erweiterung. Reiche können Botschaften ausweisen." } },
   { id: "v0-6-0", version: "0.6.0", date: "2026-12-11", text: { en: "Campaign menu in groups, research path as a decision, a parchment map in Fantasy, terrain icons on every field, abilities as real actions and effects, and secret start missions.", de: "Kampagnenmenü in Gruppen, der Forschungsweg als Entscheidung, eine Pergamentkarte in Fantasy, Gelände-Symbole auf jedem Feld, Fähigkeiten als echte Aktionen und Wirkungen und geheime Startmissionen." } },

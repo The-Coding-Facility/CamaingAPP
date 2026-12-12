@@ -10,7 +10,7 @@ type Loc = (txt: Localized | undefined | null) => string;
 export type LogCategory = "economy" | "expansion" | "war" | "movement" | "construction" | "merchant" | "realm";
 
 const CATEGORY: Record<string, LogCategory> = {
-  harvest: "economy", starving: "economy", supplyFailed: "economy", shipmentArrived: "economy", decreeIssued: "economy", decreeRevoked: "economy", decreeLapsed: "economy", hostChangedResources: "economy",
+  harvest: "economy", starving: "economy", supplyFailed: "economy", shipmentArrived: "economy", decreeIssued: "economy", decreeRevoked: "economy", decreePending: "economy", decreeLapsed: "economy", hostChangedResources: "economy",
   fieldClaimed: "expansion", fieldTakenOver: "expansion", fieldPlundered: "expansion", playerRemoved: "expansion",
   battle: "war", intermission: "war", battleResolved: "war", battleRetreat: "war", battleDisputed: "war", fateRolled: "war", forceLost: "war", unitDisbanded: "war", eliminated: "war", recruitDone: "war", mergeDone: "war",
   forcePushed: "movement", forceRetreated: "movement", moveBlocked: "movement",
@@ -48,6 +48,6 @@ export function eventText(e: GameEvent, view: PlayerView, mode: ModeData, loc: L
     winners,
     team: String(d.team ?? "—"),
   };
-  const key = `campaign.ev_${e.kind}`;
+  const key = e.kind === "decreePending" ? `campaign.ev_decreePending_${d.on ? "on" : "off"}` : `campaign.ev_${e.kind}`;
   return t(t(key) !== key ? key : "campaign.ev_other", params);
 }

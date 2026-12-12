@@ -124,24 +124,54 @@ function targetChoices(view: PlayerView, mode: ModeData, target: string, t: TFun
 function Decrees({ view, mode, canAct, busy, onCommand }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
-  const active = new Set(view.me!.edicts.decrees);
+  const me = view.me!;
+  const active = new Set(me.edicts.decrees);
   return (
     <section aria-label={t("realm.edicts.decrees")}>
       <p className="wf-muted" style={{ marginTop: 0 }}>{t("realm.edicts.decreeHint")}</p>
       <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 10 }}>
         {Object.entries(mode.edicts.decrees).map(([id, d]) => {
           const on = active.has(id);
+          const pending = me.edicts.pending.find((x) => x.decreeId === id);
           const name = loc(d.name);
+          const upkeep = costText(mode, loc, t, view, d.upkeep);
+          const cost = d.cost ? costText(mode, loc, t, view, d.cost) : "";
+          // What the realm is short of to proclaim it (one-time cost).
+          const short = !on && !pending ? Object.entries(d.cost ?? {}).find(([res, v]) => (res === "ap" ? me.ap : (me.resources[res] ?? 0)) < v) : undefined;
+          const delayText = [
+            d.delay?.on ? t("realm.edicts.delay_on", { count: d.delay.on }) : "",
+            d.delay?.off ? t("realm.edicts.delay_off", { count: d.delay.off }) : "",
+          ]
+            .filter(Boolean)
+            .join(" ");
+          // Button: proclaim, revoke, cancel a waiting proclamation; a waiting revoke cannot be undone.
+          const action = pending?.on ? "cancel" : on ? "revoke" : "proclaim";
           return (
             <li key={id} className="wf-panel" aria-label={name} style={{ padding: 12, display: "flex", flexDirection: "column", gap: 6 }}>
-              <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
                 <strong>{name}</strong>
                 {on && <span className="wf-kicker">{t("realm.edicts.active")}</span>}
-                <span className="wf-muted" style={{ marginLeft: "auto", fontSize: 14 }}>{t("realm.edicts.upkeep", { cost: costText(mode, loc, t, view, d.upkeep) })}</span>
+                {pending && <span className="wf-kicker">{t("realm.edicts.pending")}</span>}
+                {upkeep && <span className="wf-muted" style={{ marginLeft: "auto", fontSize: 14 }}>{t("realm.edicts.upkeep", { cost: upkeep })}</span>}
               </div>
               <span style={{ fontSize: 15 }}>{loc(d.text)}</span>
-              <Button variant={on ? undefined : "primary"} style={{ alignSelf: "flex-end" }} disabled={!canAct || busy} aria-pressed={on} aria-label={t(on ? "realm.edicts.revokeNamed" : "realm.edicts.proclaimNamed", { name })} onClick={() => onCommand({ type: "setDecree", decreeId: id, on: !on })}>
-                {t(on ? "realm.edicts.revoke" : "realm.edicts.proclaim")}
+              {(cost || delayText) && (
+                <span className="wf-muted" style={{ fontSize: 14, display: "flex", flexDirection: "column" }}>
+                  {cost && <span>{t("realm.edicts.oneTime", { cost })}</span>}
+                  {delayText && <span>{delayText}</span>}
+                </span>
+              )}
+              {pending && <span style={{ fontSize: 14, color: "var(--wf-warn)" }}>{t(pending.on ? "realm.edicts.startsIn" : "realm.edicts.endsIn", { round: pending.round })}</span>}
+              {short && <span style={{ fontSize: 14, color: "var(--wf-warn)" }}>{blockerText(mode, loc, t, view, `NOT_ENOUGH_${short[0].toUpperCase()}`)}</span>}
+              <Button
+                variant={action === "proclaim" ? "primary" : undefined}
+                style={{ alignSelf: "flex-end" }}
+                disabled={!canAct || busy || (pending && !pending.on) || !!short}
+                aria-pressed={on}
+                aria-label={t(`realm.edicts.${action}Named`, { name })}
+                onClick={() => onCommand({ type: "setDecree", decreeId: id, on: action === "proclaim" })}
+              >
+                {t(`realm.edicts.${action}`)}
               </Button>
             </li>
           );

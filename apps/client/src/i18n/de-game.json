@@ -169,7 +169,9 @@
     "claimableIn_other": "In {{count}} Runden beanspruchbar.",
     "controlHow": "Ziehe eine Truppe hierher, um Kontrolle zu gewinnen.",
     "claimNeeds": "Braucht {{n}} % Kontrolle.",
-    "group_map_fantasy": "Atlas"
+    "group_map_fantasy": "Atlas",
+    "ev_decreePending_on": "{{what}} erlassen — gilt ab Runde {{round}}.",
+    "ev_decreePending_off": "{{what}} aufgehoben — endet in Runde {{round}}."
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",
@@ -306,13 +308,23 @@
       "issueNamed": "{{name}} erlassen",
       "none": "Keine Edikte verfügbar.",
       "hostNote": "Nur Reiche erlassen Edikte. Wechsle zu einem Spieler, um seine zu sehen.",
-      "decreeHint": "Erlasse gelten, bis du sie aufhebst, und kosten jede Runde Unterhalt; unbezahlte Erlasse enden.",
+      "decreeHint": "Erlasse gelten, bis du sie aufhebst, und kosten jede Runde Unterhalt; unbezahlte Erlasse verfallen. Manche kosten einmalig etwas und brauchen eine Runde, bis sie gelten oder enden.",
       "upkeep": "{{cost}} pro Runde",
       "active": "Aktiv",
       "proclaim": "Verkünden",
       "revoke": "Aufheben",
       "proclaimNamed": "{{name}} verkünden",
-      "revokeNamed": "{{name}} aufheben"
+      "revokeNamed": "{{name}} aufheben",
+      "pending": "Wartet",
+      "oneTime": "Einmalige Kosten: {{cost}}",
+      "delay_on_one": "Gilt ab der nächsten Runde.",
+      "delay_on_other": "Gilt in {{count}} Runden.",
+      "delay_off_one": "Das Aufheben dauert eine Runde.",
+      "delay_off_other": "Das Aufheben dauert {{count}} Runden.",
+      "startsIn": "Gilt ab Runde {{round}}",
+      "endsIn": "Endet in Runde {{round}}",
+      "cancel": "Abbrechen",
+      "cancelNamed": "{{name}} abbrechen"
     },
     "embassy": {
       "title": "Botschaft",
