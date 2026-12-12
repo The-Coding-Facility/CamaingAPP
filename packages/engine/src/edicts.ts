@@ -37,15 +37,77 @@ export function edictBlocker(state: GameState, mode: ModeData, pid: PlayerId, id
   return null;
 }
 
+/**
+ * Why the realm cannot issue (`on`) or revoke the decree now, or null (0.9.0). Revoking a decree
+ * whose issue is still pending cancels it; a decree being revoked cannot be issued again until it ended.
+ */
+export function decreeBlocker(state: GameState, mode: ModeData, pid: PlayerId, decreeId: string, on: boolean): string | null {
+  const def = mode.edicts.decrees[decreeId];
+  const p = state.players[pid];
+  if (!def || !p) return "UNKNOWN_DECREE";
+  const pending = p.edicts.pending.find((x) => x.decreeId === decreeId);
+  const active = p.edicts.decrees.includes(decreeId);
+  if (on) {
+    if (active || pending) return "ALREADY";
+    for (const [res, v] of Object.entries(def.cost ?? {})) {
+      if (res === "ap" ? p.ap < v : (p.resources[res] ?? 0) < v) return `NOT_ENOUGH_${res.toUpperCase()}`;
+    }
+    return null;
+  }
+  if (pending) return pending.on ? null : "ALREADY";
+  return active ? null : "NOT_ACTIVE";
+}
+
+/** Issues or revokes a decree: pays its one-time cost, then acts at once or records the change as pending. */
+function setDecree(state: GameState, mode: ModeData, actor: PlayerId, decreeId: string, on: boolean, events: GameEvent[]): void {
+  const blocker = decreeBlocker(state, mode, actor, decreeId, on);
+  if (blocker) throw new RuleError(blocker);
+  const p = state.players[actor]!;
+  const def = mode.edicts.decrees[decreeId]!;
+  const ev = (kind: string, data: Record<string, unknown> = {}) => events.push({ round: state.round, kind, visibleTo: [actor], data: { decreeId, ...data } });
+  if (!on && p.edicts.pending.some((x) => x.decreeId === decreeId)) {
+    // Cancelling a pending issue: no refund.
+    p.edicts.pending = p.edicts.pending.filter((x) => x.decreeId !== decreeId);
+    ev("decreeRevoked", { cancelled: true });
+    return;
+  }
+  if (on) {
+    for (const [res, v] of Object.entries(def.cost ?? {})) {
+      if (res === "ap") p.ap -= v;
+      else p.resources[res] = (p.resources[res] ?? 0) - v;
+    }
+  }
+  const delay = on ? (def.delay?.on ?? 0) : (def.delay?.off ?? 0);
+  if (delay > 0) {
+    const round = state.round + delay;
+    p.edicts.pending.push({ decreeId, on, round });
+    ev("decreePending", { on, round });
+    return;
+  }
+  if (on) p.edicts.decrees.push(decreeId);
+  else p.edicts.decrees = p.edicts.decrees.filter((d) => d !== decreeId);
+  ev(on ? "decreeIssued" : "decreeRevoked");
+}
+
+/** Decree changes whose round has come take effect (start of a round). Mutates `state`. */
+export function runPendingDecrees(state: GameState, events: GameEvent[]): void {
+  for (const p of Object.values(state.players)) {
+    const due = p.edicts.pending.filter((x) => x.round <= state.round);
+    if (due.length === 0) continue;
+    p.edicts.pending = p.edicts.pending.filter((x) => x.round > state.round);
+    for (const x of due) {
+      if (x.on && !p.edicts.decrees.includes(x.decreeId)) p.edicts.decrees.push(x.decreeId);
+      if (!x.on) p.edicts.decrees = p.edicts.decrees.filter((d) => d !== x.decreeId);
+      events.push({ round: state.round, kind: x.on ? "decreeIssued" : "decreeRevoked", visibleTo: [p.id], data: { decreeId: x.decreeId } });
+    }
+  }
+}
+
 /** Applies an edict command of `actor` (orders phase only, checked by the caller). Mutates `state`. */
 export function applyEdictCommand(state: GameState, mode: ModeData, actor: PlayerId, cmd: EdictCommand, events: GameEvent[]): void {
   const p = state.players[actor]!;
   if (cmd.type === "setDecree") {
-    if (!mode.edicts.decrees[cmd.decreeId]) throw new RuleError("UNKNOWN_DECREE");
-    const active = p.edicts.decrees.includes(cmd.decreeId);
-    if (cmd.on && !active) p.edicts.decrees.push(cmd.decreeId);
-    if (!cmd.on) p.edicts.decrees = p.edicts.decrees.filter((d) => d !== cmd.decreeId);
-    events.push({ round: state.round, kind: cmd.on ? "decreeIssued" : "decreeRevoked", visibleTo: [actor], data: { decreeId: cmd.decreeId } });
+    setDecree(state, mode, actor, cmd.decreeId, cmd.on, events);
     return;
   }
   const blocker = edictBlocker(state, mode, actor, cmd.edictId);
@@ -72,6 +134,7 @@ export function payDecrees(state: GameState, mode: ModeData, events: GameEvent[]
         for (const [res, v] of Object.entries(upkeep)) p.resources[res] = (p.resources[res] ?? 0) - v;
       } else {
         p.edicts.decrees = p.edicts.decrees.filter((d) => d !== id);
+        p.edicts.pending = p.edicts.pending.filter((x) => x.decreeId !== id);
         events.push({ round: state.round, kind: "decreeLapsed", visibleTo: [p.id], data: { decreeId: id } });
       }
     }

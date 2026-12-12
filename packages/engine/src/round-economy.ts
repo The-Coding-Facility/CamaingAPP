@@ -3,6 +3,7 @@ import { hasAbility } from "./economy-commands.js";
 import { capitalOf, economyOf } from "./economy.js";
 import { armyPopulation, traitEffect } from "./army.js";
 import { nextInt } from "./rng.js";
+import { realmMods } from "./realm.js";
 import { seasonOf } from "./season.js";
 import type { GameEvent, GameState, PlayerState } from "./types.js";
 
@@ -22,7 +23,11 @@ function produce(state: GameState, mode: ModeData, p: PlayerState, harvestNow: b
     for (const [res, v] of Object.entries(part.produces)) inc(p, res, v);
     goldMade += part.produces.gold ?? 0;
   }
-  if (hasAbility(p, mode, "royal_interest")) inc(p, "gold", Math.floor(goldMade * 0.1));
+  const royal = hasAbility(p, mode, "royal_interest") ? Math.floor(goldMade * 0.1) : 0;
+  inc(p, "gold", royal);
+  // Decrees and effects that change gold income (Tax reform), on the same base the economy page shows.
+  const pct = realmMods(state, mode, p.id).goldIncomePct;
+  if (pct) inc(p, "gold", Math.floor(((goldMade + royal) * pct) / 100));
 
   if (harvestNow) {
     for (const [res, v] of Object.entries(e.harvest)) inc(p, res, v);
@@ -100,7 +105,7 @@ function grow(state: GameState, mode: ModeData, p: PlayerState, spring: boolean,
   const { cap } = economyOf(state, mode, p.id).population;
   const rules = mode.rules.economy;
   const pop = p.resources.population ?? 0;
-  if (!starving) {
+  if (!starving && realmMods(state, mode, p.id).noGrowth <= 0) {
     if (pop < cap) {
       p.growthTimer += 1;
       const factionEvery = traitEffect(state, mode, p.id, "growthEveryRounds");

@@ -8,7 +8,7 @@ import type { GameEvent, GameState } from "./types.js";
 import { migrateState } from "./migrate.js";
 import { runArmy } from "./round-army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
-import { payDecrees } from "./edicts.js";
+import { payDecrees, runPendingDecrees } from "./edicts.js";
 import { rollRandomEvents } from "./events.js";
 import { gainControl } from "./control.js";
 import { runDiplomacy } from "./diplomacy.js";
@@ -117,6 +117,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   state.weather.current = state.weather.next;
   state.weather.next = rollWeather(state, mode);
   expireRealmEffects(state);
+  runPendingDecrees(state, events);
   runDiplomacy(state, events);
   runEmbassies(state, events);
   announceQuests(state, events);

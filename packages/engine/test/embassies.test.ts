@@ -73,7 +73,7 @@ describe("negotiations", () => {
     delete old.diplomacy.negotiations;
     delete old.diplomacy.embassies;
     const s = migrateState(old as unknown as GameState, mode);
-    expect(s.version).toBe(6);
+    expect(s.version).toBe(7);
     expect(s.diplomacy.negotiations).toEqual([]);
     expect(s.diplomacy.embassies).toEqual([]);
   });

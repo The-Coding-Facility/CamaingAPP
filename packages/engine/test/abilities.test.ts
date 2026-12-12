@@ -139,7 +139,7 @@ describe("ability views and old saves", () => {
     delete v4.bans;
     for (const p of Object.values(v4.players as Record<string, Record<string, unknown>>)) delete p.abilityCooldowns;
     const s = migrateState(v4 as unknown as GameState, mode);
-    expect(s.version).toBe(6);
+    expect(s.version).toBe(7);
     expect(s.bans).toEqual([]);
     expect(s.players.A!.abilityCooldowns).toEqual({});
   });

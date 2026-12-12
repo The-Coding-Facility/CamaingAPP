@@ -189,6 +189,11 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     inc(fixedIncome, "prestige", rules.capitalPrestigePerRound);
     add(flows, "prestige", "in", { label: "capital", fieldId: capital.fieldId, amount: rules.capitalPrestigePerRound });
   }
+  // 0.9.0: food from the capital.
+  if (capital && rules.capitalFoodPerRound > 0) {
+    inc(fixedIncome, "food", rules.capitalFoodPerRound);
+    add(flows, "food", "in", { label: "capital", fieldId: capital.fieldId, amount: rules.capitalFoodPerRound });
+  }
 
   // Upkeep of every finished part that is switched on (food/gold), even when understaffed.
   for (const p of parts) {

@@ -21,11 +21,12 @@ const SETTING_DEFAULTS = { dominationPct: 60, roundLimit: 36, inactiveHost: fals
  * same object when nothing is missing; never mutates `input`.
  */
 export function migrateState(input: GameState, mode: ModeData): GameState {
-  if (input.version === 6) return input;
+  if (input.version === 7) return input;
   const state = structuredClone(input) as GameState;
-  if (state.version === 5) return addEmbassies(state);
-  if (state.version === 4) return addEmbassies(addAbilities(state));
-  if (state.version === 3) return addEmbassies(addAbilities(addRealm(state)));
+  if (state.version === 6) return addPendingDecrees(state);
+  if (state.version === 5) return addPendingDecrees(addEmbassies(state));
+  if (state.version === 4) return addPendingDecrees(addEmbassies(addAbilities(state)));
+  if (state.version === 3) return addPendingDecrees(addEmbassies(addAbilities(addRealm(state))));
   if (state.version !== 2) {
     state.seq ??= 0;
     state.market ??= startPrices(mode);
@@ -67,7 +68,14 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
   state.merchants ??= [];
   state.lastAttacked ??= {};
   for (const p of Object.values(state.players)) p.items ??= [];
-  return addEmbassies(addAbilities(addRealm(state)));
+  return addPendingDecrees(addEmbassies(addAbilities(addRealm(state))));
+}
+
+/** v7: decrees issued or revoked with a delay. */
+function addPendingDecrees(state: GameState): GameState {
+  for (const p of Object.values(state.players)) p.edicts.pending ??= [];
+  state.version = 7;
+  return state;
 }
 
 /** v6: negotiations and embassies. */
@@ -91,7 +99,7 @@ function addAbilities(state: GameState): GameState {
 function addRealm(state: GameState): GameState {
   state.settings = { ...SETTING_DEFAULTS, ...state.settings };
   for (const p of Object.values(state.players)) {
-    p.edicts ??= { cooldowns: {}, uses: {}, decrees: [] };
+    p.edicts ??= { cooldowns: {}, uses: {}, decrees: [], pending: [] };
     p.effects ??= [];
     p.team ??= null;
     p.history ??= [];

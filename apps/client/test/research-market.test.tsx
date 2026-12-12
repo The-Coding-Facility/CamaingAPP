@@ -95,7 +95,8 @@ describe("capital upgrade", () => {
 
 describe("overview", () => {
   it("shows the resource forecast and research count", async () => {
-    setup(game((st) => { st.players.p1!.research.done.push("f1_a"); }));
+    // 45 people eat more than the capital's 25 food (0.9.0).
+    setup(game((st) => { st.players.p1!.research.done.push("f1_a"); st.players.p1!.resources.population = 45; }));
     await openTab(/Overview/);
     const food = await screen.findByRole("listitem", { name: "Food" });
     expect(food.querySelector("[data-sign]")!.getAttribute("data-sign")).toBe("negative");

@@ -42,7 +42,8 @@ async function openEconomy() {
 
 describe("economy tab", () => {
   it("shows a negative net per round in red", async () => {
-    setup(game());
+    // 45 people eat 45 food; the capital gives 25 (0.9.0).
+    setup(game((st) => (st.players.p1!.resources.population = 45)));
     await openEconomy();
     const food = await screen.findByRole("button", { name: /^Food/ });
     const net = food.querySelector("[data-sign]")!;

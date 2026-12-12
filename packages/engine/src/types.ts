@@ -40,6 +40,15 @@ export interface FieldState extends Axial {
 import type { CampaignSettings } from "@warforge/shared";
 import type { RngState } from "./rng.js";
 
+/** A decree issued or revoked with a delay (0.9.0). */
+export interface PendingDecree {
+  decreeId: string;
+  /** true = it becomes active, false = it ends. */
+  on: boolean;
+  /** The round the change takes effect. */
+  round: number;
+}
+
 export interface PlayerState {
   id: PlayerId;
   name: string;
@@ -60,8 +69,11 @@ export interface PlayerState {
   starvingRounds: number;
   /** Armory: items bought from merchants. */
   items: Item[];
-  /** Edicts: round each edict can be used again, uses so far, active decrees. */
-  edicts: { cooldowns: Record<string, number>; uses: Record<string, number>; decrees: string[] };
+  /**
+   * Edicts: round each edict can be used again, uses so far, active decrees, and decree changes
+   * waiting for their round (0.9.0: `round` = the round the change takes effect).
+   */
+  edicts: { cooldowns: Record<string, number>; uses: Record<string, number>; decrees: string[]; pending: PendingDecree[] };
   /** Temporary modifiers from interventions, rituals and events. */
   effects: ActiveEffect[];
   /** Team chosen by the host (with the campaign's teams setting). */
@@ -329,7 +341,7 @@ export interface Appointment {
 
 export interface GameState {
   /** 1 = v0.1 save, 2 = economy (v0.2), 3 = military, 4 = realm; older saves are migrated on load. */
-  version: 1 | 2 | 3 | 4 | 5 | 6;
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7;
   /** Counter for unique ids (buildings, soldiers, forces, battles …). */
   seq: number;
   /** Current world-market price per tradable resource. */

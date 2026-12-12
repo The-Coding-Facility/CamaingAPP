@@ -19,25 +19,27 @@ function game(opts: { round?: number; pop?: number; food?: number; build?: (s: G
   opts.build?.(s);
   return s;
 }
-const next = (s: GameState) => endRound(s, mode).state;
+const next = (s: GameState, m = mode) => endRound(s, m).state;
+/** 0.9.0: the capital gives 25 food per round. */
+const CF = 25;
 const farm = (s: GameState, ext: string[] = []) => s.fields["1,0"]!.buildings.push({ id: "farm1", typeId: "farm", extensions: ext });
 
 describe("economy round pipeline", () => {
   it("feeds the population and the settlement and adds capital research", () => {
     const s = next(game({ round: 4 })); // summer: no growth timer shortcut, no harvest
-    expect(s.players.A!.resources.food).toBe(200 - 20 - 10);
+    expect(s.players.A!.resources.food).toBe(200 - 20 - 10 + CF);
     expect(s.players.A!.resources.research_points).toBe(20);
   });
 
   it("harvests farms only in the first autumn round", () => {
     const spring = next(game({ round: 1, build: (st) => farm(st) }));
-    expect(spring.players.A!.resources.food).toBe(200 - 20 - 10);
+    expect(spring.players.A!.resources.food).toBe(200 - 20 - 10 + CF);
     const autumn = next(game({ round: 7, build: (st) => farm(st) }));
-    expect(autumn.players.A!.resources.food).toBe(200 + 60 - 20 - 10);
+    expect(autumn.players.A!.resources.food).toBe(200 + 60 - 20 - 10 + CF);
     const windmill = next(game({ round: 7, build: (st) => farm(st, ["windmill"]) }));
-    expect(windmill.players.A!.resources.food).toBe(200 + 75 - 20 - 10);
+    expect(windmill.players.A!.resources.food).toBe(200 + 75 - 20 - 10 + CF);
     const later = next(game({ round: 8, build: (st) => farm(st) }));
-    expect(later.players.A!.resources.food).toBe(200 - 20 - 10);
+    expect(later.players.A!.resources.food).toBe(200 - 20 - 10 + CF);
   });
 
   it("adds the weather of the year to the next harvest", () => {
@@ -45,12 +47,12 @@ describe("economy round pipeline", () => {
     s = next(s);
     s.weather.current = "calm";
     const food = s.players.A!.resources.food!;
-    expect(next(s).players.A!.resources.food).toBe(food + 60 + 1 - 20 - 10);
+    expect(next(s).players.A!.resources.food).toBe(food + 60 + 1 - 20 - 10 + CF);
     let dry = game({ round: 6, build: (st) => { farm(st); st.weather.current = "sandstorm"; } });
     dry = next(dry);
     dry.weather.current = "calm";
     const before = dry.players.A!.resources.food!;
-    expect(next(dry).players.A!.resources.food).toBe(before + 60 - 5 - 20 - 10);
+    expect(next(dry).players.A!.resources.food).toBe(before + 60 - 5 - 20 - 10 + CF);
   });
 
   it("only works a building whose inputs are in stock", () => {
@@ -62,15 +64,18 @@ describe("economy round pipeline", () => {
   });
 
   it("shrinks a hungry population and later costs gold", () => {
+    // Without the capital's food (0.9.0), so the realm keeps starving.
+    const hungry = structuredClone(mode);
+    hungry.rules.economy.capitalFoodPerRound = 0;
     let s = game({ round: 4, food: 0, pop: 20 });
-    s = next(s);
+    s = next(s, hungry);
     expect(s.players.A!.resources).toMatchObject({ food: 0, population: 19 });
     expect(s.players.A!.starvingRounds).toBe(1);
-    for (let i = 0; i < 4; i++) s = next(s);
+    for (let i = 0; i < 4; i++) s = next(s, hungry);
     expect(s.players.A!.starvingRounds).toBe(5);
     const goldBefore = s.players.A!.resources.gold!;
     const headGold = s.players.A!.resources.population! * mode.rules.economy.goldPerPopulation; // 0.8.0 income
-    s = next(s);
+    s = next(s, hungry);
     expect(s.players.A!.resources.gold).toBe(goldBefore + headGold - 20 * Math.ceil(s.players.A!.resources.population! / 10 + 0.0001));
     expect(s.players.A!.resources.food).toBe(0);
   });

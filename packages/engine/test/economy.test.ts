@@ -21,7 +21,7 @@ describe("economy calculator", () => {
   it("starts a new game with population, food, research income and market prices", () => {
     const mode = crowns();
     const s = createGame({ mode, settings: settings({ playerCount: 2 }), players: PLAYERS.slice(0, 2) });
-    expect(s.version).toBe(6);
+    expect(s.version).toBe(7);
     expect(s.market.food).toBe(10);
     expect(s.players.A!.research).toEqual({ done: [], pending: [] });
     const capital = Object.values(s.fields).find((f) => f.ownerId === "A")!.buildings[0]!;
@@ -32,7 +32,7 @@ describe("economy calculator", () => {
     expect(s.players.A!.resources.research_points).toBe(400);
     expect(e.researchPerRound).toBe(20);
     expect(e.perRound.research_points!.net).toBe(20);
-    expect(e.perRound.food!.net).toBe(-20);
+    expect(e.perRound.food!.net).toBe(25 - 20); // 0.9.0: 25 food from the capital
     expect(e.goldMax).toBe(5000);
   });
 
@@ -81,7 +81,7 @@ describe("economy calculator", () => {
     const s = migrateState(old, crowns());
     expect(s).not.toBe(old);
     expect(old.version).toBe(1);
-    expect(s.version).toBe(6);
+    expect(s.version).toBe(7);
     expect(s.fields["0,0"]!.buildings[0]!.id).toMatch(/^b\d+$/);
     expect(s.players.A!).toMatchObject({ research: { done: [], pending: [] }, growthTimer: 0, starvingRounds: 0 });
     expect(s.players.A!.resources.population).toBe(20);
