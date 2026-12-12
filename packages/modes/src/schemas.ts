@@ -54,6 +54,8 @@ export const RulesSchema = z
         /** 0.8.0: gold per head of population per round; prestige per round from the capital. */
         goldPerPopulation: nonNeg.default(5),
         capitalPrestigePerRound: nonNeg.default(1),
+        /** 0.9.0: food per round from the capital. */
+        capitalFoodPerRound: nonNeg.default(25),
       })
       .strict(),
     /** Numbers of the research abilities (spec §9.12). */
@@ -225,6 +227,8 @@ const ExtensionSchema = z
     buildTime: z.number().int().min(0).optional(),
     effect: EffectSchema.default({}),
     requires: z.string().nullable(),
+    /** 0.9.0: name of the sign shown for it (a glyph of the app; unknown names show the first letter). */
+    icon: z.string().optional(),
   })
   .strict();
 
@@ -253,6 +257,8 @@ export const BuildingSchema = z
     requires: z.string().nullable().default(null),
     extensions: z.record(z.string(), ExtensionSchema).default({}),
     levels: z.record(z.string(), CapitalLevelSchema).optional(),
+    /** 0.9.0: name of the sign shown for it (a glyph of the app; unknown names show the first letter). */
+    icon: z.string().optional(),
   })
   .strict();
 
@@ -281,6 +287,8 @@ export const ModsSchema = z
     extraMove: z.number(),
     noMove: z.number(),
     townProductionPct: z.number(),
+    /** 0.9.0: 1 = the realm's population does not grow. */
+    noGrowth: z.number(),
   })
   .partial()
   .strict();
@@ -320,7 +328,20 @@ export const EdictsSchema = z
   .object({
     interventions: z.record(z.string(), EdictSchema),
     rituals: z.record(z.string(), EdictSchema.extend({ faction: z.string() }).strict()),
-    decrees: z.record(z.string(), z.object({ name: LocalizedTextSchema, text: LocalizedTextSchema, upkeep: z.record(z.string(), nonNeg), mods: ModsSchema }).strict()),
+    // cost / delay (0.9.0): paid once when issued (ap allowed); rounds until it takes effect / until a revoke does.
+    decrees: z.record(
+      z.string(),
+      z
+        .object({
+          name: LocalizedTextSchema,
+          text: LocalizedTextSchema,
+          cost: z.record(z.string(), nonNeg).optional(),
+          delay: z.object({ on: z.number().int().min(0), off: z.number().int().min(0) }).strict().optional(),
+          upkeep: z.record(z.string(), nonNeg),
+          mods: ModsSchema,
+        })
+        .strict(),
+    ),
     disease: z.object({ productionPenaltyPct: z.number().min(0).max(100), spreadChancePct: z.number().min(0).max(100) }).strict(),
   })
   .strict();

@@ -7,7 +7,7 @@ import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
 import type { FieldId, FieldState, GameEvent, GameState, PlayerId } from "./types.js";
 
-export const NO_MODS: Mods = { productionPct: 0, goldIncomePct: 0, marketPct: 0, tacticalHome: 0, roadCostPct: 0, quarantine: 0, extraMove: 0, noMove: 0, townProductionPct: 0 };
+export const NO_MODS: Mods = { productionPct: 0, goldIncomePct: 0, marketPct: 0, tacticalHome: 0, roadCostPct: 0, quarantine: 0, extraMove: 0, noMove: 0, townProductionPct: 0, noGrowth: 0 };
 
 /** Sum of a realm's active modifiers: temporary effects plus active decrees. */
 export function realmMods(state: GameState, mode: ModeData, pid: PlayerId): Mods {

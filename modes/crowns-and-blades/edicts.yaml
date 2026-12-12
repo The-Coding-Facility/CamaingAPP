@@ -5,6 +5,8 @@
 #   cooldown          rounds until it can be used again
 #   effect            what it does (see "Effects" below)
 #   upkeep            decrees only: paid every round while active; unpaid → the decree lapses
+#   cost (decrees)    decrees only, optional: paid once when issued (ap allowed)
+#   delay             decrees only, optional: { on, off } rounds until it takes effect / until revoking does
 #   mods              decrees only: lasting modifiers while active
 #   faction           rituals only: the faction that may use it
 #
@@ -12,7 +14,7 @@
 #   target   none | ownField | infectedOwnField | neighborField | realm | lostSoldier (what the player picks)
 #   gain     resources added at once (negative = taken, never below 0)
 #   mods     modifiers for `rounds` rounds: productionPct, goldIncomePct, marketPct, tacticalHome,
-#            roadCostPct, quarantine, extraMove, noMove, townProductionPct
+#            roadCostPct, quarantine, extraMove, noMove, townProductionPct, noGrowth (1 = no population growth)
 #   then     modifiers that follow afterwards: { mods, rounds }
 #   action   cure | infect | spawnUnit | spy | revive | merchant | blockField | unrest
 #   chancePct  the action only happens with this chance; unit: the unit spawnUnit creates
@@ -135,4 +137,11 @@ decrees:
     upkeep: { prestige: 3 }
     mods: { tacticalHome: 1, productionPct: -10 }
     text: { en: "+1 tactical advantage on own fields, -10 % production.", de: "+1 taktischer Vorteil auf eigenen Feldern, -10 % Produktion." }
+  close_borders:
+    name: { en: Close Borders, de: Grenzen schließen }
+    cost: { ap: 1, prestige: 1 } # TEMPORARY, paid once
+    delay: { on: 1, off: 1 }
+    upkeep: {}
+    mods: { noGrowth: 1 }
+    text: { en: "No new population joins your realm. Takes effect next round; lifting it takes a round too.", de: "Keine neue Bevölkerung kommt in dein Reich. Wirkt ab der nächsten Runde; das Aufheben dauert ebenfalls eine Runde." }
 disease: { productionPenaltyPct: 50, spreadChancePct: 25 }

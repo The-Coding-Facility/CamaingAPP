@@ -49,6 +49,7 @@ economy:
   harvestSeason: autumn # foodPerYear / prestigePerYear arrive in the first round of this season
   goldPerPopulation: 5 # TEMPORARY gold per head of population per round (0.8.0)
   capitalPrestigePerRound: 1 # TEMPORARY prestige per round from the capital (0.8.0)
+  capitalFoodPerRound: 25 # TEMPORARY food per round from the capital (0.9.0)
   market:
     stepPct: 2 # each bought unit raises, each sold unit lowers the price by this %
     driftPct: 10 # each round prices move this % of the gap back toward the start price

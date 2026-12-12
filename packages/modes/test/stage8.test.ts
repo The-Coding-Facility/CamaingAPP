@@ -14,8 +14,8 @@ const load = (files: Record<string, string>) => {
 describe("mode data for 0.8.0", () => {
   it("ships border control, gold per head and capital prestige", () => {
     const m = load(shipped());
-    expect(MODE_DATA_FORMAT).toBe(6);
-    expect(m.format).toBe(6);
+    expect(MODE_DATA_FORMAT).toBeGreaterThanOrEqual(6);
+    expect(m.format).toBeGreaterThanOrEqual(6);
     expect(m.rules.control.borderPerRound).toBe(25);
     expect(m.rules.economy.goldPerPopulation).toBe(5);
     expect(m.rules.economy.capitalPrestigePerRound).toBe(1);
