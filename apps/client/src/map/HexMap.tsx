@@ -7,12 +7,36 @@ import { useLocalized } from "../state/localized.js";
 import { useTheme } from "../theme/ThemeProvider.js";
 import { aged, fieldFill, type AtlasView } from "./colors.js";
 import { TerrainSymbols } from "./terrain-icons.js";
+import { GLYPHS } from "./glyphs.js";
 import { hexBounds, hexCorners, hexToPixel } from "./hexLayout.js";
 
 const SIZE = 30;
 /** Hex outlines are the same for every field: built once. */
 const CORNERS = hexCorners(SIZE * 0.97);
 const INNER_CORNERS = hexCorners(SIZE * 0.8);
+
+/**
+ * Rounds until the next building or extension on the field is finished, or null (0.9.0). Other realms'
+ * fields never carry construction in the view, so their work stays secret.
+ */
+export function constructionRounds(field: Pick<FieldView, "buildings">): number | null {
+  const left = (field.buildings ?? []).flatMap((b) => [b.roundsLeft ?? 0, ...(b.pendingExtensions ?? []).map((x) => x.roundsLeft)]).filter((n) => n > 0);
+  return left.length ? Math.min(...left) : null;
+}
+
+/** Hammer and rounds left at the field's right edge. */
+function ConstructionMark({ rounds, ink }: { rounds: number; ink: boolean }) {
+  const color = ink ? "#2b1b10" : "#fff";
+  return (
+    <g data-testid="construction" transform="translate(16 4)" pointerEvents="none">
+      <rect x={-6.5} y={-8.5} width={13} height={21} rx={4} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={ink ? 0.75 : 0.6} />
+      <path data-glyph="hammer" d={GLYPHS.hammer} transform="translate(-5 -7.5) scale(0.62)" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <text y={10.5} textAnchor="middle" fontSize={9} fontWeight={700} fill={color}>
+        {rounds}
+      </text>
+    </g>
+  );
+}
 
 interface Props {
   view: PlayerView;
@@ -165,6 +189,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
         // an army standing there pushes the icon up.
         const terrainIcon = f.visibility !== "unexplored" && !!mode.terrain[f.terrain] && !capital && !settlement && !battleFields.has(f.id);
         const iconY = forcesByField.has(f.id) ? -18 : -8;
+        const building = constructionRounds(f);
         return (
           <g
             key={f.id}
@@ -191,6 +216,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
               <path d="M-9 5 h18 M-9 5 l-1-10 5 4 5-7 5 7 5-4-1 10" transform="translate(0 -8)" fill="none" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.8} strokeLinejoin="round" pointerEvents="none" />
             )}
             {settlement && !capital && <circle r={4.5} cy={-9} fill={ink ? "#8e1b1b" : "#fff"} stroke={ink ? "#5e0f0f" : colors[f.ownerId as string] ?? "#fff"} strokeWidth={1.5} pointerEvents="none" />}
+            {building != null && <ConstructionMark rounds={building} ink={ink} />}
           </g>
         );
       })}
