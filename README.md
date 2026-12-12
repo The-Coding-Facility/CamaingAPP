@@ -9,7 +9,7 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.8.0
+## What is in version 0.9.0
 
 | Version | Contents |
 |---|---|
@@ -21,8 +21,9 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 | 0.6.0 — Abilities | campaign menu in five groups (Situation, Map, Army, Realm, Court) plus the campaign gear, each with its own row of pages; research path: Art of War, Economic Miracle and Union Power are one final choice, the Foundations stay open to everyone; abilities as real rules (Forced March, Spread Rumors, Ceasefire, Last Will, Spy Network, Supply Diversion, buying iron, sale goods and prestige with research points, and more) on their own Abilities page; start missions: each player secretly picks one of several missions, the host sees the choices and decides the result; the Fantasy atlas as an old parchment map (paper grain, stains, folds, worn edges, ink outlines, compass rose); a small terrain icon in the middle of every field that has been seen, in both looks; default handbook entries and notes merge into existing servers |
 | 0.7.0 — Embassies | with advanced diplomacy: open negotiations with a realm, build an embassy on one of its fields, add treaty extensions (trade agreement, peace treaty, alliance, blood pact) and a spy network; treaties need the matching embassy extension; realms can expel embassies; embassies show as flags on the atlas and bind one population as envoys; Diplomatic Ambition builds them at once |
 | 0.8.0 — Border control | unclaimed fields next to your land gain 25 % control per round without troops (a force on them adds 25 %), explained in the field sheet with share, gain per round and rounds left; 5 gold per head of population and +1 prestige from the capital each round; research entries with kind icons and an “i” with purpose, costs and effects; the Fantasy map group is called Atlas; guide to editing the game files (docs/guides/editing-modes.pdf) |
+| 0.9.0 — Building cards | the field sheet shows every building of a field as a card with its sign in a hexagon — red when inactive, a hammer and the rounds left while it is built; tapping a card turns it to its extension slots (each with its own sign) and what every extension does, one card at a time; fields being built on show the hammer and rounds on the atlas; the capital gives 25 food per round; new decree Close Borders (1 AP and 1 prestige once, no population growth from the next round, lifting takes a round); decrees can have a one-time cost and a delay; Tax reform pays its extra gold |
 
-Campaigns saved by 0.1.0 to 0.7.0 open in 0.8.0: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 to 0.8.0 open in 0.9.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 

@@ -143,5 +143,5 @@ decrees:
     delay: { on: 1, off: 1 }
     upkeep: {}
     mods: { noGrowth: 1 }
-    text: { en: "No new population joins your realm. Takes effect next round; lifting it takes a round too.", de: "Keine neue Bevölkerung kommt in dein Reich. Wirkt ab der nächsten Runde; das Aufheben dauert ebenfalls eine Runde." }
+    text: { en: "No new population joins your realm.", de: "Keine neue Bevölkerung kommt in dein Reich." }
 disease: { productionPenaltyPct: 50, spreadChancePct: 25 }
