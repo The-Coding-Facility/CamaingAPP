@@ -5,6 +5,7 @@ import { Button } from "../components/Button.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
 import { useLocalized } from "../state/localized.js";
 import { nextStepCost, pathEnd } from "./moves.js";
+import { BuildingCards } from "./BuildingCards.js";
 
 interface Props {
   field: FieldView;
@@ -93,6 +94,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
           {f.plannedPath && f.plannedPath.length > 0 && ` · ${t("campaign.planned", { n: f.plannedPath.length })}`}
         </p>
       ))}
+      <BuildingCards key={field.id} field={field} view={view} mode={mode} />
       {canAct && terrain && !terrain.passable && <p className="wf-muted" style={{ margin: 0 }}>{t("campaign.notPassable")}</p>}
       {canAct && activeForce && terrain?.passable && cost === null && !atEnd && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("campaign.notAdjacent")}</p>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

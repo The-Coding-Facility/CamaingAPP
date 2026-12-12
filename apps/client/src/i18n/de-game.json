@@ -1058,5 +1058,16 @@
     "title": "Startmissionen",
     "stillChoosing": "wählt noch",
     "badge": "Startmission"
+  },
+  "buildingCards": {
+    "title": "Gebäude",
+    "inactive": "inaktiv",
+    "building_one": "fertig in der nächsten Runde",
+    "building_other": "fertig in {{count}} Runden",
+    "rounds_one": "{{count}} Runde",
+    "rounds_other": "{{count}} Runden",
+    "freeSlots_one": "Freier Platz",
+    "freeSlots_other": "{{count}} freie Plätze",
+    "noExtensions": "Hat keine Erweiterungen."
   }
 }
