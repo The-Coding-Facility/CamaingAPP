@@ -1,5 +1,6 @@
 import { getModeLogic, type ModeData } from "@warforge/modes";
 import { adjacentIds } from "./topology.js";
+import { settleWagons } from "./wagon.js";
 import { rollWeather, seasonOf } from "./season.js";
 import { openBattles, resolveMoves } from "./battle.js";
 import { expireMerchants } from "./merchant.js";
@@ -93,6 +94,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   state.phase = "orders";
   state.battles = [];
   expireMerchants(state);
+  settleWagons(state, mode, events);
   gainControl(state, mode);
   runEconomy(state, mode, events);
   runArmy(state, mode, events);

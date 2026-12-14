@@ -146,6 +146,8 @@ export interface Soldier {
 export interface ForceState {
   id: ForceId;
   ownerId: PlayerId;
+  /** 0.10.0: armies fight; the start wagon and food convoys never do. Absent = army. */
+  kind?: "army" | "wagon" | "convoy";
   name: string;
   fieldId: FieldId;
   soldiers: Soldier[];
@@ -341,7 +343,7 @@ export interface Appointment {
 
 export interface GameState {
   /** 1 = v0.1 save, 2 = economy (v0.2), 3 = military, 4 = realm; older saves are migrated on load. */
-  version: 1 | 2 | 3 | 4 | 5 | 6 | 7;
+  version: 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
   /** Counter for unique ids (buildings, soldiers, forces, battles …). */
   seq: number;
   /** Current world-market price per tradable resource. */

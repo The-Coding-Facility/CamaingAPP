@@ -49,9 +49,12 @@ describe("createGame", () => {
   it("needs a map key", () => {
     expect(() => createGame({ mode, settings: settings({ mapKey: "" }), players: PLAYERS })).toThrow(RuleError);
   });
-  it("does not offer the wagon start yet", () => {
+  it("offers the wagon start only where the mode has one (0.10.0)", () => {
+    expect(() => createGame({ mode, settings: settings({ startVariant: "wagon" }), players: PLAYERS })).not.toThrow();
+    const noWagon = structuredClone(mode);
+    noWagon.rules.start = {};
     try {
-      createGame({ mode, settings: settings({ startVariant: "wagon" }), players: PLAYERS });
+      createGame({ mode: noWagon, settings: settings({ startVariant: "wagon" }), players: PLAYERS });
       expect.unreachable();
     } catch (e) {
       expect((e as RuleError).code).toBe("START_VARIANT_UNAVAILABLE");

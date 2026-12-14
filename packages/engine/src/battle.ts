@@ -1,6 +1,7 @@
 import { tx, type ModeData } from "@warforge/modes";
 import { forcePoints, newId, traitEffect } from "./army.js";
 import { fieldDistance } from "./topology.js";
+import { isCombatForce } from "./wagon.js";
 import { nextInt } from "./rng.js";
 import { visibleFieldIds } from "./vision.js";
 import { realmMods } from "./realm.js";
@@ -41,18 +42,20 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
   const maxLen = Math.max(0, ...Object.values(state.forces).map((f) => f.plannedPath.length));
   for (let k = 0; k < maxLen; k++) {
     const proposals = Object.values(state.forces).filter((f) => !stopped.has(f.id) && f.plannedPath[k] !== undefined);
+    // Wagons and convoys (0.10.0) never fight: they neither stop at foes nor stop others.
+    const fighters = proposals.filter(isCombatForce);
     const fighting = new Set<ForceId>();
     const halted = new Set<ForceId>();
     for (const f of proposals) {
       const target = f.plannedPath[k]!;
       const field = state.fields[target]!;
       const foe = (o: PlayerId) => hostile(state, mode, f.ownerId, o);
-      const standing = Object.values(state.forces).some((g) => foe(g.ownerId) && pos.get(g.id) === target);
-      const arriving = proposals.some((g) => foe(g.ownerId) && g.plannedPath[k] === target);
+      const standing = Object.values(state.forces).some((g) => isCombatForce(g) && foe(g.ownerId) && pos.get(g.id) === target);
+      const arriving = fighters.some((g) => foe(g.ownerId) && g.plannedPath[k] === target);
       const enemyField = field.ownerId !== null && foe(field.ownerId);
       const camp = field.camp && field.ownerId === null;
       if (ceasefireBlocks(state, f.ownerId, field)) halted.add(f.id);
-      else if (standing || arriving || enemyField || camp) fighting.add(f.id);
+      else if (isCombatForce(f) && (standing || arriving || enemyField || camp)) fighting.add(f.id);
     }
     for (const f of proposals) {
       if (halted.has(f.id)) {
@@ -91,7 +94,7 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
   const moverOwners = new Set(movers.map((id) => state.forces[id]!.ownerId));
   // Forces standing on the field that belong to someone other than at least one mover.
   const standing = Object.values(state.forces)
-    .filter((f) => f.fieldId === clash.fieldId && !used.has(f.id) && !clash.movers.has(f.id))
+    .filter((f) => f.fieldId === clash.fieldId && isCombatForce(f) && !used.has(f.id) && !clash.movers.has(f.id))
     .filter((f) => [...moverOwners].some((o) => hostile(state, mode, o, f.ownerId)))
     .map((f) => f.id);
   const byPlayer = new Map<PlayerId, ForceId[]>();
@@ -113,7 +116,7 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
     const range = recent ? b.repeatRange : b.range;
     const defenders = new Set(byPlayer.get(owner) ?? []);
     for (const f of Object.values(state.forces)) {
-      if (f.ownerId !== owner || used.has(f.id) || defenders.has(f.id) || clash.movers.has(f.id)) continue;
+      if (f.ownerId !== owner || !isCombatForce(f) || used.has(f.id) || defenders.has(f.id) || clash.movers.has(f.id)) continue;
       const at = state.fields[f.fieldId]!;
       if (at.ownerId === owner && fieldDistance(state, at.id, field.id) <= range) defenders.add(f.id);
     }

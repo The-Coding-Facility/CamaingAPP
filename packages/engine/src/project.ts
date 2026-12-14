@@ -101,6 +101,8 @@ export interface BattleView {
 export interface ForceView {
   id: string;
   ownerId: PlayerId;
+  /** 0.10.0: army, wagon (start variant) or convoy (food ships). */
+  kind: "army" | "wagon" | "convoy";
   name: string | null;
   fieldId: FieldId;
   shape: "circle" | "triangle" | "square";
@@ -209,6 +211,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
       return {
         id: f.id,
         ownerId: f.ownerId,
+        kind: f.kind ?? "army",
         name: own ? f.name : null,
         fieldId: f.fieldId,
         shape: forceShape(f.soldiers),

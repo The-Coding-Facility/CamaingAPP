@@ -16,6 +16,7 @@ import { moveCost } from "./movement.js";
 import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 import { updateExplored, visibleFieldIds } from "./vision.js";
 import { chooseMission } from "./quests.js";
+import { foundCapital } from "./wagon.js";
 
 export type Command =
   | { type: "planMove"; forceId: ForceId; to: FieldId }
@@ -31,7 +32,8 @@ export type Command =
   | SocialCommand
   | AbilityCommand
   | EmbassyCommand
-  | { type: "chooseMission"; missionId: string };
+  | { type: "chooseMission"; missionId: string }
+  | { type: "foundCapital"; forceId: ForceId };
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -73,6 +75,8 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       const from = state.fields[fromId]!;
       if (!areAdjacent(state, from.id, to.id)) throw new RuleError("NOT_ADJACENT");
       if (!mode.terrain[to.terrain]?.passable) throw new RuleError("IMPASSABLE");
+      // The wagon (0.10.0) keeps out of foreign land and away from foreign forces.
+      if (force.kind === "wagon" && ((to.ownerId && to.ownerId !== actor) || Object.values(state.forces).some((g) => g.ownerId !== actor && g.fieldId === to.id))) throw new RuleError("WAGON_BLOCKED", "The wagon cannot go there");
       // Treaties: no attacks on partners; only passage allows entering their land (spec §9.17).
       const others = new Set([...(to.ownerId && to.ownerId !== actor ? [to.ownerId] : []), ...Object.values(state.forces).filter((g) => g.fieldId === to.id && g.ownerId !== actor).map((g) => g.ownerId)]);
       for (const o of others) {
@@ -139,6 +143,10 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     case "chooseMission": {
       chooseMission(state, mode, actor, cmd.missionId, events);
+      break;
+    }
+    case "foundCapital": {
+      foundCapital(state, mode, actor, cmd.forceId, events);
       break;
     }
     case "merchantBuy": {

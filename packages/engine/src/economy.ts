@@ -3,6 +3,7 @@ import { embassyStaff } from "./embassies.js";
 import { fieldOutputPct, realmMods } from "./realm.js";
 import type { BuildingDef, EffectDef, ExtensionDef, ModeData } from "@warforge/modes";
 import type { BuildingInstance, FieldId, GameState, PlayerId } from "./types.js";
+import { capitalStartLevel } from "./wagon.js";
 
 /** Where an amount comes from or goes to: a building/extension id or a rule ("population", "capital", …). */
 export interface Source {
@@ -261,11 +262,14 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const foodForPopulation = traits.noFood ? 0 : Math.ceil(total * rules.foodPerPopulation * (1 + traits.food / 100));
   add(flows, "food", "out", { label: "population", amount: foodForPopulation });
 
+  // Wagon start (0.10.0): until the capital is founded the people live by the wagon, under the first level's cap.
+  const wagon = !capital && Object.values(state.forces).some((f) => f.ownerId === pid && f.kind === "wagon");
+  const capLevel = level ?? (wagon ? mode.buildings.capital?.levels?.[capitalStartLevel(mode)] : undefined);
   const cap =
-    (level?.populationCap ?? 0) +
+    (capLevel?.populationCap ?? 0) +
     parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).populationCap), 0);
   const storagePct = parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).storageBonusPct), 0);
-  const goldMax = level?.goldMax == null ? null : Math.floor(level.goldMax * (1 + storagePct / 100));
+  const goldMax = capLevel?.goldMax == null ? null : Math.floor(capLevel.goldMax * (1 + storagePct / 100));
 
   return {
     population: { total, cap, workersNeeded, workers, idle: Math.max(0, total - army - envoys - workers), army, envoys },

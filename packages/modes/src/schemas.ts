@@ -40,6 +40,11 @@ export const RulesSchema = z
     seasons: z.object({ roundsPerSeason: z.number().int().min(1) }).strict(),
     vision: z.object({ unit: nonNeg, army: nonNeg, claimed: nonNeg, built: nonNeg, watchtower: nonNeg }).strict(),
     startingGold: nonNeg,
+    /** 0.10.0: the wagon start variant (absent = only the castle start). */
+    start: z
+      .object({ wagon: z.object({ goldBonusPct: nonNeg, settleRounds: z.number().int().min(1), foundPrestige: nonNeg }).strict().optional() })
+      .strict()
+      .default({}),
     economy: z
       .object({
         foodPerPopulation: nonNeg,

@@ -17,3 +17,4 @@ gold: { en: Gold, de: Gold }
 population: { en: Population, de: Bevölkerung }
 round: { en: Round, de: Runde }
 season: { en: Season, de: Jahreszeit }
+wagon: { en: Wagon, de: Planwagen }

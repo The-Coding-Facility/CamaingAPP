@@ -21,12 +21,13 @@ const SETTING_DEFAULTS = { dominationPct: 60, roundLimit: 36, inactiveHost: fals
  * same object when nothing is missing; never mutates `input`.
  */
 export function migrateState(input: GameState, mode: ModeData): GameState {
-  if (input.version === 7) return input;
+  if (input.version === 8) return input;
   const state = structuredClone(input) as GameState;
-  if (state.version === 6) return addPendingDecrees(state);
-  if (state.version === 5) return addPendingDecrees(addEmbassies(state));
-  if (state.version === 4) return addPendingDecrees(addEmbassies(addAbilities(state)));
-  if (state.version === 3) return addPendingDecrees(addEmbassies(addAbilities(addRealm(state))));
+  if (state.version === 7) return addStage10(state);
+  if (state.version === 6) return addStage10(addPendingDecrees(state));
+  if (state.version === 5) return addStage10(addPendingDecrees(addEmbassies(state)));
+  if (state.version === 4) return addStage10(addPendingDecrees(addEmbassies(addAbilities(state))));
+  if (state.version === 3) return addStage10(addPendingDecrees(addEmbassies(addAbilities(addRealm(state)))));
   if (state.version !== 2) {
     state.seq ??= 0;
     state.market ??= startPrices(mode);
@@ -68,7 +69,13 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
   state.merchants ??= [];
   state.lastAttacked ??= {};
   for (const p of Object.values(state.players)) p.items ??= [];
-  return addPendingDecrees(addEmbassies(addAbilities(addRealm(state))));
+  return addStage10(addPendingDecrees(addEmbassies(addAbilities(addRealm(state)))));
+}
+
+/** v8 (0.10.0): wagon start, routes maps, operations, food ships, morale. Absent fields keep their meaning. */
+function addStage10(state: GameState): GameState {
+  state.version = 8;
+  return state;
 }
 
 /** v7: decrees issued or revoked with a delay. */

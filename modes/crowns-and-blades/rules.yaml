@@ -13,6 +13,7 @@
 #   seasons     rounds per season (a year has four seasons)
 #   vision      how many fields far you can see
 #   startingGold  default for the campaign wizard
+#   start         start variants besides the castle (wagon)
 #   economy     population, food, building and market rules (stage 2)
 # ─────────────────────────────────────────────────────────────────────────────
 ap: { perRound: 3, max: 6 }
@@ -35,6 +36,11 @@ victory: # TEMPORARY: score for the round limit; defaults for the wizard
 seasons: { roundsPerSeason: 3 }
 vision: { unit: 1, army: 2, claimed: 1, built: 2, watchtower: 4 }
 startingGold: 500 # TEMPORARY
+# Wagon start (0.10.0): realms start with a wagon instead of a capital and found it within settleRounds rounds.
+#   goldBonusPct   extra starting gold in %   settleRounds   founds by itself at the end of this round
+#   foundPrestige  prestige for founding the capital
+start:
+  wagon: { goldBonusPct: 50, settleRounds: 2, foundPrestige: 10 } # TEMPORARY
 economy:
   foodPerPopulation: 1 # food each person eats per round (Trello)
   growthEveryRounds: 2 # population +1 every N rounds below the cap

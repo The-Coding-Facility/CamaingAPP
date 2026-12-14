@@ -125,7 +125,7 @@ describe("capital food (0.9.0)", () => {
     old.version = 6;
     for (const p of Object.values(old.players)) delete (p.edicts as Partial<GameState["players"][string]["edicts"]>).pending;
     const s = migrateState(old as GameState, mode);
-    expect(s.version).toBe(7);
+    expect(s.version).toBe(8);
     expect(s.players.A!.edicts.pending).toEqual([]);
   });
 });
