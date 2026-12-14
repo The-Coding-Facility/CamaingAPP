@@ -2,6 +2,7 @@ import type { ModeData } from "@warforge/modes";
 import { newId } from "./army.js";
 import { playerEffect } from "./army-commands.js";
 import { hostile } from "./diplomacy.js";
+import { dropIfEmpty } from "./supply-ships.js";
 import { hasAbility } from "./economy-commands.js";
 import type { ForceState, GameEvent, GameState } from "./types.js";
 
@@ -102,7 +103,7 @@ function progress(state: GameState, events: GameEvent[]): void {
     if (soldiers.length === 0) continue;
     for (const f of sources) {
       f.soldiers = f.soldiers.filter((s) => !picked.has(s.id));
-      if (f.soldiers.length === 0) delete state.forces[f.id];
+      dropIfEmpty(state, f);
     }
     const id = newId(state, "f");
     state.forces[id] = { id, ownerId: m.playerId, name: m.name, fieldId: m.fieldId, soldiers, plannedPath: [], movesThisRound: 0, supply: {} };

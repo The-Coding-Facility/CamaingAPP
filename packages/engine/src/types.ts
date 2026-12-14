@@ -166,6 +166,9 @@ export interface ForceState {
   ownerId: PlayerId;
   /** 0.10.0: armies fight; the start wagon and food convoys never do. Absent = army. */
   kind?: "army" | "wagon" | "convoy";
+  /** 0.10.0: food ships carried, and the food on board. */
+  ships?: number;
+  cargo?: number;
   name: string;
   fieldId: FieldId;
   soldiers: Soldier[];
@@ -397,6 +400,8 @@ export interface GameState {
   bans: Ban[];
   /** 0.10.0: operations running on fields. */
   operations?: OperationState[];
+  /** 0.10.0: food ships paid for this round, launched at its end. */
+  shipOrders?: { id: string; playerId: PlayerId; fieldId: FieldId; count: number }[];
   /** Start missions: what each player was offered and what they picked (secret). */
   missions: { offers: Record<PlayerId, string[]>; chosen: Record<PlayerId, string> };
 }

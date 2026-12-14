@@ -174,6 +174,9 @@ const SoldierTemplateSchema = z
   .object({ kind: z.enum(["character", "unit"]), name: z.string().min(1), typeId: z.string(), models: z.number().int().min(1), points: z.number().int().min(0) })
   .strict();
 
+/** 0.10.0: food ships carry food to armies in hostile land. */
+const FoodShipsSchema = z.object({ capacity: z.number().int().min(1), cost: z.record(z.string(), nonNeg), shrinkPct: z.number().min(0).max(100) }).strict();
+
 export const UnitsSchema = z
   .object({
     types: z.record(z.string(), z.object({ name: LocalizedTextSchema, shape: z.string().optional(), baseLimit: z.number().int().min(0) }).strict()),
@@ -186,6 +189,7 @@ export const UnitsSchema = z
       })
       .strict(),
     startForces: z.array(z.object({ name: LocalizedTextSchema, soldiers: z.array(SoldierTemplateSchema).min(1) }).strict()),
+      foodShips: FoodShipsSchema.optional(),
   })
   .strict();
 

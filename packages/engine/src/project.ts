@@ -13,7 +13,8 @@ import { realmMods } from "./realm.js";
 import { score } from "./victory.js";
 import type { Appointment, Ban, Embassy, Message, Negotiation, Offer, Quest, Shipment, Treaty } from "./types.js";
 import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, OperationState, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
-import { hasRoad, realmMorale } from "./operations.js";
+import { fieldEffects, hasRoad, realmMorale } from "./operations.js";
+import { forceFoodNeed, isSupplied, shipCapacity, shipCost } from "./supply-ships.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
 import { controlGain } from "./control.js";
 import { abilitiesOf, type AbilityOption } from "./abilities.js";
@@ -65,6 +66,11 @@ export type MeView = PlayerState & {
   /** 0.10.0: own running operations; morale (null in modes without morale). */
   operations: OperationState[];
   morale: number | null;
+  /** 0.10.0 (modes with food ships): food per ship, and own shipyards with the cost of one ship there. */
+  shipCapacity: number | null;
+  shipyards: { fieldId: FieldId; cost: Record<string, number> }[];
+  /** Ships paid for this round. */
+  shipOrders: NonNullable<GameState["shipOrders"]>;
 };
 
 export interface EdictOption {
@@ -126,6 +132,11 @@ export interface ForceView {
   /** Goods one round of supply would cost, per good. */
   supplyCost: Record<string, number> | null;
   merging: boolean | null;
+  /** 0.10.0 (own forces, modes with food ships): ships and food on board, fed by the realm here, food per round in hostile land. */
+  ships: number | null;
+  cargo: number | null;
+  supplied: boolean | null;
+  foodNeed: number | null;
 }
 
 export interface PublicPlayer {
@@ -232,6 +243,10 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         points: own ? forcePoints(f, false) : null,
         supply: own ? structuredClone(f.supply) : null,
         supplyCost: own ? Object.fromEntries(Object.keys(mode.units.supply.goods).map((g) => [g, supplyCost(state, mode, f, g)])) : null,
+        ships: own ? (f.ships ?? 0) : null,
+        cargo: own ? (f.cargo ?? 0) : null,
+        supplied: own && mode.units.foodShips ? isSupplied(state, mode, f.ownerId, f.fieldId) : null,
+        foodNeed: own && mode.units.foodShips ? forceFoodNeed(mode, f) : null,
         merging: own ? forceIsMerging(state, f.id) : null,
       };
     });
@@ -276,6 +291,11 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         missionOffers: state.missions.offers[viewer] && !state.missions.chosen[viewer] ? [...state.missions.offers[viewer]!] : null,
         operations: structuredClone((state.operations ?? []).filter((o) => o.playerId === viewer)),
         morale: mode.rules.morale ? realmMorale(state, mode, viewer) : null,
+        shipCapacity: mode.units.foodShips ? shipCapacity(state, mode, viewer) : null,
+        shipyards: mode.units.foodShips
+          ? state.fieldOrder.filter((id) => state.fields[id]!.ownerId === viewer && fieldEffects(mode, state.fields[id]!).some((e) => e.shipyard === true)).map((id) => ({ fieldId: id, cost: shipCost(state, mode, id, 1) }))
+          : [],
+        shipOrders: structuredClone((state.shipOrders ?? []).filter((o) => o.playerId === viewer)),
       }
     : null;
 

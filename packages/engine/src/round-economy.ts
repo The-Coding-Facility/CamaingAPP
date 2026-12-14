@@ -4,6 +4,7 @@ import { capitalOf, economyOf } from "./economy.js";
 import { armyPopulation, traitEffect } from "./army.js";
 import { nextInt } from "./rng.js";
 import { realmMods } from "./realm.js";
+import { dropIfEmpty } from "./supply-ships.js";
 import { seasonOf } from "./season.js";
 import type { GameEvent, GameState, PlayerState } from "./types.js";
 
@@ -126,7 +127,7 @@ function trimArmy(state: GameState, mode: ModeData, p: PlayerState, events: Game
     if (units.length === 0) return;
     const pick = units[nextInt(state.rng, 0, units.length - 1)]!;
     pick.f.soldiers = pick.f.soldiers.filter((s) => s.id !== pick.s.id);
-    if (pick.f.soldiers.length === 0) delete state.forces[pick.f.id];
+    dropIfEmpty(state, pick.f);
     events.push({ round: state.round, kind: "unitDisbanded", visibleTo: [p.id], data: { forceId: pick.f.id, soldierId: pick.s.id, name: pick.s.name } });
   }
 }

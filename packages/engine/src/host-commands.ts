@@ -1,3 +1,4 @@
+import { dropIfEmpty } from "./supply-ships.js";
 import type { ModeData } from "@warforge/modes";
 import { chooseFieldFate, cleanOutcomes, decide, findBattle, rollFate } from "./battle-commands.js";
 import { RuleError } from "./errors.js";
@@ -96,7 +97,7 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
     case "removeSoldier": {
       const { force, soldier } = soldierOf(state, cmd.forceId, cmd.soldierId);
       force.soldiers = force.soldiers.filter((s) => s.id !== soldier.id);
-      if (force.soldiers.length === 0) delete state.forces[force.id];
+      dropIfEmpty(state, force);
       events.push({ round: state.round, kind: "soldierRemoved", visibleTo: [force.ownerId], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name } });
       break;
     }

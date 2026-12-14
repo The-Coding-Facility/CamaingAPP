@@ -18,6 +18,7 @@ import { updateExplored, visibleFieldIds } from "./vision.js";
 import { chooseMission } from "./quests.js";
 import { foundCapital } from "./wagon.js";
 import { startOperation } from "./operations.js";
+import { buildShips, transferShips } from "./supply-ships.js";
 
 export type Command =
   | { type: "planMove"; forceId: ForceId; to: FieldId }
@@ -35,7 +36,9 @@ export type Command =
   | EmbassyCommand
   | { type: "chooseMission"; missionId: string }
   | { type: "foundCapital"; forceId: ForceId }
-  | { type: "startOperation"; fieldId: FieldId; operationId: string };
+  | { type: "startOperation"; fieldId: FieldId; operationId: string }
+  | { type: "buildShips"; fieldId: FieldId; count: number }
+  | { type: "transferShips"; fromForceId: ForceId; toForceId?: ForceId; count: number };
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -153,6 +156,14 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     case "startOperation": {
       startOperation(state, mode, actor, cmd.fieldId, cmd.operationId, events);
+      break;
+    }
+    case "buildShips": {
+      buildShips(state, mode, actor, cmd.fieldId, cmd.count, events);
+      break;
+    }
+    case "transferShips": {
+      transferShips(state, mode, actor, cmd.fromForceId, cmd.toForceId, cmd.count, events);
       break;
     }
     case "merchantBuy": {
