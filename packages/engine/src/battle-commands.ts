@@ -210,6 +210,12 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
         const f = state.forces[id];
         if (f && winnerSide.from[id]) f.fieldId = field.id;
       }
+    } else {
+      // A defender that marched onto a neutral field and won takes it (0.10.0).
+      for (const id of winnerSide.forceIds) {
+        const f = state.forces[id];
+        if (f && winnerSide.from[id]) f.fieldId = field.id;
+      }
     }
     if (contested && b.sides.reduce((s, x) => s + x.points, 0) >= state.settings.merchantThreshold) offerMerchant(state, mode, winner, events);
   }

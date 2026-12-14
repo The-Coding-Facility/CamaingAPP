@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { forcePoints } from "../src/army.js";
 import { battleInfo } from "../src/battle.js";
 import { applyCommand } from "../src/commands.js";
+import { applyHostCommand } from "../src/host-commands.js";
 import { RuleError } from "../src/errors.js";
 import { migrateState } from "../src/migrate.js";
 import { endRound } from "../src/round.js";
@@ -81,6 +82,43 @@ describe("battles from moves", () => {
     t = plan(t, "B", "b1", "1,0");
     b = endRound(t, mode).state.battles[0]!;
     expect(b.sides.map((x) => [x.playerId, x.role]).sort()).toEqual([["A", "attacker"], ["B", "attacker"], ["C", "defender"]]);
+  });
+
+  it("on a neutral field the force already there defends, even when it is bigger (0.10.0)", () => {
+    let s = game((st) => { st.forces.b1!.fieldId = "1,0"; st.forces.b1!.soldiers = [soldier("big", 1000)]; });
+    s = plan(s, "A", "a1", "1,0");
+    const b = endRound(s, mode).state.battles[0]!;
+    expect(b.sides.find((x) => x.playerId === "B")).toMatchObject({ role: "defender", forceIds: ["b1"], from: {} });
+    expect(b.sides.find((x) => x.playerId === "A")!.role).toBe("attacker");
+  });
+
+  it("lets a defender that marched in and won take the field (0.10.0)", () => {
+    let s = game((st) => { st.forces.b1!.soldiers = [soldier("big", 1000)]; });
+    s = plan(s, "A", "a1", "1,0");
+    s = plan(s, "B", "b1", "1,0");
+    s = endRound(s, mode).state;
+    const battle = s.battles[0]!;
+    expect(battle.sides.find((x) => x.playerId === "A")!.role).toBe("defender");
+    s = applyHostCommand(s, mode, { type: "decideBattle", battleId: battle.id, winner: "A", outcomes: {} }).state;
+    expect(s.forces.a1!.fieldId).toBe("1,0");
+    expect(s.forces.b1!.fieldId).toBe("2,0");
+  });
+
+  it("never puts allied realms that arrive together on opposite sides (0.10.0)", () => {
+    let s = game((st) => {
+      st.players.C = { ...structuredClone(st.players.A!), id: "C", name: "Cleo", factionId: "dwarfs" };
+      st.forces.c1 = { id: "c1", ownerId: "C", name: "Friends", fieldId: "0,1", soldiers: [soldier("ally", 500)], plannedPath: [], movesThisRound: 0, supply: {} };
+      st.forces.b1!.soldiers = [soldier("big", 1000)];
+      st.diplomacy.treaties.push({ id: "t1", kind: "alliance", parties: ["A", "C"], since: 1, endsRound: null });
+    });
+    s = plan(s, "A", "a1", "1,0");
+    s = plan(s, "B", "b1", "1,0");
+    s = plan(s, "C", "c1", "1,0");
+    const b = endRound(s, mode).state.battles[0]!;
+    const roles = Object.fromEntries(b.sides.map((x) => [x.playerId, x.role]));
+    expect(roles.B).toBe("attacker");
+    expect(roles.A === roles.C || roles.C === undefined).toBe(true);
+    expect(roles.A).toBe("defender");
   });
 
   it("fights a neutral force when a camp is attacked", () => {

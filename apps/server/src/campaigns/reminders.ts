@@ -23,6 +23,11 @@ export async function sendDueReminders(db: Db, mail: Mailer, now: number): Promi
         if (a.responses[m.playerId] !== "accepted") continue;
         await mail.send(m.email, `${row.name}: ${a.title} starts soon`, `Hello ${m.name},\n\n"${a.title}" (${row.name}) starts at ${a.at}.\n`).catch(() => undefined);
       }
+      // The host (0.10.0): reminded of appointments he accepted or proposed himself.
+      if (a.responses.host === "accepted" || a.createdBy === "host") {
+        const h = db.get<{ email: string; display_name: string }>("SELECT u.email, u.display_name FROM campaigns c JOIN users u ON u.id = c.host_user_id WHERE c.id = ?", row.id);
+        if (h) await mail.send(h.email, `${row.name}: ${a.title} starts soon`, `Hello ${h.display_name},\n\n"${a.title}" (${row.name}) starts at ${a.at}.\n`).catch(() => undefined);
+      }
     }
   }
 }

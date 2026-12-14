@@ -181,9 +181,11 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   // Capital.
   let researchPerRound = 0;
   if (level) {
-    researchPerRound += level.researchPerRound;
-    inc(fixedIncome, "research_points", level.researchPerRound);
-    add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: level.researchPerRound });
+    // Disease and blocked fields hit the capital's research like any building (0.10.0).
+    const research = Math.floor((level.researchPerRound * fieldOutputPct(state, mode, state.fields[capital!.fieldId]!)) / 100);
+    researchPerRound += research;
+    inc(fixedIncome, "research_points", research);
+    add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: research });
   }
   // 0.8.0: prestige from the capital.
   if (capital && rules.capitalPrestigePerRound > 0) {

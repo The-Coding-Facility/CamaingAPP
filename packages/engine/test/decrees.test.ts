@@ -129,3 +129,14 @@ describe("capital food (0.9.0)", () => {
     expect(s.players.A!.edicts.pending).toEqual([]);
   });
 });
+
+describe("capital research and disease (0.10.0)", () => {
+  it("reduces the capital's research on an infected or blocked capital field", () => {
+    const base = economyOf(realmGame(), mode, "A").researchPerRound;
+    const pct = 100 - mode.edicts.disease.productionPenaltyPct;
+    const sick = realmGame((st) => (st.fields["0,0"]!.infected = true));
+    expect(economyOf(sick, mode, "A").researchPerRound).toBe(Math.floor((base * pct) / 100));
+    const blocked = realmGame((st) => (st.fields["0,0"]!.blockedUntil = st.round));
+    expect(economyOf(blocked, mode, "A").researchPerRound).toBe(0);
+  });
+});

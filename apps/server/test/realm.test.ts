@@ -69,6 +69,15 @@ describe("realm over the API", () => {
     expect((await view(c.id, host)).round).toBe(2);
   });
 
+  it("advances at once when the host turns on the inactive host while everyone is ready (0.10.0)", async () => {
+    const c = await started();
+    await command(c.id, anna, 1, { type: "setReady", ready: true });
+    await command(c.id, brand, 1, { type: "setReady", ready: true });
+    expect((await view(c.id, host)).round).toBe(1);
+    await hostCommand(c.id, 1, { type: "updateSettings", patch: { inactiveHost: true } });
+    expect((await view(c.id, host)).round).toBe(2);
+  });
+
   it("sends round e-mails only to members who want them", async () => {
     const c = await started();
     expect((await setMail(c.id, anna, true)).statusCode).toBe(200);
@@ -96,6 +105,17 @@ describe("realm over the API", () => {
     await sendDueReminders(t.db, t.mail, Date.now());
     expect(t.mail.sent.map((m) => m.to).sort()).toEqual(["anna@example.com", "brand@example.com"]);
     expect(t.mail.sent[0]!.subject).toContain("Battle night");
+  });
+
+  it("reminds the host too when he accepted an appointment (0.10.0)", async () => {
+    const c = await started();
+    const at = new Date(Date.now() + 30 * 60_000).toISOString();
+    await command(c.id, anna, 1, { type: "proposeAppointment", title: "Siege night", at, invitees: ["host"] });
+    const id = (await view(c.id, anna)).appointments[0].id;
+    await hostCommand(c.id, 1, { type: "answerAppointment", appointmentId: id, answer: "accepted" });
+    t.mail.sent = [];
+    await sendDueReminders(t.db, t.mail, Date.now());
+    expect(t.mail.sent.map((m) => m.to)).toContain("host@example.com");
   });
 
   it("marks a won campaign as ended and still allows chat", async () => {

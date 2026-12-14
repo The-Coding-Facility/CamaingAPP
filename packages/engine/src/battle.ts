@@ -131,13 +131,21 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
     sides.push({ playerId: "neutral", role: "defender", forceIds: [], from: {}, points: neutralPoints });
     for (const [pid, ids] of byPlayer) sides.push({ playerId: pid, role: "attacker", forceIds: ids, from: from(ids), points: points(ids) });
   } else {
-    // Neutral field: the smallest side defends (tie → random), everybody else attacks.
+    // Neutral field (0.10.0): a realm already standing there defends; if everybody arrived together the smallest
+    // side defends (tie → random). The defender's friends stay out; everybody hostile to it attacks.
     if (byPlayer.size < 2) return null;
     const entries = [...byPlayer.entries()].map(([pid, ids]) => ({ pid, ids, pts: points(ids) }));
-    const min = Math.min(...entries.map((e) => e.pts));
-    const smallest = entries.filter((e) => e.pts === min);
-    const defender = smallest[smallest.length > 1 ? nextInt(state.rng, 0, smallest.length - 1) : 0]!.pid;
-    for (const e of entries) sides.push({ playerId: e.pid, role: e.pid === defender ? "defender" : "attacker", forceIds: e.ids, from: from(e.ids), points: e.pts });
+    const holders = entries.filter((e) => e.ids.some((id) => standing.includes(id))).sort((a, b) => b.pts - a.pts);
+    let defender: PlayerId;
+    if (holders[0]) defender = holders[0].pid;
+    else {
+      const min = Math.min(...entries.map((e) => e.pts));
+      const smallest = entries.filter((e) => e.pts === min);
+      defender = smallest[smallest.length > 1 ? nextInt(state.rng, 0, smallest.length - 1) : 0]!.pid;
+    }
+    const fighting = entries.filter((e) => e.pid === defender || hostile(state, mode, e.pid, defender));
+    if (fighting.length < 2) return null;
+    for (const e of fighting) sides.push({ playerId: e.pid, role: e.pid === defender ? "defender" : "attacker", forceIds: e.ids, from: from(e.ids), points: e.pts });
     sides.sort((a, b) => (a.role === b.role ? 0 : a.role === "defender" ? -1 : 1));
   }
   for (const s of sides) for (const id of s.forceIds) used.add(id);

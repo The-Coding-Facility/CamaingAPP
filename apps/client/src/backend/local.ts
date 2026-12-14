@@ -156,7 +156,9 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
       const open = r.status === "active" || (r.status === "ended" && SOCIAL_COMMANDS.has(command.type));
       if (!open) throw new ApiError(409, "NOT_ACTIVE", "The campaign is not running");
       checkRound(r, expectedRound);
-      const { state } = rules(() => applyHostCommand(r.state, r.modeSnapshot, command));
+      let { state } = rules(() => applyHostCommand(r.state, r.modeSnapshot, command));
+      // Turning on the inactive host while everyone is ready ends the round at once (0.10.0).
+      if (command.type === "updateSettings" && state.settings.inactiveHost && state.phase !== "ended" && readyToAdvance(state)) state = rules(() => advanceWithoutHost(state, r.modeSnapshot)).state;
       r.state = state;
       await save(r);
       return projectFor(state, r.modeSnapshot, "host");

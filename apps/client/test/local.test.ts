@@ -183,6 +183,18 @@ describe("local realm", () => {
     await b.deleteCampaign(c.id);
   });
 
+  it("advances at once when the host turns on the inactive host while everyone is ready (0.10.0)", async () => {
+    const b = createLocalBackend({ modes });
+    const c = await b.createCampaign({ name: "Late switch", modeId: "crowns-and-blades", settings, localPlayers: players });
+    const [p1, p2] = (await b.getCampaign(c.id)).members.map((m) => m.playerId!);
+    await b.sendCommand(c.id, { type: "setReady", ready: true }, 1, p1);
+    await b.sendCommand(c.id, { type: "setReady", ready: true }, 1, p2);
+    expect((await b.getView(c.id, "host")).round).toBe(1);
+    await b.sendHostCommand(c.id, { type: "updateSettings", patch: { inactiveHost: true } }, 1);
+    expect((await b.getView(c.id, "host")).round).toBe(2);
+    await b.deleteCampaign(c.id);
+  });
+
   it("runs quests, announcements, settings and the end of a campaign offline", async () => {
     const b = createLocalBackend({ modes });
     const c = await b.createCampaign({ name: "Saga", modeId: "crowns-and-blades", settings, localPlayers: players });

@@ -229,13 +229,17 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       checkRound(row, body.expectedRound);
       const mode = modeFor(row);
       const before = stateOf(row)!;
-      const { state } = ruleErrors(() => applyHostCommand(before, mode, body.command));
+      let { state } = ruleErrors(() => applyHostCommand(before, mode, body.command));
       const cmd = body.command;
+      // Turning on the inactive host while everyone is ready ends the round at once (0.10.0).
+      const advance = cmd.type === "updateSettings" && state.settings.inactiveHost && state.phase !== "ended" && readyToAdvance(state);
+      if (advance) state = ruleErrors(() => advanceWithoutHost(state, mode)).state;
       const removed = cmd.type === "removePlayer" ? members(db, row.id).find((m) => m.playerId === cmd.playerId) : undefined;
       const targets = [row.host_user_id, ...members(db, row.id).map((m) => m.userId)];
       if (removed) db.run("DELETE FROM memberships WHERE campaign_id = ? AND user_id = ?", row.id, removed.userId);
-      save(row, state, false, before);
-      hub.notify(targets, { type: "campaign-updated", campaignId: row.id, round: state.round });
+      save(row, state, state.round !== before.round, before);
+      if (state.round !== before.round) notify(row, state.round);
+      else hub.notify(targets, { type: "campaign-updated", campaignId: row.id, round: state.round });
       return projectFor(state, mode, "host");
     });
   });
