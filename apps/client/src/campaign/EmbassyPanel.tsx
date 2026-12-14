@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { amountsText, nodeName } from "./economy-text.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 interface Props {
   /** The other realm. */
@@ -39,7 +40,7 @@ export function EmbassyPanel({ id, name, view, mode, can, onCommand }: Props) {
   const fields = view.fields.filter((f) => f.ownerId === id && f.visibility === "visible");
   const fieldLabel = (fieldId: string) => {
     const f = view.fields.find((x) => x.id === fieldId);
-    return f ? t("realm.embassy.field", { q: f.q, r: f.r, terrain: loc(mode.terrain[f.terrain]?.name) || f.terrain }) : fieldId;
+    return f ? `${fieldName(t, loc, mode, f)} · ${loc(mode.terrain[f.terrain]?.name) || f.terrain}` : fieldId;
   };
 
   return (

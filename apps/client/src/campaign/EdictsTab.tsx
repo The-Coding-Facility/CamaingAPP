@@ -1,10 +1,12 @@
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { distance, type Command, type EdictOption, type PlayerView } from "@warforge/engine";
+import { areAdjacent, type Command, type EdictOption, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
-import { useLocalized } from "../state/localized.js";
+import { fieldLabel } from "../map/field-label.js";
+import { viewTopology } from "../map/moves.js";
+import { useLocalized, type Localized } from "../state/localized.js";
 import { blockerText, costText } from "./realm-text.js";
 
 interface Props {
@@ -60,7 +62,7 @@ function EdictCard({ option, view, mode, canAct, busy, onCommand }: Props & { op
   const def = option.kind === "ritual" ? mode.edicts.rituals[option.id]! : mode.edicts.interventions[option.id]!;
   const name = loc(def.name);
   const target = def.effect.target ?? "none";
-  const choices = targetChoices(view, mode, target, t);
+  const choices = targetChoices(view, mode, target, t, loc);
   const [choice, setChoice] = useState("");
   const picked = choices.some((c) => c.id === choice) ? choice : "";
   const needsTarget = target !== "none";
@@ -106,15 +108,16 @@ function EdictCard({ option, view, mode, canAct, busy, onCommand }: Props & { op
   );
 }
 
-function targetChoices(view: PlayerView, mode: ModeData, target: string, t: TFunction): { id: string; label: string }[] {
+function targetChoices(view: PlayerView, mode: ModeData, target: string, t: TFunction, loc: (x: Localized | undefined | null) => string): { id: string; label: string }[] {
   const me = view.me!;
   const own = view.fields.filter((f) => f.ownerId === me.id);
-  const label = (f: { q: number; r: number }) => t("campaign.field", { q: f.q, r: f.r });
+  const label = (f: { id: string; q: number; r: number }) => fieldLabel(t, loc, mode, f);
+  const topo = viewTopology(view, mode);
   if (target === "ownField") return own.map((f) => ({ id: f.id, label: label(f) }));
   if (target === "infectedOwnField") return own.filter((f) => f.infected).map((f) => ({ id: f.id, label: label(f) }));
   if (target === "neighborField")
     return view.fields
-      .filter((f) => f.visibility === "visible" && f.ownerId !== me.id && mode.terrain[f.terrain]?.passable && own.some((o) => distance(o, f) === 1))
+      .filter((f) => f.visibility === "visible" && f.ownerId !== me.id && mode.terrain[f.terrain]?.passable && own.some((o) => areAdjacent(topo, o.id, f.id)))
       .map((f) => ({ id: f.id, label: label(f) }));
   if (target === "realm") return view.players.filter((p) => p.id !== me.id && !p.eliminated).map((p) => ({ id: p.id, label: p.name }));
   if (target === "lostSoldier") return [...me.fallen].reverse().map((s) => ({ id: s.id, label: s.name }));

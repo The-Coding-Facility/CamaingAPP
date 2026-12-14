@@ -19,6 +19,8 @@
     "host": "Host",
     "mySeat": "Mein Platz",
     "field": "Feld {{q}},{{r}}",
+    "namedField": "{{word}} {{name}}",
+    "planet": "Planet",
     "unknownTerrain": "Unerforscht",
     "yours": "Deins",
     "neutral": "Neutral",
@@ -345,7 +347,6 @@
       "pickTitle": "Botschaft in {{name}} bauen",
       "pickText": "Wähle eines ihrer Felder, das du siehst. Kosten: {{cost}} · Personal: {{staff}} Bevölkerung.",
       "noFields": "Du siehst gerade keines ihrer Felder.",
-      "field": "Feld {{q}},{{r}} · {{terrain}}",
       "of": "Botschaft von {{name}}"
     },
     "diplomacy": {
@@ -430,7 +431,8 @@
       "delete": "Löschen",
       "deleteNamed": "{{title}} löschen",
       "schedule": "Im Kalender planen",
-      "battleTitle": "Schlacht auf Feld {{q}},{{r}}"
+      "battleTitle": "Schlacht auf Feld {{q}},{{r}}",
+      "battleTitleAt": "Schlacht auf {{where}}"
     },
     "bell": "{{count}} neu",
     "ev": {
@@ -722,6 +724,7 @@
     "switchedOff": "abgeschaltet",
     "running": "In Betrieb",
     "buildTitle": "Bauen auf Feld {{q}},{{r}}",
+    "buildTitleAt": "Bauen auf {{where}}",
     "extendTitle": "{{name}} ausbauen",
     "time_one": "{{count}} Runde",
     "time_other": "{{count}} Runden",
@@ -858,7 +861,6 @@
     "pill": "Schlachten · {{open}} offen",
     "pillDone": "Schlachten · alle entschieden",
     "minimize": "Minimieren",
-    "field": "Feld {{q}},{{r}}",
     "status_open": "wartet auf Ergebnisse",
     "status_decided": "wartet auf Würfe",
     "status_resolved": "entschieden",

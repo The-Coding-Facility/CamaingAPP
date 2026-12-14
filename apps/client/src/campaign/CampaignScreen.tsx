@@ -40,6 +40,7 @@ import { TutorialCard, TutorialHelp } from "../components/Tutorial.js";
 import { useTutorial } from "../state/tutorials.js";
 import { RoundBanner } from "./RoundBanner.js";
 import { playSound } from "../sound/sound.js";
+import { fieldLabel as fieldName, isRoutesMap } from "../map/field-label.js";
 
 export function CampaignRoute() {
   const { id } = useParams();
@@ -306,7 +307,7 @@ export function CampaignScreen({ id }: { id: string }) {
             onHostCommand={onHostCommand}
             onSchedule={(b) => {
               const field = view.fields.find((f) => f.id === b.fieldId);
-              setCalendarDraft({ title: t("realm.calendar.battleTitle", { q: field?.q, r: field?.r }), invitees: [...b.playerIds, "host"], battleId: b.id });
+              setCalendarDraft({ title: isRoutesMap(mode) ? t("realm.calendar.battleTitleAt", { where: fieldName(t, loc, mode, field) }) : t("realm.calendar.battleTitle", { q: field?.q, r: field?.r }), invitees: [...b.playerIds, "host"], battleId: b.id });
               setBattlesOpen(false);
               changeTab("calendar");
             }}

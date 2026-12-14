@@ -6,6 +6,7 @@ import { Button } from "../components/Button.js";
 import { FieldGrid, NumberField, SelectField, TextField } from "../components/Fields.js";
 import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 interface GearPickerProps {
   title: string;
@@ -124,7 +125,7 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
   const rounds = Number.isFinite(points) ? viewRecruitRounds(view, mode, soldier) : 0;
   const siteName = (x: (typeof sites)[number]) => {
     const f = view.fields.find((ff) => ff.id === x.fieldId);
-    return `${loc(mode.buildings[x.typeId]?.name) || x.typeId} · ${t("campaign.field", { q: f?.q, r: f?.r })}${x.busy ? ` · ${t("army.siteBusy")}` : ""}`;
+    return `${loc(mode.buildings[x.typeId]?.name) || x.typeId} · ${fieldName(t, loc, mode, f)}${x.busy ? ` · ${t("army.siteBusy")}` : ""}`;
   };
 
   const reset = () => {

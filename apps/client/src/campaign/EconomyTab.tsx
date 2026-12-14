@@ -7,6 +7,7 @@ import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { useLocalized } from "../state/localized.js";
 import { BuildPanel, type BuildTarget } from "./BuildPanel.js";
 import { amountsText, fmt, partName, resourceName, signed, sourceName } from "./economy-text.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 interface Props {
   view: PlayerView;
@@ -175,7 +176,7 @@ function FieldCard({ field, view, mode, canAct, busy, onCommand, onBuild, onDemo
   return (
     <article style={{ borderTop: "1px solid var(--wf-line-soft)", paddingTop: 8, display: "flex", flexDirection: "column", gap: 6 }}>
       <header style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-        <strong style={{ fontFamily: "var(--wf-font-display)" }}>{t("campaign.field", { q: field.q, r: field.r })}</strong>
+        <strong style={{ fontFamily: "var(--wf-font-display)" }}>{fieldName(t, loc, mode, field)}</strong>
         <span className="wf-muted" style={{ fontSize: 13 }}>
           {loc(terrain?.name)} · {t("economy.slots", slots)}
           {field.road ? ` · ${t("campaign.road")}` : ""}

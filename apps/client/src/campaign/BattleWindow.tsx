@@ -7,6 +7,7 @@ import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { injuryText, unitTypeName } from "./military-text.js";
 import { useRolled } from "./useRolled.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 interface Props {
   open: boolean;
@@ -59,7 +60,7 @@ function BattleCard({ b, view, mode, busy, lockManualDice, canFight, onCommand, 
   const colorOf = (pid: string) => view.players.find((p) => p.id === pid)?.color ?? "var(--wf-text-3)";
   const head = (
     <header style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-      <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 16 }}>⚔ {t("battle.field", { q: field?.q, r: field?.r })}</strong>
+      <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 16 }}>⚔ {fieldName(t, loc, mode, field)}</strong>
       <span className="wf-muted" style={{ fontSize: 12 }}>{field && field.terrain !== "unknown" ? loc(mode.terrain[field.terrain]?.name) : ""}</span>
       <span className="wf-mono" style={{ marginLeft: "auto", fontSize: 11, color: b.status === "resolved" ? "var(--wf-good)" : "var(--wf-warn)" }}>{t(`battle.status_${b.status}`)}</span>
     </header>

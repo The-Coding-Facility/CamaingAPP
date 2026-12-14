@@ -19,6 +19,8 @@
     "host": "Host",
     "mySeat": "My seat",
     "field": "Field {{q}},{{r}}",
+    "namedField": "{{word}} {{name}}",
+    "planet": "Planet",
     "unknownTerrain": "Unexplored",
     "yours": "Yours",
     "neutral": "Neutral",
@@ -345,7 +347,6 @@
       "pickTitle": "Build an embassy in {{name}}",
       "pickText": "Pick one of their fields you can see. Cost: {{cost}} · staff: {{staff}} population.",
       "noFields": "You see none of their fields right now.",
-      "field": "Field {{q}},{{r}} · {{terrain}}",
       "of": "Embassy of {{name}}"
     },
     "diplomacy": {
@@ -430,7 +431,8 @@
       "delete": "Delete",
       "deleteNamed": "Delete {{title}}",
       "schedule": "Schedule in calendar",
-      "battleTitle": "Battle at field {{q}},{{r}}"
+      "battleTitle": "Battle at field {{q}},{{r}}",
+      "battleTitleAt": "Battle at {{where}}"
     },
     "bell": "{{count}} new",
     "ev": {
@@ -722,6 +724,7 @@
     "switchedOff": "switched off",
     "running": "Running",
     "buildTitle": "Build on field {{q}},{{r}}",
+    "buildTitleAt": "Build on {{where}}",
     "extendTitle": "Extend {{name}}",
     "time_one": "{{count}} round",
     "time_other": "{{count}} rounds",
@@ -858,7 +861,6 @@
     "pill": "Battles · {{open}} open",
     "pillDone": "Battles · all resolved",
     "minimize": "Minimize",
-    "field": "Field {{q}},{{r}}",
     "status_open": "waiting for results",
     "status_decided": "waiting for rolls",
     "status_resolved": "resolved",

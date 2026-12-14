@@ -8,6 +8,7 @@ import { useLocalized } from "../state/localized.js";
 import { injuryText, unitTypeName } from "./military-text.js";
 import { RecruitPanel } from "./RecruitPanel.js";
 import { SoldierEditor } from "./SoldierEditor.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 interface Props {
   view: PlayerView;
@@ -104,10 +105,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const forces = view.forces.filter((f) => f.ownerId === me.id);
   const color = view.players.find((p) => p.id === me.id)?.color ?? "var(--wf-accent)";
-  const fieldLabel = (id: string) => {
-    const f = view.fields.find((x) => x.id === id);
-    return t("campaign.field", { q: f?.q, r: f?.r });
-  };
+  const fieldLabel = (id: string) => fieldName(t, loc, mode, view.fields.find((x) => x.id === id));
 
   const open = recruitOpen || !!recruitAt;
   const picked = forces.flatMap((f) => (f.soldiers ?? []).filter((s) => selected.has(s.id)).map((s) => ({ f, s })));
@@ -328,11 +326,9 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
 
 function HostArmies({ view, mode, busy, onHostCommand }: Props) {
   const { t } = useTranslation();
+  const loc = useLocalized();
   const [editing, setEditing] = useState<{ forceId: string; soldier: Soldier } | null>(null);
-  const fieldLabel = (id: string) => {
-    const f = view.fields.find((x) => x.id === id);
-    return t("campaign.field", { q: f?.q, r: f?.r });
-  };
+  const fieldLabel = (id: string) => fieldName(t, loc, mode, view.fields.find((x) => x.id === id));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <h3 className="wf-kicker" style={{ margin: 0 }}>

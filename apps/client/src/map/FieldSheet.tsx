@@ -6,6 +6,7 @@ import { ErrorBanner } from "../components/ErrorBanner.js";
 import { useLocalized } from "../state/localized.js";
 import { nextStepCost, pathEnd } from "./moves.js";
 import { BuildingCards } from "./BuildingCards.js";
+import { fieldLabel as fieldName } from "./field-label.js";
 
 interface Props {
   field: FieldView;
@@ -43,9 +44,9 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
   const hostile = (field.ownerId !== null && field.ownerId !== "unknown" && field.ownerId !== me?.id) || field.camp === true || forcesHereHostile(view, field.id, me?.id);
 
   return (
-    <section className="wf-panel wf-enter" aria-label={t("campaign.field", { q: field.q, r: field.r })} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
+    <section className="wf-panel wf-enter" aria-label={fieldName(t, loc, mode, field)} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
       <header style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-        <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 17 }}>{t("campaign.field", { q: field.q, r: field.r })}</strong>
+        <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 17 }}>{fieldName(t, loc, mode, field)}</strong>
         <span style={{ fontStyle: "italic", color: ownerColor ?? "var(--wf-accent)" }}>{owner}</span>
         <span className="wf-muted" style={{ marginLeft: "auto", fontSize: 14 }}>
           {terrain ? loc(terrain.name) : t("campaign.unknownTerrain")} · {t(`campaign.stage_${field.stage}`)}

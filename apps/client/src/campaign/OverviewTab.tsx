@@ -7,6 +7,7 @@ import { useLocalized } from "../state/localized.js";
 import { fmt, signed } from "./economy-text.js";
 import { eventText } from "./event-text.js";
 import { MissionChoice } from "./MissionChoice.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 function Card({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -49,7 +50,7 @@ export function OverviewTab({ view, mode, canAct = false, busy = false, onComman
               const f = view.fields.find((x) => x.id === b.fieldId);
               return (
                 <li key={b.id} style={{ fontSize: 14 }}>
-                  ⚔ {t("battle.field", { q: f?.q, r: f?.r })} · {b.playerIds.map((p) => names[p] ?? p).join(" / ")}
+                  ⚔ {fieldName(t, loc, mode, f)} · {b.playerIds.map((p) => names[p] ?? p).join(" / ")}
                   {b.info ? ` · ${t("battle.points", { n: b.info.totalPoints })}` : ""}
                   <span className="wf-muted"> · {t(`battle.status_${b.status}`)}</span>
                 </li>

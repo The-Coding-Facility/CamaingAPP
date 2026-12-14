@@ -7,6 +7,7 @@ import { useLocalized } from "../state/localized.js";
 import { useTheme } from "../theme/ThemeProvider.js";
 import { aged, fieldFill, type AtlasView } from "./colors.js";
 import { TerrainSymbols } from "./terrain-icons.js";
+import { fieldLabel, isRoutesMap } from "./field-label.js";
 import { GLYPHS } from "./glyphs.js";
 import { hexBounds, hexCorners, hexToPixel } from "./hexLayout.js";
 
@@ -14,6 +15,8 @@ const SIZE = 30;
 /** Hex outlines are the same for every field: built once. */
 const CORNERS = hexCorners(SIZE * 0.97);
 const INNER_CORNERS = hexCorners(SIZE * 0.8);
+/** Star map (0.10.0): planet radius. */
+const PLANET = SIZE * 0.52;
 
 /**
  * Rounds until the next building or extension on the field is finished, or null (0.9.0). Other realms'
@@ -47,7 +50,21 @@ interface Props {
   onSelect(fieldId: string): void;
 }
 
-function ForceMark({ f, color, x, y }: { f: ForceView; color: string; x: number; y: number }) {
+/** Wagon (colony ship) and convoy (food ships) markers (0.10.0): a badge with their sign. */
+function SignMark({ kind, glyph, color, x, y }: { kind: "wagon" | "convoy"; glyph: string; color: string; x: number; y: number }) {
+  return (
+    <g data-testid={`force-${kind}`} transform={`translate(${x} ${y})`} pointerEvents="none">
+      <g className="wf-bob">
+        <rect x={-8} y={-8} width={16} height={16} rx={4} fill={color} stroke="#fff" strokeWidth={1.4} />
+        <path data-glyph={glyph} d={GLYPHS[glyph]} transform="translate(-6 -6) scale(0.75)" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+    </g>
+  );
+}
+
+function ForceMark({ f, color, x, y, routes }: { f: ForceView; color: string; x: number; y: number; routes: boolean }) {
+  if (f.kind === "wagon") return <SignMark kind="wagon" glyph={routes ? "rocket" : "cart"} color={color} x={x} y={y} />;
+  if (f.kind === "convoy") return <SignMark kind="convoy" glyph="chest" color={color} x={x} y={y} />;
   const s = 9;
   const common = { fill: color, stroke: "#fff", strokeWidth: 1.6 };
   return (
@@ -121,18 +138,20 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
   // Realm colours as faded ink on the parchment.
   const fillColors = useMemo(() => (ink ? Object.fromEntries(Object.entries(colors).map(([id, c]) => [id, aged(c)])) : colors), [colors, ink]);
   const corners = CORNERS;
+  const routesMap = isRoutesMap(mode);
 
   const roads = useMemo(() => {
     const out: [FieldView, FieldView][] = [];
+    if (routesMap) return out;
     const withRoad = view.fields.filter((f) => f.road);
     for (const f of withRoad) for (const g of withRoad) if (g.id > f.id && distance(f, g) === 1) out.push([f, g]);
     return out;
-  }, [view.fields]);
+  }, [view.fields, routesMap]);
 
   const label = (f: FieldView) => {
     const terrain = f.terrain === "unknown" ? t("campaign.unknownTerrain") : loc(mode.terrain[f.terrain]?.name);
     const owner = f.ownerId === "unknown" ? "" : f.ownerId ? ` · ${f.ownerId === me ? t("campaign.yours") : names[f.ownerId] ?? ""}` : "";
-    return `${t("campaign.field", { q: f.q, r: f.r })} · ${terrain}${owner}`;
+    return `${fieldLabel(t, loc, mode, f)} · ${terrain}${owner}`;
   };
 
   const battleFields = useMemo(() => new Set(view.battles.map((b) => b.fieldId)), [view.battles]);
@@ -149,7 +168,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
 
   // Fantasy: all hex outlines as one wobbly ink path (one filter for the whole map, not one per field).
   const inkLines = useMemo(() => {
-    if (!ink) return "";
+    if (!ink || routesMap) return "";
     const pts = CORNERS.split(" ");
     return view.fields
       .map((f) => {
@@ -157,7 +176,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
         return "M" + pts.map((p) => { const [a, b] = p.split(","); return `${(Number(a) + x).toFixed(1)},${(Number(b) + y).toFixed(1)}`; }).join("L") + "Z";
       })
       .join("");
-  }, [ink, view.fields]);
+  }, [ink, routesMap, view.fields]);
   const [vbX, vbY, vbW, vbH] = viewBox.split(" ").map(Number) as [number, number, number, number];
 
   return (
@@ -178,6 +197,19 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
           </feMerge>
         </filter>
       </defs>
+      {routesMap &&
+        view.routes.map(([a, b]) => {
+          const fa = fields.get(a);
+          const fb = fields.get(b);
+          if (!fa || !fb) return null;
+          const p = hexToPixel(fa.q, fa.r, SIZE);
+          const q = hexToPixel(fb.q, fb.r, SIZE);
+          // Between two spaceports the route is a fast lane (a road): drawn gold and dotted.
+          const fast = !!fa.road && !!fb.road;
+          return (
+            <line key={`route-${a}-${b}`} data-testid="route" x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={ink ? "#7a5230" : fast ? "#c9a24f" : "#5f86b8"} strokeWidth={fast ? 2.4 : 1.6} strokeOpacity={0.75} strokeDasharray={fast ? "1 5" : undefined} strokeLinecap="round" pointerEvents="none" />
+          );
+        })}
       {view.fields.map((f) => {
         const { x, y } = hexToPixel(f.q, f.r, SIZE);
         const base = fieldFill(f, atlasView, me, fillColors, terrainColors);
@@ -205,18 +237,39 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
             onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && onSelect(f.id)}
             style={{ cursor: "pointer" }}
           >
-            <polygon points={corners} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "none" : c.stroke} strokeWidth={ink ? 0 : 1.4} />
-            {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={INNER_CORNERS} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+            {routesMap ? (
+              <>
+                {/* A larger, invisible target: planets are small to tap. */}
+                <circle r={SIZE * 0.8} fill="transparent" />
+                <circle data-testid="planet" r={PLANET} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "rgba(43,27,16,.6)" : c.stroke} strokeWidth={1.4} />
+                {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <circle r={PLANET + 3.5} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+              </>
+            ) : (
+              <>
+                <polygon points={corners} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "none" : c.stroke} strokeWidth={ink ? 0 : 1.4} />
+                {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <polygon points={INNER_CORNERS} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+              </>
+            )}
             {terrainIcon && <use href={`#wf-terrain-${f.terrain}`} x={-8} y={iconY} width={16} height={16} color={ink ? "#3a2414" : "#eaf6ff"} opacity={ink ? 0.72 : 0.55} pointerEvents="none" />}
             {embassiesByField.get(f.id)?.map((e, i) => (
               <EmbassyFlag key={e.id} x={-SIZE * 0.5 + i * 7} y={-SIZE * 0.12} color={colors[e.ownerId] ?? "#999"} ink={ink} ready={view.round >= e.readyRound} />
             ))}
-            {f.visibility === "explored" && <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />}
+            {f.visibility === "explored" &&
+              (routesMap ? (
+                <circle r={PLANET} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />
+              ) : (
+                <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />
+              ))}
             {capital && (
               <path d="M-9 5 h18 M-9 5 l-1-10 5 4 5-7 5 7 5-4-1 10" transform="translate(0 -8)" fill="none" stroke={ink ? "#2b1b10" : "#fff"} strokeWidth={1.8} strokeLinejoin="round" pointerEvents="none" />
             )}
             {settlement && !capital && <circle r={4.5} cy={-9} fill={ink ? "#8e1b1b" : "#fff"} stroke={ink ? "#5e0f0f" : colors[f.ownerId as string] ?? "#fff"} strokeWidth={1.5} pointerEvents="none" />}
             {building != null && <ConstructionMark rounds={building} ink={ink} />}
+            {routesMap && f.visibility !== "unexplored" && (
+              <text y={PLANET + 11} textAnchor="middle" fontSize={8.5} fill={ink ? "#3a2414" : "#cfe7ff"} opacity={0.8} pointerEvents="none">
+                {f.id}
+              </text>
+            )}
           </g>
         );
       })}
@@ -236,7 +289,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
         const fv = fields.get(fid);
         if (!fv) return [];
         const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
-        return list.map((f, i) => <ForceMark key={f.id} f={f} color={colors[f.ownerId] ?? "#999"} x={x + (i - (list.length - 1) / 2) * 14} y={y + 9} />);
+        return list.map((f, i) => <ForceMark key={f.id} f={f} color={colors[f.ownerId] ?? "#999"} x={x + (i - (list.length - 1) / 2) * 14} y={y + 9} routes={routesMap} />);
       })}
       {view.fields
         .filter((f) => f.infected || f.blocked)
