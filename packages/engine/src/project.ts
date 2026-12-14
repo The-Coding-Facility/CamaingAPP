@@ -12,7 +12,8 @@ import { edictBlocker, edictCost } from "./edicts.js";
 import { realmMods } from "./realm.js";
 import { score } from "./victory.js";
 import type { Appointment, Ban, Embassy, Message, Negotiation, Offer, Quest, Shipment, Treaty } from "./types.js";
-import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
+import type { Battle, BuildingInstance, FieldId, FieldState, ForceState, GameEvent, GameState, Merge, MerchantOffer, OperationState, PlayerId, PlayerState, Recruitment, Soldier } from "./types.js";
+import { hasRoad, realmMorale } from "./operations.js";
 import { isBuilt, visibleFieldIds } from "./vision.js";
 import { controlGain } from "./control.js";
 import { abilitiesOf, type AbilityOption } from "./abilities.js";
@@ -38,6 +39,9 @@ export interface FieldView {
   /** Visible fields only: disease and blocked production. */
   infected?: boolean;
   blocked?: boolean;
+  /** 0.10.0: slots added by operations; once-per-field operations done here (own fields). */
+  extraSlots?: number;
+  opsDone?: string[];
 }
 
 export type BuildingView = Pick<BuildingInstance, "typeId" | "level" | "extensions"> & Partial<Pick<BuildingInstance, "id" | "roundsLeft" | "pendingExtensions" | "off">>;
@@ -58,6 +62,9 @@ export type MeView = PlayerState & {
   abilities: AbilityOption[];
   /** Start missions to choose from (null when none were offered or one was chosen). */
   missionOffers: string[] | null;
+  /** 0.10.0: own running operations; morale (null in modes without morale). */
+  operations: OperationState[];
+  morale: number | null;
 };
 
 export interface EdictOption {
@@ -172,7 +179,7 @@ export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
   if (!isBuilt(field)) return "claimed";
   const t = mode.terrain[field.terrain];
   const slotted = field.buildings.filter((b) => b.typeId !== "settlement" && b.typeId !== "capital" && !b.roundsLeft);
-  const slots = (t?.slots ?? 0) + (t?.bonusSlots ?? 0);
+  const slots = (t?.slots ?? 0) + (t?.bonusSlots ?? 0) + (field.extraSlots ?? 0);
   if (slots > 0 && slotted.length >= slots && slotted.every((b) => b.extensions.length >= 2)) return "full";
   return "built";
 }
@@ -196,7 +203,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         : f.buildings.filter((b) => !b.roundsLeft).map((b) => ({ typeId: b.typeId, ...(b.level ? { level: b.level } : {}), extensions: [...b.extensions] }));
       const blocked = (f.blockedUntil ?? 0) >= state.round || (f.unrestUntil ?? 0) >= state.round;
       const gain = f.ownerId === null && !isHost && state.players[viewer] ? { controlGain: controlGain(state, mode, viewer, id) } : {};
-      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: f.road, buildings, camp: f.camp, ...gain, ...(f.infected ? { infected: true } : {}), ...(blocked ? { blocked: true } : {}) };
+      const extra = { ...(f.extraSlots ? { extraSlots: f.extraSlots } : {}), ...(full && f.opsDone?.length ? { opsDone: [...f.opsDone] } : {}) };
+      return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: hasRoad(state, mode, f), buildings, camp: f.camp, ...gain, ...extra, ...(f.infected ? { infected: true } : {}), ...(blocked ? { blocked: true } : {}) };
     }
     if (explored.has(id)) {
       return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "explored", ownerId: "unknown", control: null, stage: "unknown", road: null, buildings: null, camp: null };
@@ -266,6 +274,8 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         mods: realmMods(state, mode, viewer),
         abilities: abilitiesOf(state, mode, viewer),
         missionOffers: state.missions.offers[viewer] && !state.missions.chosen[viewer] ? [...state.missions.offers[viewer]!] : null,
+        operations: structuredClone((state.operations ?? []).filter((o) => o.playerId === viewer)),
+        morale: mode.rules.morale ? realmMorale(state, mode, viewer) : null,
       }
     : null;
 

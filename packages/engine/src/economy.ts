@@ -220,16 +220,18 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     if (p.def.keywords.includes("Farm") || p.inst.typeId === "farm") pct += bonus(sameInst, "farmOutputBonusPct") + traits.farm;
     if (p.inst.typeId === "mine") pct += bonus(sameInst, "mineOutputBonusPct");
     if (p.inst.typeId === "mine" || p.inst.typeId === "smithy") pct += traits.industry;
-    const boost = (v: number) => Math.floor((v * (1 + pct / 100) * fieldPct) / 100);
-    const scale = (v: number) => Math.floor((v * fieldPct) / 100);
+    // Planet types (0.10.0): + % per resource for buildings on this terrain.
+    const tb = (res: string) => mode.terrain[field.terrain]?.outputBonusPct?.[res] ?? 0;
+    const boost = (v: number, res = "") => Math.floor((v * (1 + (pct + tb(res)) / 100) * fieldPct) / 100);
+    const scale = (v: number, res = "") => Math.floor((v * (1 + tb(res) / 100) * fieldPct) / 100);
     const e = p.def.effect as Record<string, unknown>;
     const out: PartOutput = { fieldId: p.fieldId, instanceId: p.inst.id, key: p.key, produces: {}, consumes: {} };
-    for (const [res, v] of Object.entries(p.def.effect.produces ?? {})) inc(out.produces, res, boost(v));
+    for (const [res, v] of Object.entries(p.def.effect.produces ?? {})) inc(out.produces, res, boost(v, res));
     if (fieldPct > 0) for (const [res, v] of Object.entries(p.def.effect.consumes ?? {})) inc(out.consumes, res, v);
-    inc(out.produces, "gold", scale(num(e.goldPerRound)));
-    inc(out.produces, "prestige", scale(num(e.prestigePerRound)));
-    inc(out.produces, "research_points", scale(num(e.researchPerRound)));
-    researchPerRound += scale(num(e.researchPerRound));
+    inc(out.produces, "gold", scale(num(e.goldPerRound), "gold"));
+    inc(out.produces, "prestige", scale(num(e.prestigePerRound), "prestige"));
+    inc(out.produces, "research_points", scale(num(e.researchPerRound), "research_points"));
+    researchPerRound += scale(num(e.researchPerRound), "research_points");
     for (const [res, v] of Object.entries(out.produces)) add(flows, res, "in", { label: label(p), fieldId: p.fieldId, amount: v });
     for (const [res, v] of Object.entries(out.consumes)) add(flows, res, "out", { label: label(p), fieldId: p.fieldId, amount: v });
     outputs.push(out);
@@ -267,7 +269,13 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   // Wagon start (0.10.0): until the capital is founded the people live by the wagon, under the first level's cap.
   const wagon = !capital && Object.values(state.forces).some((f) => f.ownerId === pid && f.kind === "wagon");
   const capLevel = level ?? (wagon ? mode.buildings.capital?.levels?.[capitalStartLevel(mode)] : undefined);
+  // Planet types (0.10.0): population cap per owned field of that terrain.
+  const terrainCap = state.fieldOrder.reduce((s, id) => {
+    const f = state.fields[id]!;
+    return f.ownerId === pid ? s + (mode.terrain[f.terrain]?.populationCapBonus ?? 0) : s;
+  }, 0);
   const cap =
+    terrainCap +
     (capLevel?.populationCap ?? 0) +
     parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).populationCap), 0);
   const storagePct = parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).storageBonusPct), 0);

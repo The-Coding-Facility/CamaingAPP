@@ -4,7 +4,7 @@ import { MODE_DATA_FORMAT, type ModeData, type ModeError, type ModeLoadResult } 
 
 export const MODE_FILES = [
   "mode", "rules", "terrain", "mapgen", "resources", "buildings", "research", "factions", "seasons",
-  "weather", "battle", "merchants", "edicts", "abilities", "events", "diplomacy", "units", "labels", "missions",
+  "weather", "battle", "merchants", "edicts", "abilities", "events", "diplomacy", "units", "labels", "missions", "operations",
 ] as const;
 export type ModeFileName = (typeof MODE_FILES)[number];
 
@@ -112,6 +112,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     diplomacy: v.diplomacy as ModeData["diplomacy"],
     abilities: v.abilities as ModeData["abilities"],
     missions: v.missions as ModeData["missions"],
+    operations: v.operations as ModeData["operations"],
   };
   return { ok: true, mode };
 }

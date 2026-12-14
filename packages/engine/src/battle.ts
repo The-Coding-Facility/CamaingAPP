@@ -2,6 +2,7 @@ import { tx, type ModeData } from "@warforge/modes";
 import { forcePoints, newId, traitEffect } from "./army.js";
 import { fieldDistance } from "./topology.js";
 import { isCombatForce } from "./wagon.js";
+import { realmMorale } from "./operations.js";
 import { nextInt } from "./rng.js";
 import { visibleFieldIds } from "./vision.js";
 import { realmMods } from "./realm.js";
@@ -181,6 +182,8 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
         }
       }
       if (p.starvingRounds > 0) v += mode.battle.hungerAdvantage;
+      // Morale (0.10.0): +1 per full `advantagePer` points.
+      if (mode.rules.morale) v += Math.floor(realmMorale(state, mode, p.id) / mode.rules.morale.advantagePer);
       if (field.ownerId === p.id) v += realmMods(state, mode, p.id).tacticalHome;
     }
     score.set(side.playerId, v);

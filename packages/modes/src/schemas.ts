@@ -63,6 +63,11 @@ export const RulesSchema = z
         capitalFoodPerRound: nonNeg.default(25),
       })
       .strict(),
+    /** 0.10.0: morale (absent = no morale). Record per battle won / lost, kept within min…max; +1 advantage per `advantagePer`. */
+    morale: z
+      .object({ perWin: z.number().int(), perLoss: z.number().int(), min: z.number().int(), max: z.number().int(), advantagePer: z.number().int().min(1) })
+      .strict()
+      .optional(),
     /** Numbers of the research abilities (spec §9.12). */
     abilities: z
       .object({
@@ -90,6 +95,9 @@ export const TerrainSchema = z
     buildTimeMultiplier: z.number().min(0),
     effects: z.array(z.string()),
     seasonTransform: z.record(z.string(), z.string()).optional(),
+    /** 0.10.0: output of buildings on this terrain + % per resource; population cap per owned field. */
+    outputBonusPct: z.record(z.string(), z.number()).optional(),
+    populationCapBonus: nonNeg.optional(),
     revertsTo: z.string().optional(),
     destroyBuildingsOnRevert: z.boolean().optional(),
     spawn: z
@@ -411,6 +419,35 @@ export const AbilitySchema = z
   })
   .strict();
 
+/** What an operation pays out (0.10.0). */
+const OperationResultSchema = z
+  .object({
+    resources: z.record(z.string(), z.number()).optional(),
+    population: z.number().int().optional(),
+    slots: z.number().int().min(0).optional(),
+    morale: z.number().int().optional(),
+    cure: z.boolean().optional(),
+    reveal: z.object({ range: z.number().int().min(1), rounds: z.number().int().min(1) }).strict().optional(),
+  })
+  .strict();
+
+/** An operation on an own field (0.10.0): costs AP and resources, runs `rounds`, then pays out. */
+export const OperationSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    text: LocalizedTextSchema,
+    icon: z.string().optional(),
+    rounds: z.number().int().min(1),
+    cost: z.record(z.string(), nonNeg),
+    /** Only on these terrains (absent = everywhere). */
+    terrain: z.array(z.string()).optional(),
+    requires: z.string().nullable().optional(),
+    oncePerField: z.boolean().optional(),
+    result: OperationResultSchema.optional(),
+    chance: z.object({ pct: z.number().min(0).max(100), success: OperationResultSchema, failure: OperationResultSchema.optional() }).strict().optional(),
+  })
+  .strict();
+
 /** A start mission: a quest each realm may pick secretly at the start (spec §9.21). */
 export const MissionSchema = z
   .object({
@@ -439,6 +476,7 @@ export const FILE_SCHEMAS = {
   edicts: EdictsSchema,
   abilities: z.record(z.string(), AbilitySchema),
   missions: z.record(z.string(), MissionSchema),
+  operations: z.record(z.string(), OperationSchema),
   events: EventsSchema,
   diplomacy: DiplomacySchema,
   units: UnitsSchema,

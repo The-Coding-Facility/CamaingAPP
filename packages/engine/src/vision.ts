@@ -3,6 +3,7 @@ import { knowsAbility } from "./abilities.js";
 import { partnersOf } from "./diplomacy.js";
 import { embassySight } from "./embassies.js";
 import { fieldsWithin } from "./topology.js";
+import { fieldEffects } from "./operations.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
 
 /** True if the field holds a finished building other than the settlement created by claiming. */
@@ -45,8 +46,12 @@ function ownVision(state: GameState, mode: ModeData, playerId: PlayerId): Set<Fi
     if (f.ownerId !== playerId) continue;
     let range = isBuilt(f) ? v.built : v.claimed;
     if (f.buildings.some((b) => b.extensions.includes("watchtower"))) range = Math.max(range, v.watchtower);
+    // 0.10.0: any finished building or extension with a vision range (Starfall: spy network, sensor array).
+    for (const e of fieldEffects(mode, f)) if (typeof e.visionRange === "number") range = Math.max(range, e.visionRange);
     sources.push({ field: f, range });
   }
+  // Operations that reveal land (Orbital survey).
+  for (const r of state.players[playerId]?.reveals ?? []) if (r.untilRound >= state.round && state.fields[r.fieldId]) sources.push({ field: state.fields[r.fieldId]!, range: r.range });
   const seen = new Set<FieldId>();
   for (const s of sources) for (const id of fieldsWithin(state, s.field.id, s.range)) seen.add(id);
   return seen;

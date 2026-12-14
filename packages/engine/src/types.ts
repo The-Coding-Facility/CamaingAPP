@@ -35,6 +35,20 @@ export interface FieldState extends Axial {
   blockedUntil?: number;
   /** Unrest: produces nothing up to and including this round. */
   unrestUntil?: number;
+  /** 0.10.0: building slots added by operations (Prospecting). */
+  extraSlots?: number;
+  /** 0.10.0: once-per-field operations already done here. */
+  opsDone?: string[];
+}
+
+/** An operation running on a field (0.10.0). */
+export interface OperationState {
+  id: string;
+  playerId: PlayerId;
+  fieldId: FieldId;
+  operationId: string;
+  /** Rounds until it pays out. */
+  roundsLeft: number;
 }
 
 import type { CampaignSettings } from "@warforge/shared";
@@ -86,6 +100,10 @@ export interface PlayerState {
   fallen: Soldier[];
   /** Abilities: round from which each active ability can be used again. */
   abilityCooldowns: Record<string, number>;
+  /** 0.10.0: morale from battles won and lost (modes with morale). */
+  moraleRecord?: number;
+  /** 0.10.0: land revealed by operations (Orbital survey) until a round. */
+  reveals?: { fieldId: FieldId; range: number; untilRound: number }[];
 }
 
 /** Realm modifiers; numbers of all active sources add up. */
@@ -377,6 +395,8 @@ export interface GameState {
   winners: PlayerId[];
   /** Spread Rumors (no world market) and Ceasefire (no entering the caster's land), active up to untilRound. */
   bans: Ban[];
+  /** 0.10.0: operations running on fields. */
+  operations?: OperationState[];
   /** Start missions: what each player was offered and what they picked (secret). */
   missions: { offers: Record<PlayerId, string[]>; chosen: Record<PlayerId, string> };
 }

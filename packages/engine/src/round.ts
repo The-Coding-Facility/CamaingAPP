@@ -1,6 +1,7 @@
 import { getModeLogic, type ModeData } from "@warforge/modes";
 import { adjacentIds } from "./topology.js";
 import { settleWagons } from "./wagon.js";
+import { runOperations } from "./operations.js";
 import { rollWeather, seasonOf } from "./season.js";
 import { openBattles, resolveMoves } from "./battle.js";
 import { expireMerchants } from "./merchant.js";
@@ -103,6 +104,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   expireQuests(state, events);
   finishEconomy(state, mode);
   spreadDisease(state, mode, events);
+  runOperations(state, mode, events);
   for (const p of Object.values(state.players)) {
     p.ap = Math.min(state.settings.maxAp, p.ap + state.settings.apPerRound);
     p.ready = false;

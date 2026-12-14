@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { AbilitySchema, BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, MissionSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
+import type { AbilitySchema, BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, MissionSchema, OperationSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
 import type { LocalizedText } from "./text.js";
 
 export type ModeMeta = z.infer<typeof ModeMetaSchema>;
@@ -32,6 +32,7 @@ export type TreatyKind = keyof DiplomacyDef["treaties"];
 export type TreatyDef = DiplomacyDef["treaties"][TreatyKind];
 export type AbilityDef = z.infer<typeof AbilitySchema>;
 export type MissionDef = z.infer<typeof MissionSchema>;
+export type OperationDef = z.infer<typeof OperationSchema>;
 
 /** Shape version of ModeData. Campaign snapshots of an older format are refreshed from the mode files. */
 export const MODE_DATA_FORMAT = 8;
@@ -62,6 +63,8 @@ export interface ModeData {
   abilities: Record<string, AbilityDef>;
   /** Start missions (missions.yaml). */
   missions: Record<string, MissionDef>;
+  /** 0.10.0: operations on own fields (empty for Crowns and Blades). */
+  operations: Record<string, OperationDef>;
 }
 
 export interface ModeError {

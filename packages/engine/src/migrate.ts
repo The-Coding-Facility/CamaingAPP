@@ -74,6 +74,7 @@ export function migrateState(input: GameState, mode: ModeData): GameState {
 
 /** v8 (0.10.0): wagon start, routes maps, operations, food ships, morale. Absent fields keep their meaning. */
 function addStage10(state: GameState): GameState {
+  state.operations ??= [];
   state.version = 8;
   return state;
 }

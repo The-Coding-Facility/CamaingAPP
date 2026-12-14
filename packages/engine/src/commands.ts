@@ -17,6 +17,7 @@ import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.j
 import { updateExplored, visibleFieldIds } from "./vision.js";
 import { chooseMission } from "./quests.js";
 import { foundCapital } from "./wagon.js";
+import { startOperation } from "./operations.js";
 
 export type Command =
   | { type: "planMove"; forceId: ForceId; to: FieldId }
@@ -33,7 +34,8 @@ export type Command =
   | AbilityCommand
   | EmbassyCommand
   | { type: "chooseMission"; missionId: string }
-  | { type: "foundCapital"; forceId: ForceId };
+  | { type: "foundCapital"; forceId: ForceId }
+  | { type: "startOperation"; fieldId: FieldId; operationId: string };
 
 /** Commands a player may give while battles are fought (intermission). */
 const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
@@ -147,6 +149,10 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     case "foundCapital": {
       foundCapital(state, mode, actor, cmd.forceId, events);
+      break;
+    }
+    case "startOperation": {
+      startOperation(state, mode, actor, cmd.fieldId, cmd.operationId, events);
       break;
     }
     case "merchantBuy": {

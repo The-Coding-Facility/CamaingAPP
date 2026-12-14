@@ -36,3 +36,5 @@ export * from "./abilities.js";
 export * from "./embassies.js";
 export * from "./control.js";
 export * from "./topology.js";
+export * from "./operations.js";
+export * from "./wagon.js";

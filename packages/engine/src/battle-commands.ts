@@ -2,6 +2,7 @@ import type { ModeData } from "@warforge/modes";
 import { traitEffect } from "./army.js";
 import { RuleError } from "./errors.js";
 import { adjacentIds } from "./topology.js";
+import { addMorale } from "./operations.js";
 import { battleWatchers } from "./battle.js";
 import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
@@ -95,6 +96,16 @@ const add = (state: GameState, pid: PlayerId, res: string, v: number) => {
 };
 
 /** Applies the battle when result, rolls and choice are complete (spec §9.14). */
+/** Morale (0.10.0): the battle record of every realm in the battle changes with the result. */
+function recordMorale(mode: ModeData, state: GameState, b: Battle, winner: string): void {
+  const cfg = mode.rules.morale;
+  if (!cfg || winner === "draw") return;
+  for (const pid of involved(b)) {
+    const p = state.players[pid];
+    if (p) addMorale(mode, p, pid === winner ? cfg.perWin : cfg.perLoss);
+  }
+}
+
 function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEvent[]): void {
   if (b.status !== "decided" || !b.result) return;
   if (Object.values(b.fates).some((f) => !f.done)) return;
@@ -220,6 +231,7 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
     if (contested && b.sides.reduce((s, x) => s + x.points, 0) >= state.settings.merchantThreshold) offerMerchant(state, mode, winner, events);
   }
   b.status = "resolved";
+  recordMorale(mode, state, b, winner);
   events.push({ round: state.round, kind: "battleResolved", visibleTo: involved(b), data: { battleId: b.id, fieldId: b.fieldId, winner } });
 }
 

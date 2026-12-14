@@ -73,7 +73,7 @@ function pay(p: PlayerState, cost: Record<string, number>): void {
 export function slotsOf(state: GameState, mode: ModeData, fieldId: FieldId): { total: number; used: number } {
   const field = state.fields[fieldId]!;
   const t = mode.terrain[field.terrain];
-  let total = (t?.slots ?? 0) + (t?.bonusSlots ?? 0);
+  let total = (t?.slots ?? 0) + (t?.bonusSlots ?? 0) + (field.extraSlots ?? 0);
   let used = 0;
   for (const b of field.buildings) {
     const def = mode.buildings[b.typeId];

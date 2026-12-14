@@ -1,0 +1,5 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Operations on own fields (0.10.0). Crowns and Blades has none yet; see modes/starfall/operations.yaml
+# for the format (name, text, rounds, cost incl. ap, terrain, requires, oncePerField, result, chance).
+# ─────────────────────────────────────────────────────────────────────────────
+{}

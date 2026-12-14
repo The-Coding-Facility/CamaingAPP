@@ -65,6 +65,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     winners: [],
     bans: [],
     missions: { offers: {}, chosen: {} },
+    operations: [],
   };
 
   players.forEach((p, i) => {

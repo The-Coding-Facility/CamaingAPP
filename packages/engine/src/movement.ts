@@ -1,4 +1,5 @@
 import type { ModeData } from "@warforge/modes";
+import { hasRoad } from "./operations.js";
 import { realmMods } from "./realm.js";
 import { seasonOf } from "./season.js";
 import type { FieldId, ForceState, GameState } from "./types.js";
@@ -17,7 +18,7 @@ export function moveCost(state: GameState, mode: ModeData, force: ForceState, fr
   if (n <= realmMods(state, mode, force.ownerId).extraMove) return 0;
   const a = state.fields[from]!;
   const b = state.fields[to]!;
-  let cost = n > 1 && a.road && b.road ? rules.roadFollowUpCost : n;
+  let cost = n > 1 && hasRoad(state, mode, a) && hasRoad(state, mode, b) ? rules.roadFollowUpCost : n;
   const season = seasonOf(state.round, mode).id;
   if (season === "winter" && n === 1) cost = rules.winterFirstMoveCost;
   if (season === "summer" && n >= 2) cost *= rules.summerMultiplierFromMove;
