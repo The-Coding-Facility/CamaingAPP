@@ -16,7 +16,12 @@ export class Hub {
   attach(server: Server): void {
     server.on("upgrade", (req: IncomingMessage, socket: Duplex, head: Buffer) => {
       const url = new URL(req.url ?? "", "http://localhost");
-      if (url.pathname !== `${API_PREFIX}/ws`) return;
+      if (url.pathname !== `${API_PREFIX}/ws`) {
+        // Nothing else upgrades: answer instead of leaving the socket hanging.
+        socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
+        socket.destroy();
+        return;
+      }
       const user = userForToken(this.db, url.searchParams.get("token") ?? "");
       if (!user) {
         socket.write("HTTP/1.1 401 Unauthorized\r\n\r\n");

@@ -47,7 +47,10 @@ case "$cmd" in
     ;;
   backup)
     mkdir -p "$DATA/backups"
-    target="$DATA/backups/warforge-$(date +%Y%m%d-%H%M%S).db"
+    stamp="$(date +%Y%m%d-%H%M%S)"
+    target="$DATA/backups/warforge-$stamp.db"
+    n=2
+    while [ -e "$target" ]; do target="$DATA/backups/warforge-$stamp-$n.db"; n=$((n + 1)); done # two backups in one second (update right after a backup)
     as_service_user "$OPT/bin/node" --disable-warning=ExperimentalWarning "$OPT/app/cli.js" backup "$target" --config "$ETC/config.yaml"
     # keep the newest $KEEP_BACKUPS files
     find "$DATA/backups" -maxdepth 1 -name 'warforge-*.db' -printf '%T@ %p\n' | sort -rn | tail -n +$((KEEP_BACKUPS + 1)) | cut -d' ' -f2- | xargs -r rm -f
@@ -77,7 +80,7 @@ case "$cmd" in
     read -r -p "Sender [War-Forge <$user>]: " from
     from="${from:-War-Forge <$user>}"
     secure=false; [ "$port" = 465 ] && secure=true
-    cli configure-mail --host "$host" --port "$port" --secure "$secure" --user "$user" --password "$pass" --from "$from"
+    printf '%s\n' "$pass" | cli configure-mail --host "$host" --port "$port" --secure "$secure" --user "$user" --password-stdin --from "$from"
     chown root:warforge "$ETC/config.yaml" 2> /dev/null || true
     systemctl restart warforge
     read -r -p "Send a test mail to: " to
@@ -88,7 +91,7 @@ case "$cmd" in
     email="${1:-}"
     [ -n "$email" ] || { echo "Usage: sudo warforge reset-password <email>" >&2; exit 2; }
     read -r -s -p "New password (at least 8 characters): " pw; echo
-    as_service_user "$OPT/bin/node" --disable-warning=ExperimentalWarning "$OPT/app/cli.js" reset-password "$email" --password "$pw" --config "$ETC/config.yaml"
+    printf '%s\n' "$pw" | as_service_user "$OPT/bin/node" --disable-warning=ExperimentalWarning "$OPT/app/cli.js" reset-password "$email" --password-stdin --config "$ETC/config.yaml"
     ;;
   validate-modes)
     cli validate-modes "$OPT/modes"

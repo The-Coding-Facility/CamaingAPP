@@ -12,7 +12,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 (cd "$ROOT" && npm run build -w apps/server > /dev/null)
 PKG="$TMP/pkg/warforge-server"
 mkdir -p "$PKG/bin" "$PKG/app/public" "$PKG/modes"
-ln -s "$(command -v node)" "$PKG/bin/node"
+printf '#!/bin/sh\nexec "%s" "$@"\n' "$(command -v node)" > "$PKG/bin/node" && chmod 755 "$PKG/bin/node"
 printf '#!/bin/sh\necho "caddy (test stub)"\n' > "$PKG/bin/caddy" && chmod 755 "$PKG/bin/caddy"
 cp "$ROOT/apps/server/dist/server.js" "$ROOT/apps/server/dist/cli.js" "$PKG/app/"
 echo '<!doctype html><title>War-Forge</title>' > "$PKG/app/public/index.html"
@@ -65,5 +65,31 @@ run_install
 grep -q "# my house rule" "$RULES" || fail "edited rules.yaml was overwritten"
 grep -q "# my config note" "$CONFIG" || fail "config.yaml was overwritten"
 [ -f "$PREFIX/var/lib/warforge/warforge.db" ] || fail "database lost"
+
+echo "==> update renders units and the command, adds new modes, keeps edits"
+NEWPKG="$TMP/pkg2/warforge-server"
+mkdir -p "$TMP/pkg2"
+cp -r "$PKG" "$NEWPKG"
+echo "0.0.1-test" > "$NEWPKG/VERSION"
+echo "# rendered by 0.0.1-test" >> "$NEWPKG/installer/warforge.service"
+echo "# command of 0.0.1-test" >> "$NEWPKG/installer/warforge"
+echo "# update script of 0.0.1-test" >> "$NEWPKG/installer/update.sh"
+mkdir -p "$NEWPKG/modes/zz-test-mode"
+cp "$PKG"/modes/crowns-and-blades/*.yaml "$NEWPKG/modes/zz-test-mode/"
+sed -i 's/^id: crowns-and-blades/id: zz-test-mode/' "$NEWPKG/modes/zz-test-mode/mode.yaml"
+tar -czf "$TMP/update.tar.gz" -C "$TMP/pkg2" warforge-server
+bash "$PREFIX/opt/warforge/installer/update.sh" "$TMP/update.tar.gz" --prefix "$PREFIX" --skip-system > "$TMP/update.log" 2>&1 || { cat "$TMP/update.log"; fail "update exited with an error"; }
+UNIT="$PREFIX/etc/systemd/system/warforge.service"
+[ "$(cat "$PREFIX/opt/warforge/VERSION")" = "0.0.1-test" ] || fail "VERSION not updated"
+grep -q "# rendered by 0.0.1-test" "$UNIT" || fail "update did not render the service unit"
+grep -q "$PREFIX/opt/warforge/app/server.js" "$UNIT" || fail "update left placeholders in the service unit"
+grep -q "# command of 0.0.1-test" "$PREFIX/usr/local/bin/warforge" || fail "update did not render the warforge command"
+grep -q "# update script of 0.0.1-test" "$PREFIX/opt/warforge/installer/update.sh" || fail "update did not install the new update script"
+grep -q "# my house rule" "$RULES" || fail "update overwrote edited rules.yaml"
+[ -f "$PREFIX/opt/warforge/modes/zz-test-mode/mode.yaml" ] || fail "update did not add the new mode"
+if ls "$PREFIX"/etc/systemd/system/*.prev "$PREFIX"/usr/local/bin/*.prev > /dev/null 2>&1; then fail "update left .prev files"; fi
+"$PREFIX/usr/local/bin/warforge" version | grep -q "0.0.1-test" || fail "warforge version after update"
+[ "$(grep -c "Updating" "$TMP/update.log")" = 1 ] || fail "the update ran more than once"
+"$PREFIX/usr/local/bin/warforge" validate-modes > "$TMP/validate.log" 2>&1 || { cat "$TMP/validate.log"; fail "warforge validate-modes after update"; }
 
 echo "PASS: installer"

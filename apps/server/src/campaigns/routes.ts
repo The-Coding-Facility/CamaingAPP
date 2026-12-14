@@ -12,11 +12,17 @@ import type { Hub } from "../ws.js";
 import { newInviteCode, newPlayerId } from "./invite.js";
 import { mailChanges } from "./notify.js";
 import { modeWip } from "../admin/routes.js";
+import { createRateLimit } from "../rate-limit.js";
 import { detail, members, modeOf, settingsOf, stateOf, summary, type CampaignRow } from "./repo.js";
 
 
 export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub: Hub): void {
   const { db, modes } = deps;
+  // Invite codes are short: limit how many a user may try (previews and joins), 30 per 10 minutes.
+  const inviteLimit = createRateLimit(30, 10 * 60_000);
+  const lookupAllowed = (userId: string) => {
+    if (!inviteLimit.take(userId)) throw new HttpError(429, "TOO_MANY_LOOKUPS", "Too many invite codes tried, wait a few minutes");
+  };
   const lock = new KeyedMutex();
 
   const requireUser = (req: FastifyRequest) => {
@@ -107,7 +113,8 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
   });
 
   app.get<{ Params: { code: string } }>("/campaigns/invite/:code", async (req): Promise<InvitePreview> => {
-    requireUser(req);
+    const user = requireUser(req);
+    lookupAllowed(user.id);
     const row = db.get<CampaignRow>("SELECT * FROM campaigns WHERE invite_code = ?", req.params.code.trim().toUpperCase());
     if (!row) throw new HttpError(404, "UNKNOWN_INVITE", "No campaign with this invite code");
     const ms = members(db, row.id);
@@ -135,6 +142,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
   app.post("/campaigns/join", async (req) => {
     const user = requireUser(req);
     const body = parseBody(JoinCampaignSchema, req.body);
+    lookupAllowed(user.id);
     const found = db.get<CampaignRow>("SELECT * FROM campaigns WHERE invite_code = ?", body.inviteCode);
     if (!found) throw new HttpError(404, "UNKNOWN_INVITE", "No campaign with this invite code");
     return lock.run(found.id, () => {

@@ -154,14 +154,14 @@ if [ ! -f "$ETC/Caddyfile" ]; then
 fi
 if [ -n "${WF_SMTP_HOST:-}" ]; then
   say "Saving e-mail settings"
-  cli configure-mail --host "$WF_SMTP_HOST" --port "${WF_SMTP_PORT:-587}" --secure "${WF_SMTP_SECURE:-$([ "${WF_SMTP_PORT:-587}" = 465 ] && echo true || echo false)}" \
-    --user "${WF_SMTP_USER:-}" --password "${WF_SMTP_PASSWORD:-}" --from "${WF_SMTP_FROM:-War-Forge <${WF_SMTP_USER:-noreply@localhost}>}" > /dev/null
+  printf '%s\n' "${WF_SMTP_PASSWORD:-}" | cli configure-mail --host "$WF_SMTP_HOST" --port "${WF_SMTP_PORT:-587}" --secure "${WF_SMTP_SECURE:-$([ "${WF_SMTP_PORT:-587}" = 465 ] && echo true || echo false)}" \
+    --user "${WF_SMTP_USER:-}" --password-stdin --from "${WF_SMTP_FROM:-War-Forge <${WF_SMTP_USER:-noreply@localhost}>}" > /dev/null
 fi
 
 # ---------- admin ----------
 if [ ! -f "$ADMIN_MARKER" ]; then
   say "Creating admin account $WF_ADMIN_EMAIL"
-  cli create-admin --email "$WF_ADMIN_EMAIL" --password "$WF_ADMIN_PASSWORD" --name "$WF_ADMIN_NAME" > /dev/null
+  printf '%s\n' "$WF_ADMIN_PASSWORD" | cli create-admin --email "$WF_ADMIN_EMAIL" --password-stdin --name "$WF_ADMIN_NAME" > /dev/null
   date -u +%FT%TZ > "$ADMIN_MARKER"
 fi
 

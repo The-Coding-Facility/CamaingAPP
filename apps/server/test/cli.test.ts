@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { describe, expect, it } from "vitest";
+import { verifyPassword } from "../src/auth/passwords.js";
 import { runCli } from "../src/cli.js";
 import { buildApp } from "../src/app.js";
 import { loadConfig } from "../src/config.js";
@@ -65,6 +66,20 @@ describe("cli", () => {
     await runCli(["create-admin", "--email", "boss@example.com", "--password", "a long admin secret", "--name", "Boss", "--config", cfg], o);
     expect(await runCli(["reset-password", "boss@example.com", "--password", "another long secret", "--config", cfg], o)).toBe(0);
     expect(await runCli(["reset-password", "nobody@example.com", "--password", "another long secret", "--config", cfg], o)).toBe(1);
+  });
+
+  it("reads passwords from stdin so they never show in the process list (0.10.0)", async () => {
+    const cfg = tempConfig();
+    const { out, io: o } = io();
+    const stdin = (text: string) => ({ ...o, stdin: async () => text });
+    expect(await runCli(["create-admin", "--email", "boss@example.com", "--password-stdin", "--name", "Boss", "--config", cfg], stdin("a long admin secret\n"))).toBe(0);
+    expect(await runCli(["reset-password", "boss@example.com", "--password-stdin", "--config", cfg], stdin("another long secret\nignored second line\n"))).toBe(0);
+    expect(await runCli(["reset-password", "boss@example.com", "--password-stdin", "--config", cfg], stdin("short\n"))).toBe(2);
+    const db = openDb(join(loadConfig(cfg).paths.data, "warforge.db"));
+    const hash = db.get<{ password_hash: string }>("SELECT password_hash FROM users WHERE email = ?", "boss@example.com")!.password_hash;
+    db.close();
+    expect(await verifyPassword("another long secret", hash)).toBe(true);
+    expect(out.join("\n")).not.toContain("another long secret");
   });
 
   it("writes a readable backup", async () => {

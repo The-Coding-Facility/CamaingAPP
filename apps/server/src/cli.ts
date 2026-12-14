@@ -12,7 +12,12 @@ import { createMailer } from "./mail.js";
 export interface CliIo {
   log(line: string): void;
   error(line: string): void;
+  /** Everything on standard input (tests pass their own). */
+  stdin?(): Promise<string>;
 }
+
+/** Flags that never take a value. */
+const SWITCHES = new Set(["disable", "password-stdin"]);
 
 function flags(args: string[]): { positional: string[]; opts: Record<string, string> } {
   const positional: string[] = [];
@@ -22,20 +27,37 @@ function flags(args: string[]): { positional: string[]; opts: Record<string, str
     if (a.startsWith("--")) {
       // A flag followed by another flag (or nothing) is a switch, e.g. --disable.
       const next = args[i + 1];
-      opts[a.slice(2)] = next === undefined || next.startsWith("--") ? "true" : args[++i]!;
+      opts[a.slice(2)] = SWITCHES.has(a.slice(2)) || next === undefined || next.startsWith("--") ? "true" : args[++i]!;
     }
     else positional.push(a);
   }
   return { positional, opts };
 }
 
+async function readStdin(): Promise<string> {
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  return Buffer.concat(chunks).toString("utf8");
+}
+
+/**
+ * The password of a command: with --password-stdin the first line of standard input (0.10.0), so it
+ * never shows in the process list; otherwise --password.
+ */
+async function passwordOf(opts: Record<string, string>, io: CliIo): Promise<string | undefined> {
+  if (opts["password-stdin"] !== "true") return opts.password;
+  const text = await (io.stdin ?? readStdin)();
+  return text.split(/\r?\n/)[0] ?? "";
+}
+
 const USAGE = `warforge-cli <command>
   version
-  create-admin --email <e-mail> --password <password> --name <display name>
-  reset-password <e-mail> --password <new password>
+  create-admin --email <e-mail> --password-stdin --name <display name>
+  reset-password <e-mail> --password-stdin
+  (--password-stdin reads the password from the first line of standard input; --password <password> still works)
   validate-modes [modes folder]
   backup <target file>
-  configure-mail --host <smtp host> --port <port> --secure <true|false> --user <user> --password <password> --from "<Name <address>>"
+  configure-mail --host <smtp host> --port <port> --secure <true|false> --user <user> --password-stdin --from "<Name <address>>"
   configure-mail --disable
   test-mail <to>
 Common option: --config <config.yaml>`;
@@ -57,9 +79,10 @@ export async function runCli(argv: string[], io: CliIo = console): Promise<numbe
       return 0;
 
     case "create-admin": {
-      const { email, password, name } = opts;
+      const { email, name } = opts;
+      const password = await passwordOf(opts, io);
       if (!email || !password || password.length < 8 || !name) {
-        io.error("create-admin needs --email, --password (8+ characters) and --name");
+        io.error("create-admin needs --email, a password (8+ characters, --password-stdin) and --name");
         return 2;
       }
       const d = db();
@@ -75,8 +98,9 @@ export async function runCli(argv: string[], io: CliIo = console): Promise<numbe
 
     case "reset-password": {
       const email = positional[0]?.trim().toLowerCase();
-      if (!email || !opts.password || opts.password.length < 8) {
-        io.error("reset-password needs an e-mail and --password (8+ characters)");
+      const password = await passwordOf(opts, io);
+      if (!email || !password || password.length < 8) {
+        io.error("reset-password needs an e-mail and a password (8+ characters, --password-stdin)");
         return 2;
       }
       const d = db();
@@ -86,7 +110,7 @@ export async function runCli(argv: string[], io: CliIo = console): Promise<numbe
         io.error(`No account with e-mail ${email}`);
         return 1;
       }
-      d.run("UPDATE users SET password_hash = ? WHERE id = ?", await hashPassword(opts.password), user.id);
+      d.run("UPDATE users SET password_hash = ? WHERE id = ?", await hashPassword(password), user.id);
       d.run("DELETE FROM sessions WHERE user_id = ?", user.id);
       d.close();
       io.log(`Password of ${email} was changed.`);
@@ -142,7 +166,8 @@ export async function runCli(argv: string[], io: CliIo = console): Promise<numbe
           return 2;
         }
         const secure = opts.secure === undefined ? port === 465 : opts.secure === "true";
-        for (const [k, v] of Object.entries({ enabled: true, host: opts.host!, port, secure, user: opts.user ?? "", password: opts.password ?? "", from: opts.from! })) doc.setIn(["mail", k], v);
+        const password = (await passwordOf(opts, io)) ?? "";
+        for (const [k, v] of Object.entries({ enabled: true, host: opts.host!, port, secure, user: opts.user ?? "", password, from: opts.from! })) doc.setIn(["mail", k], v);
       }
       writeFileSync(file, doc.toString(), { mode: 0o640 });
       io.log(`Mail settings saved in ${file}. Restart the server: sudo systemctl restart warforge`);

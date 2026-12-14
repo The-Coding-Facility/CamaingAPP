@@ -7,6 +7,7 @@ import { getSetting, setSetting } from "../content/store.js";
 import { HttpError } from "../errors.js";
 import { requireAdmin, requireUser } from "../guards.js";
 import { newId } from "../auth/sessions.js";
+import { createRateLimit } from "../rate-limit.js";
 import { parseBody } from "../validate.js";
 
 /** Work-in-progress flags the admin set per mode id (they override the mode file). */
@@ -15,10 +16,12 @@ export const modeWip = (deps: AppDeps) => getSetting<Record<string, boolean>>(de
 /** Command (spec §7): users, campaigns, ideas & bugs, administration. Feedback is sent by everyone. */
 export function registerAdminRoutes(app: FastifyInstance, deps: AppDeps): void {
   const { db, modes } = deps;
+  const feedbackLimit = createRateLimit(10, 60 * 60_000);
 
   app.post("/feedback", async (req) => {
     const user = requireUser(req);
     const body = parseBody(FeedbackSchema, req.body);
+    if (!feedbackLimit.take(user.id)) throw new HttpError(429, "TOO_MANY_MESSAGES", "Ten messages an hour at most, try again later");
     db.run("INSERT INTO feedback (id, user_id, kind, text, page, created_at, done) VALUES (?, ?, ?, ?, ?, ?, 0)", newId(), user.id, body.kind, body.text, body.page ?? null, new Date().toISOString());
     return { ok: true };
   });
