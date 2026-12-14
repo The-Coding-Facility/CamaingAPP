@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Galaxy generation (routes map, 0.10.0)
+#   topology            routes: planets joined by routes (hex = Crowns and Blades fields)
+#   defaults.hexCount   number of planets
+#   defaults.rivers     extra routes on top of the network
+#   defaults.ruins      ruin worlds on/off
+#   defaults.camps      neutral garrisons on/off (fought like camps)
+#   defaults.weights    relative planet type weights 0–31 (at most nine; their order is the map key's)
+#   routes.minSpacing   least hex distance between two planets on the drawing grid
+#   routes.nearest      routes from each planet to its nearest planets (if they cross nothing)
+#   ruinsTerrain        planet type the ruins switch turns off
+#   wizardLabels        the words the wizard uses for the four settings
+# ─────────────────────────────────────────────────────────────────────────────
+topology: routes
+defaults:
+  hexCount: 30
+  rivers: 4
+  ruins: true
+  camps: true
+  weights: # TEMPORARY
+    industrial_world: 6
+    agri_world: 6
+    hive_world: 3
+    desert_world: 5
+    ice_world: 4
+    jungle_world: 3
+    ocean_world: 4
+    ruin_world: 2
+    gas_giant: 3
+limits: { hexCount: [8, 120] }
+river: { minLength: 5, minFords: 1 }
+routes: { minSpacing: 2, nearest: 2 }
+ruinsTerrain: ruin_world
+wizard: [hexCount, rivers, ruins, camps, weights]
+wizardLabels:
+  hexCount: { en: Planets, de: Planeten }
+  rivers: { en: Extra routes, de: Zusätzliche Routen }
+  ruins: { en: Ruin worlds, de: Ruinenwelten }
+  camps: { en: Neutral garrisons, de: Neutrale Garnisonen }

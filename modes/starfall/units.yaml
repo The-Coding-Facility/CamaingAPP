@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Armies: unit types, limits, population cost, recruitment, supply, food ships and start forces
+# (same keys as Crowns and Blades, see its units.yaml).
+#   foodShips    (0.10.0) armies on planets of hostile realms eat the cargo of their food ships:
+#     capacity   food one ship carries (cargo docks add more)
+#     cost       price of one ship, built at a spaceport (orbital shipyards make it cheaper)
+#     shrinkPct  every unit of an army without food loses this % of its models per round (at least 1)
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+types:
+  character: { name: { en: Commander, de: Kommandant }, shape: circle, baseLimit: 3 }
+  infantry: { name: { en: Infantry, de: Infanterie }, baseLimit: 4 }
+  vehicle: { name: { en: Vehicle, de: Fahrzeug }, baseLimit: 1 }
+  monster: { name: { en: Monster, de: Monster }, baseLimit: 0 }
+  psychic: { name: { en: Psychic, de: Psioniker }, baseLimit: 0 }
+  flyer: { name: { en: Flyer, de: Flieger }, baseLimit: 0 }
+
+population: { character: 1, perTenModels: 4, minPerUnit: 4 }
+
+recruitment: { goldPerRound: 150, minRounds: 1 }
+
+foodShips: { capacity: 50, cost: { industry: 25, fuel: 5 }, shrinkPct: 10 }
+
+supply:
+  streakForBonus: 3
+  goods:
+    ammunition:
+      name: { en: Ammunition, de: Munition }
+      character: 4
+      perModel: 1
+      siege: 10
+      bonus: { en: "Well supplied: one reroll of a hit roll per battle", de: "Gut versorgt: ein Trefferwurf pro Schlacht darf wiederholt werden" }
+    spare_parts:
+      name: { en: Spare parts, de: Ersatzteile }
+      character: 0
+      perModel: 0
+      siege: 15
+      bonus: { en: "Maintained: vehicles ignore the first damage roll", de: "Gewartet: Fahrzeuge ignorieren den ersten Schadenswurf" }
+    medical:
+      name: { en: Medical supplies, de: Sanitätsgüter }
+      character: 10
+      perModel: 2
+      siege: 0
+      bonus: { en: "Field hospital: one reroll on a wound roll", de: "Feldlazarett: ein Wundwurf darf wiederholt werden" }
+
+startForces: []

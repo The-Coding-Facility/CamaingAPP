@@ -1,0 +1,53 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Battles on a planet (same keys as Crowns and Blades, see its battle.yaml). Points = credits value of the forces.
+#   fieldSizes         table size and terrain pieces by total points of the battle
+#   tacticalAdvantage  what the side with the higher net advantage may do (morale adds to the advantage)
+#   reinforcement      own units within this many jumps join a defense
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+fieldSizes:
+  - { maxPoints: 500, size: "44x30", terrain: 4 }
+  - { maxPoints: 1000, size: "44x60", terrain: 6 }
+  - { maxPoints: 2000, size: "44x60", terrain: 8 }
+  - { maxPoints: null, size: "44x90", terrain: 12 }
+tacticalAdvantage:
+  - { min: 1, text: { en: Choose the table side., de: Spielfeldseite bestimmen. } }
+  - { min: 2, text: { en: Choose who deploys first., de: "Bestimmen, wer zuerst aufstellt." } }
+  - { min: 3, text: { en: "Place one extra ruin or crater (not in the enemy deployment zone).", de: "Eine zusätzliche Ruine oder einen Krater aufstellen (nicht in der feindlichen Aufstellungszone)." } }
+  - { min: 4, text: { en: One reroll per battle round., de: Einen Wurf pro Schlachtrunde wiederholen. } }
+hungerAdvantage: -2
+retreat: { attackerAp: 1, defenderAp: 0 }
+reinforcement: { range: 1, repeatWithinRounds: 3, repeatRange: 2 }
+unavailableRoundsBelowHalf: 2
+rewards:
+  goldPerDestroyedEnemyUnit: 10
+  winnerGold: 20
+  winnerPrestige: 5
+plunder: { perKilledCharacter: 20, perKilledUnit: 10, perDecimatedUnit: 5 }
+takeOverOrPlunder:
+  takeOverControl: 0
+  plunderShareOfBuildCostPct: 25
+neutralCamp: { points: 500, plunder: 50 }
+injuries:
+  character:
+    d3:
+      - { roll: 1, text: { en: Stunned — no lasting effect., de: Betäubt — keine Folgen. } }
+      - { roll: 2, text: { en: Wounded — roll 2D6., de: Verwundet — 2W6 würfeln. }, rollTwoD6: true }
+      - { roll: 3, text: { en: Critically wounded — roll 2D6., de: Schwer verwundet — 2W6 würfeln. }, rollTwoD6: true }
+    twoD6:
+      2: { text: { en: Dead., de: Tot. } }
+      3: { text: { en: "Bionic replacement: returns the round after next with +1 experience (max 1).", de: "Bionischer Ersatz: kommt übernächste Runde mit +1 Erfahrung zurück (max. 1)." } }
+      4: { text: { en: "Damaged optics: BS -1 for 3 rounds.", de: "Beschädigte Optik: BF -1 für 3 Runden." }, rounds: 3 }
+      5: { text: { en: "Arm wound: WS -1.", de: "Armwunde: KG -1." }, rounds: 3 }
+      6: { text: { en: "Leg wound: M -2.", de: "Beinwunde: B -2." }, rounds: 3 }
+      7: { text: { en: "Broken ribs: T -1.", de: "Gebrochene Rippen: W -1." }, rounds: 3 }
+      8: { text: { en: "Concussion: Ld -1.", de: "Gehirnerschütterung: MW -1." }, rounds: 3 }
+      9: { text: { en: "Shaken: no heroic actions.", de: "Erschüttert: keine heroischen Aktionen." }, rounds: 3 }
+      10: { text: { en: "Blood loss: -25 % wounds.", de: "Blutverlust: -25 % Lebenspunkte." }, rounds: 3 }
+      11: { text: { en: "Severe blood loss: -50 % wounds.", de: "Schwerer Blutverlust: -50 % Lebenspunkte." }, rounds: 3 }
+      12: { text: { en: "Barely alive: -75 % wounds.", de: "Knapp am Leben: -75 % Lebenspunkte." }, rounds: 3 }
+  unit:
+    d6:
+      - { rolls: [1, 2], text: { en: Wiped out., de: Ausgelöscht. } }
+      - { rolls: [3, 4], text: { en: "Survives at half strength, unavailable for 2 rounds.", de: "Überlebt mit halber Stärke, 2 Runden nicht einsatzbereit." } }
+      - { rolls: [5, 6], text: { en: "Regroups at full strength after 1 round.", de: "Sammelt sich nach 1 Runde mit voller Stärke." } }

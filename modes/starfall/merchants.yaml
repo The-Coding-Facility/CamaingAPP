@@ -1,0 +1,34 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Merchants appear to the winner of a battle with at least `threshold` total points (same keys as Crowns and Blades).
+#   A  resources at half the market price · B  the host's own item list · C  prestige / research points at half price
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+threshold: 800
+types:
+  A:
+    name: { en: Resource trader, de: Rohstoffhändler }
+    goods: [food, industry, ore, fuel, medical, ammunition, spare_parts]
+    priceFactor: 0.5
+    maxOffers: 4
+    maxPerOffer: 10
+  B:
+    name: { en: Wandering artificer, de: Wandernder Tüftler }
+    hostList: true
+    maxOffers: 3
+  C:
+    name: { en: Sector broker, de: Sektormakler }
+    goods: [prestige, research_points]
+    priceFactor: 0.5
+    offers: 2
+    maxPerOffer: 10
+basePrices:
+  prestige: 30
+  research_points: 20
+items: # example list for type B; hosts replace it with their own
+  #   cost     credits       chance   % chance to be offered each time
+  #   equippableFor  unit types that may carry it (empty = everyone)
+  - { name: Ancient standard, cost: 120, chance: 30, description: "+1 Leadership for the unit carrying it.", equippableFor: [] }
+  - { name: Targeting optics, cost: 80, chance: 40, description: "Re-roll one failed hit roll per battle.", equippableFor: [infantry, vehicle] }
+  - { name: Combat stims, cost: 40, chance: 60, description: "Heals one wound after the battle.", equippableFor: [] }
+  - { name: Ablative plating, cost: 150, chance: 20, description: "+1 armour save.", equippableFor: [vehicle] }
+  - { name: Scanner array, cost: 80, chance: 40, description: "Choose deployment after seeing the enemy's.", equippableFor: [] }

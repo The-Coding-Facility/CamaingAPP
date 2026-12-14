@@ -1,0 +1,182 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Buildings and extensions of Starfall (same keys as Crowns and Blades, see its buildings.yaml)
+#   keywords   Researchable · Farm (food building) · Staffed (needs workers; can be switched off)
+#   cost       one-time cost · upkeep: population = workers, other resources = per round
+#   buildTime  rounds until finished (planet type modifiers apply)
+#   effect     produces / consumes per round, populationCap, goldPerRound, researchPerRound, prestigePerRound,
+#              visionRange, tacticalAdvantageDefender, unitLimit, recruitment, and new in 0.10.0:
+#                road: true         the planet counts as a road for jumps (spaceport)
+#                shipyard: true     food ships can be built here
+#                cargoBonus         every food ship of the realm carries this much more food
+#                shipCostPct        food ships built on this planet cost this % more (negative = less)
+#                morale             realm morale while it stands (battle advantage, see rules.yaml morale)
+#                onePerField: true  at most one of these per planet
+#   requires   research node id from research.yaml (null = available from the start)
+#   slot       false = needs no building slot
+#   icon       sign on the building cards (see the editing guide for the list)
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+capital:
+  name: { en: Capital world, de: Hauptwelt }
+  icon: crown
+  slot: false
+  levels: # `after` = the level this one is built from
+    command_bastion: { name: { en: Command Bastion, de: Kommandobastion }, after: null, cost: {}, populationCap: 30, researchPerRound: 20, goldMax: 5000 }
+    planetary_citadel: { name: { en: Planetary Citadel, de: Planetare Zitadelle }, after: command_bastion, cost: { gold: 1500, industry: 300, prestige: 20 }, populationCap: 50, researchPerRound: 30, goldMax: null, note: { en: "Treasury: unlimited credits.", de: "Schatzkammer: unbegrenzt Credits." } }
+    sector_palace: { name: { en: Sector Palace, de: Sektorpalast }, after: planetary_citadel, cost: { gold: 3000, industry: 600, prestige: 40 }, populationCap: 80, researchPerRound: 50, goldMax: null, note: { en: "Seat of a whole sector: dominion research.", de: "Sitz eines ganzen Sektors: Herrschaftsforschung." } }
+
+settlement:
+  name: { en: Colony, de: Kolonie }
+  icon: house
+  slot: false
+  keywords: []
+  cost: {}
+  upkeep: {}
+  buildTime: 0
+  effect: { populationCap: 5 }
+  requires: null
+  extensions:
+    hab_blocks: { name: { en: Hab blocks, de: Wohnblöcke }, icon: bed, cost: { gold: 200, industry: 50 }, upkeep: { foodPerRound: 10 }, effect: { populationCap: 10 }, requires: t1_f }
+    trade_hub: { name: { en: Trade hub, de: Handelsknoten }, icon: coin, cost: { gold: 300, industry: 50 }, upkeep: { population: 2 }, effect: { goldPerRound: 30 }, requires: t1_g }
+    storage_depot: { name: { en: Storage depot, de: Lagerdepot }, icon: chest, cost: { gold: 200, industry: 100 }, upkeep: {}, effect: { storageBonusPct: 25 }, requires: t2_f }
+
+agri_complex:
+  name: { en: Agri complex, de: Agrarkomplex }
+  icon: wheat
+  keywords: [Farm, Staffed]
+  cost: { gold: 150, industry: 50 }
+  upkeep: { population: 2 }
+  buildTime: 1
+  effect: { produces: { food: 30 } }
+  requires: null
+  extensions:
+    hydroponics: { name: { en: Hydroponic vaults, de: Hydrokultur-Gewölbe }, icon: drop, keywords: [Farm], cost: { gold: 150, industry: 50 }, upkeep: { population: 1 }, effect: { produces: { food: 15 } }, requires: t1_a }
+    fertilizer_plant: { name: { en: Fertilizer plant, de: Düngemittelwerk }, icon: flask, cost: { gold: 200, industry: 100 }, upkeep: { population: 1 }, effect: { farmOutputBonusPct: 25 }, requires: t1_b }
+
+industry_complex:
+  name: { en: Industry complex, de: Industriekomplex }
+  icon: gear
+  keywords: [Staffed]
+  cost: { gold: 200 }
+  upkeep: { population: 2 }
+  buildTime: 1
+  effect: { produces: { industry: 20 } }
+  requires: null
+  extensions:
+    mining_rig: { name: { en: Mining rig, de: Bohrplattform }, icon: pick, cost: { gold: 150, industry: 50 }, upkeep: { population: 1 }, effect: { produces: { ore: 10 } }, requires: t1_c }
+    ore_refinery: { name: { en: Ore refinery, de: Erzraffinerie }, icon: fire, cost: { gold: 200, industry: 100 }, upkeep: { population: 1 }, effect: { consumes: { ore: 4 }, produces: { industry: 10 } }, requires: t1_d }
+    fuel_refinery: { name: { en: Fuel refinery, de: Treibstoffraffinerie }, icon: drop, cost: { gold: 200, industry: 100 }, upkeep: { population: 1 }, effect: { consumes: { ore: 2 }, produces: { fuel: 8 } }, requires: t1_n }
+    munitions_works: { name: { en: Munitions works, de: Munitionsfabrik }, icon: arrow, cost: { gold: 300, industry: 100 }, upkeep: { population: 1 }, effect: { consumes: { industry: 3 }, produces: { ammunition: 6 } }, requires: t2_a }
+    parts_foundry: { name: { en: Parts foundry, de: Teilegießerei }, icon: anvil, cost: { gold: 300, industry: 100 }, upkeep: { population: 1 }, effect: { consumes: { industry: 3 }, produces: { spare_parts: 3 } }, requires: t2_b }
+    med_lab: { name: { en: Medical lab, de: Medizinlabor }, icon: potion, cost: { gold: 250, industry: 50 }, upkeep: { population: 1 }, effect: { consumes: { food: 4 }, produces: { medical: 3 } }, requires: t2_m }
+
+spaceport:
+  name: { en: Spaceport, de: Raumhafen }
+  icon: rocket
+  keywords: [Staffed]
+  cost: { gold: 300, industry: 150 }
+  upkeep: { population: 2 }
+  buildTime: 2
+  effect: { road: true, shipyard: true, onePerField: true }
+  requires: null
+  extensions:
+    cargo_docks: { name: { en: Cargo docks, de: Frachtdocks }, icon: chest, cost: { gold: 200, industry: 100 }, upkeep: {}, effect: { cargoBonus: 25 }, requires: t1_m }
+    navigation_beacon: { name: { en: Navigation beacon, de: Navigationsbake }, icon: satellite, cost: { gold: 150, industry: 80 }, upkeep: {}, effect: { visionRange: 3 }, requires: t2_c }
+    orbital_shipyard: { name: { en: Orbital shipyard, de: Orbitalwerft }, icon: hammer, cost: { gold: 400, industry: 200 }, upkeep: { population: 2 }, effect: { shipCostPct: -40 }, requires: t2_d }
+
+research_station:
+  name: { en: Research station, de: Forschungsstation }
+  icon: atom
+  keywords: [Staffed]
+  cost: { gold: 300, industry: 100 }
+  upkeep: { population: 2 }
+  buildTime: 2
+  effect: { researchPerRound: 15 }
+  requires: null
+  extensions:
+    data_vault: { name: { en: Data vault, de: Datenarchiv }, icon: book, cost: { gold: 250, industry: 50 }, upkeep: { population: 1 }, effect: { researchPerRound: 10 }, requires: t1_o }
+    xeno_lab: { name: { en: Xeno lab, de: Xeno-Labor }, icon: flask, cost: { gold: 400, industry: 100 }, upkeep: { population: 1 }, effect: { consumes: { xeno_artifacts: 1 }, produces: { research_points: 40 } }, requires: t2_n }
+
+relic_shrine:
+  name: { en: Relic shrine, de: Reliquienstätte }
+  icon: star
+  keywords: []
+  cost: { gold: 250, industry: 50 }
+  upkeep: { population: 1 }
+  buildTime: 1
+  effect: { morale: 2 }
+  requires: null
+  extensions:
+    pilgrim_halls: { name: { en: Pilgrim halls, de: Pilgerhallen }, icon: column, cost: { gold: 200, industry: 50 }, upkeep: { foodPerRound: 5 }, effect: { prestigePerRound: 2 }, requires: t2_g }
+    reliquary: { name: { en: Reliquary, de: Reliquiar }, icon: gem, cost: { gold: 400, xeno_artifacts: 2 }, upkeep: {}, effect: { morale: 1 }, requires: t3_a }
+
+garrison:
+  name: { en: Garrison, de: Garnison }
+  icon: helmet
+  keywords: []
+  cost: { gold: 250, industry: 100 }
+  upkeep: { population: 1 }
+  buildTime: 1
+  effect: { recruitment: true }
+  requires: null
+  extensions:
+    drill_yard: { name: { en: Drill yard, de: Exerzierhof }, icon: banner, cost: { gold: 200 }, upkeep: {}, effect: { unitLimit: { infantry: 2 } }, requires: t1_l }
+    vehicle_bay: { name: { en: Vehicle bay, de: Fahrzeughangar }, icon: gear, cost: { gold: 400, industry: 200 }, upkeep: {}, effect: { unitLimit: { vehicle: 1 } }, requires: t2_e }
+    beast_pens: { name: { en: Beast pens, de: Bestienzwinger }, icon: skull, cost: { gold: 400, industry: 100 }, upkeep: { foodPerRound: 10 }, effect: { unitLimit: { monster: 1 } }, requires: t3_b }
+    psionic_academy: { name: { en: Psionic academy, de: Psionische Akademie }, icon: eye, cost: { gold: 500, industry: 100 }, upkeep: {}, effect: { unitLimit: { psychic: 1 } }, requires: t3_c }
+    flight_deck: { name: { en: Flight deck, de: Flugdeck }, icon: rocket, cost: { gold: 500, industry: 250 }, upkeep: {}, effect: { unitLimit: { flyer: 1 } }, requires: t3_d }
+
+fortification:
+  name: { en: Fortification, de: Befestigung }
+  icon: wall
+  slot: false
+  keywords: []
+  cost: { gold: 200, industry: 150 }
+  upkeep: {}
+  buildTime: 1
+  effect: { tacticalAdvantageDefender: 1, onePerField: true }
+  requires: null
+  extensions:
+    bunker_line: { name: { en: Bunker line, de: Bunkerlinie }, icon: block, cost: { gold: 200, industry: 150 }, upkeep: {}, effect: { tacticalAdvantageDefender: 1 }, requires: t1_p }
+    shield_generator: { name: { en: Shield generator, de: Schildgenerator }, icon: shield, cost: { gold: 400, industry: 250 }, upkeep: { population: 1 }, effect: { tacticalAdvantageDefender: 1 }, requires: t2_i }
+    defense_battery: { name: { en: Orbital defense battery, de: Orbitale Abwehrbatterie }, icon: tower, cost: { gold: 600, industry: 300 }, upkeep: { population: 2 }, effect: { tacticalAdvantageDefender: 1, visionRange: 2 }, requires: t3_e }
+
+spy_network:
+  name: { en: Spy network, de: Spionagenetz }
+  icon: eye
+  slot: false
+  keywords: []
+  cost: { gold: 250 }
+  upkeep: { population: 1 }
+  buildTime: 1
+  effect: { visionRange: 3, onePerField: true }
+  requires: null
+  extensions:
+    listening_post: { name: { en: Listening post, de: Horchposten }, icon: satellite, cost: { gold: 200, industry: 50 }, upkeep: {}, effect: { visionRange: 4 }, requires: t2_l }
+
+trade_station:
+  name: { en: Trade station, de: Handelsstation }
+  icon: coin
+  keywords: [Researchable, Staffed]
+  cost: { gold: 300, industry: 100 }
+  upkeep: { population: 2 }
+  buildTime: 2
+  effect: { goldPerRound: 40 }
+  requires: t1_e
+  extensions:
+    free_port: { name: { en: Free port, de: Freihafen }, icon: flag, cost: { gold: 300, industry: 100 }, upkeep: { population: 1 }, effect: { goldPerRound: 30 }, requires: t2_o }
+
+embassy:
+  name: { en: Embassy, de: Botschaft }
+  icon: flag
+  slot: false
+  keywords: [Researchable]
+  cost: { gold: 500 }
+  upkeep: { population: 1 }
+  buildTime: 1
+  effect: { onlyInForeignTerritory: true, requiresNegotiations: true }
+  requires: t1_j
+  extensions:
+    trade_agreement: { name: { en: Trade agreement, de: Handelsvertrag }, icon: coin, cost: { gold: 100 }, upkeep: {}, effect: { treaty: trade_agreement }, requires: t1_h }
+    peace_treaty: { name: { en: Peace treaty, de: Friedensvertrag }, icon: scroll, cost: { gold: 100 }, upkeep: {}, effect: { treaty: peace_treaty }, requires: t1_i }
+    alliance: { name: { en: Alliance, de: Bündnis }, icon: link, cost: { gold: 300 }, upkeep: {}, effect: { treaty: alliance }, requires: t1_i }

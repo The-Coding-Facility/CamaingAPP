@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Cycles (the engine's four seasons, kept by id). Starfall has no season effects: every cycle plays the same.
+# Each lasts rules.seasons.roundsPerSeason rounds.
+# ─────────────────────────────────────────────────────────────────────────────
+- id: spring
+  name: { en: First cycle, de: Erster Zyklus }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }
+- id: summer
+  name: { en: Second cycle, de: Zweiter Zyklus }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }
+- id: autumn
+  name: { en: Third cycle, de: Dritter Zyklus }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }
+- id: winter
+  name: { en: Fourth cycle, de: Vierter Zyklus }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }

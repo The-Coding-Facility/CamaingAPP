@@ -1,0 +1,22 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Random events (if enabled) and catastrophes (the host can trigger them). Same keys as Crowns and Blades.
+#   weight      relative chance among the events of its list
+#   chancePct   chance per round that a random event happens at all
+#   requires    a building or extension the realm needs for this event
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+random:
+  chancePct: 20
+  enemyTerritoryBonusPct: 5
+  events:
+    pirate_raid: { name: { en: Pirate raid, de: Piratenüberfall }, weight: 3, bad: true, effect: { gain: { gold: -100 } }, text: { en: Pirates steal 100 credits., de: Piraten stehlen 100 Credits. } }
+    bumper_crop: { name: { en: Bumper crop, de: Rekordernte }, weight: 3, bad: false, effect: { gain: { food: 40 } }, text: { en: +40 food., de: +40 Nahrung. } }
+    reactor_fault: { name: { en: Reactor fault, de: Reaktorstörung }, weight: 1, bad: true, requires: industry_complex, effect: { action: blockField, building: industry_complex, rounds: 2 }, text: { en: A planet with an industry complex produces nothing for 2 rounds., de: Ein Planet mit Industriekomplex produziert 2 Runden nichts. } }
+    free_trader: { name: { en: Free trader, de: Freihändler }, weight: 2, bad: false, effect: { action: merchant }, text: { en: A resource trader visits you., de: Ein Rohstoffhändler besucht dich. } }
+    uprising: { name: { en: Uprising, de: Aufstand }, weight: 1, bad: true, effect: { action: unrest, rounds: 2 }, text: { en: Unrest on your farthest planet; it produces nothing for 2 rounds., de: Unruhen auf deinem entferntesten Planeten; er produziert 2 Runden nichts. } }
+    derelict_found: { name: { en: Derelict found, de: Wrack gefunden }, weight: 1, bad: false, effect: { gain: { xeno_artifacts: 1, industry: 50 } }, text: { en: "A drifting wreck: +1 xeno artifact and +50 industry.", de: "Ein treibendes Wrack: +1 Xeno-Artefakt und +50 Industrie." } }
+catastrophes:
+  meteor_storm: { name: { en: Meteor storm, de: Meteoritensturm }, effect: { action: blockField, fields: 3, rounds: 2 }, text: { en: Buildings on three planets are damaged and produce nothing for 2 rounds., de: Gebäude auf drei Planeten werden beschädigt und produzieren 2 Runden nichts. } }
+  solar_storm: { name: { en: Solar storm, de: Sonnensturm }, effect: { action: blockField, terrain: desert_world, rounds: 1 }, text: { en: Desert worlds produce nothing for 1 round., de: Wüstenwelten produzieren 1 Runde nichts. } }
+  spore_outbreak: { name: { en: Spore outbreak, de: Sporenausbruch }, effect: { action: infect, fields: 1 }, text: { en: One planet becomes infected., de: Ein Planet wird verseucht. } }
+  pandemic: { name: { en: Pandemic, de: Pandemie }, effect: { action: infect, fields: 3 }, text: { en: Three planets become infected., de: Drei Planeten werden verseucht. } }

@@ -85,6 +85,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
   errors.push(...militaryCrossChecks(values, parsed));
   errors.push(...realmCrossChecks(values, parsed));
   errors.push(...abilityCrossChecks(values, parsed));
+  errors.push(...operationCrossChecks(values, parsed));
 
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
@@ -264,6 +265,36 @@ function abilityCrossChecks(values: Partial<Record<ModeFileName, unknown>>, pars
   for (const [id, m] of Object.entries(missions ?? {})) {
     check("missions", [id, "reward"], m.reward);
     check("missions", [id, "penalty"], m.penalty);
+  }
+  return errors;
+}
+
+/** Operations (0.10.0) must name existing resources (ap allowed in the cost), planet types and research nodes. */
+function operationCrossChecks(values: Partial<Record<ModeFileName, unknown>>, parsed: Partial<Record<ModeFileName, Parsed>>): ModeError[] {
+  const errors: ModeError[] = [];
+  const operations = values.operations as ModeData["operations"] | undefined;
+  const resources = values.resources as ModeData["resources"] | undefined;
+  const terrain = values.terrain as ModeData["terrain"] | undefined;
+  const research = values.research as ModeData["research"] | undefined;
+  if (!operations) return errors;
+  const err = (path: (string | number)[], message: string) =>
+    errors.push({ file: "operations.yaml", line: lineOf(parsed.operations!, path), path: path.join("."), message });
+  const nodes = research ? new Set(Object.values(research).flatMap((t) => Object.values(t.groups).flatMap((g) => Object.keys(g.nodes)))) : null;
+  const checkRes = (path: (string | number)[], amounts: Record<string, number> | undefined, allowAp = false) => {
+    if (!resources) return;
+    for (const res of Object.keys(amounts ?? {})) if (!resources[res] && !(allowAp && res === "ap")) err([...path, res], `Unknown resource "${res}"`);
+  };
+  for (const [id, o] of Object.entries(operations)) {
+    checkRes([id, "cost"], o.cost, true);
+    checkRes([id, "result", "resources"], o.result?.resources);
+    checkRes([id, "chance", "success", "resources"], o.chance?.success.resources);
+    checkRes([id, "chance", "failure", "resources"], o.chance?.failure?.resources);
+    if (terrain) {
+      o.terrain?.forEach((t, i) => {
+        if (!terrain[t]) err([id, "terrain", i], `Unknown terrain "${t}"`);
+      });
+    }
+    if (nodes && o.requires && !nodes.has(o.requires)) err([id, "requires"], `Unknown research node "${o.requires}"`);
   }
   return errors;
 }

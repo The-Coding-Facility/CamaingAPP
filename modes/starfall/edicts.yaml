@@ -1,0 +1,110 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Realm edicts of Starfall (same keys and effects as Crowns and Blades, see its edicts.yaml).
+#   interventions  one-off, with cooldown · rituals: interventions only one faction may use · decrees: lasting
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+interventions:
+  quarantine:
+    name: { en: Quarantine, de: Quarantäne }
+    cost: { prestige: 10, ap: 1 }
+    cooldown: 3
+    effect: { mods: { quarantine: 1 }, rounds: 2 }
+    text: { en: "For 2 rounds infected planets stop producing and infected armies cannot move, but the disease stops spreading.", de: "2 Runden lang produzieren verseuchte Planeten nicht und verseuchte Armeen können sich nicht bewegen, aber die Seuche breitet sich nicht aus." }
+  distribute_medicine:
+    name: { en: Distribute medicine, de: Medizin verteilen }
+    cost: { prestige: 5, medical: 10, ap: 1 }
+    costGrowthPerUse: 5
+    cooldown: 1
+    effect: { target: infectedOwnField, action: cure }
+    text: { en: Removes disease from a planet and the armies on it. Costs more prestige each time., de: Entfernt die Seuche von einem Planeten und den Armeen darauf. Kostet jedes Mal mehr Ansehen. }
+  war_levy:
+    name: { en: War levy, de: Kriegsabgabe }
+    cost: { ap: 1 }
+    cooldown: 4
+    effect: { gain: { gold: 300 }, mods: { productionPct: -10 }, rounds: 3 }
+    text: { en: "+300 credits now, -10 % production for 3 rounds.", de: "+300 Credits sofort, -10 % Produktion für 3 Runden." }
+  food_requisition:
+    name: { en: Food requisition, de: Nahrungsrequirierung }
+    cost: { gold: 200, ap: 1 }
+    cooldown: 3
+    effect: { gain: { food: 60 } }
+    text: { en: +60 food now., de: +60 Nahrung sofort. }
+  conscription:
+    name: { en: Conscription, de: Zwangsrekrutierung }
+    cost: { population: 10, ap: 1 }
+    cooldown: 5
+    effect: { action: spawnUnit, unit: { name: Conscripts, typeId: infantry, models: 10, points: 60 } }
+    text: { en: A unit of conscripts appears at the capital world at once., de: Eine Einheit Rekruten erscheint sofort auf der Hauptwelt. }
+  send_spies:
+    name: { en: Send agents, de: Agenten aussenden }
+    cost: { gold: 150, ap: 1 }
+    cooldown: 3
+    discoveryChancePct: 25
+    effect: { target: realm, action: spy, rounds: 2 }
+    text: { en: See a realm's planets for 2 rounds. The realm may discover your agents., de: Sicht auf die Planeten eines Reichs für 2 Runden. Das Reich kann deine Agenten entdecken. }
+  propaganda:
+    name: { en: Propaganda, de: Propaganda }
+    cost: { gold: 200, ap: 1 }
+    cooldown: 3
+    effect: { gain: { prestige: 10 } }
+    text: { en: +10 prestige., de: +10 Ansehen. }
+rituals:
+  rite_of_faith:
+    name: { en: Rite of faith, de: Glaubensritus }
+    faction: imperium_1
+    cost: { faction_resource: 5, ap: 1 }
+    cooldown: 3
+    effect: { gain: { prestige: 15 } }
+    text: { en: +15 prestige., de: +15 Ansehen. }
+  call_to_arms:
+    name: { en: Call to arms, de: Ruf zu den Waffen }
+    faction: imperium_2
+    cost: { faction_resource: 10, ap: 1 }
+    cooldown: 6
+    effect: { mods: { extraMove: 1 }, rounds: 1, then: { mods: { noMove: 1 }, rounds: 1 } }
+    text: { en: "This round every force may jump one extra planet; next round they are exhausted and cannot move.", de: "Diese Runde darf jede Truppe einen Planeten weiter springen; nächste Runde sind sie erschöpft und können sich nicht bewegen." }
+  dark_pact:
+    name: { en: Dark pact, de: Dunkler Pakt }
+    faction: chaos_1
+    cost: { faction_resource: 3, ap: 1 }
+    cooldown: 4
+    effect: { gain: { food: 40 }, action: infect, chancePct: 10 }
+    text: { en: "+40 food; 10 % chance that one of your planets gets infected.", de: "+40 Nahrung; 10 % Chance, dass einer deiner Planeten verseucht wird." }
+  scrap_rush:
+    name: { en: Scrap rush, de: Schrottansturm }
+    faction: xenos_1
+    cost: { faction_resource: 10, ap: 1 }
+    cooldown: 4
+    effect: { action: spawnUnit, unit: { name: Scrap mob, typeId: infantry, models: 10, points: 60 } }
+    text: { en: A mob of fighters appears at the capital world at once., de: Ein Haufen Kämpfer erscheint sofort auf der Hauptwelt. }
+  reanimation:
+    name: { en: Reanimation protocol, de: Reanimierungsprotokoll }
+    faction: xenos_3
+    cost: { faction_resource: 20, ap: 1 }
+    cooldown: 6
+    effect: { target: lostSoldier, action: revive }
+    text: { en: A destroyed unit returns at the capital world., de: Eine vernichtete Einheit kehrt auf der Hauptwelt zurück. }
+decrees:
+  sector_levy:
+    name: { en: Sector levy, de: Sektorabgabe }
+    upkeep: { prestige: 2 }
+    mods: { goldIncomePct: 15 }
+    text: { en: +15 % credit income., de: +15 % Credit-Einkommen. }
+  trade_promotion:
+    name: { en: Trade promotion, de: Handelsförderung }
+    upkeep: { prestige: 2 }
+    mods: { marketPct: 5 }
+    text: { en: Market prices 5 % in your favor., de: Marktpreise 5 % zu deinen Gunsten. }
+  martial_law:
+    name: { en: Martial law, de: Kriegsrecht }
+    upkeep: { prestige: 3 }
+    mods: { tacticalHome: 1, productionPct: -10 }
+    text: { en: "+1 tactical advantage on own planets, -10 % production.", de: "+1 taktischer Vorteil auf eigenen Planeten, -10 % Produktion." }
+  close_borders:
+    name: { en: Close Borders, de: Grenzen schließen }
+    cost: { ap: 1, prestige: 1 }
+    delay: { on: 1, off: 1 }
+    upkeep: {}
+    mods: { noGrowth: 1 }
+    text: { en: "No new population joins your realm.", de: "Keine neue Bevölkerung kommt in dein Reich." }
+disease: { productionPenaltyPct: 50, spreadChancePct: 25 }

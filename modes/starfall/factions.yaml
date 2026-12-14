@@ -1,0 +1,67 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Factions (neutral names only — no names of a published game; same keys as Crowns and Blades)
+#   name       display name
+#   resource   name of the faction's own resource ("faction_resource")
+#   traits     special rules; `effects` are applied by the game: foodConsumptionPct, noFood, productionPct,
+#              growthEveryRounds, recruitRoundsDelta, tacticalAdvantageAttack, prestigePerBattle,
+#              plunderMultiplier, factionResourcePerKill, factionResourcePerBattle
+# All traits are TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+imperium_1:
+  name: { en: Imperium 1, de: Imperium 1 }
+  resource: { en: Faith, de: Glaube }
+  traits:
+    - { id: fast_recruitment, text: { en: Recruitment takes 1 round less (minimum 1)., de: Rekrutierung dauert 1 Runde weniger (mindestens 1). }, effects: { recruitRoundsDelta: -1 } }
+    - { id: faith_from_battle, text: { en: Gain faith from every battle., de: Glaube aus jeder Schlacht. }, effects: { factionResourcePerBattle: 1 } }
+imperium_2:
+  name: { en: Imperium 2, de: Imperium 2 }
+  resource: { en: Zeal, de: Eifer }
+  traits:
+    - { id: attack_advantage, text: { en: +1 tactical advantage when attacking., de: +1 taktischer Vorteil beim Angriff. }, effects: { tacticalAdvantageAttack: 1 } }
+    - { id: prestige_per_battle, text: { en: +1 prestige per battle fought., de: +1 Ansehen pro geschlagener Schlacht. }, effects: { prestigePerBattle: 1 } }
+imperium_3:
+  name: { en: Imperium 3, de: Imperium 3 }
+  resource: { en: Data, de: Daten }
+  traits:
+    - { id: production_bonus, text: { en: +15 % output of all buildings., de: +15 % Produktion aller Gebäude. }, effects: { productionPct: 15 } }
+chaos_1:
+  name: { en: Chaos 1, de: Chaos 1 }
+  resource: { en: Devotion, de: Hingabe }
+  traits:
+    - { id: half_food_consumption, text: { en: Food is consumed at half the rate., de: Nahrung wird nur halb so schnell verbraucht. }, effects: { foodConsumptionPct: -50 } }
+    - { id: prestige_per_battle, text: { en: +1 prestige per battle fought., de: +1 Ansehen pro geschlagener Schlacht. }, effects: { prestigePerBattle: 1 } }
+chaos_2:
+  name: { en: Chaos 2, de: Chaos 2 }
+  resource: { en: Skulls, de: Schädel }
+  traits:
+    - { id: attack_advantage, text: { en: +1 tactical advantage when attacking., de: +1 taktischer Vorteil beim Angriff. }, effects: { tacticalAdvantageAttack: 1 } }
+    - { id: skulls_from_kills, text: { en: Gain skulls for destroyed enemies., de: Schädel für vernichtete Gegner. }, effects: { factionResourcePerKill: 1 } }
+xenos_1:
+  name: { en: Xenos 1, de: Xenos 1 }
+  resource: { en: Scrap, de: Schrott }
+  traits:
+    - { id: double_plunder, text: { en: Plunder counts double., de: Plündergut zählt doppelt. }, effects: { plunderMultiplier: 2 } }
+    - { id: fast_growth, text: { en: Population grows every round., de: Bevölkerung wächst jede Runde. }, effects: { growthEveryRounds: 1 } }
+xenos_2:
+  name: { en: Xenos 2, de: Xenos 2 }
+  resource: { en: Psi energy, de: Psi-Energie }
+  traits:
+    - { id: psi_from_battle, text: { en: Gain psi energy from every battle., de: Psi-Energie aus jeder Schlacht. }, effects: { factionResourcePerBattle: 1 } }
+    - { id: production_bonus, text: { en: +10 % output of all buildings., de: +10 % Produktion aller Gebäude. }, effects: { productionPct: 10 } }
+xenos_3:
+  name: { en: Xenos 3, de: Xenos 3 }
+  resource: { en: Reanimation, de: Reanimierung }
+  traits:
+    - { id: no_food, text: { en: Needs no food., de: Braucht keine Nahrung. }, effects: { noFood: 1 } }
+    - { id: slow_recruitment, text: { en: Recruitment takes 1 round longer., de: Rekrutierung dauert 1 Runde länger. }, effects: { recruitRoundsDelta: 1 } }
+xenos_4:
+  name: { en: Xenos 4, de: Xenos 4 }
+  resource: { en: Biomass, de: Biomasse }
+  traits:
+    - { id: biomass_from_kills, text: { en: Gain biomass for destroyed enemies., de: Biomasse für vernichtete Gegner. }, effects: { factionResourcePerKill: 2 } }
+    - { id: hungry, text: { en: Eats a quarter more food., de: Verbraucht ein Viertel mehr Nahrung. }, effects: { foodConsumptionPct: 25 } }
+xenos_5:
+  name: { en: Xenos 5, de: Xenos 5 }
+  resource: { en: Influence, de: Einfluss }
+  traits:
+    - { id: production_bonus, text: { en: +10 % output of all buildings., de: +10 % Produktion aller Gebäude. }, effects: { productionPct: 10 } }

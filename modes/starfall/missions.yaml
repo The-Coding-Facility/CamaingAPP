@@ -1,0 +1,46 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Start missions (same keys as Crowns and Blades): every realm gets a few at the start and secretly picks one;
+# the host decides whether it was fulfilled. All TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+expansion_drive:
+  name: { en: Expansion Drive, de: Expansionsdrang }
+  story: { en: "Your colonists look to the stars and want worlds of their own.", de: "Deine Siedler blicken zu den Sternen und wollen eigene Welten." }
+  objective: { en: "Own 10 planets.", de: "Besitze 10 Planeten." }
+  reward: { prestige: 30, gold: 300 }
+  penalty: { prestige: 15 }
+  deadlineRounds: 12
+fortress_world:
+  name: { en: Fortress World, de: Festungswelt }
+  story: { en: "Your capital must become a bastion no enemy dares to attack.", de: "Deine Hauptwelt soll ein Bollwerk werden, das kein Feind anzugreifen wagt." }
+  objective: { en: "Raise your capital to a Planetary Citadel and fortify it.", de: "Baue deine Hauptwelt zur Planetaren Zitadelle aus und befestige sie." }
+  reward: { prestige: 40 }
+  penalty: { prestige: 20 }
+  deadlineRounds: 15
+first_strike:
+  name: { en: First Strike, de: Erstschlag }
+  story: { en: "Your commanders want to test the new army on a hostile world.", de: "Deine Kommandanten wollen das neue Heer auf einer feindlichen Welt erproben." }
+  objective: { en: "Win a battle on a planet you did not own.", de: "Gewinne eine Schlacht auf einem Planeten, der dir nicht gehörte." }
+  reward: { prestige: 25, gold: 200 }
+  penalty: { prestige: 10 }
+  deadlineRounds: 9
+supply_master:
+  name: { en: Supply Master, de: Herr des Nachschubs }
+  story: { en: "Your quartermasters swear no army of yours will ever starve.", de: "Deine Quartiermeister schwören, dass keine deiner Armeen je hungern wird." }
+  objective: { en: "Have 8 food ships in service at once.", de: "Habe 8 Nahrungsschiffe gleichzeitig im Einsatz." }
+  reward: { prestige: 25, industry: 200 }
+  penalty: { gold: 200 }
+  deadlineRounds: 12
+relic_seeker:
+  name: { en: Relic Seeker, de: Reliquiensucher }
+  story: { en: "The faithful demand relics from the ruins of the old worlds.", de: "Die Gläubigen verlangen Reliquien aus den Ruinen der alten Welten." }
+  objective: { en: "Hold 3 xeno artifacts and build a relic shrine.", de: "Besitze 3 Xeno-Artefakte und baue eine Reliquienstätte." }
+  reward: { prestige: 40 }
+  penalty: { prestige: 15 }
+  deadlineRounds: 15
+war_chest:
+  name: { en: War Chest, de: Kriegskasse }
+  story: { en: "The trade guilds promise their favour if your treasury overflows.", de: "Die Handelsgilden versprechen dir ihre Gunst, wenn die Schatzkammer überquillt." }
+  objective: { en: "Hold 2,000 credits at the start of a round.", de: "Besitze zu Beginn einer Runde 2.000 Credits." }
+  reward: { prestige: 30, research_points: 200 }
+  penalty: { gold: 200 }
+  deadlineRounds: 12

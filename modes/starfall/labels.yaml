@@ -1,0 +1,21 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Terms hosts may rename per campaign (wizard step 4). Empty there = these defaults.
+# ─────────────────────────────────────────────────────────────────────────────
+army: { en: Army, de: Armee }
+armies: { en: Armies, de: Armeen }
+horde: { en: Detachment, de: Abteilung }
+unit: { en: Unit, de: Einheit }
+character: { en: Commander, de: Kommandant }
+player: { en: Player, de: Spieler }
+players: { en: Players, de: Spieler }
+field: { en: Planet, de: Planet }
+fields: { en: Planets, de: Planeten }
+capital: { en: Capital world, de: Hauptwelt }
+settlement: { en: Colony, de: Kolonie }
+prestige: { en: Prestige, de: Ansehen }
+gold: { en: Credits, de: Credits }
+population: { en: Population, de: Bevölkerung }
+round: { en: Round, de: Runde }
+season: { en: Cycle, de: Zyklus }
+wagon: { en: Colony ship, de: Kolonieschiff }
+convoy: { en: Food ships, de: Nahrungsschiffe }

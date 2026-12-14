@@ -1,0 +1,78 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Operations on own planets (0.10.0): pick a planet you own, pay the cost (AP included), and after `rounds`
+# rounds at the end of the round the result is paid out. One operation per planet at a time.
+#   name / text     shown to players
+#   icon            sign on the operation card (see the editing guide for the list)
+#   rounds          how long it runs
+#   cost            resources and ap, paid when it starts
+#   terrain         only on these planet types (absent = every type)
+#   requires        research node id from research.yaml (absent = available from the start)
+#   oncePerField    only once per planet for the whole campaign
+#   result          what it always pays out
+#   chance          { pct, success, failure }: rolled when it ends; success with pct %, otherwise failure
+#   Results: resources (negative = taken), population (up to the cap), slots (more building slots on the planet),
+#            morale (realm morale, see rules.yaml), cure (removes disease), reveal { range, rounds } (sight in jumps)
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+orbital_survey:
+  name: { en: Orbital survey, de: Orbitale Vermessung }
+  text: { en: "Scan the routes around the planet: sight 3 jumps far for 2 rounds.", de: "Die Routen rund um den Planeten scannen: 2 Runden lang Sicht 3 Sprünge weit." }
+  icon: satellite
+  rounds: 1
+  cost: { ap: 1, fuel: 10 }
+  result: { reveal: { range: 3, rounds: 2 } }
+prospecting:
+  name: { en: Deep-core prospecting, de: Tiefenbohrung }
+  text: { en: "Drill for ore: 60 % chance of a rich vein (+60 ore, +30 industry), otherwise a little ore.", de: "Nach Erz bohren: 60 % Chance auf eine reiche Ader (+60 Erz, +30 Industrie), sonst ein wenig Erz." }
+  icon: pick
+  rounds: 2
+  cost: { ap: 1, gold: 100 }
+  terrain: [desert_world, ice_world, industrial_world, ruin_world]
+  chance: { pct: 60, success: { resources: { ore: 60, industry: 30 } }, failure: { resources: { ore: 10 } } }
+recruitment_drive:
+  name: { en: Recruitment drive, de: Werbekampagne }
+  text: { en: "Settlers move in: +5 population (up to your limit).", de: "Siedler ziehen zu: +5 Bevölkerung (bis zu deinem Limit)." }
+  icon: banner
+  rounds: 1
+  cost: { ap: 1, gold: 100, food: 50 }
+  result: { population: 5 }
+relic_hunt:
+  name: { en: Relic hunt, de: Reliquienjagd }
+  text: { en: "Search the planet for relics: 50 % chance of 3 xeno artifacts, +10 prestige and +1 morale; otherwise -1 morale. Once per planet.", de: "Den Planeten nach Reliquien absuchen: 50 % Chance auf 3 Xeno-Artefakte, +10 Ansehen und +1 Moral; sonst -1 Moral. Einmal pro Planet." }
+  icon: star
+  rounds: 2
+  cost: { ap: 1, gold: 150, fuel: 10 }
+  oncePerField: true
+  chance: { pct: 50, success: { resources: { xeno_artifacts: 3, prestige: 10 }, morale: 1 }, failure: { morale: -1 } }
+excavation:
+  name: { en: Excavate the ruins, de: Ruinen ausgraben }
+  text: { en: "Clear the old ruins: one more building slot and +100 research points. Ruin worlds only, once per planet.", de: "Die alten Ruinen freilegen: ein Bauplatz mehr und +100 Forschungspunkte. Nur Ruinenwelten, einmal pro Planet." }
+  icon: column
+  rounds: 3
+  cost: { ap: 2, industry: 100 }
+  terrain: [ruin_world]
+  oncePerField: true
+  result: { slots: 1, resources: { research_points: 100 } }
+sanitation_sweep:
+  name: { en: Sanitation sweep, de: Säuberungsaktion }
+  text: { en: Removes disease from the planet and the armies on it., de: Entfernt die Seuche vom Planeten und den Armeen darauf. }
+  icon: potion
+  rounds: 1
+  cost: { ap: 1, medical: 10 }
+  result: { cure: true }
+propaganda_broadcast:
+  name: { en: Propaganda broadcast, de: Propagandasendung }
+  text: { en: "+1 morale and +5 prestige.", de: "+1 Moral und +5 Ansehen." }
+  icon: flag
+  rounds: 1
+  cost: { ap: 1, gold: 100 }
+  result: { morale: 1, resources: { prestige: 5 } }
+terraforming:
+  name: { en: Terraforming, de: Terraforming }
+  text: { en: "Reshape the planet: one more building slot. Needs the Terraforming research, once per planet.", de: "Den Planeten umformen: ein Bauplatz mehr. Braucht die Forschung Terraforming, einmal pro Planet." }
+  icon: drop
+  rounds: 4
+  cost: { ap: 2, industry: 200, gold: 200 }
+  requires: t2_j
+  oncePerField: true
+  result: { slots: 1 }

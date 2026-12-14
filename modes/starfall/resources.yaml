@@ -1,0 +1,94 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Resources (same keys as Crowns and Blades)
+#   name      display name
+#   start     amount every player starts with (credits come from the campaign wizard)
+#   max       storage limit, null = unlimited
+#   market    world market price: start / min / max in credits; null = not tradable
+#   saleOnly  can only be sold, never bought
+# The ids gold (credits), food, prestige, research_points, population, plunder and faction_resource are used by
+# the game itself. All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+population:
+  name: { en: Population, de: Bevölkerung }
+  start: 20
+  max: null
+  market: null
+  saleOnly: false
+gold:
+  name: { en: Credits, de: Credits }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false
+food:
+  name: { en: Food, de: Nahrung }
+  start: 200
+  max: null
+  market: { start: 10, min: 5, max: 30 }
+  saleOnly: false
+industry:
+  name: { en: Industry, de: Industrie }
+  start: 300
+  max: null
+  market: { start: 12, min: 5, max: 30 }
+  saleOnly: false
+ore:
+  name: { en: Ore, de: Erz }
+  start: 0
+  max: null
+  market: { start: 8, min: 3, max: 20 }
+  saleOnly: false
+fuel:
+  name: { en: Fuel, de: Treibstoff }
+  start: 100
+  max: null
+  market: { start: 15, min: 6, max: 35 }
+  saleOnly: false
+medical:
+  name: { en: Medical supplies, de: Sanitätsgüter }
+  start: 0
+  max: null
+  market: { start: 20, min: 8, max: 45 }
+  saleOnly: false
+ammunition:
+  name: { en: Ammunition, de: Munition }
+  start: 0
+  max: null
+  market: { start: 14, min: 6, max: 30 }
+  saleOnly: false
+spare_parts:
+  name: { en: Spare parts, de: Ersatzteile }
+  start: 0
+  max: null
+  market: { start: 18, min: 8, max: 40 }
+  saleOnly: false
+xeno_artifacts:
+  name: { en: Xeno artifacts, de: Xeno-Artefakte }
+  start: 0
+  max: 50
+  market: { start: 80, min: 40, max: 160 }
+  saleOnly: true
+prestige:
+  name: { en: Prestige, de: Ansehen }
+  start: 20
+  max: 200
+  market: null
+  saleOnly: false
+plunder:
+  name: { en: Salvage, de: Bergegut }
+  start: 0
+  max: 200
+  market: { start: 15, min: 5, max: 30 }
+  saleOnly: true
+faction_resource:
+  name: { en: Faction resource, de: Fraktionsressource }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false
+research_points:
+  name: { en: Research points, de: Forschungspunkte }
+  start: 300
+  max: null
+  market: null
+  saleOnly: false

@@ -1,0 +1,114 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Research tree of Starfall (same keys as Crowns and Blades, see its research.yaml)
+#   <tier>.requires   capital level needed before this tier can be researched
+#   <node>.cost       research points · <node>.unlocks: building:, extension:, capital:, treaty:, ability:
+#   <node>.text       one sentence on what the entry is for, shown behind its "i"
+# Nodes without unlocks are named by operations.yaml (`requires`). All costs TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+tier_1:
+  name: { en: "Colonial research", de: "Kolonialforschung" }
+  requires: command_bastion
+  groups:
+    agriculture:
+      name: { en: "Agriculture", de: "Landwirtschaft" }
+      nodes:
+        t1_a: { name: { en: "Hydroponic vaults", de: "Hydrokultur-Gewölbe" }, cost: 50, unlocks: ["extension:hydroponics"], text: { en: "More food from an agri complex without new land.", de: "Mehr Nahrung aus einem Agrarkomplex ohne neues Land." } }
+        t1_b: { name: { en: "Fertilizer plant", de: "Düngemittelwerk" }, cost: 75, unlocks: ["extension:fertilizer_plant"], text: { en: "Makes every food building on its planet more productive.", de: "Macht jedes Nahrungsgebäude auf seinem Planeten ertragreicher." } }
+    industry:
+      name: { en: "Industry", de: "Industrie" }
+      nodes:
+        t1_c: { name: { en: "Mining rig", de: "Bohrplattform" }, cost: 50, unlocks: ["extension:mining_rig"], text: { en: "Ore for refineries and the market.", de: "Erz für Raffinerien und den Markt." } }
+        t1_d: { name: { en: "Ore refinery", de: "Erzraffinerie" }, cost: 75, unlocks: ["extension:ore_refinery"], text: { en: "Turns ore into industry.", de: "Verarbeitet Erz zu Industrie." } }
+        t1_n: { name: { en: "Fuel refinery", de: "Treibstoffraffinerie" }, cost: 75, unlocks: ["extension:fuel_refinery"], text: { en: "Fuel for food ships and operations.", de: "Treibstoff für Nahrungsschiffe und Einsätze." } }
+        t1_e: { name: { en: "Trade station", de: "Handelsstation" }, cost: 100, unlocks: ["building:trade_station"], text: { en: "A steady source of credits.", de: "Eine feste Quelle für Credits." } }
+    administration:
+      name: { en: "Administration", de: "Verwaltung" }
+      nodes:
+        t1_f: { name: { en: "Hab blocks", de: "Wohnblöcke" }, cost: 25, unlocks: ["extension:hab_blocks"], text: { en: "Room for more people: raises the population limit of a colony.", de: "Platz für mehr Menschen: hebt das Bevölkerungslimit einer Kolonie." } }
+        t1_g: { name: { en: "Trade hub", de: "Handelsknoten" }, cost: 75, unlocks: ["extension:trade_hub"], text: { en: "Turns a colony into a source of credits.", de: "Macht eine Kolonie zu einer Quelle für Credits." } }
+        t1_h: { name: { en: "Trade agreement", de: "Handelsvertrag" }, cost: 25, unlocks: ["treaty:trade_agreement"], text: { en: "Lets you trade and send goods to other realms.", de: "Erlaubt Handel und Lieferungen mit anderen Reichen." } }
+        t1_i: { name: { en: "Peace treaty", de: "Friedensvertrag" }, cost: 25, unlocks: ["treaty:peace_treaty"], text: { en: "A lasting promise of peace that cannot be broken overnight.", de: "Ein dauerhaftes Friedensversprechen, das nicht über Nacht gebrochen werden kann." } }
+    expansion:
+      name: { en: "Expansion", de: "Expansion" }
+      nodes:
+        t1_j: { name: { en: "Embassy", de: "Botschaft" }, cost: 50, unlocks: ["building:embassy"], text: { en: "A foothold in another realm: the way to treaties.", de: "Ein Standbein in einem anderen Reich: der Weg zu Verträgen." } }
+        t1_k: { name: { en: "Planetary citadel", de: "Planetare Zitadelle" }, cost: 200, unlocks: ["capital:planetary_citadel"], text: { en: "The next capital level: more people, more research, unlimited credits.", de: "Die nächste Stufe der Hauptwelt: mehr Menschen, mehr Forschung, unbegrenzt Credits." } }
+        t1_m: { name: { en: "Cargo docks", de: "Frachtdocks" }, cost: 50, unlocks: ["extension:cargo_docks"], text: { en: "Every food ship of your realm carries more food.", de: "Jedes Nahrungsschiff deines Reichs trägt mehr Nahrung." } }
+        t1_o: { name: { en: "Data vault", de: "Datenarchiv" }, cost: 75, unlocks: ["extension:data_vault"], text: { en: "More research from a research station.", de: "Mehr Forschung aus einer Forschungsstation." } }
+    military:
+      name: { en: "Military", de: "Militär" }
+      nodes:
+        t1_l: { name: { en: "Drill yard", de: "Exerzierhof" }, cost: 50, unlocks: ["extension:drill_yard"], text: { en: "Two more infantry units.", de: "Zwei Infanterie-Einheiten mehr." } }
+        t1_p: { name: { en: "Bunker line", de: "Bunkerlinie" }, cost: 50, unlocks: ["extension:bunker_line"], text: { en: "One more tactical advantage for defenders of a fortified planet.", de: "Ein taktischer Vorteil mehr für die Verteidiger eines befestigten Planeten." } }
+tier_2:
+  name: { en: "Sector research", de: "Sektorforschung" }
+  requires: planetary_citadel
+  groups:
+    industry:
+      name: { en: "Industry", de: "Industrie" }
+      nodes:
+        t2_a: { name: { en: "Munitions works", de: "Munitionsfabrik" }, cost: 100, unlocks: ["extension:munitions_works"], text: { en: "Ammunition to supply your armies.", de: "Munition zur Versorgung deiner Armeen." } }
+        t2_b: { name: { en: "Parts foundry", de: "Teilegießerei" }, cost: 100, unlocks: ["extension:parts_foundry"], text: { en: "Spare parts that keep vehicles running.", de: "Ersatzteile, die Fahrzeuge am Laufen halten." } }
+        t2_m: { name: { en: "Medical lab", de: "Medizinlabor" }, cost: 100, unlocks: ["extension:med_lab"], text: { en: "Medical supplies against wounds and disease.", de: "Sanitätsgüter gegen Wunden und Seuchen." } }
+    logistics:
+      name: { en: "Logistics", de: "Logistik" }
+      nodes:
+        t2_c: { name: { en: "Navigation beacon", de: "Navigationsbake" }, cost: 75, unlocks: ["extension:navigation_beacon"], text: { en: "See far along the routes around a spaceport.", de: "Weit entlang der Routen rund um einen Raumhafen sehen." } }
+        t2_d: { name: { en: "Orbital shipyard", de: "Orbitalwerft" }, cost: 150, unlocks: ["extension:orbital_shipyard"], text: { en: "Food ships built here cost much less.", de: "Hier gebaute Nahrungsschiffe kosten deutlich weniger." } }
+        t2_f: { name: { en: "Storage depot", de: "Lagerdepot" }, cost: 75, unlocks: ["extension:storage_depot"], text: { en: "More room for your stores.", de: "Mehr Platz für deine Vorräte." } }
+        t2_k: { name: { en: "Emergency jump", de: "Notsprung" }, cost: 150, unlocks: ["ability:forced_march"], text: { en: "An army may jump one extra planet once per round.", de: "Eine Armee darf einmal pro Runde einen Planeten weiter springen." } }
+    military:
+      name: { en: "Military", de: "Militär" }
+      nodes:
+        t2_e: { name: { en: "Vehicle bay", de: "Fahrzeughangar" }, cost: 100, unlocks: ["extension:vehicle_bay"], text: { en: "One more vehicle.", de: "Ein Fahrzeug mehr." } }
+        t2_i: { name: { en: "Shield generator", de: "Schildgenerator" }, cost: 150, unlocks: ["extension:shield_generator"], text: { en: "Another tactical advantage for defenders.", de: "Ein weiterer taktischer Vorteil für Verteidiger." } }
+    faith:
+      name: { en: "Faith", de: "Glaube" }
+      nodes:
+        t2_g: { name: { en: "Pilgrim halls", de: "Pilgerhallen" }, cost: 100, unlocks: ["extension:pilgrim_halls"], text: { en: "Pilgrims bring prestige to a relic shrine.", de: "Pilger bringen einer Reliquienstätte Ansehen." } }
+    intelligence:
+      name: { en: "Intelligence", de: "Aufklärung" }
+      nodes:
+        t2_l: { name: { en: "Listening post", de: "Horchposten" }, cost: 75, unlocks: ["extension:listening_post"], text: { en: "A spy network sees even farther.", de: "Ein Spionagenetz sieht noch weiter." } }
+        t2_p: { name: { en: "Agent cells", de: "Agentenzellen" }, cost: 100, unlocks: ["ability:spy_network"], text: { en: "Your agents spread vision into neighbouring realms.", de: "Deine Agenten verbreiten Sicht in Nachbarreiche." } }
+        t2_q: { name: { en: "Emergency rations", de: "Notrationen" }, cost: 75, unlocks: ["ability:emergency_rations"], text: { en: "Food shortage penalties start 2 rounds later.", de: "Nahrungsmalis setzen 2 Runden später ein." } }
+    science:
+      name: { en: "Science", de: "Wissenschaft" }
+      nodes:
+        t2_n: { name: { en: "Xeno lab", de: "Xeno-Labor" }, cost: 150, unlocks: ["extension:xeno_lab"], text: { en: "Turns xeno artifacts into research.", de: "Verwandelt Xeno-Artefakte in Forschung." } }
+        t2_j: { name: { en: "Terraforming", de: "Terraforming" }, cost: 200, unlocks: [], text: { en: "Allows the terraforming operation: one more building slot on a planet.", de: "Erlaubt den Einsatz Terraforming: ein Bauplatz mehr auf einem Planeten." } }
+        t2_h: { name: { en: "Sector palace", de: "Sektorpalast" }, cost: 300, unlocks: ["capital:sector_palace"], text: { en: "The highest capital level: the seat of a whole sector.", de: "Die höchste Stufe der Hauptwelt: der Sitz eines ganzen Sektors." } }
+    trade:
+      name: { en: "Trade", de: "Handel" }
+      nodes:
+        t2_o: { name: { en: "Free port", de: "Freihafen" }, cost: 100, unlocks: ["extension:free_port"], text: { en: "More credits from a trade station.", de: "Mehr Credits aus einer Handelsstation." } }
+        t2_r: { name: { en: "Sector tithe", de: "Sektorzehnt" }, cost: 150, unlocks: ["ability:royal_interest"], text: { en: "+10 % credit income.", de: "+10 % Credit-Einkommen." } }
+tier_3:
+  name: { en: "Dominion research", de: "Herrschaftsforschung" }
+  requires: sector_palace
+  groups:
+    faith:
+      name: { en: "Faith", de: "Glaube" }
+      nodes:
+        t3_a: { name: { en: "Reliquary", de: "Reliquiar" }, cost: 200, unlocks: ["extension:reliquary"], text: { en: "Xeno artifacts on display raise the realm's morale.", de: "Ausgestellte Xeno-Artefakte heben die Moral des Reichs." } }
+    military:
+      name: { en: "Military", de: "Militär" }
+      nodes:
+        t3_b: { name: { en: "Beast pens", de: "Bestienzwinger" }, cost: 150, unlocks: ["extension:beast_pens"], text: { en: "One monster.", de: "Ein Monster." } }
+        t3_c: { name: { en: "Psionic academy", de: "Psionische Akademie" }, cost: 150, unlocks: ["extension:psionic_academy"], text: { en: "One psychic.", de: "Ein Psioniker." } }
+        t3_d: { name: { en: "Flight deck", de: "Flugdeck" }, cost: 150, unlocks: ["extension:flight_deck"], text: { en: "One flyer.", de: "Ein Flieger." } }
+        t3_e: { name: { en: "Orbital defense battery", de: "Orbitale Abwehrbatterie" }, cost: 200, unlocks: ["extension:defense_battery"], text: { en: "The strongest fortification: advantage and sight.", de: "Die stärkste Befestigung: Vorteil und Sicht." } }
+    diplomacy:
+      name: { en: "Diplomacy", de: "Diplomatie" }
+      nodes:
+        t3_f: { name: { en: "Blood pact", de: "Blutpakt" }, cost: 150, unlocks: ["treaty:blood_pact"], text: { en: "Act as one team with another realm.", de: "Mit einem anderen Reich wie ein Team handeln." } }
+        t3_g: { name: { en: "Spread rumors", de: "Gerüchte verbreiten" }, cost: 150, unlocks: ["ability:spread_rumors"], text: { en: "Bar a faction from the market for 2 rounds.", de: "Eine Fraktion für 2 Runden vom Markt ausschließen." } }
+        t3_h: { name: { en: "Ceasefire", de: "Waffenstillstand" }, cost: 150, unlocks: ["ability:ceasefire"], text: { en: "A faction may not enter your planets for 3 rounds.", de: "Eine Fraktion darf 3 Runden lang nicht auf deine Planeten." } }
+        t3_i: { name: { en: "Diplomatic corps", de: "Diplomatisches Korps" }, cost: 100, unlocks: ["ability:diplomatic_ambition"], text: { en: "Embassies take 1 round less to build.", de: "Botschaften brauchen 1 Runde weniger." } }
+    economy:
+      name: { en: "Economy", de: "Wirtschaft" }
+      nodes:
+        t3_j: { name: { en: "Market influence", de: "Marktbeeinflussung" }, cost: 150, unlocks: ["ability:market_influence"], text: { en: "All sell prices are permanently higher.", de: "Alle Verkaufspreise sind dauerhaft höher." } }
+        t3_k: { name: { en: "Diversion", de: "Umleitung" }, cost: 150, unlocks: ["ability:diversion"], text: { en: "Part of what others spend on the market flows to you.", de: "Ein Teil dessen, was andere auf dem Markt ausgeben, fließt an dich." } }
+        t3_l: { name: { en: "Knowledge is power", de: "Wissen ist Macht" }, cost: 100, unlocks: ["ability:knowledge_is_power"], text: { en: "Buy prestige with research points.", de: "Ansehen für Forschungspunkte kaufen." } }
+        t3_m: { name: { en: "Automated labour", de: "Automatisierte Arbeit" }, cost: 150, unlocks: ["ability:working_class"], text: { en: "Every resource building needs 1 worker less (minimum 1).", de: "Jedes Ressourcengebäude braucht 1 Arbeiter weniger (mindestens 1)." } }

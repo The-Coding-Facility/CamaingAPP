@@ -7,6 +7,9 @@ const SCAN = [join(ROOT, "modes"), join(ROOT, "apps", "client", "src")];
 const DENY = [
   "warhammer", "games workshop", "necromunda", "crusade", "khorne", "nurgle", "tzeentch", "slaanesh", "skaven", "khemri",
   "bretonnia", "sigmar", "lizardmen", "warpstone", "warpstein", "astartes", "imperium of man", "star wars", "jedi", "sith",
+  // 0.10.0 (Starfall)
+  "warp", "space marines?", "adeptus", "forge world", "rogue trader", "astra militarum", "tyranids?", "necrons?", "aeldari",
+  "genestealers?", "primarchs?", "emperor of mankind", "empire at war",
 ];
 
 function files(dir: string): string[] {

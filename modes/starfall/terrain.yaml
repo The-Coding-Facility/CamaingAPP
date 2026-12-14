@@ -1,0 +1,134 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Planet types (the engine's "terrain"; same keys as Crowns and Blades, see its terrain.yaml)
+#   slots / bonusSlots   building slots; bonus slots allow no extensions
+#   passable / claimable gas giants can be crossed but not claimed
+#   slowIfNotOwned       jumping in costs rules.move.slowTerrainSurcharge extra if not yours
+#   tacticalAdvantage    bonus for attacker / defender in battles on this planet
+#   outputBonusPct       (0.10.0) buildings on this planet produce + % of these resources
+#   populationCapBonus   (0.10.0) population cap for every planet of this type you own
+#   spawn.allowStart     realms start on the first type that allows it
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+industrial_world:
+  name: { en: Industrial world, de: Industriewelt }
+  color: "#7a6f62"
+  slots: 3
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { industry: 50 }
+  spawn: { allowStart: true }
+agri_world:
+  name: { en: Agricultural world, de: Agrarwelt }
+  color: "#5e8a3e"
+  slots: 3
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { food: 50 }
+  spawn: { allowStart: false }
+hive_world:
+  name: { en: Megacity world, de: Megastadtwelt }
+  color: "#8a7a9a"
+  slots: 4
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { gold: 25 }
+  populationCapBonus: 20
+  spawn: { allowStart: false }
+desert_world:
+  name: { en: Desert world, de: Wüstenwelt }
+  color: "#c2a060"
+  slots: 2
+  bonusSlots: 1
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+ice_world:
+  name: { en: Ice world, de: Eiswelt }
+  color: "#a8c8d8"
+  slots: 2
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+jungle_world:
+  name: { en: Death jungle, de: Todesdschungel }
+  color: "#2f6a3a"
+  slots: 2
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+ocean_world:
+  name: { en: Ocean world, de: Ozeanwelt }
+  color: "#3a6ea8"
+  slots: 2
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { food: 25 }
+  spawn: { allowStart: false }
+ruin_world:
+  name: { en: Ruin world, de: Ruinenwelt }
+  color: "#8a6a5a"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 1, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { research_points: 25 }
+  spawn: { allowStart: false }
+gas_giant:
+  name: { en: Gas giant, de: Gasriese }
+  color: "#c9874a"
+  slots: 0
+  bonusSlots: 0
+  passable: true
+  claimable: false
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }

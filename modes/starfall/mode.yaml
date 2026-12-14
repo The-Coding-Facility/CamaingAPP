@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Starfall — mode description (0.10.0): far-future campaigns on a galaxy of planets joined by routes.
+#   id            technical id (folder name), never change after campaigns exist
+#   name          display name per language
+#   version       bump when you change values; hosts see "mode data updated"
+#   defaultTheme  fantasy | scifi — theme campaigns of this mode start with
+#   wip           true shows a yellow "work in progress" badge in the wizard
+#   features      app features this mode uses
+# Neutral names only: nothing in this folder may name a published game, its factions or units.
+# ─────────────────────────────────────────────────────────────────────────────
+id: starfall
+name: { en: Starfall, de: Starfall }
+version: "0.1.0"
+defaultTheme: scifi
+wip: true
+features: [starmap, weather, fog_of_war, research, market, merchants, edicts, diplomacy, quests, operations, food_ships, morale]

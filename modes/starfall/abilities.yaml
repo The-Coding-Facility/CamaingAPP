@@ -1,0 +1,18 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Abilities unlocked by research (same keys as Crowns and Blades). The ids are the game's own;
+# only names, texts, costs and cooldowns are this mode's.
+#   cost / cooldown  prestige cost and rounds until usable again (null = passive)
+#   rounds           how many rounds an active ability lasts
+# All TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+forced_march: { name: { en: Emergency jump, de: Notsprung }, cost: { prestige: 15 }, cooldown: 1, text: { en: "An army (not a unit or detachment) jumps one extra planet once per round.", de: "Eine Armee (keine Einheit oder Abteilung) springt einmal pro Runde einen Planeten weiter." } }
+spy_network: { name: { en: Agent cells, de: Agentenzellen }, cost: null, cooldown: null, text: { en: Your agents spread vision into neighbouring realms., de: Deine Agenten verbreiten Sicht in Nachbarreiche. } }
+emergency_rations: { name: { en: Emergency rations, de: Notrationen }, cost: null, cooldown: null, text: { en: Food shortage penalties start 2 rounds later., de: Nahrungsmalis setzen 2 Runden später ein. } }
+royal_interest: { name: { en: Sector tithe, de: Sektorzehnt }, cost: null, cooldown: null, text: { en: +10 % credit income., de: +10 % Credit-Einkommen. } }
+spread_rumors: { name: { en: Spread rumors, de: Gerüchte verbreiten }, cost: { prestige: 50 }, cooldown: 4, rounds: 2, text: { en: Bars a faction from the market for 2 rounds., de: Schließt eine Fraktion für 2 Runden vom Markt aus. } }
+ceasefire: { name: { en: Ceasefire, de: Waffenstillstand }, cost: { prestige: 50 }, cooldown: 8, rounds: 3, text: { en: A faction may not enter your planets for 3 rounds., de: Eine Fraktion darf 3 Runden lang nicht auf deine Planeten. } }
+diplomatic_ambition: { name: { en: Diplomatic corps, de: Diplomatisches Korps }, cost: null, cooldown: null, text: { en: Embassies take 1 round less to build., de: Botschaften brauchen 1 Runde weniger. } }
+market_influence: { name: { en: Market influence, de: Marktbeeinflussung }, cost: null, cooldown: null, text: { en: All sell prices are permanently 4 credits higher., de: Alle Verkaufspreise sind dauerhaft um 4 Credits erhöht. } }
+diversion: { name: { en: Diversion, de: Umleitung }, cost: null, cooldown: null, text: { en: "10 % of the credits others spend on the market flow to you.", de: "10 % der Credits, die andere auf dem Markt ausgeben, fließen an dich." } }
+knowledge_is_power: { name: { en: Knowledge is power, de: Wissen ist Macht }, cost: null, cooldown: null, text: { en: Prestige can be bought on the market with research points., de: Ansehen ist auf dem Markt für Forschungspunkte kaufbar. } }
+working_class: { name: { en: Automated labour, de: Automatisierte Arbeit }, cost: null, cooldown: null, text: { en: "Every resource building needs 1 worker less (minimum 1).", de: "Jedes Ressourcengebäude benötigt 1 Arbeiter weniger (mindestens 1)." } }

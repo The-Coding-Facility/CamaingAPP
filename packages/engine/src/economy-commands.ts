@@ -127,7 +127,8 @@ export function buildBlocker(state: GameState, mode: ModeData, actor: PlayerId, 
   if (!def || NOT_BUILDABLE.has(buildingId)) return "UNKNOWN_BUILDING";
   if (def.effect.onlyInForeignTerritory) return "FOREIGN_ONLY";
   if (def.requires && !p.research.done.includes(def.requires)) return "RESEARCH_REQUIRED";
-  if (ONE_PER_FIELD.has(buildingId) && field.buildings.some((b) => b.typeId === buildingId)) return "ALREADY_BUILT";
+  const onePerField = ONE_PER_FIELD.has(buildingId) || def.effect.onePerField === true;
+  if (onePerField && field.buildings.some((b) => b.typeId === buildingId)) return "ALREADY_BUILT";
   if (ONE_PER_PLAYER.has(buildingId) && state.fieldOrder.some((id) => state.fields[id]!.ownerId === actor && state.fields[id]!.buildings.some((b) => b.typeId === buildingId))) return "ALREADY_BUILT";
   if (def.slot) {
     const s = slotsOf(state, mode, fieldId);

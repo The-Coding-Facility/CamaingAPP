@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Space weather, rolled every round and announced one round ahead (same keys as Crowns and Blades).
+#   chance          probability in percent (all together must be 100)
+#   map / battle    effect text shown on the map / in the battle window (null = none)
+#   moveMultiplier  jumps cost this many times the AP
+# All TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+clear:
+  name: { en: Clear space, de: Freier Raum }
+  chance: 70
+  map: null
+  battle: null
+  moveMultiplier: 1
+solar_flare:
+  name: { en: Solar flare, de: Sonneneruption }
+  chance: 10
+  map: null
+  battle: { en: Night fighting rules do not apply; -1 to hit at long range., de: Keine Nachtkampfregeln; -1 auf Trefferwürfe auf große Reichweite. }
+  moveMultiplier: 1
+ion_storm:
+  name: { en: Ion storm, de: Ionensturm }
+  chance: 10
+  map: { en: Jumps cost double AP., de: Sprünge kosten doppelt so viele AP. }
+  battle: { en: -1 to hit for vehicles and flyers., de: -1 auf Trefferwürfe für Fahrzeuge und Flieger. }
+  moveMultiplier: 2
+meteor_shower:
+  name: { en: Meteor shower, de: Meteoritenschauer }
+  chance: 5
+  map: null
+  battle: { en: "Before the battle each player rolls a die per unit; on a 1 it suffers one wound.", de: "Vor der Schlacht würfelt jeder Spieler pro Einheit; bei einer 1 erleidet sie eine Wunde." }
+  moveMultiplier: 1
+psychic_tide:
+  name: { en: Psychic tide, de: Psychische Flut }
+  chance: 5
+  map: null
+  battle: { en: Psychic powers +1 to cast., de: Psikräfte +1 auf den Manifestationswurf. }
+  moveMultiplier: 1

@@ -1,0 +1,56 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Core rules of Starfall (same keys as Crowns and Blades, see its rules.yaml for every field)
+#   move        one step = one jump along a route; spaceports count as roads (follow-up jumps cost roadFollowUpCost)
+#   seasons     Starfall has four "cycles" without season effects (summer/winter multipliers are 1)
+#   vision      in jumps
+#   start       the wagon start is the colony ship here
+#   morale      battle record per battle won / lost (kept within min…max); +1 tactical advantage per advantagePer morale
+# All numbers are TEMPORARY unless noted.
+# ─────────────────────────────────────────────────────────────────────────────
+ap: { perRound: 3, max: 6 }
+move:
+  roadFollowUpCost: 1
+  summerMultiplierFromMove: 1
+  winterFirstMoveCost: 1
+  slowTerrainSurcharge: 1 # TEMPORARY
+control: { perRound: 34, borderPerRound: 20, claimAt: 100 } # TEMPORARY
+claim:
+  prestige: 5
+  ap: 1 # TEMPORARY
+prestige:
+  perClaimedFields: 3 # TEMPORARY
+  gain: 1 # TEMPORARY
+victory: # TEMPORARY
+  score: { field: 15, building: 5, prestige: 1, research: 5 }
+  dominationDefaultPct: 60
+  roundLimitDefault: 30
+seasons: { roundsPerSeason: 3 }
+vision: { unit: 1, army: 1, claimed: 1, built: 1, watchtower: 2 } # TEMPORARY
+startingGold: 600 # TEMPORARY
+start:
+  wagon: { goldBonusPct: 50, settleRounds: 2, foundPrestige: 10 } # TEMPORARY colony ship
+morale: { perWin: 2, perLoss: -1, min: -10, max: 10, advantagePer: 5 } # TEMPORARY
+economy:
+  foodPerPopulation: 1
+  growthEveryRounds: 2 # TEMPORARY
+  growthEveryRoundsSpring: 2 # no seasons: same as growthEveryRounds
+  starvation:
+    shrinkPerRound: 1 # TEMPORARY
+    goldPenaltyAfterRounds: 4 # TEMPORARY
+    goldPenaltyPer10Pop: 20 # TEMPORARY
+  maxExtensions: 2
+  extensionBuildTime: 1 # TEMPORARY
+  capitalUpgradeTime: 2 # TEMPORARY
+  harvestSeason: autumn # unused: Starfall buildings produce per round
+  goldPerPopulation: 5 # TEMPORARY credits per head and round
+  capitalPrestigePerRound: 1 # TEMPORARY
+  capitalFoodPerRound: 25 # TEMPORARY
+  market:
+    stepPct: 2
+    driftPct: 10
+abilities:
+  researchPointsPerGold: 1 # TEMPORARY
+  prestigeResearchPrice: 10 # TEMPORARY
+  spyNetworkRange: 2 # TEMPORARY in jumps
+  diversionPct: 10 # TEMPORARY
+  enemyLandHealingPct: 50 # TEMPORARY
