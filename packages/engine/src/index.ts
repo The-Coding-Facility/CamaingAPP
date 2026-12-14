@@ -35,3 +35,4 @@ export * from "./auto-host.js";
 export * from "./abilities.js";
 export * from "./embassies.js";
 export * from "./control.js";
+export * from "./topology.js";

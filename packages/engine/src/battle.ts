@@ -1,6 +1,6 @@
 import { tx, type ModeData } from "@warforge/modes";
 import { forcePoints, newId, traitEffect } from "./army.js";
-import { distance } from "./hex.js";
+import { fieldDistance } from "./topology.js";
 import { nextInt } from "./rng.js";
 import { visibleFieldIds } from "./vision.js";
 import { realmMods } from "./realm.js";
@@ -115,7 +115,7 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
     for (const f of Object.values(state.forces)) {
       if (f.ownerId !== owner || used.has(f.id) || defenders.has(f.id) || clash.movers.has(f.id)) continue;
       const at = state.fields[f.fieldId]!;
-      if (at.ownerId === owner && distance(at, field) <= range) defenders.add(f.id);
+      if (at.ownerId === owner && fieldDistance(state, at.id, field.id) <= range) defenders.add(f.id);
     }
     byPlayer.delete(owner);
     for (const pid of [...byPlayer.keys()]) if (!hostile(state, mode, pid, owner)) byPlayer.delete(pid);

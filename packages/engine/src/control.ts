@@ -1,25 +1,10 @@
 import type { ModeData } from "@warforge/modes";
-import { neighbors } from "./hex.js";
+import { adjacentIds } from "./topology.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
-
-/** Field ids by "q,r", built once per fields object (coordinates never change). */
-const indexes = new WeakMap<object, Map<string, FieldId>>();
-function byCoord(state: GameState): Map<string, FieldId> {
-  let m = indexes.get(state.fields);
-  if (!m) {
-    m = new Map(Object.values(state.fields).map((f) => [`${f.q},${f.r}`, f.id]));
-    indexes.set(state.fields, m);
-  }
-  return m;
-}
 
 /** True if the field touches land of `pid`. */
 export function bordersLandOf(state: GameState, field: FieldState, pid: PlayerId): boolean {
-  const idx = byCoord(state);
-  return neighbors(field).some((n) => {
-    const id = idx.get(`${n.q},${n.r}`);
-    return id !== undefined && state.fields[id]!.ownerId === pid;
-  });
+  return adjacentIds(state, field.id).some((id) => state.fields[id]!.ownerId === pid);
 }
 
 /**

@@ -2,7 +2,7 @@ import type { ModeData } from "@warforge/modes";
 import { knowsAbility } from "./abilities.js";
 import { partnersOf } from "./diplomacy.js";
 import { embassySight } from "./embassies.js";
-import { distance } from "./hex.js";
+import { fieldsWithin } from "./topology.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
 
 /** True if the field holds a finished building other than the settlement created by claiming. */
@@ -23,7 +23,7 @@ export function visibleFieldIds(state: GameState, mode: ModeData, playerId: Play
   if (knowsAbility(state, mode, playerId, "spy_network")) {
     const own = all.filter((f) => f.ownerId === playerId);
     const range = mode.rules.abilities.spyNetworkRange;
-    for (const f of all) if (f.ownerId && f.ownerId !== playerId && own.some((o) => distance(o, f) <= range)) seen.add(f.id);
+    for (const o of own) for (const id of fieldsWithin(state, o.id, range)) if (state.fields[id]!.ownerId && state.fields[id]!.ownerId !== playerId) seen.add(id);
   }
   // Embassies (0.7.0): their own field, and the whole host realm with a spy network.
   for (const id of embassySight(state, mode, playerId)) seen.add(id);
@@ -48,7 +48,7 @@ function ownVision(state: GameState, mode: ModeData, playerId: PlayerId): Set<Fi
     sources.push({ field: f, range });
   }
   const seen = new Set<FieldId>();
-  for (const f of all) if (sources.some((s) => distance(s.field, f) <= s.range)) seen.add(f.id);
+  for (const s of sources) for (const id of fieldsWithin(state, s.field.id, s.range)) seen.add(id);
   return seen;
 }
 

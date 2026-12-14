@@ -96,7 +96,6 @@ export const TerrainSchema = z
   })
   .strict();
 
-const WEIGHT_KEYS = ["plains", "forest", "jungle", "swamp", "desert", "quicksand", "mountains", "high_mountains", "ruins"] as const;
 const weight = z.number().int().min(0).max(31);
 
 export const MapgenSchema = z
@@ -107,9 +106,18 @@ export const MapgenSchema = z
         rivers: z.number().int().min(0).max(15),
         ruins: z.boolean(),
         camps: z.boolean(),
-        weights: z.object(Object.fromEntries(WEIGHT_KEYS.map((k) => [k, weight])) as Record<(typeof WEIGHT_KEYS)[number], typeof weight>).strict(),
+        // 0.10.0: any terrain ids, at most nine; the map key keeps them by position.
+        weights: z.record(z.string(), weight).refine((w) => Object.keys(w).length >= 1 && Object.keys(w).length <= 9, "1 to 9 terrain weights"),
       })
       .strict(),
+    /** 0.10.0: hex = every field touches six neighbours; routes = planets joined by routes. */
+    topology: z.enum(["hex", "routes"]).default("hex"),
+    /** Routes maps: least hex distance between planets, routes each planet gets to its nearest planets. */
+    routes: z.object({ minSpacing: z.number().int().min(2), nearest: z.number().int().min(1) }).strict().optional(),
+    /** Terrain the "ruins" switch of the wizard turns off. */
+    ruinsTerrain: z.string().default("ruins"),
+    /** The mode's own words for the wizard's map settings (e.g. "Planets" for hexCount). */
+    wizardLabels: z.object({ hexCount: LocalizedTextSchema, rivers: LocalizedTextSchema, ruins: LocalizedTextSchema, camps: LocalizedTextSchema }).partial().strict().optional(),
     limits: z.object({ hexCount: z.tuple([z.number().int(), z.number().int()]) }).strict(),
     river: z.object({ minLength: z.number().int().min(1), minFords: z.number().int().min(0) }).strict(),
     wizard: z.array(z.string()),

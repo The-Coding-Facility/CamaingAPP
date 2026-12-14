@@ -356,6 +356,8 @@ export interface GameState {
   rng: RngState;
   fields: Record<FieldId, FieldState>;
   fieldOrder: FieldId[];
+  /** Routes maps (0.10.0): the routes between planets; absent on hex maps. */
+  routes?: [FieldId, FieldId][];
   players: Record<PlayerId, PlayerState>;
   forces: Record<ForceId, ForceState>;
   recruitments: Recruitment[];

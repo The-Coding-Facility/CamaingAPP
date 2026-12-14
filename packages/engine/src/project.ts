@@ -146,6 +146,8 @@ export interface PlayerView {
   me: MeView | null;
   players: PublicPlayer[];
   fields: FieldView[];
+  /** Routes maps (0.10.0): routes whose both ends the viewer knows (the host: all). Empty on hex maps. */
+  routes: [FieldId, FieldId][];
   forces: ForceView[];
   log: GameEvent[];
   mapKey: string;
@@ -324,6 +326,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     me,
     players,
     fields,
+    routes: (state.routes ?? []).filter(([a, b]) => all || (explored.has(a) && explored.has(b))).map(([a, b]) => [a, b] as [FieldId, FieldId]),
     forces,
     log,
     mapKey: state.settings.mapKey,

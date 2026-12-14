@@ -11,8 +11,11 @@ export interface MapParams {
   rivers: number;
   ruins: boolean;
   camps: boolean;
-  /** each 0–31 (relative weights) */
-  weights: Record<TerrainWeightKey, number>;
+  /**
+   * Relative terrain weights 0–31, at most nine. The key stores them by position: slot i holds the mode's i-th
+   * weight key (`mapgen.defaults.weights` order; Crowns and Blades: TERRAIN_WEIGHT_KEYS).
+   */
+  weights: Record<string, number>;
 }
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32
@@ -36,11 +39,12 @@ function checkRange(name: string, v: number, min: number, max: number) {
   if (!Number.isInteger(v) || v < min || v > max) throw new RuleError("INVALID_MAP_PARAMS", `${name} must be an integer ${min}–${max}`);
 }
 
-export function encodeMapKey(p: MapParams): string {
+export function encodeMapKey(p: MapParams, keys: readonly string[] = TERRAIN_WEIGHT_KEYS): string {
   checkRange("seed", p.seed, 0, 0xffffffff);
   checkRange("hexCount", p.hexCount, 2, 1000);
   checkRange("rivers", p.rivers, 0, 15);
-  for (const k of TERRAIN_WEIGHT_KEYS) checkRange(`weights.${k}`, p.weights[k], 0, 31);
+  const slots = TERRAIN_WEIGHT_KEYS.map((_, i) => (keys[i] !== undefined ? (p.weights[keys[i]!] ?? 0) : 0));
+  keys.slice(0, slots.length).forEach((k, i) => checkRange(`weights.${k}`, slots[i]!, 0, 31));
   const values: Record<string, bigint> = {
     version: VERSION,
     seed: BigInt(p.seed),
@@ -50,7 +54,7 @@ export function encodeMapKey(p: MapParams): string {
     camps: p.camps ? 1n : 0n,
     reserved: 0n,
   };
-  for (const k of TERRAIN_WEIGHT_KEYS) values[`w_${k}`] = BigInt(p.weights[k]);
+  TERRAIN_WEIGHT_KEYS.forEach((k, i) => (values[`w_${k}`] = BigInt(slots[i]!)));
   let acc = 0n;
   let used = 0;
   for (const [name, bits] of LAYOUT) {
@@ -63,7 +67,7 @@ export function encodeMapKey(p: MapParams): string {
   return `MAP-${chars.slice(0, 5)}-${chars.slice(5, 10)}-${chars.slice(10, 15)}-${chars.slice(15, 20)}`;
 }
 
-export function decodeMapKey(key: string): MapParams {
+export function decodeMapKey(key: string, keys: readonly string[] = TERRAIN_WEIGHT_KEYS): MapParams {
   const k = key.trim().toUpperCase();
   if (!MAP_KEY_PATTERN.test(k)) throw new RuleError("INVALID_MAP_KEY", "Map key has the wrong format");
   let acc = 0n;
@@ -83,8 +87,13 @@ export function decodeMapKey(key: string): MapParams {
     rivers: out.rivers!,
     ruins: out.ruins === 1,
     camps: out.camps === 1,
-    weights: Object.fromEntries(TERRAIN_WEIGHT_KEYS.map((t) => [t, out[`w_${t}`]!])) as Record<TerrainWeightKey, number>,
+    weights: Object.fromEntries(keys.slice(0, TERRAIN_WEIGHT_KEYS.length).map((k, i) => [k, out[`w_${TERRAIN_WEIGHT_KEYS[i]}`]!])),
   };
   if (params.hexCount < 2 || params.hexCount > 1000) throw new RuleError("INVALID_MAP_KEY", "Map key holds an invalid hex count");
   return params;
+}
+
+/** The order in which a mode's terrain weights sit in the map key. */
+export function weightKeys(mode: { mapgen: { defaults: { weights: Record<string, number> } } }): string[] {
+  return Object.keys(mode.mapgen.defaults.weights);
 }

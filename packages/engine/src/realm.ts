@@ -2,7 +2,7 @@ import type { ModeData, Mods, RealmEffectDef } from "@warforge/modes";
 import { newId } from "./army.js";
 import { capitalOf } from "./economy.js";
 import { RuleError } from "./errors.js";
-import { axialKey, distance, neighbors } from "./hex.js";
+import { adjacentIds, areAdjacent, fieldDistance } from "./topology.js";
 import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
 import type { FieldId, FieldState, GameEvent, GameState, PlayerId } from "./types.js";
@@ -33,8 +33,7 @@ export function fieldOutputPct(state: GameState, mode: ModeData, field: FieldSta
 const chance = (state: GameState, pct: number) => pct > 0 && nextInt(state.rng, 1, 100) <= pct;
 
 function neighbourIds(state: GameState, field: FieldState): FieldId[] {
-  const byAxial = new Map(Object.values(state.fields).map((f) => [axialKey(f), f.id]));
-  return neighbors(field).flatMap((n) => byAxial.get(axialKey(n)) ?? []);
+  return adjacentIds(state, field.id);
 }
 
 export function isPlagueImmune(state: GameState, mode: ModeData, pid: PlayerId): boolean {
@@ -96,7 +95,7 @@ export function checkTarget(state: GameState, mode: ModeData, pid: PlayerId, eff
       break;
     case "neighborField": {
       if (!field || field.ownerId === pid || !mode.terrain[field.terrain]?.passable) throw bad();
-      if (!ownedFields(state, pid).some((id) => distance(state.fields[id]!, field) === 1)) throw bad();
+      if (!ownedFields(state, pid).some((id) => areAdjacent(state, id, field.id))) throw bad();
       break;
     }
     case "realm": {
@@ -119,8 +118,11 @@ function farthestField(state: GameState, pid: PlayerId): FieldId | undefined {
   const cap = capitalOf(state, pid);
   const own = ownedFields(state, pid).filter((id) => id !== cap?.fieldId);
   if (!cap || own.length === 0) return undefined;
-  const c = state.fields[cap.fieldId]!;
-  return own.reduce((best, id) => (distance(state.fields[id]!, c) > distance(state.fields[best]!, c) ? id : best));
+  const far = (id: FieldId) => {
+    const d = fieldDistance(state, id, cap.fieldId);
+    return d === Infinity ? -1 : d;
+  };
+  return own.reduce((best, id) => (far(id) > far(best) ? id : best));
 }
 
 /**

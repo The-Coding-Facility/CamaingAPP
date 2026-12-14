@@ -1,4 +1,3 @@
-import { TERRAIN_WEIGHT_KEYS } from "@warforge/engine";
 import type { ModeSummary } from "@warforge/shared";
 import { useTranslation } from "react-i18next";
 import { Button } from "../../components/Button.js";
@@ -6,7 +5,7 @@ import { FieldGrid, NumberField, SelectField, TextField } from "../../components
 import { Toggle } from "../../components/Toggle.js";
 import { PLAYER_COLORS } from "../../state/colors.js";
 import { useLocalized } from "../../state/localized.js";
-import { keyParams, type FieldError, type Toggles, type WizardState } from "./state.js";
+import { keyParams, weightKeysOf, type FieldError, type Toggles, type WizardState } from "./state.js";
 
 export interface StepProps {
   s: WizardState;
@@ -155,8 +154,11 @@ export function StepLabels({ s, set, mode }: StepProps) {
 
 export function StepMap({ s, set, errors, mode }: StepProps) {
   const { t } = useTranslation();
+  const loc = useLocalized();
   const err = useErr(errors);
-  const locked = keyParams(s.mapKey);
+  const locked = keyParams(s.mapKey, mode);
+  // The mode's own words (Starfall: planets, extra routes …), else the defaults.
+  const word = (k: "hexCount" | "rivers" | "ruins" | "camps") => (mode?.mapgenLabels?.[k] ? loc(mode.mapgenLabels[k]) : t(`wizard.${k}`));
   const m = locked ?? s.map;
   const shown = new Set(mode?.wizard ?? ["hexCount", "rivers", "ruins", "camps", "weights"]);
   const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
@@ -169,12 +171,12 @@ export function StepMap({ s, set, errors, mode }: StepProps) {
         </p>
       )}
       <FieldGrid>
-        {shown.has("hexCount") && <NumberField label={t("wizard.hexCount")} value={m.hexCount} min={min} max={max} disabled={!!locked} onChange={(hexCount) => setMap({ hexCount })} error={err("hexCount")} hint={t("wizard.rangeError", { min, max })} />}
-        {shown.has("rivers") && <NumberField label={t("wizard.rivers")} value={m.rivers} min={0} max={15} disabled={!!locked} onChange={(rivers) => setMap({ rivers })} error={err("rivers")} />}
+        {shown.has("hexCount") && <NumberField label={word("hexCount")} value={m.hexCount} min={min} max={max} disabled={!!locked} onChange={(hexCount) => setMap({ hexCount })} error={err("hexCount")} hint={t("wizard.rangeError", { min, max })} />}
+        {shown.has("rivers") && <NumberField label={word("rivers")} value={m.rivers} min={0} max={15} disabled={!!locked} onChange={(rivers) => setMap({ rivers })} error={err("rivers")} />}
       </FieldGrid>
       <div>
-        {shown.has("ruins") && <Toggle label={t("wizard.ruins")} checked={m.ruins} onChange={(ruins) => !locked && setMap({ ruins })} />}
-        {shown.has("camps") && <Toggle label={t("wizard.camps")} checked={m.camps} onChange={(camps) => !locked && setMap({ camps })} />}
+        {shown.has("ruins") && <Toggle label={word("ruins")} checked={m.ruins} onChange={(ruins) => !locked && setMap({ ruins })} />}
+        {shown.has("camps") && <Toggle label={word("camps")} checked={m.camps} onChange={(camps) => !locked && setMap({ camps })} />}
       </div>
       {shown.has("weights") && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }} disabled={!!locked}>
@@ -182,12 +184,12 @@ export function StepMap({ s, set, errors, mode }: StepProps) {
           <p className="wf-muted" style={{ margin: "0 0 8px", fontSize: 13 }}>
             {t("wizard.weightHint")}
           </p>
-          {TERRAIN_WEIGHT_KEYS.map((k) => (
+          {weightKeysOf(mode).map((k) => (
             <label key={k} style={{ display: "grid", gridTemplateColumns: "120px 1fr 36px", alignItems: "center", gap: 10, minHeight: 40 }}>
-              <span>{t(`terrain.${k}`)}</span>
-              <input type="range" min={0} max={31} value={m.weights[k]} onChange={(e) => setMap({ weights: { ...s.map.weights, [k]: Number(e.target.value) } })} style={{ accentColor: "var(--wf-accent)" }} />
+              <span>{mode?.terrainNames?.[k] ? loc(mode.terrainNames[k]) : t(`terrain.${k}`)}</span>
+              <input type="range" min={0} max={31} value={m.weights[k] ?? 0} onChange={(e) => setMap({ weights: { ...s.map.weights, [k]: Number(e.target.value) } })} style={{ accentColor: "var(--wf-accent)" }} />
               <span className="wf-mono" style={{ textAlign: "right" }}>
-                {m.weights[k]}
+                {m.weights[k] ?? 0}
               </span>
             </label>
           ))}

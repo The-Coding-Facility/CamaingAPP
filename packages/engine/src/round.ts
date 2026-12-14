@@ -1,5 +1,5 @@
 import { getModeLogic, type ModeData } from "@warforge/modes";
-import { axialKey, neighbors } from "./hex.js";
+import { adjacentIds } from "./topology.js";
 import { rollWeather, seasonOf } from "./season.js";
 import { openBattles, resolveMoves } from "./battle.js";
 import { expireMerchants } from "./merchant.js";
@@ -29,7 +29,6 @@ function payPrestige(state: GameState, mode: ModeData): void {
 }
 
 function applySeasonChange(state: GameState, mode: ModeData, season: string, events: GameEvent[]): void {
-  const byAxial = new Map(Object.values(state.fields).map((f) => [axialKey(f), f.id]));
   for (const id of state.fieldOrder) {
     const field = state.fields[id]!;
     const base = mode.terrain[field.baseTerrain];
@@ -50,8 +49,7 @@ function applySeasonChange(state: GameState, mode: ModeData, season: string, eve
       if (!mode.terrain[field.terrain]?.passable) {
         for (const force of Object.values(state.forces)) {
           if (force.fieldId !== id) continue;
-          const dest = neighbors(field)
-            .map((n) => byAxial.get(axialKey(n)))
+          const dest = adjacentIds(state, field.id)
             .find((n) => n && mode.terrain[state.fields[n]!.terrain]?.passable && !Object.values(state.forces).some((o) => o.ownerId !== force.ownerId && o.fieldId === n));
           if (dest) {
             force.fieldId = dest;

@@ -2,7 +2,7 @@ import { tx, type ModeData } from "@warforge/modes";
 import type { CampaignSettings } from "@warforge/shared";
 import { RuleError } from "./errors.js";
 import { generateMap } from "./mapgen.js";
-import { decodeMapKey } from "./mapkey.js";
+import { decodeMapKey, weightKeys } from "./mapkey.js";
 import { createRng, nextInt } from "./rng.js";
 import { rollWeather } from "./season.js";
 import type { GameState, PlayerState } from "./types.js";
@@ -22,8 +22,8 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   if (!settings.mapKey) throw new RuleError("MAP_KEY_REQUIRED", "A map key is required to create a game");
   if (settings.startVariant !== "castle") throw new RuleError("START_VARIANT_UNAVAILABLE", "Only the castle start is available yet");
   if (players.length === 0) throw new RuleError("NO_PLAYERS", "A game needs at least one player");
-  const params = decodeMapKey(settings.mapKey);
-  const { fields, spawns } = generateMap(params, players.length, mode);
+  const params = decodeMapKey(settings.mapKey, weightKeys(mode));
+  const { fields, spawns, routes } = generateMap(params, players.length, mode);
   const rng = createRng((params.seed ^ 0x9e3779b9) >>> 0);
 
   // Random spawn: shuffle which player gets which (still spread) start.
@@ -47,6 +47,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
     rng,
     fields: Object.fromEntries(fields.map((f) => [f.id, f])),
     fieldOrder: fields.map((f) => f.id),
+    ...(routes ? { routes } : {}),
     players: {},
     forces: {},
     recruitments: [],

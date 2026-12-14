@@ -14,6 +14,9 @@ export function modeSummary(mode: ModeData): ModeSummary {
     labels: mode.labels,
     mapgenDefaults: mode.mapgen.defaults,
     mapgenLimits: { hexCount: mode.mapgen.limits.hexCount },
+    topology: mode.mapgen.topology,
+    terrainNames: Object.fromEntries(Object.keys(mode.mapgen.defaults.weights).filter((k) => mode.terrain[k]).map((k) => [k, mode.terrain[k]!.name])),
+    ...(mode.mapgen.wizardLabels ? { mapgenLabels: mode.mapgen.wizardLabels } : {}),
     defaults: {
       apPerRound: mode.rules.ap.perRound,
       maxAp: mode.rules.ap.max,

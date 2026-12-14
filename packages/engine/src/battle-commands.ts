@@ -1,7 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { traitEffect } from "./army.js";
 import { RuleError } from "./errors.js";
-import { neighbors, axialKey } from "./hex.js";
+import { adjacentIds } from "./topology.js";
 import { battleWatchers } from "./battle.js";
 import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
@@ -75,10 +75,7 @@ const involved = (b: Battle) => b.sides.flatMap((s) => (s.playerId === "neutral"
 /** A force leaves the battle field for a free neighbor (own field first); none free → it is lost. */
 function displace(state: GameState, mode: ModeData, force: ForceState, events: GameEvent[]): void {
   const field = state.fields[force.fieldId]!;
-  const byAxial = new Map(Object.values(state.fields).map((f) => [axialKey(f), f.id]));
-  const free = neighbors(field)
-    .map((n) => byAxial.get(axialKey(n)))
-    .filter((id): id is string => !!id)
+  const free = adjacentIds(state, field.id)
     .map((id) => state.fields[id]!)
     .filter((f) => mode.terrain[f.terrain]?.passable && !Object.values(state.forces).some((o) => o.ownerId !== force.ownerId && o.fieldId === f.id));
   free.sort((a, b) => Number(b.ownerId === force.ownerId) - Number(a.ownerId === force.ownerId));

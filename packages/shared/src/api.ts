@@ -46,6 +46,10 @@ export interface ModeSummary {
   labels: Record<string, LocalizedTextDto>;
   mapgenDefaults: { hexCount: number; rivers: number; ruins: boolean; camps: boolean; weights: Record<string, number> };
   mapgenLimits: { hexCount: [number, number] };
+  /** 0.10.0: map kind, names of the weighted terrains, and the mode's own words for the map settings. */
+  topology?: "hex" | "routes";
+  terrainNames?: Record<string, LocalizedTextDto>;
+  mapgenLabels?: Partial<Record<"hexCount" | "rivers" | "ruins" | "camps", LocalizedTextDto>>;
   defaults: { apPerRound: number; maxAp: number; startingGold: number; merchantThreshold: number };
   /** Start missions the host can offer (absent for older servers). */
   missions?: { id: string; name: LocalizedTextDto }[];

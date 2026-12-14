@@ -10,7 +10,7 @@ import { applyEdictCommand, EDICT_COMMANDS, type EdictCommand } from "./edicts.j
 import { realmMods } from "./realm.js";
 import { applySocialCommand, SOCIAL_COMMANDS, type SocialCommand } from "./social.js";
 import { RuleError } from "./errors.js";
-import { distance } from "./hex.js";
+import { areAdjacent } from "./topology.js";
 import { migrateState, newBuildingId } from "./migrate.js";
 import { moveCost } from "./movement.js";
 import type { FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
@@ -71,7 +71,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       if (!to) throw new RuleError("UNKNOWN_FIELD");
       const fromId = force.plannedPath.at(-1) ?? force.fieldId;
       const from = state.fields[fromId]!;
-      if (distance(from, to) !== 1) throw new RuleError("NOT_ADJACENT");
+      if (!areAdjacent(state, from.id, to.id)) throw new RuleError("NOT_ADJACENT");
       if (!mode.terrain[to.terrain]?.passable) throw new RuleError("IMPASSABLE");
       // Treaties: no attacks on partners; only passage allows entering their land (spec §9.17).
       const others = new Set([...(to.ownerId && to.ownerId !== actor ? [to.ownerId] : []), ...Object.values(state.forces).filter((g) => g.fieldId === to.id && g.ownerId !== actor).map((g) => g.ownerId)]);

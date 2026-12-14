@@ -14,7 +14,7 @@ const load = (files: Record<string, string>) => {
 describe("mode data for 0.9.0", () => {
   it("ships capital food, Close Borders and format 7", () => {
     const m = load(shipped());
-    expect(MODE_DATA_FORMAT).toBe(7);
+    expect(MODE_DATA_FORMAT).toBeGreaterThanOrEqual(7);
     expect(m.rules.economy.capitalFoodPerRound).toBe(25);
     expect(m.edicts.decrees.close_borders).toEqual({
       name: { en: "Close Borders", de: "Grenzen schließen" },

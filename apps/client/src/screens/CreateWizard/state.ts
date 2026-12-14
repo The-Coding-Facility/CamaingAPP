@@ -1,4 +1,4 @@
-import { decodeMapKey, encodeMapKey, MAP_KEY_PATTERN, TERRAIN_WEIGHT_KEYS, type MapParams, type TerrainWeightKey } from "@warforge/engine";
+import { decodeMapKey, encodeMapKey, MAP_KEY_PATTERN, TERRAIN_WEIGHT_KEYS, type MapParams } from "@warforge/engine";
 import type { CampaignSettings, ModeSummary } from "@warforge/shared";
 import type { CreateCampaignInput, LocalPlayerInput } from "../../backend/types.js";
 import { PLAYER_COLORS } from "../../state/colors.js";
@@ -10,7 +10,8 @@ export interface MapState {
   rivers: number;
   ruins: boolean;
   camps: boolean;
-  weights: Record<TerrainWeightKey, number>;
+  /** By the mode's weight keys (their order is the map key's slot order). */
+  weights: Record<string, number>;
 }
 
 export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visibleBattles" | "randomSpawn" | "teams" | "advancedDiplomacy" | "allowDuplicateFactions" | "lockManualDice" | "inactiveHost">;
@@ -48,9 +49,15 @@ export function stepsFor(local: boolean): StepId[] {
   return local ? ["details", "rules", "mapKey", "labels", "map", "players"] : ["details", "rules", "mapKey", "labels", "map"];
 }
 
+/** The mode's terrain weight keys in map-key order (Crowns and Blades without a summary). */
+export function weightKeysOf(mode?: ModeSummary): string[] {
+  const keys = Object.keys(mode?.mapgenDefaults?.weights ?? {});
+  return keys.length > 0 ? keys : [...TERRAIN_WEIGHT_KEYS];
+}
+
 function mapFromMode(mode?: ModeSummary): MapState {
   const d = mode?.mapgenDefaults;
-  const weights = Object.fromEntries(TERRAIN_WEIGHT_KEYS.map((k) => [k, d?.weights?.[k] ?? 0])) as Record<TerrainWeightKey, number>;
+  const weights = Object.fromEntries(weightKeysOf(mode).map((k) => [k, d?.weights?.[k] ?? 0]));
   return { hexCount: d?.hexCount ?? 50, rivers: d?.rivers ?? 2, ruins: d?.ruins ?? true, camps: d?.camps ?? false, weights };
 }
 
@@ -98,11 +105,11 @@ export function withMode(s: WizardState, mode: ModeSummary): WizardState {
 }
 
 /** The map parameters a valid key stands for, or null (empty or invalid key). */
-export function keyParams(mapKey: string): MapParams | null {
+export function keyParams(mapKey: string, mode?: ModeSummary): MapParams | null {
   const k = mapKey.trim().toUpperCase();
   if (!k || !MAP_KEY_PATTERN.test(k)) return null;
   try {
-    return decodeMapKey(k);
+    return decodeMapKey(k, weightKeysOf(mode));
   } catch {
     return null;
   }
@@ -137,11 +144,11 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
   if (step === "labels") {
     for (const [k, v] of Object.entries(s.labels)) e[`label.${k}`] = v.length <= 40 ? null : { key: "wizard.rangeError", params: { min: 0, max: 40 } };
   }
-  if (step === "map" && !keyParams(s.mapKey)) {
+  if (step === "map" && !keyParams(s.mapKey, mode)) {
     const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
     e.hexCount = int(s.map.hexCount, min, max);
     e.rivers = int(s.map.rivers, 0, 15);
-    for (const k of TERRAIN_WEIGHT_KEYS) e[`w.${k}`] = int(s.map.weights[k], 0, 31);
+    for (const k of weightKeysOf(mode)) e[`w.${k}`] = int(s.map.weights[k] ?? 0, 0, 31);
   }
   if (step === "players") {
     const ps = s.players;
@@ -163,7 +170,7 @@ function offeredMissions(s: WizardState, mode?: ModeSummary): string[] {
 
 export function buildInput(s: WizardState, local: boolean, seed: number, mode?: ModeSummary): CreateCampaignInput {
   const key = s.mapKey.trim().toUpperCase();
-  const mapKey = keyParams(key) ? key : encodeMapKey({ seed, ...s.map });
+  const mapKey = keyParams(key) ? key : encodeMapKey({ seed, ...s.map }, weightKeysOf(mode));
   const labels = Object.fromEntries(Object.entries(s.labels).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim()]));
   const settings: CampaignSettings = {
     playerCount: local ? s.players.length : s.playerCount,
