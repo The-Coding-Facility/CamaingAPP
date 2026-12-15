@@ -17,6 +17,8 @@ export interface MapState {
 export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visibleBattles" | "randomSpawn" | "teams" | "advancedDiplomacy" | "allowDuplicateFactions" | "lockManualDice" | "inactiveHost">;
 
 export interface WizardState extends Toggles {
+  /** 0.12.0: the host (or a deputy) approves recruits and soldier upgrades. */
+  purchaseApproval: boolean;
   name: string;
   modeId: string;
   playerCount: number;
@@ -89,6 +91,7 @@ export function initialState(mode?: ModeSummary): WizardState {
     allowDuplicateFactions: false,
     lockManualDice: false,
     inactiveHost: false,
+    purchaseApproval: false,
     mapKey: "",
     labels: {},
     map: mapFromMode(mode),
@@ -192,6 +195,7 @@ export function buildInput(s: WizardState, local: boolean, seed: number, mode?: 
     dominationPct: s.dominationPct,
     roundLimit: s.roundLimit,
     inactiveHost: s.inactiveHost,
+    ...(s.purchaseApproval ? { purchaseApproval: { enabled: true, deputy: null } } : {}),
     mapKey,
     labels,
     ...(s.startMissions.enabled ? { startMissions: { enabled: true, offered: offeredMissions(s, mode), choices: s.startMissions.choices } } : {}),

@@ -317,7 +317,11 @@
     "TOO_MANY_MESSAGES": "Ten messages an hour at most — try again later.",
     "TOO_MANY_LOOKUPS": "Too many invite codes tried — wait a few minutes.",
     "NOT_ACTIVE": "That is not in force.",
-    "DIPLOMACY_OFF": "This mode has no diplomacy."
+    "DIPLOMACY_OFF": "This mode has no diplomacy.",
+    "APPROVAL_PENDING": "A purchase still waits for approval.",
+    "NOT_ALLOWED": "You may not decide this.",
+    "UNKNOWN_REQUEST": "This purchase is no longer waiting.",
+    "BAD_SETTINGS": "These settings are not valid."
   },
   "realm": {
     "infected": "Infected",
@@ -635,7 +639,9 @@
     "missionsNone": "Offer at least one mission.",
     "wagonHint": "No capital at the start: the {{name}} founds it where you choose — at the latest at the end of round {{rounds}}.",
     "version": "Version",
-    "newestVersion": "v{{version}} (newest)"
+    "newestVersion": "v{{version}} (newest)",
+    "purchaseApproval": "Host approves purchases",
+    "purchaseApprovalHint": "Recruits and soldier upgrades wait for the host (or a deputy) before the player can press Ready — so nobody buys an expensive squad for 1 gold."
   },
   "army": {
     "forces": "Forces",
@@ -1222,5 +1228,29 @@
     "showUnavailable_one": "Show {{count}} unavailable",
     "showUnavailable_other": "Show {{count}} unavailable",
     "hideUnavailable": "Hide unavailable"
+  },
+  "approvals": {
+    "title": "Purchases to approve",
+    "recruit": "Recruit",
+    "upgrade": "Upgrade",
+    "gold": "gold",
+    "morePoints": "+{{n}} points",
+    "approve": "Approve",
+    "reject": "Reject",
+    "correct": "Correct price",
+    "setPrice": "Set price",
+    "waiting": "Waiting for approval",
+    "readyHint": "A purchase still waits for approval",
+    "deputy": "Deputy for approvals",
+    "noDeputy": "No deputy (only the host)",
+    "deputyHint": "Decides purchases like the host; the deputy's own purchases are decided by the host or, without host, by any other player."
+  },
+  "upgrade": {
+    "title": "Upgrade {{name}}",
+    "points": "Extra points",
+    "pointsHint": "New skills or wargear; paid in gold.",
+    "equipment": "New equipment",
+    "add": "Add",
+    "buy": "Upgrade for {{n}} {{gold}}"
   }
 }

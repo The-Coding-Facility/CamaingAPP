@@ -1,3 +1,4 @@
+import { APPROVAL_COMMANDS, decideApproval, hasPendingApproval, upgradeSoldier, type ApprovalCommand } from "./approvals.js";
 import type { ModeData } from "@warforge/modes";
 import { ABILITY_COMMANDS, applyAbilityCommand, ceasefireBlocks, type AbilityCommand } from "./abilities.js";
 import { applyArmyCommand, ARMY_COMMANDS, forceIsMerging, type ArmyCommand } from "./army-commands.js";
@@ -39,10 +40,11 @@ export type Command =
   | { type: "foundCapital"; forceId: ForceId }
   | { type: "startOperation"; fieldId: FieldId; operationId: string }
   | { type: "buildShips"; fieldId: FieldId; count: number }
-  | { type: "transferShips"; fromForceId: ForceId; toForceId?: ForceId; count: number };
+  | { type: "transferShips"; fromForceId: ForceId; toForceId?: ForceId; count: number }
+  | ApprovalCommand;
 
 /** Commands a player may give while battles are fought (intermission). */
-const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy"]);
+const INTERMISSION_COMMANDS = new Set<string>([...BATTLE_COMMANDS, "setReady", "merchantBuy", "decideApproval"]);
 
 function viewersOf(state: GameState, mode: ModeData, fieldId: FieldId): PlayerId[] {
   return Object.keys(state.players).filter((p) => visibleFieldIds(state, mode, p).has(fieldId));
@@ -145,6 +147,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       break;
     }
     case "setReady": {
+      if (cmd.ready && hasPendingApproval(state, actor)) throw new RuleError("APPROVAL_PENDING", "A purchase still waits for approval");
       player.ready = cmd.ready;
       break;
     }
@@ -174,6 +177,11 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     default: {
       if (BATTLE_COMMANDS.has(cmd.type)) applyBattleCommand(state, mode, actor, cmd as BattleCommand, events);
+      else if (APPROVAL_COMMANDS.has(cmd.type)) {
+        const c = cmd as ApprovalCommand;
+        if (c.type === "upgradeSoldier") upgradeSoldier(state, actor, c, events);
+        else decideApproval(state, mode, actor, c.requestId, c.decision, c.price, events);
+      }
       else if (DIPLOMACY_COMMANDS.has(cmd.type)) {
         // 0.11.0: a mode without diplomacy (Burning Worlds) refuses every diplomatic step.
         if (!mode.diplomacy.enabled) throw new RuleError("DIPLOMACY_OFF", "This mode has no diplomacy");

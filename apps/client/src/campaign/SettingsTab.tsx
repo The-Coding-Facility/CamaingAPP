@@ -58,6 +58,31 @@ export function SettingsTab({ detail, mode, busy, onArchive, onDelete, onHostCom
           {LIVE.map((k) => (
             <Toggle key={k} label={t(`wizard.${k}`)} hint={k === "inactiveHost" ? t("wizard.inactiveHostHint") : undefined} checked={!!detail.settings[k]} onChange={(v) => !busy && onHostCommand({ type: "updateSettings", patch: { [k]: v } })} />
           ))}
+          <Toggle
+            label={t("wizard.purchaseApproval")}
+            hint={t("wizard.purchaseApprovalHint")}
+            checked={!!detail.settings.purchaseApproval?.enabled}
+            onChange={(v) => !busy && onHostCommand({ type: "updateSettings", patch: { purchaseApproval: { enabled: v, deputy: detail.settings.purchaseApproval?.deputy ?? null } } })}
+          />
+          {detail.settings.purchaseApproval?.enabled && (
+            <label style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
+              <span className="wf-label">{t("approvals.deputy")}</span>
+              <select
+                className="wf-input"
+                value={detail.settings.purchaseApproval.deputy ?? ""}
+                disabled={busy}
+                onChange={(e) => onHostCommand({ type: "updateSettings", patch: { purchaseApproval: { enabled: true, deputy: e.target.value || null } } })}
+              >
+                <option value="">{t("approvals.noDeputy")}</option>
+                {detail.members.map((m) => (
+                  <option key={m.playerId} value={m.playerId}>
+                    {m.displayName}
+                  </option>
+                ))}
+              </select>
+              <span className="wf-muted" style={{ fontSize: 12 }}>{t("approvals.deputyHint")}</span>
+            </label>
+          )}
         </section>
       )}
       {onEmail && detail.myPlayerId && (

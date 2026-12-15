@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { Command, PlayerView } from "@warforge/engine";
+import type { Command, HostCommand, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { CopyButton } from "../components/CopyButton.js";
 import { useLocalized } from "../state/localized.js";
@@ -9,6 +9,7 @@ import { eventText } from "./event-text.js";
 import { MissionChoice } from "./MissionChoice.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
 import { modeHas } from "./mode-pages.js";
+import { ApprovalsCard } from "./ApprovalsCard.js";
 
 function Card({ title, children, labelled = false }: { title: string; children: ReactNode; labelled?: boolean }) {
   return (
@@ -23,7 +24,7 @@ function Card({ title, children, labelled = false }: { title: string; children: 
 
 
 /** Overview (spec §8): players, round, fields, readiness, resources with forecast, research levels, season and weather, map key. */
-export function OverviewTab({ view, mode, canAct = false, busy = false, onCommand = () => undefined }: { view: PlayerView; mode: ModeData; canAct?: boolean; busy?: boolean; onCommand?(cmd: Command): void }) {
+export function OverviewTab({ view, mode, canAct = false, busy = false, onCommand = () => undefined, onHostCommand }: { view: PlayerView; mode: ModeData; canAct?: boolean; busy?: boolean; onCommand?(cmd: Command): void; onHostCommand?(cmd: HostCommand): void }) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const me = view.me?.id ?? null;
@@ -38,6 +39,7 @@ export function OverviewTab({ view, mode, canAct = false, busy = false, onComman
 
   return (
     <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
+      <ApprovalsCard view={view} mode={mode} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />
       <MissionChoice view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
       <Card title={t("campaign.activePlayers")}>
         <p className="wf-title" style={{ fontSize: 28 }}>

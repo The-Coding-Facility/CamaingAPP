@@ -1,3 +1,4 @@
+import { mayDecide } from "./approvals.js";
 import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
 import { forcePoints, forceShape, unitLimits } from "./army.js";
@@ -185,6 +186,39 @@ export interface PlayerView {
   bans: Ban[];
   /** Start missions of all players (host only). */
   missions: GameState["missions"] | null;
+  /** 0.12.0: purchases waiting for approval — the viewer's own and those the viewer may decide. */
+  approvals: ApprovalView[];
+}
+
+export interface ApprovalView {
+  id: string;
+  playerId: PlayerId;
+  kind: "recruit" | "upgrade";
+  round: number;
+  price: number;
+  canDecide: boolean;
+  soldier: { name: string; kind: Soldier["kind"]; typeId: string; models: number; points: number } | null;
+  change: { points: number; equipment: { name: string; description: string }[] } | null;
+}
+
+/** 0.12.0: the requests a viewer sees (own ones, and the ones it may decide; the host all). */
+function approvalViews(state: GameState, viewer: PlayerId | "host"): ApprovalView[] {
+  return (state.approvals ?? [])
+    .map((r) => ({ r, canDecide: mayDecide(state, viewer, r) }))
+    .filter(({ r, canDecide }) => canDecide || r.playerId === viewer)
+    .map(({ r, canDecide }) => {
+      const soldier = r.recruitmentId ? state.recruitments.find((x) => x.id === r.recruitmentId)?.soldier : state.forces[r.forceId ?? ""]?.soldiers.find((x) => x.id === r.soldierId);
+      return {
+        id: r.id,
+        playerId: r.playerId,
+        kind: r.kind,
+        round: r.round,
+        price: r.price,
+        canDecide,
+        soldier: soldier ? { name: soldier.name, kind: soldier.kind, typeId: soldier.typeId, models: soldier.models, points: soldier.points } : null,
+        change: r.change ? structuredClone(r.change) : null,
+      };
+    });
 }
 
 export function fieldStage(field: FieldState, mode: ModeData): FieldStage {
@@ -375,5 +409,6 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     winners: [...state.winners],
     bans: structuredClone(state.bans.filter((b) => isHost || b.by === viewer || b.target === viewer)),
     missions: isHost ? structuredClone(state.missions) : null,
+    approvals: approvalViews(state, viewer),
   };
 }

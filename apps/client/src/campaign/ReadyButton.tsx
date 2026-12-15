@@ -11,7 +11,7 @@ export function ReadyButton({ mode, ready, busy, label, disabled, hint, onReady,
       </Button>
     );
   return (
-    <Button variant={ready ? "default" : "primary"} aria-pressed={ready} disabled={busy} onClick={() => onReady(!ready)}>
+    <Button variant={ready ? "default" : "primary"} aria-pressed={ready} disabled={busy || disabled} title={hint} onClick={() => onReady(!ready)}>
       {ready ? t("campaign.readyDone") : t("campaign.ready")}
     </Button>
   );

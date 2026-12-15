@@ -1,3 +1,4 @@
+import { approvalOn, requestApproval } from "./approvals.js";
 import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
 import { embassyStaff } from "./embassies.js";
@@ -141,6 +142,12 @@ export function applyArmyCommand(state: GameState, mode: ModeData, actor: Player
         roundsLeft: recruitRounds(state, mode, actor, soldier),
         soldier: { id: newId(state, "s"), kind, name, typeId, ...(heroType ? { heroType } : {}), models, points, equipment: equipment.slice(0, 20), skills: skills.slice(0, 20), ...(notes ? { notes } : {}), wounds: [] },
       });
+      // 0.12.0: with purchase approval the recruit waits for the host (or deputy).
+      if (approvalOn(state)) {
+        const r = state.recruitments[state.recruitments.length - 1]!;
+        r.pending = true;
+        requestApproval(state, { playerId: actor, kind: "recruit", price: soldier.points, recruitmentId: r.id });
+      }
       break;
     }
     case "cancelRecruit": {
@@ -148,6 +155,7 @@ export function applyArmyCommand(state: GameState, mode: ModeData, actor: Player
       if (!r) throw new RuleError("UNKNOWN_RECRUITMENT");
       p.resources.gold = (p.resources.gold ?? 0) + r.soldier.points;
       state.recruitments = state.recruitments.filter((x) => x !== r);
+      state.approvals = (state.approvals ?? []).filter((x) => x.recruitmentId !== r.id);
       break;
     }
     case "split": {

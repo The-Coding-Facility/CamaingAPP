@@ -88,6 +88,7 @@ function heal(state: GameState, mode: ModeData, events: GameEvent[]): void {
 /** Step 6: recruitments count down and become forces; pending merges form one force each. */
 function progress(state: GameState, events: GameEvent[]): void {
   for (const r of state.recruitments) {
+    if (r.pending) continue; // 0.12.0: waits for approval
     r.roundsLeft -= 1;
     if (r.roundsLeft > 0) continue;
     const id = newId(state, "f");

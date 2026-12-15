@@ -18,6 +18,8 @@ export const CampaignSettingsSchema = z
     allowDuplicateFactions: z.boolean(),
     lockManualDice: z.boolean(),
     merchantThreshold: z.number().int().min(0),
+    /** 0.12.0: recruits and soldier upgrades wait for the host (or the deputy, a player) to approve them. */
+    purchaseApproval: z.object({ enabled: z.boolean(), deputy: z.string().nullable() }).strict().optional(),
     campaignTheme: z.enum(["fantasy", "scifi", "player"]),
     startVariant: z.enum(["castle", "wagon"]),
     victory: z.enum(["annihilation", "domination", "roundLimit", "host"]),

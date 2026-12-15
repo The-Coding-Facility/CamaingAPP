@@ -317,7 +317,11 @@
     "TOO_MANY_MESSAGES": "Höchstens zehn Nachrichten pro Stunde — versuch es später noch einmal.",
     "TOO_MANY_LOOKUPS": "Zu viele Einladungscodes ausprobiert — warte ein paar Minuten.",
     "NOT_ACTIVE": "Das gilt gerade nicht.",
-    "DIPLOMACY_OFF": "Dieser Modus hat keine Diplomatie."
+    "DIPLOMACY_OFF": "Dieser Modus hat keine Diplomatie.",
+    "APPROVAL_PENDING": "Ein Kauf wartet noch auf Genehmigung.",
+    "NOT_ALLOWED": "Das darfst du nicht entscheiden.",
+    "UNKNOWN_REQUEST": "Dieser Kauf wartet nicht mehr.",
+    "BAD_SETTINGS": "Diese Einstellungen sind ungültig."
   },
   "realm": {
     "infected": "Verseucht",
@@ -635,7 +639,9 @@
     "missionsNone": "Biete mindestens eine Mission an.",
     "wagonHint": "Keine Hauptstadt zu Beginn: Der {{name}} gründet sie, wo du willst — spätestens am Ende von Runde {{rounds}}.",
     "version": "Version",
-    "newestVersion": "v{{version}} (neueste)"
+    "newestVersion": "v{{version}} (neueste)",
+    "purchaseApproval": "Host genehmigt Käufe",
+    "purchaseApprovalHint": "Rekrutierungen und Aufwertungen warten auf den Host (oder einen Vertreter), bevor der Spieler Bereit drücken kann — so kauft niemand einen teuren Trupp für 1 Gold."
   },
   "army": {
     "forces": "Truppen",
@@ -1222,5 +1228,29 @@
     "showUnavailable_one": "{{count}} nicht verfügbares zeigen",
     "showUnavailable_other": "{{count}} nicht verfügbare zeigen",
     "hideUnavailable": "Nicht verfügbare ausblenden"
+  },
+  "approvals": {
+    "title": "Käufe zum Genehmigen",
+    "recruit": "Rekrutierung",
+    "upgrade": "Aufwertung",
+    "gold": "Gold",
+    "morePoints": "+{{n}} Punkte",
+    "approve": "Genehmigen",
+    "reject": "Ablehnen",
+    "correct": "Preis korrigieren",
+    "setPrice": "Preis setzen",
+    "waiting": "Wartet auf Genehmigung",
+    "readyHint": "Ein Kauf wartet noch auf Genehmigung",
+    "deputy": "Vertreter für Genehmigungen",
+    "noDeputy": "Kein Vertreter (nur der Host)",
+    "deputyHint": "Entscheidet Käufe wie der Host; die eigenen Käufe des Vertreters entscheidet der Host oder, ohne Host, jeder andere Spieler."
+  },
+  "upgrade": {
+    "title": "{{name}} aufwerten",
+    "points": "Zusätzliche Punkte",
+    "pointsHint": "Neue Fähigkeiten oder Ausrüstung; in Gold bezahlt.",
+    "equipment": "Neue Ausrüstung",
+    "add": "Hinzufügen",
+    "buy": "Für {{n}} {{gold}} aufwerten"
   }
 }

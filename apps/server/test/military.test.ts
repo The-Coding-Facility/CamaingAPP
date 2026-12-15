@@ -57,6 +57,25 @@ describe("military over the API", () => {
     expect((await view(c.id, anna)).forces.some((f: { name: string }) => f.name === "Pikes")).toBe(true);
   });
 
+  it("waits for the host's approval of a recruit and lets players upgrade soldiers (0.12.0)", async () => {
+    const c = await started();
+    expect((await hostCommand(c.id, host, 1, { type: "updateSettings", patch: { purchaseApproval: { enabled: true, deputy: null } } })).statusCode).toBe(200);
+    const v = await view(c.id, anna);
+    const site = v.me.recruitSites[0];
+    await command(c.id, anna, 1, { type: "recruit", fieldId: site.fieldId, siteId: site.siteId, soldier: { kind: "unit", name: "Pikes", typeId: "infantry", models: 10, points: 1, equipment: [], skills: [] } });
+    const ready = await command(c.id, anna, 1, { type: "setReady", ready: true });
+    expect(ready.json().error.code).toBe("APPROVAL_PENDING");
+    const req = (await view(c.id, host)).approvals[0];
+    const decided = await hostCommand(c.id, host, 1, { type: "decideApproval", requestId: req.id, decision: "correct", price: 90 });
+    expect(decided.statusCode).toBe(200);
+    expect((await command(c.id, anna, 1, { type: "setReady", ready: true })).statusCode).toBe(200);
+    const force = (await view(c.id, anna)).forces.find((f: { ownerId: string; soldiers?: { id: string }[] }) => f.ownerId === v.me.id && (f.soldiers?.length ?? 0) > 0);
+    if (force) {
+      const up = await command(c.id, anna, 1, { type: "upgradeSoldier", forceId: force.id, soldierId: force.soldiers[0].id, points: 5, equipment: [{ name: "Banner", description: "" }] });
+      expect(up.statusCode).toBe(200);
+    }
+  });
+
   it("pauses for a battle, takes reports and rolls, then finishes the round", async () => {
     const c = await started();
     const aId = (await view(c.id, anna)).me.id;

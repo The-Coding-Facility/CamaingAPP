@@ -1,3 +1,4 @@
+import { decideApproval, type ApprovalDecision } from "./approvals.js";
 import { pruneResources } from "./resources.js";
 import { dropIfEmpty } from "./supply-ships.js";
 import type { ModeData } from "@warforge/modes";
@@ -40,8 +41,9 @@ export type HostCommand =
   | { type: "setResources"; playerId: string; resources: Record<string, number> }
   | { type: "announce"; to: string[] | "all"; text: string }
   | { type: "removePlayer"; playerId: string }
-  | { type: "updateSettings"; patch: Partial<Pick<GameState["settings"], "inactiveHost" | "lockManualDice" | "randomEvents" | "visibleBattles">> }
+  | { type: "updateSettings"; patch: Partial<Pick<GameState["settings"], "inactiveHost" | "lockManualDice" | "randomEvents" | "visibleBattles" | "purchaseApproval">> }
   | { type: "endCampaign"; winners: string[] }
+  | { type: "decideApproval"; requestId: string; decision: ApprovalDecision; price?: number }
   | SocialCommand;
 
 function soldierOf(state: GameState, forceId: string, soldierId: string): { force: GameState["forces"][string]; soldier: Soldier } {
@@ -142,6 +144,8 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       for (const [id, f] of Object.entries(state.forces)) if (f.ownerId === p.id) delete state.forces[id];
       state.recruitments = state.recruitments.filter((r) => r.playerId !== p.id);
       state.merges = state.merges.filter((m) => m.playerId !== p.id);
+      state.approvals = (state.approvals ?? []).filter((r) => r.playerId !== p.id);
+      if (state.settings.purchaseApproval?.deputy === p.id) state.settings.purchaseApproval.deputy = null;
       for (const f of Object.values(state.fields)) {
         if (f.ownerId === p.id) Object.assign(f, { ownerId: null, buildings: [], controlBy: {} });
         delete f.controlBy[p.id];
@@ -152,9 +156,24 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       events.push({ round: state.round, kind: "playerRemoved", visibleTo: "all", data: { playerId: p.id } });
       break;
     }
+    case "decideApproval": {
+      decideApproval(state, mode, "host", cmd.requestId, cmd.decision, cmd.price, events);
+      break;
+    }
     case "updateSettings": {
       const allowed = ["inactiveHost", "lockManualDice", "randomEvents", "visibleBattles"] as const;
       for (const k of allowed) if (typeof cmd.patch[k] === "boolean") state.settings[k] = cmd.patch[k]!;
+      const pa = cmd.patch.purchaseApproval;
+      if (pa) {
+        if (typeof pa.enabled !== "boolean" || (pa.deputy !== null && !state.players[pa.deputy])) throw new RuleError("BAD_SETTINGS");
+        state.settings.purchaseApproval = { enabled: pa.enabled, deputy: pa.deputy };
+        // Switched off: whatever waited counts now.
+        if (!pa.enabled) {
+          for (const r of state.recruitments) delete r.pending;
+          for (const req of state.approvals ?? []) if (req.kind === "upgrade") decideApproval(state, mode, "host", req.id, "approve", undefined, events);
+          state.approvals = [];
+        }
+      }
       events.push({ round: state.round, kind: "settingsChanged", visibleTo: "all", data: { patch: cmd.patch } });
       break;
     }

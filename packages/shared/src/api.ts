@@ -160,6 +160,9 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("cancelMerge"), mergeId: z.string() }),
   z.object({ type: z.literal("setSupply"), forceId: z.string(), good: z.string(), on: z.boolean() }),
   z.object({ type: z.literal("renameForce"), forceId: z.string(), name: z.string().trim().min(1).max(60) }),
+  // 0.12.0: soldier upgrades and purchase approval
+  z.object({ type: z.literal("upgradeSoldier"), forceId: z.string(), soldierId: z.string(), points: z.number().int().min(0).max(100000), equipment: z.array(GearSchema).max(20) }),
+  z.object({ type: z.literal("decideApproval"), requestId: z.string(), decision: z.enum(["approve", "reject", "correct"]), price: z.number().int().min(0).max(1_000_000).optional() }),
   z.object({ type: z.literal("retreat"), battleId: z.string() }),
   z.object({ type: z.literal("reportBattle"), battleId: z.string(), winner: z.string(), outcomes: OutcomesSchema }),
   z.object({ type: z.literal("rollFate"), battleId: z.string(), soldierId: z.string(), value: z.number().int().optional() }),
@@ -224,7 +227,11 @@ export const HostCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setResources"), playerId: z.string(), resources: goods }),
   z.object({ type: z.literal("announce"), to: z.union([z.literal("all"), z.array(z.string()).min(1).max(30)]), text: z.string().max(1000) }),
   z.object({ type: z.literal("removePlayer"), playerId: z.string() }),
-  z.object({ type: z.literal("updateSettings"), patch: z.object({ inactiveHost: z.boolean(), lockManualDice: z.boolean(), randomEvents: z.boolean(), visibleBattles: z.boolean() }).partial() }),
+  z.object({
+    type: z.literal("updateSettings"),
+    patch: z.object({ inactiveHost: z.boolean(), lockManualDice: z.boolean(), randomEvents: z.boolean(), visibleBattles: z.boolean(), purchaseApproval: z.object({ enabled: z.boolean(), deputy: z.string().nullable() }).strict() }).partial(),
+  }),
+  z.object({ type: z.literal("decideApproval"), requestId: z.string(), decision: z.enum(["approve", "reject", "correct"]), price: z.number().int().min(0).max(1_000_000).optional() }),
   z.object({ type: z.literal("endCampaign"), winners: z.array(z.string()).max(30) }),
   ...SOCIAL,
 ]);

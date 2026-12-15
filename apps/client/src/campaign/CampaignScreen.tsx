@@ -192,6 +192,8 @@ export function CampaignScreen({ id }: { id: string }) {
           mode="player"
           ready={view.me.ready}
           busy={busy}
+          disabled={!view.me.ready && view.approvals.some((r) => r.playerId === view.me!.id)}
+          hint={!view.me.ready && view.approvals.some((r) => r.playerId === view.me!.id) ? t("approvals.readyHint") : undefined}
           onReady={(ready) => {
             if (ready) playSound("ready");
             void onCommand({ type: "setReady", ready });
@@ -261,7 +263,7 @@ export function CampaignScreen({ id }: { id: string }) {
             <div style={{ paddingBottom: 8 }}>
               {current === "overview" &&
                 (view && mode ? (
-                  <OverviewTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
+                  <OverviewTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />
                 ) : (
                   <section className="wf-panel">
                     <p style={{ margin: 0 }}>{t("campaign.notStarted")}</p>

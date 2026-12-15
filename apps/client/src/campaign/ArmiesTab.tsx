@@ -10,6 +10,7 @@ import { RecruitPanel } from "./RecruitPanel.js";
 import { SoldierEditor } from "./SoldierEditor.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
 import { modeHas } from "./mode-pages.js";
+import { UpgradeSheet } from "./UpgradeSheet.js";
 
 interface Props {
   view: PlayerView;
@@ -54,7 +55,7 @@ export function ArmiesTab(props: Props) {
   return props.view.me ? <PlayerArmies {...props} /> : <HostArmies {...props} />;
 }
 
-function SoldierLine({ s, mode, select, edit }: { s: Soldier; mode: ModeData; select?: { checked: boolean; disabled: boolean; onChange(v: boolean): void }; edit?: () => void }) {
+function SoldierLine({ s, mode, select, edit, upgrade }: { s: Soldier; mode: ModeData; select?: { checked: boolean; disabled: boolean; onChange(v: boolean): void }; edit?: () => void; upgrade?: () => void }) {
   const { t } = useTranslation();
   const loc = useLocalized();
   return (
@@ -91,6 +92,11 @@ function SoldierLine({ s, mode, select, edit }: { s: Soldier; mode: ModeData; se
           ✎
         </Button>
       )}
+      {upgrade && (
+        <Button variant="ghost" style={{ minHeight: 28, fontSize: 12, padding: "0 8px" }} aria-label={t("upgrade.title", { name: s.name })} onClick={upgrade}>
+          +
+        </Button>
+      )}
     </li>
   );
 }
@@ -104,6 +110,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
   const [newName, setNewName] = useState("");
   const [recruitOpen, setRecruitOpen] = useState(false);
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const [upgrading, setUpgrading] = useState<{ forceId: string; soldier: Soldier } | null>(null);
   const forces = view.forces.filter((f) => f.ownerId === me.id);
   const color = view.players.find((p) => p.id === me.id)?.color ?? "var(--wf-accent)";
   const fieldLabel = (id: string) => fieldName(t, loc, mode, view.fields.find((x) => x.id === id));
@@ -198,7 +205,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
               )}
               <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
                 {(f.soldiers ?? []).map((s) => (
-                  <SoldierLine key={s.id} s={s} mode={mode} select={canAct ? { checked: selected.has(s.id), disabled: busy, onChange: (v) => toggle(s.id, v) } : undefined} />
+                  <SoldierLine key={s.id} s={s} mode={mode} select={canAct ? { checked: selected.has(s.id), disabled: busy, onChange: (v) => toggle(s.id, v) } : undefined} upgrade={canAct && !busy ? () => setUpgrading({ forceId: f.id, soldier: s }) : undefined} />
                 ))}
               </ul>
               {mode.units.foodShips && f.kind !== "wagon" && <ShipsLine f={f} forces={forces} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
@@ -325,6 +332,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
         }}
         onCommand={onCommand}
       />
+      <UpgradeSheet target={upgrading} view={view} mode={mode} busy={busy} onClose={() => setUpgrading(null)} onCommand={onCommand} />
     </div>
   );
 }

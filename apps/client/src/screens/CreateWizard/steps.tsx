@@ -112,6 +112,7 @@ export function StepRules({ s, set, errors, local, mode }: StepProps) {
         {TOGGLES.filter((k) => k !== "advancedDiplomacy" || mode?.diplomacy !== false).map((k) => (
           <Toggle key={k} label={t(`wizard.${k}`)} hint={HINTS[k] ? t(HINTS[k]!) : undefined} checked={s[k]} onChange={(v) => set({ [k]: v } as Partial<WizardState>)} />
         ))}
+        <Toggle label={t("wizard.purchaseApproval")} hint={t("wizard.purchaseApprovalHint")} checked={s.purchaseApproval} onChange={(purchaseApproval) => set({ purchaseApproval })} />
         {(mode?.missions?.length ?? 0) > 0 && (
           <Toggle label={t("wizard.startMissions")} hint={t("wizard.startMissionsHint")} checked={s.startMissions.enabled} onChange={(enabled) => set({ startMissions: { ...s.startMissions, enabled } })} />
         )}

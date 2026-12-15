@@ -193,6 +193,23 @@ export interface Recruitment {
   siteId: string;
   soldier: Soldier;
   roundsLeft: number;
+  /** 0.12.0: waits for approval (does not count down). */
+  pending?: boolean;
+}
+
+/** 0.12.0: a purchase waiting for the host's (or the deputy's) approval. */
+export interface PurchaseRequest {
+  id: string;
+  playerId: PlayerId;
+  kind: "recruit" | "upgrade";
+  round: number;
+  /** What was paid for it. */
+  price: number;
+  recruitmentId?: string;
+  forceId?: ForceId;
+  soldierId?: string;
+  /** Upgrade: what the soldier gets once approved. */
+  change?: { points: number; equipment: Gear[] };
 }
 
 /** Soldiers that become one force at the end of the round. */
@@ -384,6 +401,8 @@ export interface GameState {
   players: Record<PlayerId, PlayerState>;
   forces: Record<ForceId, ForceState>;
   recruitments: Recruitment[];
+  /** 0.12.0: purchases waiting for approval. */
+  approvals?: PurchaseRequest[];
   merges: Merge[];
   battles: Battle[];
   merchants: MerchantOffer[];
