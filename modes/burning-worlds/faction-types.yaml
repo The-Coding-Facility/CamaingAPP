@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Faction types of Burning Worlds (0.12.0, optional file)
+# A host creates factions in the campaign wizard (name + type); created factions replace Gang 1–8 in that campaign.
+# A type gives its factions:
+#   resource    one special resource (its name; it starts at 0)
+#   research    exactly 4 entries only factions of this type can research (cost in Credits; they appear in the
+#               first research tier as the faction's own group)
+#   abilities   exactly 4 unique abilities (shown like gang abilities; `effects` use the keys of factions.yaml)
+# Real faction types come in the next update: for now there is one placeholder type. All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+placeholdertype:
+  name: { en: Placeholder type, de: Platzhaltertyp }
+  text: { en: "A stand-in until the real faction types arrive.", de: "Ein Platzhalter, bis die echten Fraktionstypen kommen." }
+  resource:
+    name: { en: Special resource, de: Sonderressource }
+  research:
+    - { name: { en: Type research 1, de: Typ-Forschung 1 }, cost: 150, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
+    - { name: { en: Type research 2, de: Typ-Forschung 2 }, cost: 200, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
+    - { name: { en: Type research 3, de: Typ-Forschung 3 }, cost: 250, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
+    - { name: { en: Type research 4, de: Typ-Forschung 4 }, cost: 300, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
+  abilities:
+    - { name: { en: Type ability 1, de: Typ-Fähigkeit 1 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+    - { name: { en: Type ability 2, de: Typ-Fähigkeit 2 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+    - { name: { en: Type ability 3, de: Typ-Fähigkeit 3 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+    - { name: { en: Type ability 4, de: Typ-Fähigkeit 4 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }

@@ -324,7 +324,9 @@
     "BAD_SETTINGS": "Diese Einstellungen sind ungültig.",
     "NO_PRICE_LIST": "Diese Kampagne hat keine Preisliste.",
     "UNKNOWN_ITEM": "Dieser Gegenstand steht nicht auf der Preisliste.",
-    "NOT_FOR_FACTION": "Deine Fraktion darf das nicht kaufen."
+    "NOT_FOR_FACTION": "Deine Fraktion darf das nicht kaufen.",
+    "FACTION_ONLY": "Nur diese Fraktion kann das erforschen.",
+    "UNKNOWN_FACTION_TYPE": "Unbekannter Fraktionstyp."
   },
   "realm": {
     "infected": "Verseucht",
@@ -653,7 +655,9 @@
     "mapVariant": "Karte",
     "mapStandard": "Standard",
     "openShare": "Anteil {{open}} (%)",
-    "openShareHint": "100 % = nur {{open}}; der Rest sind runde Gruppen von {{clusters}}."
+    "openShareHint": "100 % = nur {{open}}; der Rest sind runde Gruppen von {{clusters}}.",
+    "factionConfig": "Fraktionskonfiguration",
+    "factionCreator": "Fraktionsersteller"
   },
   "army": {
     "forces": "Truppen",
@@ -1303,5 +1307,33 @@
     "baseHere": "Neutrale Basis · {{points}} Punkte",
     "settings": "Neutrale Armeen und Basen",
     "settingsValue": "an, {{pct}} % pro Runde"
+  },
+  "factions": {
+    "configHint": "Beginne eine neue Fraktionskonfiguration oder lade eine gespeicherte (ihre Fraktionen und ihre Preisliste).",
+    "setup_new": "Neue Konfiguration",
+    "setup_load": "Konfiguration laden",
+    "file": "Konfigurationsdatei",
+    "loaded_one": "{{count}} Fraktion",
+    "loaded_other": "{{count}} Fraktionen",
+    "loadedList_one": "Preisliste mit {{count}} Gegenstand",
+    "loadedList_other": "Preisliste mit {{count}} Gegenständen",
+    "loadMissing": "Lade eine Konfigurationsdatei oder wähle Neue Konfiguration.",
+    "fileError": {
+      "notConfig": "Das ist keine Fraktionskonfiguration.",
+      "damaged": "Die Fraktionskonfiguration ist beschädigt."
+    },
+    "creatorHint": "Lege die Fraktionen dieser Kampagne an: je ein Name und ein Fraktionstyp. Angelegte Fraktionen ersetzen die Fraktionen des Modus. Ohne angelegte Fraktionen bleiben die Banden.",
+    "name": "Name",
+    "type": "Fraktionstyp",
+    "nameOf": "Name von Fraktion {{n}}",
+    "typeOf": "Typ von Fraktion {{n}}",
+    "remove": "Fraktion {{n}} entfernen",
+    "add": "Neue Fraktion",
+    "typeBrings": "Bringt: {{resource}} · {{research}} Forschungseinträge · {{abilities}} Fähigkeiten",
+    "nameMissing": "Jede Fraktion braucht einen Namen.",
+    "sameName": "Fraktionsnamen müssen sich unterscheiden.",
+    "tooMany": "Höchstens 12 Fraktionen.",
+    "save": "Konfiguration speichern",
+    "saveHint": "Speichert die Fraktionen und die Preisliste in einer Datei, die du in einer späteren Kampagne laden kannst."
   }
 }

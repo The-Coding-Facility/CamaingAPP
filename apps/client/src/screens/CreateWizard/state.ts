@@ -1,9 +1,9 @@
 import { decodeMapKey, encodeMapKey, MAP_KEY_PATTERN, TERRAIN_WEIGHT_KEYS, type MapParams } from "@warforge/engine";
-import type { CampaignSettings, ModeSummary, PriceList } from "@warforge/shared";
+import type { CampaignSettings, CreatedFaction, ModeSummary, PriceList } from "@warforge/shared";
 import type { CreateCampaignInput, LocalPlayerInput } from "../../backend/types.js";
 import { PLAYER_COLORS } from "../../state/colors.js";
 
-export type StepId = "details" | "rules" | "mapKey" | "labels" | "map" | "priceList" | "players";
+export type StepId = "details" | "rules" | "mapKey" | "labels" | "map" | "factionConfig" | "factionCreator" | "priceList" | "players";
 
 export interface MapState {
   hexCount: number;
@@ -24,6 +24,10 @@ export interface WizardState extends Toggles {
   purchaseApproval: boolean;
   /** 0.12.0: neutral armies and bases, with the chance per round that a base sends out an army. */
   neutrals: { enabled: boolean; chancePct: number };
+  /** 0.12.0 (modes with faction types): a new configuration or one loaded from a file, and the created factions. */
+  factionSetup: "new" | "load";
+  factionFile: string | null;
+  factions: CreatedFaction[];
   name: string;
   modeId: string;
   playerCount: number;
@@ -57,8 +61,16 @@ export interface FieldError {
   params?: Record<string, number | string>;
 }
 
-export function stepsFor(local: boolean): StepId[] {
-  return local ? ["details", "rules", "mapKey", "labels", "map", "priceList", "players"] : ["details", "rules", "mapKey", "labels", "map", "priceList"];
+export function stepsFor(local: boolean, mode?: ModeSummary): StepId[] {
+  // 0.12.0: modes with faction types (Burning Worlds) configure their factions between the map and the price list.
+  const factions: StepId[] = (mode?.factionTypes?.length ?? 0) > 0 ? ["factionConfig", "factionCreator"] : [];
+  return ["details", "rules", "mapKey", "labels", "map", ...factions, "priceList", ...(local ? (["players"] as StepId[]) : [])];
+}
+
+/** The factions players choose from: the created ones (faction_1 …) or the mode's. */
+export function factionChoices(s: WizardState, mode?: ModeSummary): { id: string; name: ModeSummary["name"] }[] {
+  if (s.factions.length > 0) return s.factions.map((f, i) => ({ id: `faction_${i + 1}`, name: { en: f.name.trim() || `#${i + 1}`, de: f.name.trim() || `#${i + 1}` } }));
+  return mode?.factions ?? [];
 }
 
 /** The mode's terrain weight keys in map-key order (Crowns and Blades without a summary). */
@@ -103,6 +115,9 @@ export function initialState(mode?: ModeSummary): WizardState {
     inactiveHost: false,
     purchaseApproval: false,
     neutrals: { enabled: false, chancePct: 25 }, // TEMPORARY default chance
+    factionSetup: "new",
+    factionFile: null,
+    factions: [],
     mapKey: "",
     labels: {},
     map: mapFromMode(mode),
@@ -163,6 +178,12 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
   if (step === "labels") {
     for (const [k, v] of Object.entries(s.labels)) e[`label.${k}`] = v.length <= 40 ? null : { key: "wizard.rangeError", params: { min: 0, max: 40 } };
   }
+  if (step === "factionConfig") e.factionFile = s.factionSetup === "load" && !s.factionFile ? { key: "factions.loadMissing" } : null;
+  if (step === "factionCreator") {
+    e.factionCount = s.factions.length <= 12 ? null : { key: "factions.tooMany" };
+    e.factionNames = s.factions.every((f) => f.name.trim()) ? null : { key: "factions.nameMissing" };
+    e.factionSame = new Set(s.factions.map((f) => f.name.trim().toLowerCase())).size === s.factions.length ? null : { key: "factions.sameName" };
+  }
   if (step === "map" && s.neutrals.enabled) e.neutralChance = int(s.neutrals.chancePct, 0, 100);
   if (step === "map" && !keyParams(s.mapKey, mode)) {
     const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
@@ -221,6 +242,7 @@ export function buildInput(s: WizardState, local: boolean, seed: number, mode?: 
     labels,
     ...(s.startMissions.enabled ? { startMissions: { enabled: true, offered: offeredMissions(s, mode), choices: s.startMissions.choices } } : {}),
     ...(s.priceListKind !== "none" && s.priceList ? { priceList: s.priceList } : {}),
+    ...(s.factions.length > 0 ? { factionConfig: { factions: s.factions.map((f) => ({ name: f.name.trim(), typeId: f.typeId })) } } : {}),
   };
   return {
     name: s.name.trim(),

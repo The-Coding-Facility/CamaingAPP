@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { parsePriceList, priceListTemplate, type PriceListStyle } from "@warforge/shared";
+import { parsePriceList, priceListTemplate, writeFactionConfigFile, type PriceListStyle } from "@warforge/shared";
 import { DownloadLink, UploadField, listSummary } from "../../campaign/price-list-ui.js";
 import { Toggle } from "../../components/Toggle.js";
 import type { StepProps } from "./steps.js";
@@ -9,7 +9,7 @@ import type { StepProps } from "./steps.js";
  * 0.12.0 wizard step: the price list. Standard columns or own ones (two questions), the template to download, and
  * the filled list to upload; mistakes name their line.
  */
-export function StepPriceList({ s, set }: StepProps) {
+export function StepPriceList({ s, set, mode }: StepProps) {
   const { t } = useTranslation();
   const [errors, setErrors] = useState<{ line: number; message: string }[]>([]);
   const style: PriceListStyle = s.priceListKind === "custom" ? { kind: "custom", factions: s.priceListFactions, keywords: s.priceListKeywords } : { kind: "standard" };
@@ -55,6 +55,13 @@ export function StepPriceList({ s, set }: StepProps) {
             </ul>
           )}
         </>
+      )}
+      {/* 0.12.0: factions and price list in one file, to load in a later campaign. */}
+      {(mode?.factionTypes?.length ?? 0) > 0 && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 6 }}>
+          <DownloadLink text={writeFactionConfigFile(s.factions.map((f) => ({ name: f.name.trim(), typeId: f.typeId })), s.priceListKind !== "none" ? s.priceList : null)} file="faction-configuration.json" label={t("factions.save")} />
+          <p className="wf-muted" style={{ margin: 0, fontSize: 12 }}>{t("factions.saveHint")}</p>
+        </div>
       )}
     </div>
   );

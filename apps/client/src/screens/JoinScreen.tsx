@@ -109,7 +109,7 @@ export function JoinScreen() {
             </p>
           </header>
           <div role="radiogroup" aria-label={t("join.faction")} style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))" }}>
-            {(mode?.factions ?? []).map((f) => {
+            {(preview.factions ?? mode?.factions ?? []).map((f) => {
               const taken = factionTaken(f.id);
               return (
                 <label key={f.id} className="wf-panel" style={{ display: "flex", gap: 8, alignItems: "flex-start", padding: 10, cursor: taken ? "not-allowed" : "pointer", opacity: taken ? 0.45 : 1, outline: factionId === f.id ? "2px solid var(--wf-accent)" : undefined }}>

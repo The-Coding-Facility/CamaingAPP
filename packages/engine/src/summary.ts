@@ -19,6 +19,9 @@ export function modeSummary(mode: ModeData, key: string = mode.meta.id): ModeSum
     topology: mode.mapgen.topology,
     terrainNames: Object.fromEntries(Object.keys(mode.mapgen.defaults.weights).filter((k) => mode.terrain[k]).map((k) => [k, mode.terrain[k]!.name])),
     ...(mode.mapgen.wizardLabels ? { mapgenLabels: mode.mapgen.wizardLabels } : {}),
+    ...(mode.factionTypes
+      ? { factionTypes: Object.entries(mode.factionTypes).map(([id, ft]) => ({ id, name: ft.name, ...(ft.text ? { text: ft.text } : {}), resource: ft.resource.name, research: ft.research.map((r) => r.name), abilities: ft.abilities.map((a) => a.name) })) }
+      : {}),
     ...(mode.mapgen.variants && Object.keys(mode.mapgen.variants).length > 0
       ? { mapVariants: Object.entries(mode.mapgen.variants).map(([id, v]) => ({ id, name: v.name, ...(v.hint ? { hint: v.hint } : {}), open: v.open.name, clusters: v.clusters.name, openPct: v.openPct })) }
       : {}),

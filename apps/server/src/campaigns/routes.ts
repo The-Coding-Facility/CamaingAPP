@@ -1,4 +1,4 @@
-import { advanceWithoutHost, createGame, encodeMapKey, endRound, applyCommand, applyHostCommand, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
+import { advanceWithoutHost, applyFactionConfig, createGame, encodeMapKey, endRound, applyCommand, applyHostCommand, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
 import { isCurrentModeFormat } from "@warforge/modes";
 import { HostCommandBodySchema, CommandBodySchema, CreateCampaignSchema, EmailNotificationsSchema, ExpectedRoundSchema, JoinCampaignSchema, type InvitePreview } from "@warforge/shared";
 import { randomInt } from "node:crypto";
@@ -56,8 +56,10 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
   const modeFor = (row: CampaignRow) => {
     const snapshot = modeOf(row);
     if (isCurrentModeFormat(snapshot)) return snapshot;
-    const current = modes.get(row.mode_id);
-    if (!current) throw new HttpError(409, "MODE_MISSING", "The game mode of this campaign is no longer installed");
+    const files = modes.get(row.mode_id);
+    if (!files) throw new HttpError(409, "MODE_MISSING", "The game mode of this campaign is no longer installed");
+    // 0.12.0: the campaign's created factions are part of its mode.
+    const current = applyFactionConfig(files, settingsOf(row).factionConfig);
     db.run("UPDATE campaigns SET mode_snapshot_json = ? WHERE id = ?", JSON.stringify(current), row.id);
     return current;
   };
@@ -87,9 +89,10 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
   app.post("/campaigns", async (req) => {
     const user = requireUser(req);
     const body = parseBody(CreateCampaignSchema, req.body);
-    const mode = modes.get(body.modeId);
-    if (!mode) throw new HttpError(404, "UNKNOWN_MODE", "This game mode does not exist");
+    const files = modes.get(body.modeId);
+    if (!files) throw new HttpError(404, "UNKNOWN_MODE", "This game mode does not exist");
     const settings = { ...body.settings };
+    const mode = ruleErrors(() => applyFactionConfig(files, settings.factionConfig));
     settings.mapKey = settings.mapKey ? settings.mapKey.toUpperCase() : encodeMapKey({ seed: randomInt(0, 2 ** 32 - 1), ...mode.mapgen.defaults });
     const id = newId();
     const now = new Date().toISOString();
@@ -129,6 +132,8 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       allowDuplicateFactions: s.allowDuplicateFactions,
       takenFactions: [...new Set(ms.map((m) => m.factionId))],
       takenColors: ms.map((m) => m.color.toLowerCase()),
+      // 0.12.0: the campaign's own factions (created factions replace the mode's).
+      factions: Object.entries(modeFor(row).factions).map(([fid, f]) => ({ id: fid, name: f.name, ...(f.resource ? { resource: f.resource } : {}) })),
     };
   });
 

@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MODE_FILES, loadMode } from "../src/index.js";
+import { MODE_FILES, OPTIONAL_MODE_FILES, loadMode } from "../src/index.js";
 
 const root = join(import.meta.dirname, "../../../modes/burning-worlds");
 const shipped = (): Record<string, string> => Object.fromEntries(readdirSync(root).filter((f) => f.endsWith(".yaml")).map((f) => [f, readFileSync(join(root, f), "utf8")]));
@@ -19,7 +19,7 @@ const glyphs = () => {
 
 describe("Burning Worlds mode data (0.11.0)", () => {
   it("ships every mode file and loads without errors", () => {
-    expect(Object.keys(shipped()).sort()).toEqual(MODE_FILES.map((f) => `${f}.yaml`).sort());
+    expect(Object.keys(shipped()).sort()).toEqual([...MODE_FILES, ...OPTIONAL_MODE_FILES].map((f) => `${f}.yaml`).sort());
     const m = load();
     expect(m.meta.id).toBe("burning-worlds");
     expect(m.meta.defaultTheme).toBe("scifi");

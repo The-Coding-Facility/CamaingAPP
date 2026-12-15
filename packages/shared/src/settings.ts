@@ -1,3 +1,4 @@
+import { FactionConfigSchema } from "./faction-config.js";
 import { PriceListSchema } from "./price-list.js";
 import { z } from "zod";
 
@@ -23,6 +24,8 @@ export const CampaignSettingsSchema = z
     purchaseApproval: z.object({ enabled: z.boolean(), deputy: z.string().nullable() }).strict().optional(),
     /** 0.12.0: the price list the campaign starts with (equipment to buy). */
     priceList: PriceListSchema.optional(),
+    /** 0.12.0: factions created in the wizard (modes with faction types); they replace the mode's factions. */
+    factionConfig: FactionConfigSchema.optional(),
     campaignTheme: z.enum(["fantasy", "scifi", "player"]),
     startVariant: z.enum(["castle", "wagon"]),
     victory: z.enum(["annihilation", "domination", "roundLimit", "host"]),

@@ -109,7 +109,8 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                 {branchState === "yours" && ` · ${t("research.yourBranch")}`}
               </span>
             </header>
-            {Object.entries(tier.groups).map(([gid, g]) =>
+            {/* 0.12.0: a created faction's own group is shown to that faction only. */}
+            {Object.entries(tier.groups).filter(([, g]) => !g.factions || g.factions.includes(me.factionId)).map(([gid, g]) =>
               isPathGroup(g) ? (
                 <p key={gid} className="wf-muted" style={{ margin: "4px 0", fontSize: 13 }}>
                   {loc(g.name)} · {t("research.pathAbove")}

@@ -185,6 +185,20 @@ export const FactionSchema = z
   })
   .strict();
 
+/**
+ * 0.12.0: a faction type (faction-types.yaml, optional): what a faction created in the wizard gets — one special
+ * resource, 4 research entries only it can research, and 4 abilities (as traits).
+ */
+export const FactionTypeSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    text: LocalizedTextSchema.optional(),
+    resource: z.object({ name: LocalizedTextSchema }).strict(),
+    research: z.array(z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), text: LocalizedTextSchema.optional() }).strict()).length(4),
+    abilities: z.array(z.object({ name: LocalizedTextSchema, text: LocalizedTextSchema, effects: z.record(z.string(), z.union([z.number(), z.boolean()])).default({}) }).strict()).length(4),
+  })
+  .strict();
+
 export const SeasonSchema = z
   .object({ id: z.enum(["spring", "summer", "autumn", "winter"]), name: LocalizedTextSchema, effects: LocalizedTextSchema })
   .strict();
@@ -348,7 +362,15 @@ export const ResearchTierSchema = z
     requires: z.string(),
     groups: z.record(
       z.string(),
-      z.object({ name: LocalizedTextSchema, exclusive: z.boolean().default(false), nodes: z.record(z.string(), ResearchNodeSchema) }).strict(),
+      z
+        .object({
+          name: LocalizedTextSchema,
+          exclusive: z.boolean().default(false),
+          /** 0.12.0: only these factions can research the group (created factions get their own group). */
+          factions: z.array(z.string()).optional(),
+          nodes: z.record(z.string(), ResearchNodeSchema),
+        })
+        .strict(),
     ),
   })
   .strict();
@@ -548,4 +570,9 @@ export const FILE_SCHEMAS = {
   diplomacy: DiplomacySchema,
   units: UnitsSchema,
   labels: z.record(z.string(), LocalizedTextSchema),
+} as const;
+
+/** 0.12.0: mode files that may be left out. */
+export const OPTIONAL_FILE_SCHEMAS = {
+  "faction-types": z.record(z.string(), FactionTypeSchema),
 } as const;

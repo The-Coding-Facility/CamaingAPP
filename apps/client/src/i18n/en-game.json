@@ -324,7 +324,9 @@
     "BAD_SETTINGS": "These settings are not valid.",
     "NO_PRICE_LIST": "This campaign has no price list.",
     "UNKNOWN_ITEM": "This item is not on the price list.",
-    "NOT_FOR_FACTION": "Your faction may not buy this."
+    "NOT_FOR_FACTION": "Your faction may not buy this.",
+    "FACTION_ONLY": "Only that faction can research this.",
+    "UNKNOWN_FACTION_TYPE": "Unknown faction type."
   },
   "realm": {
     "infected": "Infected",
@@ -653,7 +655,9 @@
     "mapVariant": "Map",
     "mapStandard": "Standard",
     "openShare": "{{open}} share (%)",
-    "openShareHint": "100 % = only {{open}}; the rest are round {{clusters}} clusters."
+    "openShareHint": "100 % = only {{open}}; the rest are round {{clusters}} clusters.",
+    "factionConfig": "Faction configuration",
+    "factionCreator": "Faction creator"
   },
   "army": {
     "forces": "Forces",
@@ -1303,5 +1307,33 @@
     "baseHere": "Neutral base · {{points}} points",
     "settings": "Neutral armies and bases",
     "settingsValue": "on, {{pct}} % a round"
+  },
+  "factions": {
+    "configHint": "Start a new faction configuration or load one you saved (its factions and its price list).",
+    "setup_new": "New configuration",
+    "setup_load": "Load configuration",
+    "file": "Configuration file",
+    "loaded_one": "{{count}} faction",
+    "loaded_other": "{{count}} factions",
+    "loadedList_one": "price list with {{count}} item",
+    "loadedList_other": "price list with {{count}} items",
+    "loadMissing": "Load a configuration file, or choose New configuration.",
+    "fileError": {
+      "notConfig": "This is not a faction configuration file.",
+      "damaged": "The faction configuration is damaged."
+    },
+    "creatorHint": "Create the factions of this campaign: a name and a faction type each. Created factions replace the mode's factions. Without created factions the gangs stay.",
+    "name": "Name",
+    "type": "Faction type",
+    "nameOf": "Name of faction {{n}}",
+    "typeOf": "Type of faction {{n}}",
+    "remove": "Remove faction {{n}}",
+    "add": "New faction",
+    "typeBrings": "Brings: {{resource}} · {{research}} research entries · {{abilities}} abilities",
+    "nameMissing": "Every faction needs a name.",
+    "sameName": "Faction names must differ.",
+    "tooMany": "At most 12 factions.",
+    "save": "Save configuration",
+    "saveHint": "Saves the factions and the price list in one file to load in a later campaign."
   }
 }

@@ -34,7 +34,7 @@ describe("Burning Worlds 0.1.1 (0.12.0)", () => {
     expect(screen.queryByText("Terrain mix")).toBeNull();
     expect(screen.getByText(/100 % = only Desert/)).toBeTruthy();
     fireEvent.change(share, { target: { value: "100" } });
-    await next();
+    for (let i = 0; i < 5 && !screen.queryByRole("button", { name: "Create campaign" }); i++) await next();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create campaign" })));
     const key = decodeMapKey(create.mock.calls[0]![0].settings.mapKey, weightKeys(bw));
     expect(key.variant).toBe(1);

@@ -10,6 +10,7 @@ import { errorText } from "../../state/session.js";
 import { PageTransition, type PageDirection } from "../../theme/PageTransition.js";
 import { buildInput, initialState, stepsFor, validateStep, withMode, type StepId, type WizardState } from "./state.js";
 import { StepDetails, StepLabels, StepMap, StepMapKey, StepPlayers, StepRules, type StepProps } from "./steps.js";
+import { StepFactionConfig, StepFactionCreator } from "./StepFactions.js";
 import { StepPriceList } from "./StepPriceList.js";
 import { TutorialCard, TutorialHelp } from "../../components/Tutorial.js";
 import { useTutorial } from "../../state/tutorials.js";
@@ -20,6 +21,8 @@ const STEP_VIEW: Record<StepId, (p: StepProps) => JSX.Element> = {
   mapKey: StepMapKey,
   labels: StepLabels,
   map: StepMap,
+  factionConfig: StepFactionConfig,
+  factionCreator: StepFactionCreator,
   priceList: StepPriceList,
   players: StepPlayers,
 };
@@ -47,7 +50,7 @@ export function CreateWizard() {
   }, [modes, s.modeId]);
 
   const mode = modes.find((m) => m.id === s.modeId);
-  const steps = stepsFor(local);
+  const steps = stepsFor(local, mode);
   const step = steps[index]!;
   const errors = validateStep(step, s, mode, local);
   const valid = Object.keys(errors).length === 0;

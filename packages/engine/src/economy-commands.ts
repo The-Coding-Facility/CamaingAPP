@@ -158,7 +158,7 @@ export function extendBlocker(state: GameState, mode: ModeData, actor: PlayerId,
 }
 
 /** Where a research node stands for a player. */
-export function researchState(state: GameState, mode: ModeData, actor: PlayerId, nodeId: string): "done" | "pending" | "available" | "TIER_LOCKED" | "EXCLUSIVE_CHOSEN" | "UNKNOWN_NODE" {
+export function researchState(state: GameState, mode: ModeData, actor: PlayerId, nodeId: string): "done" | "pending" | "available" | "TIER_LOCKED" | "EXCLUSIVE_CHOSEN" | "FACTION_ONLY" | "UNKNOWN_NODE" {
   const p = state.players[actor]!;
   if (p.research.done.includes(nodeId)) return "done";
   if (p.research.pending.includes(nodeId)) return "pending";
@@ -166,6 +166,8 @@ export function researchState(state: GameState, mode: ModeData, actor: PlayerId,
   for (const tier of Object.values(mode.research)) {
     for (const g of Object.values(tier.groups)) {
       if (!g.nodes[nodeId]) continue;
+      // 0.12.0: a created faction's own research.
+      if (g.factions && !g.factions.includes(p.factionId)) return "FACTION_ONLY";
       if (!capitalLevelReached(mode, level, tier.requires)) return "TIER_LOCKED";
       if (g.exclusive && Object.keys(g.nodes).some((n) => n !== nodeId && (p.research.done.includes(n) || p.research.pending.includes(n)))) return "EXCLUSIVE_CHOSEN";
       return "available";

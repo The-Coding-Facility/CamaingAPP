@@ -5,7 +5,7 @@ import { FieldGrid, NumberField, SelectField, TextField } from "../../components
 import { Toggle } from "../../components/Toggle.js";
 import { PLAYER_COLORS } from "../../state/colors.js";
 import { useLocalized } from "../../state/localized.js";
-import { keyParams, weightKeysOf, type FieldError, type Toggles, type WizardState } from "./state.js";
+import { factionChoices, keyParams, weightKeysOf, type FieldError, type Toggles, type WizardState } from "./state.js";
 
 export interface StepProps {
   s: WizardState;
@@ -262,7 +262,7 @@ export function StepPlayers({ s, set, errors, mode }: StepProps) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const err = useErr(errors);
-  const factions = mode?.factions ?? [];
+  const factions = factionChoices(s, mode);
   const update = (i: number, patch: Partial<WizardState["players"][number]>) => set({ players: s.players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
   const add = () => {
     const usedColors = new Set(s.players.map((p) => p.color));

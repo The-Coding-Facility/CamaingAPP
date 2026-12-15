@@ -55,6 +55,8 @@ export interface ModeSummary {
   topology?: "hex" | "routes";
   terrainNames?: Record<string, LocalizedTextDto>;
   mapgenLabels?: Partial<Record<"hexCount" | "rivers" | "ruins" | "camps", LocalizedTextDto>>;
+  /** 0.12.0: faction types for factions created in the wizard (Burning Worlds). */
+  factionTypes?: { id: string; name: LocalizedTextDto; text?: LocalizedTextDto; resource: LocalizedTextDto; research: LocalizedTextDto[]; abilities: LocalizedTextDto[] }[];
   /** 0.12.0: map variants in map-key order (variant 1, 2, 3). */
   mapVariants?: { id: string; name: LocalizedTextDto; hint?: LocalizedTextDto; open: LocalizedTextDto; clusters: LocalizedTextDto; openPct: number }[];
   defaults: { apPerRound: number; maxAp: number; startingGold: number; merchantThreshold: number };
@@ -259,6 +261,8 @@ export interface InvitePreview {
   allowDuplicateFactions: boolean;
   takenFactions: string[];
   takenColors: string[];
+  /** 0.12.0: the campaign's factions (created factions replace the mode's). */
+  factions?: { id: string; name: LocalizedTextDto; resource?: LocalizedTextDto }[];
 }
 
 /** An idea or a bug report (spec §7 feedback button). */

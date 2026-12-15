@@ -1,4 +1,4 @@
-import { advanceWithoutHost, applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
+import { advanceWithoutHost, applyFactionConfig, applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
 import { isCurrentModeFormat, versionOrder, type ModeData } from "@warforge/modes";
 import { DEFAULT_CONTENT, type CampaignDetail, type CampaignSummary } from "@warforge/shared";
 import { localDb, type LocalCampaignRecord } from "./local-db.js";
@@ -69,7 +69,8 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     if (!isCurrentModeFormat(r.modeSnapshot)) {
       const current = opts.modes[r.modeId];
       if (!current) throw new ApiError(409, "MODE_MISSING", "The game mode of this campaign is no longer installed");
-      r.modeSnapshot = current;
+      // 0.12.0: the campaign's created factions are part of its mode.
+      r.modeSnapshot = applyFactionConfig(current, r.settings.factionConfig);
       await localDb.put(r);
     }
     return r;
@@ -101,8 +102,9 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     },
     getCampaign: async (id) => detail(await load(id)),
     async createCampaign(input) {
-      const mode = opts.modes[input.modeId];
-      if (!mode) throw new ApiError(404, "UNKNOWN_MODE", "This game mode does not exist");
+      const files = opts.modes[input.modeId];
+      if (!files) throw new ApiError(404, "UNKNOWN_MODE", "This game mode does not exist");
+      const mode = rules(() => applyFactionConfig(files, input.settings.factionConfig));
       const players = input.localPlayers ?? [];
       if (players.length < 2 || players.length > 8) throw new ApiError(400, "LOCAL_PLAYERS", "Test mode needs 2 to 8 players");
       if (players.some((p) => p.pin && !/^\d{4}$/.test(p.pin))) throw new ApiError(400, "BAD_PIN", "A PIN has four digits");

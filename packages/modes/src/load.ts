@@ -1,5 +1,5 @@
 import { LineCounter, isNode, parseDocument, type Document } from "yaml";
-import { FILE_SCHEMAS } from "./schemas.js";
+import { FILE_SCHEMAS, OPTIONAL_FILE_SCHEMAS } from "./schemas.js";
 import { MODE_DATA_FORMAT, type ModeData, type ModeError, type ModeLoadResult } from "./types.js";
 
 export const MODE_FILES = [
@@ -7,6 +7,8 @@ export const MODE_FILES = [
   "weather", "battle", "merchants", "edicts", "abilities", "events", "diplomacy", "units", "labels", "missions", "operations",
 ] as const;
 export type ModeFileName = (typeof MODE_FILES)[number];
+/** 0.12.0: files a mode may add (faction-types.yaml: types for factions created in the wizard). */
+export const OPTIONAL_MODE_FILES = ["faction-types"] as const;
 
 interface Parsed {
   doc: Document;
@@ -104,6 +106,26 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
   errors.push(...abilityCrossChecks(values, parsed));
   errors.push(...operationCrossChecks(values, parsed));
 
+  // 0.12.0: optional files.
+  let factionTypes: ModeData["factionTypes"];
+  const typesText = files["faction-types.yaml"];
+  if (typesText !== undefined) {
+    const lc = new LineCounter();
+    const doc = parseDocument(typesText, { lineCounter: lc, prettyErrors: false });
+    if (doc.errors.length > 0) {
+      for (const e of doc.errors) errors.push({ file: "faction-types.yaml", line: e.linePos?.[0]?.line ?? lc.linePos(e.pos[0]).line, path: "", message: e.message.split("\n")[0]! });
+    } else {
+      const p: Parsed = { doc, lc, data: doc.toJS() ?? {} };
+      const res = OPTIONAL_FILE_SCHEMAS["faction-types"].safeParse(p.data);
+      if (!res.success) {
+        for (const issue of res.error.issues) {
+          const path = issue.path.map((s) => (typeof s === "symbol" ? String(s) : s));
+          errors.push({ file: "faction-types.yaml", line: lineOf(p, path), path: path.join("."), message: issue.message });
+        }
+      } else factionTypes = res.data;
+    }
+  }
+
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
   // Extensions without their own build time use the rule default.
@@ -131,6 +153,7 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     abilities: v.abilities as ModeData["abilities"],
     missions: v.missions as ModeData["missions"],
     operations: v.operations as ModeData["operations"],
+    ...(factionTypes && Object.keys(factionTypes).length > 0 ? { factionTypes } : {}),
   };
   return { ok: true, mode };
 }

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { AbilitySchema, BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, MissionSchema, OperationSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
+import type { FactionTypeSchema, AbilitySchema, BattleSchema, BuildingSchema, DiplomacySchema, EdictsSchema, EventsSchema, ModsSchema, RealmEffectSchema, FactionSchema, MerchantsSchema, ResearchNodeSchema, ResearchTierSchema, MapgenSchema, ModeMetaSchema, MissionSchema, OperationSchema, ResourceSchema, RulesSchema, SeasonSchema, TerrainSchema, UnitsSchema, WeatherSchema } from "./schemas.js";
 import type { LocalizedText } from "./text.js";
 
 export type ModeMeta = z.infer<typeof ModeMetaSchema>;
@@ -8,6 +8,7 @@ export type TerrainDef = z.infer<typeof TerrainSchema>;
 export type MapgenDef = z.infer<typeof MapgenSchema>;
 export type ResourceDef = z.infer<typeof ResourceSchema>;
 export type FactionDef = z.infer<typeof FactionSchema>;
+export type FactionTypeDef = z.infer<typeof FactionTypeSchema>;
 export type SeasonDef = z.infer<typeof SeasonSchema>;
 export type WeatherDef = z.infer<typeof WeatherSchema>;
 export type UnitsDef = z.infer<typeof UnitsSchema>;
@@ -65,6 +66,8 @@ export interface ModeData {
   missions: Record<string, MissionDef>;
   /** 0.10.0: operations on own fields (empty for Crowns and Blades). */
   operations: Record<string, OperationDef>;
+  /** 0.12.0: faction types for factions created in the wizard (faction-types.yaml; Burning Worlds). */
+  factionTypes?: Record<string, FactionTypeDef>;
 }
 
 export interface ModeError {
