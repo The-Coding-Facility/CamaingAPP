@@ -17,3 +17,31 @@ jobs:
   build:
     uses: ./.github/workflows/build.yml
     secrets: inherit
+
+  e2e:
+    name: End-to-end tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      - name: Chrome for Playwright
+        # The runner image usually has Chrome; install it only when it is missing.
+        run: command -v google-chrome > /dev/null || npx playwright install --with-deps chrome
+      - run: npm run e2e
+      - name: Screenshots and traces of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-results
+          path: |
+            e2e/screenshots
+            e2e/test-results
+          if-no-files-found: ignore
+          retention-days: 7
