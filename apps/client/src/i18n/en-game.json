@@ -1129,7 +1129,8 @@
     "running_one": "{{name}} — done at the end of this round",
     "running_other": "{{name}} — done in {{count}} rounds",
     "chance": "{{pct}} % chance",
-    "once": "once per planet"
+    "once": "once per planet",
+    "toggle": "Operations ({{count}})"
   },
   "ships": {
     "title": "Food ships",

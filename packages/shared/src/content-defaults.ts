@@ -215,6 +215,56 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
       de: "Tippe auf ein Feld: Jedes Gebäude darauf hat eine Karte mit seinem Zeichen in einem Hexagon. Ein rotes Hexagon ist inaktiv (abgeschaltet oder ohne Arbeiter); ein Hammer mit einer Zahl heißt, dass es noch gebaut wird und wie viele Runden es noch dauert. Derselbe Hammer markiert das Feld auf der Karte. Tippe auf eine Karte, um sie umzudrehen: Du siehst ihre Erweiterungsplätze, jeden mit seinem Zeichen, und was jede Erweiterung bewirkt. Tippst du auf eine andere Karte, dreht sich die erste zurück.",
     },
   },
+  {
+    id: "starfall",
+    order: 22,
+    tags: ["modes"],
+    question: { en: "What is Starfall?", de: "Was ist Starfall?" },
+    answer: {
+      en: "A second game mode for far-future armies. The map is a galaxy: every planet is one field, routes join them, and armies jump along the routes. Arriving at a hostile planet starts a battle. Build agri and industry complexes, spaceports (fast lanes and food ships), research stations and relic shrines (morale); fortify planets, set up spy networks and recruit at garrisons. Pick it when you create a campaign.",
+      de: "Ein zweiter Spielmodus für Armeen der fernen Zukunft. Die Karte ist eine Galaxie: Jeder Planet ist ein Feld, Routen verbinden sie, und Armeen springen entlang der Routen. Wer einen feindlichen Planeten erreicht, löst eine Schlacht aus. Baue Agrar- und Industriekomplexe, Raumhäfen (schnelle Routen und Nahrungsschiffe), Forschungsstationen und Reliquienstätten (Moral); befestige Planeten, errichte Spionagenetze und rekrutiere in Garnisonen. Wähle ihn beim Erstellen einer Kampagne.",
+    },
+  },
+  {
+    id: "wagon-start",
+    order: 23,
+    tags: ["basics"],
+    question: { en: "What is the wagon start?", de: "Was ist der Planwagen-Start?" },
+    answer: {
+      en: "A campaign can start without capitals: every realm gets a wagon (in Starfall a colony ship) and 50 % more gold. Move it and found your capital on free land you could claim, or it founds itself at the end of round 2. Wagons never fight and keep out of foreign land.",
+      de: "Eine Kampagne kann ohne Hauptstädte beginnen: Jedes Reich bekommt einen Planwagen (in Starfall ein Kolonieschiff) und 50 % mehr Gold. Bewege ihn und gründe deine Hauptstadt auf freiem Land, das du beanspruchen könntest, oder er gründet sie am Ende von Runde 2 selbst. Planwagen kämpfen nie und bleiben fremdem Land fern.",
+    },
+  },
+  {
+    id: "food-ships",
+    order: 24,
+    tags: ["military"],
+    question: { en: "How do food ships work?", de: "Wie funktionieren Nahrungsschiffe?" },
+    answer: {
+      en: "In Starfall your realm feeds armies on your own, neutral and friendly planets. In hostile realms they eat from the food ships they carry. Build ships at a spaceport; they launch at the end of the round and are refilled on supplied planets. Move ships between forces on the armies page. Food ships alone on a planet with enemy troops are lost; an army without food shrinks every round.",
+      de: "In Starfall versorgt dein Reich Armeen auf eigenen, neutralen und befreundeten Planeten. In feindlichen Reichen essen sie aus den Nahrungsschiffen, die sie mitführen. Baue Schiffe an einem Raumhafen; sie starten am Ende der Runde und werden auf versorgten Planeten aufgefüllt. Verlege Schiffe auf der Armeen-Seite zwischen Truppen. Nahrungsschiffe allein auf einem Planeten mit feindlichen Truppen gehen verloren; eine Armee ohne Nahrung schrumpft jede Runde.",
+    },
+  },
+  {
+    id: "operations",
+    order: 25,
+    tags: ["economy"],
+    question: { en: "What are operations?", de: "Was sind Einsätze?" },
+    answer: {
+      en: "Operations are missions on your own planets: tap a planet and pick one. Each costs AP and resources, takes a few rounds and pays out at the end of a round — resources, population, a building slot, morale, a cure or a look far along the routes. Some succeed only by chance, some work only on certain planet types or once per planet. One operation per planet at a time.",
+      de: "Einsätze sind Missionen auf deinen eigenen Planeten: Tippe auf einen Planeten und wähle einen. Jeder kostet AP und Ressourcen, dauert ein paar Runden und zahlt sich am Ende einer Runde aus — Ressourcen, Bevölkerung, ein Bauplatz, Moral, eine Heilung oder ein weiter Blick entlang der Routen. Manche gelingen nur mit Glück, manche gehen nur auf bestimmten Planeten oder einmal pro Planet. Ein Einsatz pro Planet zur gleichen Zeit.",
+    },
+  },
+  {
+    id: "morale",
+    order: 26,
+    tags: ["military"],
+    question: { en: "What is morale?", de: "Was ist Moral?" },
+    answer: {
+      en: "In Starfall every won battle raises your realm's morale by 2 and every lost one lowers it by 1; relic shrines add more. Every 5 morale give +1 tactical advantage in battle. The overview shows your morale and where it comes from.",
+      de: "In Starfall hebt jede gewonnene Schlacht die Moral deines Reichs um 2, jede verlorene senkt sie um 1; Reliquienstätten geben mehr. Je 5 Moral geben +1 taktischen Vorteil in der Schlacht. Die Übersicht zeigt deine Moral und woher sie kommt.",
+    },
+  },
 ];
 
 export const DEFAULT_ROADMAP: RoadmapItem[] = [
@@ -227,10 +277,11 @@ export const DEFAULT_ROADMAP: RoadmapItem[] = [
   { id: "missions", order: 7, status: "done", target: "0.6", title: { en: "Start missions", de: "Startmissionen" }, text: { en: "Secret goals for every realm at the start of a campaign.", de: "Geheime Ziele für jedes Reich zu Beginn einer Kampagne." } },
   { id: "embassies", order: 8, status: "done", target: "0.7", title: { en: "Embassies", de: "Botschaften" }, text: { en: "Negotiations, embassies in foreign realms, treaties through embassy extensions, the spy network and expulsion; Diplomatic Ambition builds them faster.", de: "Verhandlungen, Botschaften in fremden Reichen, Verträge über Botschafts-Erweiterungen, das Spionagenetz und Ausweisen; Diplomatisches Bestreben baut sie schneller." } },
   { id: "balance", order: 9, status: "planned", target: "next", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
-  { id: "second-mode", order: 10, status: "idea", target: "later", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "A science-fiction mode with its own YAML files.", de: "Ein Science-Fiction-Modus mit eigenen YAML-Dateien." } },
+  { id: "second-mode", order: 10, status: "done", target: "0.10", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "Starfall: a galaxy of planets joined by routes, food ships, operations and morale, in its own YAML files.", de: "Starfall: eine Galaxie aus Planeten mit Routen, Nahrungsschiffe, Einsätze und Moral, in eigenen YAML-Dateien." } },
 ];
 
 export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-10-0", version: "0.10.0", date: "2026-12-15", text: { en: "New game mode Starfall: a galaxy of planets joined by routes, with agri and industry complexes, spaceports, research stations, relic shrines, fortifications, spy networks and garrisons; operations on your own planets; food ships that feed armies in hostile realms; and morale from battles and shrines. New wagon start: no capital at the beginning, found it yourself (+50 % gold). Neutral fields: whoever stands there first defends. Ideas & bugs inside a campaign, a shorter recruit form, free steps shown as 0 AP, embassies listed for the host, safer server (limits, passwords never on the command line) and updates that refresh the service files.", de: "Neuer Spielmodus Starfall: eine Galaxie aus Planeten mit Routen, mit Agrar- und Industriekomplexen, Raumhäfen, Forschungsstationen, Reliquienstätten, Befestigungen, Spionagenetzen und Garnisonen; Einsätze auf eigenen Planeten; Nahrungsschiffe, die Armeen in feindlichen Reichen versorgen; und Moral aus Schlachten und Stätten. Neuer Planwagen-Start: keine Hauptstadt zu Beginn, gründe sie selbst (+50 % Gold). Neutrale Felder: Wer zuerst dort steht, verteidigt. Ideen & Fehler auch in der Kampagne, ein kürzeres Rekrutierungsformular, freie Schritte als 0 AP, Botschaften für den Spielleiter, ein sichererer Server (Grenzen, Passwörter nie in der Befehlszeile) und Updates, die die Dienstdateien erneuern." } },
   { id: "v0-9-0", version: "0.9.0", date: "2026-12-12", text: { en: "Building cards under the map: every building of a field with its sign, red when inactive, a hammer and the rounds left while it is built; tap a card to see its extensions and what they do. Fields being built on show the hammer on the map. The capital gives 25 food per round. New decree Close Borders: costs 1 AP and 1 prestige once, stops population growth from the next round, lifting it takes a round. Tax reform now really pays its extra gold.", de: "Gebäudekarten unter der Karte: jedes Gebäude eines Feldes mit seinem Zeichen, rot wenn inaktiv, mit Hammer und Restrunden während des Baus; tippe auf eine Karte, um ihre Erweiterungen und deren Wirkung zu sehen. Felder mit Bauarbeiten zeigen den Hammer auf der Karte. Die Hauptstadt gibt 25 Nahrung pro Runde. Neuer Erlass „Grenzen schließen“: kostet einmalig 1 AP und 1 Ansehen, stoppt das Bevölkerungswachstum ab der nächsten Runde, das Aufheben dauert eine Runde. Die Steuerreform zahlt ihr zusätzliches Gold jetzt wirklich aus." } },
   { id: "v0-8-0", version: "0.8.0", date: "2026-12-11", text: { en: "Fields next to your land gain control on their own (troops speed it up) and the field sheet explains it; 5 gold per head of population and +1 prestige from the capital every round; research entries with icons and an “i” that explains them; the Fantasy map group is called Atlas; a guide to editing the game files.", de: "Felder neben deinem Land gewinnen von selbst Kontrolle (Truppen beschleunigen das), und das Feldblatt erklärt es; 5 Gold pro Einwohner und +1 Ansehen von der Hauptstadt jede Runde; Forschungseinträge mit Symbolen und einem „i“, das sie erklärt; die Karten-Gruppe heißt in Fantasy Atlas; eine Anleitung zum Bearbeiten der Spieldateien." } },
   { id: "v0-7-0", version: "0.7.0", date: "2026-12-11", text: { en: "Embassies: open negotiations, build an embassy in another realm, add treaty extensions and a spy network; with advanced diplomacy, treaties need the matching embassy extension. Realms can expel embassies.", de: "Botschaften: Verhandlungen aufnehmen, eine Botschaft in einem anderen Reich bauen, Vertrags-Erweiterungen und ein Spionagenetz ausbauen; mit erweiterter Diplomatie brauchen Verträge die passende Erweiterung. Reiche können Botschaften ausweisen." } },

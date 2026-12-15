@@ -20,3 +20,7 @@ th, td { padding: 3pt 6pt; border: 1px solid #d5d8de; vertical-align: top; }
 tr:nth-child(even) td { background: #f7f8fa; }
 blockquote { margin: 4pt 0 8pt; padding: 5pt 9pt; background: #fff4e5; border-left: 3px solid #e3a33c; }
 blockquote p { margin: 0; }
+
+/* Keep an example sentence with its code block (0.10.0). */
+p:has(+ pre) { break-after: avoid; page-break-after: avoid; }
+pre { break-inside: avoid; }

@@ -16,7 +16,10 @@ async function openPlanet(s: GameState, fieldId: string, onCommand = vi.fn()) {
   const mode = starfallMode();
   renderApp(<AtlasTab view={projectFor(s, mode, "p1")} mode={mode} canAct busy={false} error={null} onCommand={onCommand} />);
   await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Planet ${fieldId} `) })));
-  return { onCommand, ops: screen.getByRole("region", { name: "Operations" }) };
+  const ops = screen.getByRole("region", { name: "Operations" });
+  expect(within(ops).queryByRole("group")).toBeNull();
+  await act(async () => fireEvent.click(within(ops).getByRole("button", { name: "Operations (8)" })));
+  return { onCommand, ops };
 }
 
 describe("operations on own planets (0.10.0)", () => {

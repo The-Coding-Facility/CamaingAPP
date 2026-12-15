@@ -44,21 +44,24 @@ export function WagonBox({ field, view, mode, canAct, busy, onCommand, wagon }: 
 export function OperationsPanel({ field, view, mode, canAct, busy, onCommand }: Base) {
   const { t } = useTranslation();
   const loc = useLocalized();
+  // The list is long on a phone: it opens on demand; a running operation shows either way.
+  const [open, setOpen] = useState(false);
   const ops = Object.entries(mode.operations);
   const me = view.me;
   if (ops.length === 0 || !me || field.ownerId !== me.id) return null;
   const running = me.operations.find((o) => o.fieldId === field.id);
   return (
     <section aria-label={t("ops.title")} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <h4 className="wf-kicker" style={{ margin: 0, fontSize: 11 }}>
-        {t("ops.title")}
-      </h4>
+      <button type="button" className="wf-btn wf-btn-ghost" aria-expanded={open} onClick={() => setOpen(!open)} style={{ alignSelf: "stretch", justifyContent: "space-between", minHeight: 36, display: "flex", alignItems: "center" }}>
+        <span className="wf-kicker" style={{ fontSize: 11 }}>{t("ops.toggle", { count: ops.length })}</span>
+        <span aria-hidden="true">{open ? "▴" : "▾"}</span>
+      </button>
       {running && (
         <p style={{ margin: 0, fontSize: 13, color: "var(--wf-accent)" }}>
           {t("ops.running", { name: loc(mode.operations[running.operationId]?.name) || running.operationId, count: running.roundsLeft })}
         </p>
       )}
-      {ops.map(([id, op]) => {
+      {open && ops.map(([id, op]) => {
         const blocker = viewOperationBlocker(view, mode, field.id, id);
         const why = blocker && blocker !== "BUSY" ? blockerText(mode, loc, t, view, blocker) : null;
         const extras = [t("ops.rounds", { count: op.rounds }), op.chance ? t("ops.chance", { pct: op.chance.pct }) : "", op.oncePerField ? t("ops.once") : ""].filter(Boolean);

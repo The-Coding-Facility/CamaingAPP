@@ -1129,7 +1129,8 @@
     "running_one": "{{name}} — fertig am Ende dieser Runde",
     "running_other": "{{name}} — fertig in {{count}} Runden",
     "chance": "{{pct}} % Chance",
-    "once": "einmal pro Planet"
+    "once": "einmal pro Planet",
+    "toggle": "Einsätze ({{count}})"
   },
   "ships": {
     "title": "Nahrungsschiffe",

@@ -1,24 +1,26 @@
 ---
 title: "War-Forge — Editing Game Values"
-subtitle: "Where every number of Crowns and Blades lives, and how to change it"
+subtitle: "Where every number of Crowns and Blades and Starfall lives, and how to change it"
 ---
 
-All rules, costs, texts and numbers of the game mode *Crowns and Blades* are plain text files (YAML) — no programming needed. This guide says where they are, how a change takes effect, and which file holds what.
+All rules, costs, texts and numbers of the game modes *Crowns and Blades* and *Starfall* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files. This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall.
 
 # 1. Where the files are
 
 | Where you play | Folder | When a change takes effect |
 |---|---|---|
-| **Your server** | `/opt/warforge/modes/crowns-and-blades/` | About one second after saving. Check with `sudo warforge validate-modes`. |
-| **Windows app** (Test mode) | `Documents\War-Forge\modes\crowns-and-blades\` | After closing and reopening the app. |
-| **The project** (GitHub) | `modes/crowns-and-blades/` | With the next version you build — the Android app, the browser preview and new installers use these. |
+| **Your server** | `/opt/warforge/modes/<mode>/` | About one second after saving. Check with `sudo warforge validate-modes`. |
+| **Windows app** (Test mode) | `Documents\War-Forge\modes\<mode>\` | After closing and reopening the app. |
+| **The project** (GitHub) | `modes/<mode>/` | With the next version you build — the Android app, the browser preview and new installers use these. |
+
+`<mode>` is `crowns-and-blades` or `starfall`. An update adds the folder of a new mode; it never touches folders you edited.
 | Android app, browser preview | — | Cannot be edited; they use the files shipped with the version. |
 
 **Who gets the change:** new campaigns. Running campaigns keep the values they were started with, so nobody's game changes in the middle of a war. (Only when an app update changes the file format do running campaigns switch to the current files once.)
 
 **If a file has an error:** the server keeps using the last good version, `validate-modes` names the file and line (e.g. `rules.yaml:42`), and admins see it under *Command → Administration*. The Windows app uses the shipped files of that mode instead of your edited copy until the error is fixed.
 
-**Start over:** on the server, copy a file back from `/opt/warforge/modes-default/crowns-and-blades/`. In the Windows app, delete the file — the shipped one is copied back on the next start. Updates never overwrite your edited files.
+**Start over:** on the server, copy a file back from `/opt/warforge/modes-default/<mode>/`. In the Windows app, delete the file — the shipped one is copied back on the next start. Updates never overwrite your edited files.
 
 # 2. Editing safely
 
@@ -61,19 +63,20 @@ economy:
 | Research costs and the "i" texts | `research.yaml` → `cost`, `text` | — |
 | Start troops | `units.yaml` → `startForces` | none |
 | Unit limits, recruitment time, population per unit | `units.yaml` | — |
+| Wagon start: extra gold, round it founds itself, prestige | `rules.yaml` → `start.wagon` | +50 %, round 2, 10 |
 
 # 4. File by file
 
 | File | What it holds |
 |---|---|
 | `mode.yaml` | Name, version, default look (Fantasy/Sci-Fi), the "work in progress" badge. |
-| `rules.yaml` | Core rules: action points, movement, control and claiming, prestige, victory score, seasons, vision, starting gold, economy (food, growth, hunger, gold per head, capital prestige and food, market), numbers of the research abilities. |
+| `rules.yaml` | Core rules: action points, movement, control and claiming, prestige, victory score, seasons, vision, starting gold, the wagon start (`start.wagon`), morale (`morale`, Starfall), economy (food, growth, hunger, gold per head, capital prestige and food, market), numbers of the research abilities. |
 | `resources.yaml` | Every resource: names, starting amount, storage limit, market price (start/min/max), sale-only goods. |
-| `terrain.yaml` | Terrain types: map colour, building slots, passable, claimable, slow ground, battle advantage, build time, seasonal changes (rivers freezing). |
+| `terrain.yaml` | Terrain types (in Starfall: planet types): map colour, building slots, passable, claimable, slow ground, battle advantage, build time, seasonal changes (rivers freezing), extra output (`outputBonusPct`) and population room (`populationCapBonus`). |
 | `buildings.yaml` | Buildings and their extensions: cost, upkeep (workers, food), build time, effects, required research, the sign on the building cards (`icon`); the capital and its levels. |
 | `research.yaml` | The research tree: chapters, the capital level each needs, groups, costs, what each entry unlocks, and the purpose sentence behind the "i". |
 | `abilities.yaml` | Research abilities: name, text, prestige cost, cooldown, duration. Their numbers (e.g. Spy Network range) are in `rules.yaml` → `abilities`. |
-| `units.yaml` | Unit types and limits, population per unit, recruitment time, army supply, start troops. |
+| `units.yaml` | Unit types and limits, population per unit, recruitment time, army supply, food ships (`foodShips`, Starfall), start troops. |
 | `battle.yaml` | Battles: table sizes, tactical advantage, retreat, reinforcements, rewards, plunder, injuries. |
 | `factions.yaml` | Factions with their own resource and traits. |
 | `diplomacy.yaml` | Treaties: what each allows, research needed, advanced-only, notice period; how long offers travel. |
@@ -82,8 +85,9 @@ economy:
 | `missions.yaml` | Start missions: story, objective, reward, penalty, deadline. |
 | `merchants.yaml` | Merchants after big battles: offer types and prices. |
 | `seasons.yaml`, `weather.yaml` | Seasons and their texts; weather chances and effects on moves, battles and harvests. |
-| `mapgen.yaml` | Map generator defaults for the campaign wizard (size, rivers, ruins, camps, terrain weights). |
-| `labels.yaml` | Terms a host may rename per campaign (wizard step 4). |
+| `mapgen.yaml` | Map generator defaults for the campaign wizard (size, rivers, ruins, camps, terrain weights); `topology: routes` makes a galaxy instead of hexes. |
+| `labels.yaml` | Terms a host may rename per campaign (wizard step 4), including `wagon` and `convoy` (food ships). |
+| `operations.yaml` | Operations on own fields (Starfall): cost, rounds, planet types, research, once per field, result or chance. Empty in Crowns and Blades. |
 
 Every file starts with a comment block that explains each key — read it before you change a value.
 
@@ -107,9 +111,10 @@ control: { perRound: 25, borderPerRound: 0, claimAt: 100 }
   icon: field
 ```
 
-Signs you can use: anvil, apple, arrow, banner, bed, block, book, cart, chest, coin, column, cow, crown, drop, eye,
-field, fire, flag, flask, gear, gem, hammer, helmet, herb, horse, hourglass, house, ingot, link, map, mill, moon,
-mug, paper, pick, potion, rail, road, saw, scroll, shield, skull, stairs, star, sword, tower, tree, wall, wheat.
+Signs you can use: anvil, apple, arrow, atom, banner, bed, block, book, cart, chest, coin, column, cow, crown, drop,
+eye, field, fire, flag, flask, gear, gem, hammer, helmet, herb, horse, hourglass, house, ingot, link, map, mill, moon,
+mug, paper, pick, planet, potion, rail, road, rocket, satellite, saw, scroll, shield, skull, stairs, star, sword,
+tower, tree, wall, wheat.
 Any other name shows the first letter of the building's name.
 
 **Close Borders without the wait, but with upkeep** — in `edicts.yaml`, under `close_borders:`:
@@ -144,3 +149,53 @@ f1_a: { name: { en: "Farm", de: "Hof" }, cost: 100, unlocks: ["building:farm"],
 | "validate-modes" shows an error | Open the file at the line shown; usually indentation, a missing quote or a missing language. |
 | A building or research entry is gone | An id was renamed or a line deleted — restore the file (section 1). |
 | You want the original value back | Compare with the shipped file in `modes-default` (server) or in the project on GitHub. |
+
+# 7. Starfall
+
+Starfall uses the same files as Crowns and Blades; a few keys only it switches on.
+
+| What | File → key | Now |
+|---|---|---|
+| A galaxy instead of hexes | `mapgen.yaml` → `topology: routes`, `routes.minSpacing`, `routes.nearest` | routes, 2, 2 |
+| Planets in a new campaign | `mapgen.yaml` → `defaults.hexCount` | 30 |
+| Planet types and their weights | `terrain.yaml`, `mapgen.yaml` → `defaults.weights` | nine types |
+| Extra output of a planet type | `terrain.yaml` → `outputBonusPct` | agricultural world +50 % food |
+| Morale per won / lost battle, limits, advantage | `rules.yaml` → `morale` | +2 / −1, −10 … 10, every 5 → +1 |
+| Food ships: food per ship, price, shrinking | `units.yaml` → `foodShips` | 50, 25 industry + 5 fuel, 10 % |
+| Operations | `operations.yaml` | eight |
+| Colony ship (wagon start) | `rules.yaml` → `start.wagon`, `labels.yaml` → `wagon` | +50 %, round 2 |
+
+**Building effects only Starfall uses** (they work in any mode):
+
+| Effect | What it does |
+|---|---|
+| `road: true` | The field counts as a road for moves (the spaceport). Between two spaceports a route is a fast lane. |
+| `shipyard: true` | Food ships can be built here. |
+| `cargoBonus: 25` | Every food ship of the realm carries this much more food. |
+| `shipCostPct: -40` | Ships built on this field cost this % less. |
+| `morale: 2` | Realm morale while the building stands. |
+| `onePerField: true` | At most one of these on a field. |
+
+**A cheaper relic hunt** — in `operations.yaml`, under `relic_hunt:`:
+
+```text
+  cost: { ap: 1, gold: 100 }
+```
+
+**A new operation** — copy an entry in `operations.yaml` and give it a new id:
+
+```text
+mining_survey:
+  name: { en: Mining survey, de: Bergbauerkundung }
+  text: { en: "+40 ore.", de: "+40 Erz." }
+  icon: pick
+  rounds: 1
+  cost: { ap: 1, gold: 80 }
+  terrain: [desert_world, ice_world]
+  result: { resources: { ore: 40 } }
+```
+
+Results an operation can give: `resources`, `population`, `slots` (building slots on the field), `morale`, `cure: true`, `reveal: { range, rounds }`. With `chance: { pct, success, failure }` the result is rolled when it ends.
+
+**Names:** Starfall uses neutral names only (Imperium 1, Xenos 1 …). Please keep it that way: the project checks every mode file for names of published games.
+

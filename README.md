@@ -2,14 +2,14 @@
 
 Campaign manager for tabletop wargames: hex map, economy, armies and rounds around the battles you play on the table.
 
-- First game mode: **Crowns and Blades** (fantasy), data in `modes/crowns-and-blades/` (editable YAML files)
+- Game modes: **Crowns and Blades** (fantasy, hex map) in `modes/crowns-and-blades/` and **Starfall** (far future, a galaxy of planets joined by routes) in `modes/starfall/` — editable YAML files
 - Clients: browser (phone first), Android app, Windows app, plus an offline **Test mode** (pass & play on one device)
 - Server: self-hosted on Ubuntu — see the [server setup guide](docs/guides/server-setup.md) ([PDF](docs/guides/server-setup.pdf))
 - Game values: where every number lives and how to change it — see the [editing guide](docs/guides/editing-modes.md) ([PDF](docs/guides/editing-modes.pdf))
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.9.0
+## What is in version 0.10.0
 
 | Version | Contents |
 |---|---|
@@ -22,8 +22,9 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 | 0.7.0 — Embassies | with advanced diplomacy: open negotiations with a realm, build an embassy on one of its fields, add treaty extensions (trade agreement, peace treaty, alliance, blood pact) and a spy network; treaties need the matching embassy extension; realms can expel embassies; embassies show as flags on the atlas and bind one population as envoys; Diplomatic Ambition builds them at once |
 | 0.8.0 — Border control | unclaimed fields next to your land gain 25 % control per round without troops (a force on them adds 25 %), explained in the field sheet with share, gain per round and rounds left; 5 gold per head of population and +1 prestige from the capital each round; research entries with kind icons and an “i” with purpose, costs and effects; the Fantasy map group is called Atlas; guide to editing the game files (docs/guides/editing-modes.pdf) |
 | 0.9.0 — Building cards | the field sheet shows every building of a field as a card with its sign in a hexagon — red when inactive, a hammer and the rounds left while it is built; tapping a card turns it to its extension slots (each with its own sign) and what every extension does, one card at a time; fields being built on show the hammer and rounds on the atlas; the capital gives 25 food per round; new decree Close Borders (1 AP and 1 prestige once, no population growth from the next round, lifting takes a round); decrees can have a one-time cost and a delay; Tax reform pays its extra gold |
+| 0.10.0 — Starfall | second game mode Starfall: a galaxy of planets joined by routes (planet = field, armies jump along routes, star map), planet types, agri and industry complexes, spaceports (fast lanes, food ships), research stations, relic shrines, fortifications, spy networks and garrisons; operations on own planets (survey, prospecting, relic hunt, excavation, terraforming …); food ships that feed armies in hostile realms; morale from battles and shrines as tactical advantage; wagon start for both modes (no capital at first, +50 % gold, found it yourself or it founds itself after round 2); on neutral fields the force already there defends; ideas & bugs inside a campaign; shorter recruit form; free steps shown as 0 AP; embassies listed for the host; server: rate limits for ideas & bugs and invite codes, WebSocket only on its path, passwords via standard input, updates refresh the service files; end-to-end tests in CI |
 
-Campaigns saved by 0.1.0 to 0.8.0 open in 0.9.0: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 to 0.9.0 open in 0.10.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 
