@@ -1,0 +1,136 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Buildings of Burning Worlds (same keys as Crowns and Blades, see its buildings.yaml)
+# One building per territory: every territory has one slot (terrain.yaml) and there are no extensions.
+#   cost       one-time cost in Credits
+#   buildTime  rounds until finished (terrain modifiers apply)
+#   effect     goldPerRound (Credits per round), visionRange, tacticalAdvantageDefender, recruitment (fighters
+#              can be recruited here), unitLimit, jumpDiscount (moves that start in this territory of yours
+#              cost this much less AP, at least 1)
+#   requires   research node id from research.yaml (null = available from the start)
+#   icon       sign on the building cards (see the editing guide for the list)
+# The hideout is the gang's base: it takes the slot of its territory, pays Credits every round and is
+# upgraded through research (levels below). There are no settlements: taking a territory builds nothing.
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+capital:
+  name: { en: Hideout, de: Unterschlupf }
+  icon: crown
+  slot: true
+  levels: # `after` = the level this one is built from · goldPerRound = Credits per round · goldMax = Credits it can hold
+    hideout: { name: { en: Hideout, de: Unterschlupf }, after: null, cost: {}, populationCap: 0, researchPerRound: 0, goldPerRound: 50, goldMax: 3000 }
+    fortified_hideout: { name: { en: Fortified hideout, de: Befestigter Unterschlupf }, after: hideout, cost: { gold: 600 }, populationCap: 0, researchPerRound: 0, goldPerRound: 100, goldMax: 6000, note: { en: "Thicker walls and a bigger vault.", de: "Dickere Mauern und ein größerer Tresor." } }
+    stronghold: { name: { en: Stronghold, de: Festung }, after: fortified_hideout, cost: { gold: 1500 }, populationCap: 0, researchPerRound: 0, goldPerRound: 175, goldMax: null, note: { en: "The seat of a gang to be feared: unlimited Credits.", de: "Der Sitz einer gefürchteten Bande: unbegrenzt Credits." } }
+
+# ── From the start ──────────────────────────────────────────────────────────
+scrap_yard:
+  name: { en: Scrap yard, de: Schrottplatz }
+  icon: hammer
+  cost: { gold: 150 }
+  buildTime: 1
+  effect: { goldPerRound: 30 }
+  requires: null
+
+dive_bar:
+  name: { en: Dive bar, de: Kaschemme }
+  icon: mug
+  cost: { gold: 200 }
+  buildTime: 1
+  effect: { goldPerRound: 40 }
+  requires: null
+
+lookout:
+  name: { en: Lookout, de: Ausguck }
+  icon: eye
+  cost: { gold: 150 }
+  buildTime: 1
+  effect: { visionRange: 3 }
+  requires: null
+
+barricades:
+  name: { en: Barricades, de: Barrikaden }
+  icon: wall
+  cost: { gold: 200 }
+  buildTime: 1
+  effect: { tacticalAdvantageDefender: 1 }
+  requires: null
+
+arena:
+  name: { en: Arena, de: Kampfarena }
+  icon: sword
+  cost: { gold: 300 }
+  buildTime: 2
+  effect: { recruitment: true, unitLimit: { infantry: 2 } }
+  requires: null
+
+# ── Through research ────────────────────────────────────────────────────────
+water_purifier:
+  name: { en: Water purifier, de: Wasseraufbereitung }
+  icon: flask
+  cost: { gold: 300 }
+  buildTime: 2
+  effect: { goldPerRound: 60 }
+  requires: t1_a
+
+betting_office:
+  name: { en: Betting office, de: Wettbüro }
+  icon: coin
+  cost: { gold: 350 }
+  buildTime: 2
+  effect: { goldPerRound: 70 }
+  requires: t1_b
+
+tunnel_access:
+  name: { en: Tunnel access, de: Tunnelzugang }
+  icon: stairs
+  cost: { gold: 300 }
+  buildTime: 1
+  effect: { jumpDiscount: 1 }
+  requires: t1_c
+
+smelter:
+  name: { en: Smelter, de: Schmelze }
+  icon: fire
+  cost: { gold: 500 }
+  buildTime: 2
+  effect: { goldPerRound: 100 }
+  requires: t2_a
+
+garage:
+  name: { en: Garage, de: Garage }
+  icon: gear
+  cost: { gold: 400 }
+  buildTime: 2
+  effect: { recruitment: true, unitLimit: { vehicle: 1 } }
+  requires: t2_b
+
+beast_pen:
+  name: { en: Beast pen, de: Bestienzwinger }
+  icon: skull
+  cost: { gold: 400 }
+  buildTime: 2
+  effect: { recruitment: true, unitLimit: { monster: 1 } }
+  requires: t2_c
+
+bunker:
+  name: { en: Bunker, de: Bunker }
+  icon: shield
+  cost: { gold: 450 }
+  buildTime: 2
+  effect: { tacticalAdvantageDefender: 2 }
+  requires: t2_d
+
+black_market:
+  name: { en: Black market, de: Schwarzmarkt }
+  icon: chest
+  cost: { gold: 800 }
+  buildTime: 3
+  effect: { goldPerRound: 150 }
+  requires: t3_a
+
+signal_tower:
+  name: { en: Signal tower, de: Signalturm }
+  icon: tower
+  cost: { gold: 400 }
+  buildTime: 2
+  effect: { visionRange: 5 }
+  requires: t3_b

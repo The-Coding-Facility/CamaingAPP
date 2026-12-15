@@ -1,3 +1,4 @@
+import { adjacentIds } from "./topology.js";
 import { pruneResources } from "./resources.js";
 import { tx, type ModeData } from "@warforge/modes";
 import type { CampaignSettings } from "@warforge/shared";
@@ -91,6 +92,24 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
       state.forces[id] = { id, ownerId: p.id, name: tx(sf.name, "en"), fieldId: capital.id, soldiers, plannedPath: [], movesThisRound: 0, supply: {} };
     });
   });
+  // 0.11.0: a starting territory around each capital (Burning Worlds), never on another realm's spawn.
+  const taken = new Set(spawns);
+  for (const p of players) {
+    const home = Object.values(state.fields).find((f) => f.ownerId === p.id);
+    if (!home) continue;
+    // Grows from the hideout one neighbour at a time, so the land stays in one piece even at the map's edge.
+    const land = [home.id];
+    for (let n = 0; n < mode.rules.start.territory; n++) {
+      const id = land.flatMap((l) => adjacentIds(state, l)).find((id) => {
+        const f = state.fields[id]!;
+        return f.ownerId === null && !taken.has(id) && !!mode.terrain[f.terrain]?.claimable && !!mode.terrain[f.terrain]?.passable;
+      });
+      if (!id) break;
+      state.fields[id]!.ownerId = p.id;
+      state.fields[id]!.controlBy[p.id] = 100;
+      land.push(id);
+    }
+  }
   for (const p of players) updateExplored(state, mode, p.id);
   state.missions.offers = offerMissions(mode, settings, players, rng);
   state.weather.current = rollWeather(state, mode);

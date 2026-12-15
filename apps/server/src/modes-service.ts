@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync, watch, type FSWatcher } from "node:fs";
 import { join } from "node:path";
-import { loadMode, type ModeData, type ModeError } from "@warforge/modes";
+import { loadMode, modeOrder, type ModeData, type ModeError } from "@warforge/modes";
 import "../../../modes/logic.js";
 
 export interface ModeSummaryInternal {
@@ -71,7 +71,7 @@ export function createModesService(dir: string, opts: { watch: boolean; onReload
   }
 
   return {
-    list: () => [...valid.entries()].map(([id, data]) => ({ id, data })),
+    list: () => [...valid.entries()].sort(([, a], [, b]) => modeOrder(a, b)).map(([id, data]) => ({ id, data })),
     get: (id) => valid.get(id),
     errors: () => errors,
     close: () => {

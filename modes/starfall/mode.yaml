@@ -6,6 +6,7 @@
 #   defaultTheme  fantasy | scifi — theme campaigns of this mode start with
 #   wip           true shows a yellow "work in progress" badge in the wizard
 #   features      app features this mode uses
+#   order         place in the mode lists (lower first; the first is the wizard's default)
 # Neutral names only: nothing in this folder may name a published game, its factions or units.
 # ─────────────────────────────────────────────────────────────────────────────
 id: starfall
@@ -14,3 +15,4 @@ version: "0.1.1"
 defaultTheme: scifi
 wip: true
 features: [starmap, weather, fog_of_war, research, market, merchants, edicts, diplomacy, quests, operations, food_ships, morale]
+order: 2

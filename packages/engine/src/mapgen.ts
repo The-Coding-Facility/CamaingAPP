@@ -129,6 +129,18 @@ export function generateMap(params: MapParams, playerCount: number, mode: ModeDa
   const spawns = spreadSpawns(rng, candidates, playerCount, (a, b) => distance(cells[a]!, cells[b]!));
   for (const s of spawns) terrain[s] = startTerrain;
 
+  // 3b. No realm starts boxed in (0.11.0): a start with fewer than two passable neighbours gets a way out,
+  //     a ford across a river or open land instead of an impassable field.
+  const passable = (i: number) => !!mode.terrain[terrain[i]!]?.passable;
+  for (const s of spawns) {
+    const need = Math.min(2, nbrs[s]!.length);
+    for (const n of nbrs[s]!) {
+      if (nbrs[s]!.filter(passable).length >= need) break;
+      if (passable(n)) continue;
+      terrain[n] = terrain[n] === "river" && mode.terrain.ford ? "ford" : startTerrain;
+    }
+  }
+
   // 4. Adjacency rules (e.g. quicksand needs two desert neighbours); never touches spawns.
   for (let pass = 0; pass < 3; pass++) {
     for (let i = 0; i < cells.length; i++) {

@@ -3,7 +3,7 @@ import { generateMap } from "../src/mapgen.js";
 import { axialKey, distance, neighbors } from "../src/hex.js";
 import type { MapParams } from "../src/mapkey.js";
 import type { FieldState } from "../src/types.js";
-import { crowns } from "./helpers.js";
+import { burningWorlds, crowns } from "./helpers.js";
 
 const mode = crowns();
 const params = (over: Partial<MapParams> = {}): MapParams => ({ seed: 4242, ...mode.mapgen.defaults, ...over });
@@ -39,6 +39,21 @@ function riverComponents(fields: FieldState[]): FieldState[][] {
 }
 
 describe("generateMap", () => {
+  it("never boxes a realm in: every start has at least two passable neighbours (0.11.0)", () => {
+    for (const m of [mode, burningWorlds()]) {
+      for (let seed = 1; seed <= 60; seed++) {
+        const map = generateMap({ seed, ...m.mapgen.defaults }, 4, m);
+        const byKey = index(map.fields);
+        for (const id of map.spawns) {
+          const f = map.fields.find((x) => x.id === id)!;
+          const around = neighbors(f).map((n) => byKey.get(axialKey(n))).filter((n): n is FieldState => !!n);
+          const open = around.filter((n) => m.terrain[n.terrain]!.passable).length;
+          expect(open, `${m.meta.id} seed ${seed} ${id}`).toBeGreaterThanOrEqual(Math.min(2, around.length));
+        }
+      }
+    }
+  });
+
   it.each([[2, 1], [50, 4], [1000, 6]])("creates exactly %d fields with unique ids", (hexCount, players) => {
     const { fields, spawns } = generateMap(params({ hexCount }), players, mode);
     expect(fields).toHaveLength(hexCount);

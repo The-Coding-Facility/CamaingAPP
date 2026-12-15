@@ -1,0 +1,5 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Merchants: Burning Worlds has none (no merchants after big battles or from events).
+# Set enabled: true and add the keys of Crowns and Blades' merchants.yaml to bring them back.
+# ─────────────────────────────────────────────────────────────────────────────
+enabled: false

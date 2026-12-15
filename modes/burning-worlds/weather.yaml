@@ -1,0 +1,37 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Weather of Burning Worlds (chances add up to 100; same keys as Crowns and Blades)
+#   map             what it changes on the map (null = nothing)
+#   battle          rule for battles fought in it (null = nothing)
+#   moveMultiplier  AP cost of moves × this
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+clear:
+  name: { en: Clear air, de: Klare Luft }
+  chance: 60
+  map: null
+  battle: null
+  moveMultiplier: 1
+ash_rain:
+  name: { en: Ash rain, de: Ascheregen }
+  chance: 15
+  map: null
+  battle: { en: Visibility drops; -1 to hit at long range., de: Schlechte Sicht; -1 auf Trefferwürfe auf große Reichweite. }
+  moveMultiplier: 1
+acid_fog:
+  name: { en: Acid fog, de: Säurenebel }
+  chance: 10
+  map: { en: Moves cost double AP., de: Züge kosten doppelt so viele AP. }
+  battle: { en: Fighters without a helmet or mask suffer -1 to all tests., de: Kämpfer ohne Helm oder Maske erhalten -1 auf alle Tests. }
+  moveMultiplier: 2
+firestorm:
+  name: { en: Firestorm, de: Feuersturm }
+  chance: 10
+  map: null
+  battle: { en: "At the end of each round every fighter in the open rolls a die; on a 1 it suffers a wound.", de: "Am Ende jeder Runde würfelt jeder Kämpfer im Freien; bei einer 1 erleidet er eine Wunde." }
+  moveMultiplier: 1
+tremor:
+  name: { en: Tremor, de: Erdstoß }
+  chance: 5
+  map: null
+  battle: { en: Before the battle each player moves one terrain piece up to 6 inches., de: Vor der Schlacht versetzt jeder Spieler ein Geländestück um bis zu 6 Zoll. }
+  moveMultiplier: 1

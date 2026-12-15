@@ -6,6 +6,7 @@ import { capitalOf, economyOf } from "../src/economy.js";
 import { createGame } from "../src/game.js";
 import { projectFor } from "../src/project.js";
 import { endRound } from "../src/round.js";
+import { adjacentIds } from "../src/topology.js";
 import type { GameState } from "../src/types.js";
 import { crowns, fixtureGame, settings } from "./helpers.js";
 
@@ -108,5 +109,24 @@ describe("a mode with Credits only (0.11.0)", () => {
       { type: "openNegotiations", with: "B" },
     ];
     for (const c of cmds) expect(code(() => applyCommand(s, mode, "A", c as never)), c.type).toBe("DIPLOMACY_OFF");
+  });
+
+  it("starts each realm with its capital and a few neighbouring fields when the mode says so", () => {
+    const mode = lean();
+    mode.rules.start.territory = 2;
+    const s = createGame({ mode, settings: settings({ playerCount: 2 }), players: PLAYERS });
+    for (const p of PLAYERS) {
+      const home = capitalOf(s, p.id)!.fieldId;
+      const owned = s.fieldOrder.filter((id) => s.fields[id]!.ownerId === p.id);
+      expect(owned, p.id).toHaveLength(3);
+      for (const id of owned.filter((id) => id !== home)) {
+        expect(adjacentIds(s, home)).toContain(id);
+        expect(mode.terrain[s.fields[id]!.terrain]!.claimable).toBe(true);
+        expect(s.fields[id]!.buildings).toEqual([]);
+        expect(s.fields[id]!.controlBy[p.id]).toBe(100);
+      }
+    }
+    const plain = createGame({ mode: lean(), settings: settings({ playerCount: 2 }), players: PLAYERS });
+    expect(plain.fieldOrder.filter((id) => plain.fields[id]!.ownerId === "A")).toHaveLength(1);
   });
 });

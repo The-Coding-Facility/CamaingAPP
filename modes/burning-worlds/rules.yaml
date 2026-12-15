@@ -1,0 +1,58 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Core rules of Burning Worlds (same keys as Crowns and Blades, see its rules.yaml for every field)
+#   claim       taking a territory costs AP only (this mode has no prestige)
+#   start       territory: territories next to the hideout every gang owns from the start
+#   research    currency: research is paid with Credits
+#   economy     Burning Worlds has no food, population, extensions or market: those numbers are 0 and unused;
+#               the hideout pays Credits every round (buildings.yaml, capital levels: goldPerRound)
+#   seasons     four "burn cycles" without season effects
+# All numbers are TEMPORARY unless noted.
+# ─────────────────────────────────────────────────────────────────────────────
+ap: { perRound: 3, max: 6 }
+move:
+  roadFollowUpCost: 1 # unused: no roads
+  summerMultiplierFromMove: 1
+  winterFirstMoveCost: 1
+  slowTerrainSurcharge: 1 # TEMPORARY
+control: { perRound: 50, borderPerRound: 25, claimAt: 100 } # TEMPORARY
+claim:
+  prestige: 0
+  ap: 1 # TEMPORARY
+prestige:
+  perClaimedFields: 3 # unused: no prestige
+  gain: 0
+victory: # TEMPORARY
+  score: { field: 15, building: 10, prestige: 0, research: 5 }
+  dominationDefaultPct: 60
+  roundLimitDefault: 20
+seasons: { roundsPerSeason: 3 }
+vision: { unit: 1, army: 2, claimed: 1, built: 1, watchtower: 3 } # TEMPORARY
+startingGold: 1000 # TEMPORARY
+start:
+  territory: 2 # TEMPORARY
+research:
+  currency: gold
+economy:
+  foodPerPopulation: 0
+  growthEveryRounds: 1
+  growthEveryRoundsSpring: 1
+  starvation:
+    shrinkPerRound: 0
+    goldPenaltyAfterRounds: 0
+    goldPenaltyPer10Pop: 0
+  maxExtensions: 0
+  extensionBuildTime: 0
+  capitalUpgradeTime: 2 # TEMPORARY rounds to upgrade the hideout
+  harvestSeason: autumn # unused: no harvest
+  goldPerPopulation: 0
+  capitalPrestigePerRound: 0
+  capitalFoodPerRound: 0
+  market:
+    stepPct: 0
+    driftPct: 0
+abilities: # unused: this mode has no research abilities
+  researchPointsPerGold: 0
+  prestigeResearchPrice: 0
+  spyNetworkRange: 0
+  diversionPct: 0
+  enemyLandHealingPct: 0

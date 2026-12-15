@@ -6,6 +6,7 @@
 #   defaultTheme  fantasy | scifi — theme campaigns of this mode start with
 #   wip           true shows a yellow "work in progress" badge in the wizard
 #   features      app features this mode uses
+#   order         place in the mode lists (lower first; the first is the wizard's default)
 # ─────────────────────────────────────────────────────────────────────────────
 id: crowns-and-blades
 name: { en: Crowns and Blades, de: Crowns and Blades }
@@ -13,3 +14,4 @@ version: "0.1.0"
 defaultTheme: fantasy
 wip: true
 features: [hexmap, seasons, weather, fog_of_war, research, market, merchants, edicts, diplomacy, quests]
+order: 1

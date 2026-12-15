@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { MODE_FILES, getModeLogic, loadMode, registerModeLogic, tx } from "../src/index.js";
+import { MODE_FILES, getModeLogic, loadMode, modeOrder, registerModeLogic, tx } from "../src/index.js";
 
 const dir = join(import.meta.dirname, "fixtures/minimal");
 const minimal = (): Record<string, string> =>
@@ -50,6 +50,14 @@ describe("loadMode", () => {
     const on = loadMode(files);
     expect(on.ok).toBe(false);
     if (!on.ok) expect(on.errors.map((e) => `${e.file} ${e.path}`)).toEqual(expect.arrayContaining(["diplomacy.yaml treaties", "merchants.yaml threshold", "merchants.yaml types"]));
+  });
+
+  it("lists modes by their order, then by id (0.11.0)", () => {
+    const meta = (id: string, order?: number) => ({ meta: { id, ...(order === undefined ? {} : { order }) } });
+    const list = [meta("zeta"), meta("burning-worlds", 3), meta("crowns-and-blades", 1), meta("alpha"), meta("starfall", 2)];
+    expect([...list].sort(modeOrder).map((m) => m.meta.id)).toEqual(["crowns-and-blades", "starfall", "burning-worlds", "alpha", "zeta"]);
+    const res = loadMode(minimal());
+    expect(res.ok && res.mode.meta.order).toBe(100);
   });
 
   it("reports a wrong type with file, line and path", () => {

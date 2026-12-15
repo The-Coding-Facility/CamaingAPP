@@ -16,6 +16,18 @@ export function starfall(): ModeData {
   return cachedStarfall;
 }
 
+const BURNING = join(import.meta.dirname, "..", "..", "..", "modes", "burning-worlds");
+let cachedBurning: ModeData | undefined;
+/** The real Burning Worlds data (0.11.0), loaded once per test file. */
+export function burningWorlds(): ModeData {
+  if (cachedBurning) return cachedBurning;
+  const files = Object.fromEntries(readdirSync(BURNING).filter((f) => f.endsWith(".yaml")).map((f) => [f, readFileSync(join(BURNING, f), "utf8")]));
+  const res = loadMode(files);
+  if (!res.ok) throw new Error(JSON.stringify(res.errors));
+  cachedBurning = res.mode;
+  return cachedBurning;
+}
+
 let cached: ModeData | undefined;
 /** The real Crowns and Blades data, loaded once per test file. */
 export function crowns(): ModeData {

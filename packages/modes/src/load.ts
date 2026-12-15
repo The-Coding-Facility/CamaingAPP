@@ -306,3 +306,8 @@ function operationCrossChecks(values: Partial<Record<ModeFileName, unknown>>, pa
   }
   return errors;
 }
+
+/** Sort order of mode lists (0.11.0): by `order` in mode.yaml (default 100), then by id. */
+export function modeOrder(a: { meta: { id: string; order?: number } }, b: { meta: { id: string; order?: number } }): number {
+  return (a.meta.order ?? 100) - (b.meta.order ?? 100) || a.meta.id.localeCompare(b.meta.id);
+}

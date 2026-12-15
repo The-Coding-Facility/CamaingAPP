@@ -52,7 +52,7 @@ describe("createGame", () => {
   it("offers the wagon start only where the mode has one (0.10.0)", () => {
     expect(() => createGame({ mode, settings: settings({ startVariant: "wagon" }), players: PLAYERS })).not.toThrow();
     const noWagon = structuredClone(mode);
-    noWagon.rules.start = {};
+    noWagon.rules.start = { territory: 0 };
     try {
       createGame({ mode: noWagon, settings: settings({ startVariant: "wagon" }), players: PLAYERS });
       expect.unreachable();

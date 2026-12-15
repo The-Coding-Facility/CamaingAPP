@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Resources of Burning Worlds: Credits only (the id stays "gold", the game pays and counts with it).
+#   name      display name
+#   start     amount every gang starts with (the starting Credits come from the campaign wizard)
+#   max       storage limit, null = unlimited (the hideout's level sets its own limit, see buildings.yaml)
+#   market    null = not tradable (this mode has no market)
+#   saleOnly  can only be sold, never bought
+# Food, population, prestige and research points do not exist in this mode: whatever is not listed here
+# is never produced, paid or shown.
+# ─────────────────────────────────────────────────────────────────────────────
+gold:
+  name: { en: Credits, de: Credits }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false

@@ -10,6 +10,9 @@ const DENY = [
   // 0.10.0 (Starfall)
   "warp", "space marines?", "adeptus", "forge world", "rogue trader", "astra militarum", "tyranids?", "necrons?", "aeldari",
   "genestealers?", "primarchs?", "emperor of mankind", "empire at war",
+  // 0.11.0 (Burning Worlds)
+  "goliaths?", "eschers?", "orlocks?", "van saar", "delaques?", "cawdor", "underhive", "palanites?", "helmawr", "spyrers?",
+  "redemptionists?", "ratskins?", "hive primus", "ash wastes", "badzones?", "guilders?", "juves?",
 ];
 
 function files(dir: string): string[] {

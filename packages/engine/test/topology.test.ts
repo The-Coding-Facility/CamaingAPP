@@ -103,11 +103,12 @@ describe("map weights by position", () => {
     expect(decodeMapKey(encodeMapKey(p))).toEqual(p);
   });
 
-  it("generates the same Crowns and Blades map as 0.9.0 for the same key", () => {
+  // 0.11.0: this key's start in the corner was boxed in by a river; it now gets a ford (one field differs).
+  it("generates the same Crowns and Blades map as 0.11.0 for the same key", () => {
     const m = generateMap(decodeMapKey("MAP-2000F-9MGY3-HWYAE-G4M88"), 3, crowns());
     const text = m.fields.map((f) => `${f.id}:${f.terrain}:${f.camp ? 1 : 0}`).join(",") + "|" + m.spawns.join(",");
     expect(m.routes).toBeUndefined();
-    expect(createHash("sha256").update(text).digest("hex")).toBe("95e88f78f47916e0440bfaef65b4b683cfe4a5b9013992c008408c4c4d6b77ac");
+    expect(createHash("sha256").update(text).digest("hex")).toBe("dabe3d113770f8d4ce9e731f9133a8cf8549ab0ac5b279c712929502d20d632c");
   });
 
   it("maps another mode's weights onto the same nine slots", () => {

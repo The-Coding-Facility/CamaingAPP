@@ -12,6 +12,8 @@ export const ModeMetaSchema = z
     defaultTheme: z.enum(["fantasy", "scifi"]),
     wip: z.boolean(),
     features: z.array(z.string()),
+    /** 0.11.0: place in the mode lists (lower first; the first is the wizard's default). */
+    order: z.number().int().default(100),
   })
   .strict();
 
@@ -42,9 +44,13 @@ export const RulesSchema = z
     startingGold: nonNeg,
     /** 0.10.0: the wagon start variant (absent = only the castle start). */
     start: z
-      .object({ wagon: z.object({ goldBonusPct: nonNeg, settleRounds: z.number().int().min(1), foundPrestige: nonNeg }).strict().optional() })
+      .object({
+        wagon: z.object({ goldBonusPct: nonNeg, settleRounds: z.number().int().min(1), foundPrestige: nonNeg }).strict().optional(),
+        /** 0.11.0: neighbouring fields every realm owns from the start, next to its capital (castle start only). */
+        territory: z.number().int().min(0).max(6).default(0),
+      })
       .strict()
-      .default({}),
+      .default({ territory: 0 }),
     economy: z
       .object({
         foodPerPopulation: nonNeg,

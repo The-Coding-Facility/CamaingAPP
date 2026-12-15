@@ -1,0 +1,15 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Seasons: Burning Worlds has four "burn cycles" without effects (the ids stay spring … winter).
+# ─────────────────────────────────────────────────────────────────────────────
+- id: spring
+  name: { en: First burn, de: Erster Brand }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }
+- id: summer
+  name: { en: Second burn, de: Zweiter Brand }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }
+- id: autumn
+  name: { en: Third burn, de: Dritter Brand }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }
+- id: winter
+  name: { en: Ash fall, de: Aschefall }
+  effects: { en: No special effects., de: Keine besonderen Auswirkungen. }

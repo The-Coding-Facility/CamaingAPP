@@ -1,0 +1,155 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Territories of Burning Worlds (same keys as Crowns and Blades, see its terrain.yaml)
+# Every territory a gang can hold has exactly one slot: one building per territory, no bonus slots.
+#   slowIfNotOwned      moving in costs more AP unless the territory is yours (rules.yaml: slowTerrainSurcharge)
+#   tacticalAdvantage   extra advantage in battles fought here
+#   buildTimeDelta      extra rounds for every building here
+#   outputBonusPct      + % Credits for buildings here
+# The ids river (lava channel), ford (slag bridge) and ruins are used by the map generator.
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+slag_plain:
+  name: { en: Slag plain, de: Schlackefeld }
+  color: "#6b6258"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: true }
+ruined_hab:
+  name: { en: Ruined habs, de: Wohnruinen }
+  color: "#7a5f4b"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: true }
+ash_dunes:
+  name: { en: Ash dunes, de: Aschedünen }
+  color: "#9a9188"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+refinery:
+  name: { en: Burning refinery, de: Brennende Raffinerie }
+  color: "#a8512e"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { gold: 25 }
+  spawn: { allowStart: false }
+toxic_sump:
+  name: { en: Toxic sump, de: Giftsumpf }
+  color: "#5d7a3a"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 1
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+collapsed_tunnels:
+  name: { en: Collapsed tunnels, de: Eingestürzte Tunnel }
+  color: "#4a4038"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+scrap_heaps:
+  name: { en: Scrap heaps, de: Schrotthalden }
+  color: "#857360"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { gold: 10 }
+  spawn: { allowStart: true }
+sinkhole:
+  name: { en: Sinkhole, de: Einsturzkrater }
+  color: "#2c2622"
+  slots: 0
+  bonusSlots: 0
+  passable: false
+  claimable: false
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+ruins:
+  name: { en: Ruins, de: Ruinen }
+  color: "#6e665f"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+river:
+  name: { en: Lava channel, de: Lavakanal }
+  color: "#c2410c"
+  slots: 0
+  bonusSlots: 0
+  passable: false
+  claimable: false
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+ford:
+  name: { en: Slag bridge, de: Schlackebrücke }
+  color: "#8b5a3c"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 1 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }

@@ -1,0 +1,5 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Diplomacy: Burning Worlds has none (no treaties, offers, deliveries or negotiations).
+# Set enabled: true and add the keys of Crowns and Blades' diplomacy.yaml to bring it back.
+# ─────────────────────────────────────────────────────────────────────────────
+enabled: false

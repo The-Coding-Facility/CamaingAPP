@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Battles of Burning Worlds (same keys as Crowns and Blades, see its battle.yaml)
+#   fieldSizes         table size and terrain pieces by the points in the battle (inches)
+#   rewards            Credits for the winner (this mode has no prestige: winnerPrestige is unused)
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+fieldSizes:
+  - { maxPoints: 1000, size: "24x24", terrain: 8 }
+  - { maxPoints: 2000, size: "30x30", terrain: 10 }
+  - { maxPoints: null, size: "44x30", terrain: 12 }
+tacticalAdvantage:
+  - { min: 1, text: { en: Choose the table edge., de: Spielfeldkante bestimmen. } }
+  - { min: 2, text: { en: Choose who deploys first., de: "Bestimmen, wer zuerst aufstellt." } }
+  - { min: 3, text: { en: "Place one extra barricade or wall section anywhere outside the enemy deployment zone.", de: "Eine zusätzliche Barrikade oder ein Mauerstück außerhalb der feindlichen Aufstellungszone aufstellen." } }
+  - { min: 4, text: { en: One reroll per battle round., de: Einen Wurf pro Schlachtrunde wiederholen. } }
+hungerAdvantage: 0 # unused: no food
+retreat: { attackerAp: 1, defenderAp: 0 }
+reinforcement: { range: 1, repeatWithinRounds: 3, repeatRange: 2 }
+unavailableRoundsBelowHalf: 1
+rewards:
+  goldPerDestroyedEnemyUnit: 15
+  winnerGold: 50
+  winnerPrestige: 0
+plunder: { perKilledCharacter: 30, perKilledUnit: 15, perDecimatedUnit: 5 }
+takeOverOrPlunder:
+  takeOverControl: 0
+  plunderShareOfBuildCostPct: 25
+neutralCamp: { points: 400, plunder: 100 }
+injuries:
+  character:
+    d3:
+      - { roll: 1, text: { en: Knocked out — no lasting effect., de: Bewusstlos — keine Folgen. } }
+      - { roll: 2, text: { en: Wounded — roll 2D6., de: Verwundet — 2W6 würfeln. }, rollTwoD6: true }
+      - { roll: 3, text: { en: Badly wounded — roll 2D6., de: Schwer verwundet — 2W6 würfeln. }, rollTwoD6: true }
+    twoD6:
+      2: { text: { en: Dead., de: Tot. } }
+      3: { text: { en: "Patched up by a back-alley medic: misses the next round, then +1 experience (max 1).", de: "Von einem Hinterhof-Medikus geflickt: setzt die nächste Runde aus, dann +1 Erfahrung (max. 1)." } }
+      4: { text: { en: "Lost an eye: -1 to hit for 3 rounds.", de: "Ein Auge verloren: -1 auf Trefferwürfe für 3 Runden." }, rounds: 3 }
+      5: { text: { en: "Hand wound: -1 in close combat.", de: "Handwunde: -1 im Nahkampf." }, rounds: 3 }
+      6: { text: { en: "Leg wound: -2 movement.", de: "Beinwunde: -2 Bewegung." }, rounds: 3 }
+      7: { text: { en: "Broken ribs: -1 toughness.", de: "Gebrochene Rippen: -1 Widerstand." }, rounds: 3 }
+      8: { text: { en: "Concussion: -1 leadership.", de: "Gehirnerschütterung: -1 Führung." }, rounds: 3 }
+      9: { text: { en: "Shaken: may not lead a charge.", de: "Erschüttert: darf keinen Angriff anführen." }, rounds: 3 }
+      10: { text: { en: "Blood loss: -25 % wounds.", de: "Blutverlust: -25 % Lebenspunkte." }, rounds: 3 }
+      11: { text: { en: "Severe blood loss: -50 % wounds.", de: "Schwerer Blutverlust: -50 % Lebenspunkte." }, rounds: 3 }
+      12: { text: { en: "Barely alive: -75 % wounds.", de: "Knapp am Leben: -75 % Lebenspunkte." }, rounds: 3 }
+  unit:
+    d6:
+      - { rolls: [1, 2], text: { en: Wiped out., de: Ausgelöscht. } }
+      - { rolls: [3, 4], text: { en: "Survives at half strength, unavailable for 1 round.", de: "Überlebt mit halber Stärke, 1 Runde nicht einsatzbereit." } }
+      - { rolls: [5, 6], text: { en: "Regroups at full strength after 1 round.", de: "Sammelt sich nach 1 Runde mit voller Stärke." } }
