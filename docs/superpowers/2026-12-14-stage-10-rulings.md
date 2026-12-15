@@ -51,6 +51,15 @@ network, recruiting). One update; every further decision handed to the builder (
 - Task 12: Ruling: the operations list on a planet opens on demand ("Operations (8)"); a running operation shows either way — eight entries made the field sheet very long on a phone — cost if wrong: one more tap
 - Task 12: Ruling: the guide PDF keeps an example sentence with its code block (CSS `p:has(+ pre)`) — a heading was split from its example — none
 
+- Final: Ruling: the CI e2e job timed out because "localhost" was IPv6 on the runner; the preview server now binds to 127.0.0.1 — none
+
+## Final review
+
+Self-review of the whole branch (no reviewer subagent). No Critical or Important findings.
+
 ## Deferred points
 
-See the final review section of the release notes in the final report.
+- Campaign-specific labels from wizard step 4 are only used by the wizard itself (wagon option); the screens use the mode's words — gap since 0.1.0.
+- A server updated from 0.9.0 runs the old update script once, so its systemd units and the warforge command are refreshed from the next update on (the old command keeps working: `--password` is still accepted).
+- Starfall's numbers (costs, food ships, morale, operations) are first guesses marked TEMPORARY; no balance pass yet.
+- Unexplored planets show as plain dots without routes until explored; there is no galaxy overview beyond what a realm has seen.
