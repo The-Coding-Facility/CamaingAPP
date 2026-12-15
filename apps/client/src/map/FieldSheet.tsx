@@ -44,7 +44,9 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
   const settlement = field.buildings?.some((b) => b.typeId === "settlement");
   const site = me?.recruitSites.find((x) => x.fieldId === field.id && !x.busy) ?? null;
   const ownWagon = me ? forcesHere.find((f) => f.ownerId === me.id && f.kind === "wagon") : undefined;
-  const hostile = (field.ownerId !== null && field.ownerId !== "unknown" && field.ownerId !== me?.id) || field.camp === true || forcesHereHostile(view, field.id, me?.id);
+  const armyHere = view.neutrals.armies.find((a) => a.fieldId === field.id);
+  const baseHere = view.neutrals.bases.find((b) => b.fieldId === field.id);
+  const hostile = (field.ownerId !== null && field.ownerId !== "unknown" && field.ownerId !== me?.id) || field.camp === true || !!armyHere || !!baseHere || forcesHereHostile(view, field.id, me?.id);
 
   return (
     <section className="wf-panel wf-enter" aria-label={fieldName(t, loc, mode, field)} style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 10 }}>
@@ -67,8 +69,10 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
             ))}
         </div>
       )}
-      {(field.infected || field.blocked) && (
+      {(field.infected || field.blocked || armyHere || baseHere) && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {armyHere && <span className="wf-tag">{t("neutrals.armyHere", { points: armyHere.points })}</span>}
+          {baseHere && <span className="wf-tag">{t("neutrals.baseHere", { points: mode.battle.neutrals.basePoints })}</span>}
           {field.infected && <span className="wf-tag wf-tag-plague">{t("realm.infected")}</span>}
           {field.blocked && <span className="wf-tag">{t("realm.blocked")}</span>}
         </div>

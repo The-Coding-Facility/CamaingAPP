@@ -110,9 +110,9 @@ function Planet({ id, r, fill, opacity, stroke, look, ink }: { id: string; r: nu
 }
 
 /** Wagon (colony ship) and convoy (food ships) markers (0.10.0): a badge with their sign. */
-function SignMark({ kind, glyph, color, x, y }: { kind: "wagon" | "convoy"; glyph: string; color: string; x: number; y: number }) {
+function SignMark({ kind, glyph, color, x, y }: { kind: "wagon" | "convoy" | "neutral-army" | "neutral-base"; glyph: string; color: string; x: number; y: number }) {
   return (
-    <g data-testid={`force-${kind}`} transform={`translate(${x} ${y})`} pointerEvents="none">
+    <g data-testid={kind.startsWith("neutral") ? kind : `force-${kind}`} transform={`translate(${x} ${y})`} pointerEvents="none">
       <g className="wf-bob">
         <rect x={-8} y={-8} width={16} height={16} rx={4} fill={color} stroke="#fff" strokeWidth={1.4} />
         <path data-glyph={glyph} d={GLYPHS[glyph]} transform="translate(-6 -6) scale(0.75)" fill="none" stroke="#fff" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
@@ -359,6 +359,19 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
         if (!fv) return [];
         const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
         return list.map((f, i) => <ForceMark key={f.id} f={f} color={colors[f.ownerId] ?? "#999"} x={x + (i - (list.length - 1) / 2) * 14} y={y + 9} routes={routesMap} />);
+      })}
+      {/* 0.12.0: neutral bases (a tower) and armies (a skull), in a colour no realm uses. */}
+      {view.neutrals.bases.map((b) => {
+        const fv = fields.get(b.fieldId);
+        if (!fv) return null;
+        const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
+        return <SignMark key={b.id} kind="neutral-base" glyph="tower" color={ink ? "#4a3b2a" : "#55606e"} x={x - SIZE * 0.36} y={y - SIZE * 0.1} />;
+      })}
+      {view.neutrals.armies.map((a) => {
+        const fv = fields.get(a.fieldId);
+        if (!fv) return null;
+        const { x, y } = hexToPixel(fv.q, fv.r, SIZE);
+        return <SignMark key={a.id} kind="neutral-army" glyph="skull" color={ink ? "#6b2a1a" : "#8a3b2e"} x={x + SIZE * 0.36} y={y - SIZE * 0.1} />;
       })}
       {view.fields
         .filter((f) => f.infected || f.blocked)

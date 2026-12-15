@@ -22,6 +22,7 @@ import { announceQuests, expireQuests } from "./quests.js";
 import { checkVictory } from "./victory.js";
 import { expireRealmEffects, spreadDisease } from "./realm.js";
 import { updateExplored } from "./vision.js";
+import { spawnNeutrals } from "./neutrals.js";
 
 function payPrestige(state: GameState, mode: ModeData): void {
   const { perClaimedFields, gain } = mode.rules.prestige;
@@ -104,6 +105,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   settleWagons(state, mode, events);
   gainControl(state, mode);
   runEconomy(state, mode, events);
+  spawnNeutrals(state, mode, events);
   runArmy(state, mode, events);
   runSupplyShips(state, mode, events);
   payPrestige(state, mode);

@@ -21,6 +21,7 @@ import { forceFoodNeed, isSupplied, shipCapacity, shipCost } from "./supply-ship
 import { isBuilt, visibleFieldIds } from "./vision.js";
 import { controlGain } from "./control.js";
 import { abilitiesOf, type AbilityOption } from "./abilities.js";
+import { armyAt } from "./neutrals.js";
 
 export type FieldStage = "natural" | "claimed" | "built" | "full";
 
@@ -113,6 +114,8 @@ export interface BattleView {
   choiceNeeded: boolean;
   status: Battle["status"];
   neutralPoints: number | null;
+  /** 0.12.0: a fight with a neutral army or base. */
+  neutralKind: "army" | "base" | null;
 }
 
 export interface ForceView {
@@ -192,6 +195,8 @@ export interface PlayerView {
   /** 0.12.0: the campaign's price list (everybody sees all of it), and whether a new one waits for the round change. */
   priceList: PriceList | null;
   pendingPriceList: boolean;
+  /** 0.12.0: neutral bases and armies on fields the viewer sees. */
+  neutrals: { bases: { id: string; fieldId: FieldId }[]; armies: { id: string; fieldId: FieldId; points: number }[] };
 }
 
 export interface ApprovalView {
@@ -252,7 +257,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
       const buildings: BuildingView[] = full
         ? structuredClone(f.buildings)
         : f.buildings.filter((b) => !b.roundsLeft).map((b) => ({ typeId: b.typeId, ...(b.level ? { level: b.level } : {}), extensions: [...b.extensions] }));
-      const blocked = (f.blockedUntil ?? 0) >= state.round || (f.unrestUntil ?? 0) >= state.round;
+      const blocked = (f.blockedUntil ?? 0) >= state.round || (f.unrestUntil ?? 0) >= state.round || !!armyAt(state, f.id);
       const gain = f.ownerId === null && !isHost && state.players[viewer] ? { controlGain: controlGain(state, mode, viewer, id) } : {};
       const extra = { ...(f.extraSlots ? { extraSlots: f.extraSlots } : {}), ...(full && f.opsDone?.length ? { opsDone: [...f.opsDone] } : {}) };
       return { id, q: f.q, r: f.r, terrain: f.terrain, visibility: "visible", ownerId: f.ownerId, control, stage: fieldStage(f, mode), road: hasRoad(state, mode, f), buildings, camp: f.camp, ...gain, ...extra, ...(f.infected ? { infected: true } : {}), ...(blocked ? { blocked: true } : {}) };
@@ -365,7 +370,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     const full = isHost || playerIds.includes(viewer);
     if (!full && !(state.settings.visibleBattles || visible.has(b.fieldId))) continue;
     if (!full) {
-      battles.push({ id: b.id, fieldId: b.fieldId, playerIds, limited: true, sides: null, rosters: null, info: null, reports: null, result: null, fates: null, choice: null, choiceNeeded: false, status: b.status, neutralPoints: null });
+      battles.push({ id: b.id, fieldId: b.fieldId, playerIds, limited: true, sides: null, rosters: null, info: null, reports: null, result: null, fates: null, choice: null, choiceNeeded: false, status: b.status, neutralPoints: null, neutralKind: b.neutral?.kind ?? null });
       continue;
     }
     const rosters: BattleView["rosters"] = {};
@@ -388,6 +393,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
       choiceNeeded: b.status === "decided" && choiceNeeded(state, b) && !b.choice,
       status: b.status,
       neutralPoints: b.neutralPoints ?? null,
+      neutralKind: b.neutral?.kind ?? null,
     });
   }
 
@@ -416,5 +422,9 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     approvals: approvalViews(state, viewer),
     priceList: state.priceList ? structuredClone(state.priceList) : null,
     pendingPriceList: !!state.pendingPriceList,
+    neutrals: {
+      bases: (state.neutrals?.bases ?? []).filter((b) => visible.has(b.fieldId)).map((b) => ({ id: b.id, fieldId: b.fieldId })),
+      armies: (state.neutrals?.armies ?? []).filter((a) => visible.has(a.fieldId)).map((a) => ({ id: a.id, fieldId: a.fieldId, points: a.points })),
+    },
   };
 }

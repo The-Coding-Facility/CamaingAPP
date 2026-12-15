@@ -248,6 +248,20 @@ export interface Fate {
   done: boolean;
 }
 
+/** 0.12.0: a neutral base; it sends out armies by chance. */
+export interface NeutralBase {
+  id: string;
+  fieldId: FieldId;
+}
+
+/** 0.12.0: a bot army that roams the map one step a round and attacks the forces it walks into. */
+export interface NeutralArmy {
+  id: string;
+  fieldId: FieldId;
+  points: number;
+  baseId?: string;
+}
+
 export interface Battle {
   id: string;
   round: number;
@@ -255,6 +269,8 @@ export interface Battle {
   sides: BattleSide[];
   /** Neutral camp fights: the neutral force's points. */
   neutralPoints?: number;
+  /** 0.12.0: a fight with a neutral army or base (the neutral side's points are on its side). */
+  neutral?: { kind: "army" | "base"; id: string };
   reports: Record<PlayerId, BattleReport>;
   result?: BattleReport;
   fates: Record<string, Fate>;
@@ -408,6 +424,8 @@ export interface GameState {
   approvals?: PurchaseRequest[];
   /** 0.12.0: the campaign's price list, and a new one waiting for the next round change. */
   priceList?: PriceList | null;
+  /** 0.12.0: neutral bases and the armies they send out (only with the neutrals setting). */
+  neutrals?: { bases: NeutralBase[]; armies: NeutralArmy[] };
   pendingPriceList?: { list: PriceList | null };
   merges: Merge[];
   battles: Battle[];

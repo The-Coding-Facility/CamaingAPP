@@ -7,6 +7,7 @@ import { battleWatchers } from "./battle.js";
 import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
 import type { Battle, BattleReport, BattleSide, ForceState, GameEvent, GameState, Outcome, PlayerId, Soldier } from "./types.js";
+import { neutralHolds, removeNeutral } from "./neutrals.js";
 
 export type BattleCommand =
   | { type: "retreat"; battleId: string }
@@ -66,7 +67,7 @@ export function decide(state: GameState, mode: ModeData, b: Battle, result: Batt
 /** Who may choose take over / plunder: the winning attacker on another player's claimed field. */
 export function choiceNeeded(state: GameState, b: Battle): boolean {
   const w = b.result?.winner;
-  if (!w || w === "draw" || w === "neutral") return false;
+  if (!w || w === "draw" || w === "neutral" || b.neutral) return false;
   const owner = state.fields[b.fieldId]!.ownerId;
   return owner !== null && owner !== w && b.sides.some((s) => s.playerId === w && s.role === "attacker");
 }
@@ -78,7 +79,7 @@ function displace(state: GameState, mode: ModeData, force: ForceState, events: G
   const field = state.fields[force.fieldId]!;
   const free = adjacentIds(state, field.id)
     .map((id) => state.fields[id]!)
-    .filter((f) => mode.terrain[f.terrain]?.passable && !Object.values(state.forces).some((o) => o.ownerId !== force.ownerId && o.fieldId === f.id));
+    .filter((f) => mode.terrain[f.terrain]?.passable && !neutralHolds(state, f.id) && !Object.values(state.forces).some((o) => o.ownerId !== force.ownerId && o.fieldId === f.id));
   free.sort((a, b) => Number(b.ownerId === force.ownerId) - Number(a.ownerId === force.ownerId));
   const dest = free[0];
   if (dest) {
@@ -191,6 +192,11 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
       plunder += cfg.neutralCamp.plunder;
       field.camp = false;
     }
+    if (b.neutral) {
+      // 0.12.0: a won battle removes the neutral army or base.
+      plunder += b.neutral.kind === "army" ? cfg.neutrals.armyPlunder : cfg.neutrals.basePlunder;
+      removeNeutral(state, b.neutral);
+    }
     if (b.choice === "plunder") {
       const share = cfg.takeOverOrPlunder.plunderShareOfBuildCostPct / 100;
       const cost = field.buildings
@@ -229,6 +235,14 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
       }
     }
     if (mode.merchants.enabled && contested && b.sides.reduce((s, x) => s + x.points, 0) >= state.settings.merchantThreshold) offerMerchant(state, mode, winner, events);
+  } else if (winner === "neutral" && b.neutral?.kind === "army" && b.sides.some((s) => s.playerId === "neutral" && s.role === "attacker")) {
+    // 0.12.0: an attacking neutral army that wins drives the realm's forces off and takes the field.
+    for (const side of b.sides) for (const id of side.forceIds) {
+      const f = state.forces[id];
+      if (f && f.fieldId === field.id) displace(state, mode, f, events);
+    }
+    const army = state.neutrals?.armies.find((a) => a.id === b.neutral!.id);
+    if (army) army.fieldId = field.id;
   }
   b.status = "resolved";
   recordMorale(mode, state, b, winner);

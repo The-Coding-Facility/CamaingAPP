@@ -51,6 +51,7 @@ export function SettingsTab({ detail, mode, busy, onArchive, onDelete, onHostCom
           {row(t("wizard.apPerRound"), `${detail.settings.apPerRound} / ${detail.settings.maxAp}`)}
           {row(t("wizard.fogOfWar"), detail.settings.fogOfWar ? t("common.yes") : t("common.no"))}
           {row(t("wizard.lockManualDice"), detail.settings.lockManualDice ? t("common.yes") : t("common.no"))}
+          {row(t("neutrals.settings"), detail.settings.neutrals?.enabled ? t("neutrals.settingsValue", { pct: detail.settings.neutrals.chancePct }) : t("common.no"))}
           {row(t("wizard.victory"), `${t(`wizard.victory_${detail.settings.victory}`)}${detail.settings.victory === "domination" ? ` · ${detail.settings.dominationPct} %` : detail.settings.victory === "roundLimit" ? ` · ${t("campaign.round", { n: detail.settings.roundLimit })}` : ""}`)}
           {detail.createdAt && row(t("campaign.created"), new Date(detail.createdAt).toLocaleDateString())}
         </ul>

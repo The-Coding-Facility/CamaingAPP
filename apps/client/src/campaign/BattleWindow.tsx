@@ -56,7 +56,8 @@ function BattleCard({ b, view, mode, busy, lockManualDice, canFight, onCommand, 
   const { t } = useTranslation();
   const loc = useLocalized();
   const field = view.fields.find((f) => f.id === b.fieldId);
-  const nameOf = (pid: string) => (pid === "neutral" ? t("battle.neutral") : pid === "draw" ? t("battle.draw") : view.players.find((p) => p.id === pid)?.name ?? pid);
+  const neutralName = b.neutralKind ? t(`neutrals.${b.neutralKind}`) : t("battle.neutral");
+  const nameOf = (pid: string) => (pid === "neutral" ? neutralName : pid === "draw" ? t("battle.draw") : view.players.find((p) => p.id === pid)?.name ?? pid);
   const colorOf = (pid: string) => view.players.find((p) => p.id === pid)?.color ?? "var(--wf-text-3)";
   const head = (
     <header style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>

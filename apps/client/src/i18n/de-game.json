@@ -645,7 +645,11 @@
     "newestVersion": "v{{version}} (neueste)",
     "purchaseApproval": "Host genehmigt Käufe",
     "purchaseApprovalHint": "Rekrutierungen und Aufwertungen warten auf den Host (oder einen Vertreter), bevor der Spieler Bereit drücken kann — so kauft niemand einen teuren Trupp für 1 Gold.",
-    "priceList": "Preisliste"
+    "priceList": "Preisliste",
+    "neutrals": "Neutrale Armeen und Basen",
+    "neutralsHint": "Neutrale Basen schicken Armeen aus, die über die Karte ziehen und angreifen. Kämpfe gegen sie werden am Tisch gespielt.",
+    "neutralChance": "Chance pro Runde (%)",
+    "neutralChanceHint": "Wie wahrscheinlich jede Basis beim Rundenwechsel eine Armee ausschickt."
   },
   "army": {
     "forces": "Truppen",
@@ -1287,5 +1291,13 @@
   },
   "notices": {
     "priceListUpdated": "Die Preisliste hat sich geändert — ab jetzt gelten die neuen Preise."
+  },
+  "neutrals": {
+    "army": "Neutrale Armee",
+    "base": "Neutrale Basis",
+    "armyHere": "Neutrale Armee · {{points}} Punkte",
+    "baseHere": "Neutrale Basis · {{points}} Punkte",
+    "settings": "Neutrale Armeen und Basen",
+    "settingsValue": "an, {{pct}} % pro Runde"
   }
 }

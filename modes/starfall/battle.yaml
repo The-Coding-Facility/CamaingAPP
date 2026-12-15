@@ -28,6 +28,7 @@ takeOverOrPlunder:
   takeOverControl: 0
   plunderShareOfBuildCostPct: 25
 neutralCamp: { points: 500, plunder: 50 }
+neutrals: { armyPoints: 400, armyPlunder: 40, basePoints: 750, basePlunder: 90, fieldsPerBase: 30, armiesPerBase: 2 } # TEMPORARY (0.12.0, only with the campaign's neutrals setting)
 injuries:
   character:
     d3:

@@ -12,6 +12,7 @@ import { newId } from "./army.js";
 import { newBuildingId, startPrices } from "./migrate.js";
 import { updateExplored } from "./vision.js";
 import { capitalStartLevel, wagonName } from "./wagon.js";
+import { placeBases } from "./neutrals.js";
 
 export interface NewPlayer {
   id: string;
@@ -110,6 +111,8 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
       land.push(id);
     }
   }
+  // 0.12.0: neutral bases, away from every start.
+  if (settings.neutrals?.enabled) state.neutrals = { bases: placeBases(state, mode, spawns), armies: [] };
   for (const p of players) updateExplored(state, mode, p.id);
   state.missions.offers = offerMissions(mode, settings, players, rng);
   state.weather.current = rollWeather(state, mode);

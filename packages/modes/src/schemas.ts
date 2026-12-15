@@ -216,6 +216,11 @@ export const BattleSchema = z
     plunder: z.object({ perKilledCharacter: nonNeg, perKilledUnit: nonNeg, perDecimatedUnit: nonNeg }).strict(),
     takeOverOrPlunder: z.object({ takeOverControl: nonNeg, plunderShareOfBuildCostPct: nonNeg }).strict(),
     neutralCamp: z.object({ points: nonNeg, plunder: nonNeg }).strict(),
+    /** 0.12.0: neutral armies and bases (only with the campaign's neutrals setting). Defaults are TEMPORARY. */
+    neutrals: z
+      .object({ armyPoints: nonNeg, armyPlunder: nonNeg, basePoints: nonNeg, basePlunder: nonNeg, fieldsPerBase: z.number().int().min(5), armiesPerBase: z.number().int().min(1) })
+      .strict()
+      .default({ armyPoints: 300, armyPlunder: 30, basePoints: 600, basePlunder: 80, fieldsPerBase: 30, armiesPerBase: 2 }),
     injuries: z
       .object({
         character: z

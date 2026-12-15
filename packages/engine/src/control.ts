@@ -1,6 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { adjacentIds } from "./topology.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
+import { neutralHolds } from "./neutrals.js";
 
 /** True if the field touches land of `pid`. */
 export function bordersLandOf(state: GameState, field: FieldState, pid: PlayerId): boolean {
@@ -14,6 +15,8 @@ export function bordersLandOf(state: GameState, field: FieldState, pid: PlayerId
 export function controlGain(state: GameState, mode: ModeData, pid: PlayerId, fieldId: FieldId): number {
   const f = state.fields[fieldId];
   if (!f || f.ownerId !== null) return 0;
+  // 0.12.0: no control builds up where a neutral base or army stands.
+  if (neutralHolds(state, fieldId)) return 0;
   const c = mode.rules.control;
   let gain = 0;
   if (mode.terrain[f.terrain]?.claimable && bordersLandOf(state, f, pid)) gain += c.borderPerRound;

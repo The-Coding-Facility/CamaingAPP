@@ -9,6 +9,7 @@ import { realmMods } from "./realm.js";
 import { hostile } from "./diplomacy.js";
 import type { Battle, BattleSide, FieldId, ForceId, GameEvent, GameState, PlayerId } from "./types.js";
 import { ceasefireBlocks } from "./abilities.js";
+import { moveNeutrals, neutralAt } from "./neutrals.js";
 
 /** Who learns about a battle: everybody when battles are public, otherwise those involved and those who can see the field. */
 export function battleWatchers(state: GameState, mode: ModeData, fieldId: FieldId, involved: PlayerId[]): PlayerId[] | "all" {
@@ -55,8 +56,9 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
       const arriving = fighters.some((g) => foe(g.ownerId) && g.plannedPath[k] === target);
       const enemyField = field.ownerId !== null && foe(field.ownerId);
       const camp = field.camp && field.ownerId === null;
+      const neutral = neutralAt(state, mode, target) !== null;
       if (ceasefireBlocks(state, f.ownerId, field)) halted.add(f.id);
-      else if (isCombatForce(f) && (standing || arriving || enemyField || camp)) fighting.add(f.id);
+      else if (isCombatForce(f) && (standing || arriving || enemyField || camp || neutral)) fighting.add(f.id);
     }
     for (const f of proposals) {
       if (halted.has(f.id)) {
@@ -85,6 +87,8 @@ export function resolveMoves(state: GameState, mode: ModeData, events: GameEvent
     const players = battle.sides.flatMap((s) => (s.playerId === "neutral" ? [] : [s.playerId]));
     events.push({ round: state.round, kind: "battle", visibleTo: battleWatchers(state, mode, battle.fieldId, players), data: { battleId: battle.id, fieldId: battle.fieldId, players } });
   }
+  // 0.12.0: neutral armies roam after the realms' marches.
+  moveNeutrals(state, mode, events);
 }
 
 /** Builds the battle for one clash; forces already fighting elsewhere this round are left out. Null when nobody attacks. */
@@ -108,8 +112,15 @@ function createBattle(state: GameState, mode: ModeData, clash: Clash, used: Set<
   const from = (ids: ForceId[]) => Object.fromEntries(ids.filter((id) => clash.movers.has(id)).map((id) => [id, clash.movers.get(id)!]));
   const sides: BattleSide[] = [];
   let neutralPoints: number | undefined;
+  const neutral = neutralAt(state, mode, field.id);
 
-  if (field.ownerId !== null) {
+  if (neutral) {
+    // 0.12.0: a neutral army or base holds the field; every realm marching onto it attacks it.
+    sides.push({ playerId: "neutral", role: "defender", forceIds: [], from: {}, points: neutral.points });
+    for (const [pid, ids] of byPlayer) sides.push({ playerId: pid, role: "attacker", forceIds: ids, from: from(ids), points: points(ids) });
+    for (const s of sides) for (const id of s.forceIds) used.add(id);
+    return { id: newId(state, "x"), round: state.round, fieldId: field.id, sides, neutral: { kind: neutral.kind, id: neutral.id }, reports: {}, fates: {}, status: "open" };
+  } else if (field.ownerId !== null) {
     // Claimed field: the owner defends, with reinforcements (spec §9.13).
     const owner = field.ownerId;
     const b = mode.battle.reinforcement;

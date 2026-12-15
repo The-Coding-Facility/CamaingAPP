@@ -202,7 +202,14 @@ export function StepMap({ s, set, errors, mode }: StepProps) {
       <div>
         {shown.has("ruins") && <Toggle label={word("ruins")} checked={m.ruins} onChange={(ruins) => !locked && setMap({ ruins })} />}
         {shown.has("camps") && <Toggle label={word("camps")} checked={m.camps} onChange={(camps) => !locked && setMap({ camps })} />}
+        {/* 0.12.0: neutral armies and bases are a world setting, not part of the map key. */}
+        <Toggle label={t("wizard.neutrals")} hint={t("wizard.neutralsHint")} checked={s.neutrals.enabled} onChange={(enabled) => set({ neutrals: { ...s.neutrals, enabled } })} />
       </div>
+      {s.neutrals.enabled && (
+        <FieldGrid>
+          <NumberField label={t("wizard.neutralChance")} value={s.neutrals.chancePct} min={0} max={100} onChange={(chancePct) => set({ neutrals: { ...s.neutrals, chancePct } })} error={err("neutralChance")} hint={t("wizard.neutralChanceHint")} />
+        </FieldGrid>
+      )}
       {shown.has("weights") && (
         <fieldset style={{ border: 0, padding: 0, margin: 0 }} disabled={!!locked}>
           <legend className="wf-label">{t("wizard.weights")}</legend>

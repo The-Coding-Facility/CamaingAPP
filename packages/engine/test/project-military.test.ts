@@ -60,7 +60,7 @@ describe("military in views", () => {
   it("tells an onlooker only that a battle happens", () => {
     const s = game();
     const v = projectFor(s, mode, "C");
-    expect(v.battles).toEqual([{ id: s.battles[0]!.id, fieldId: "2,0", playerIds: ["B", "A"], limited: true, sides: null, rosters: null, info: null, reports: null, result: null, fates: null, choice: null, choiceNeeded: false, status: "open", neutralPoints: null }]);
+    expect(v.battles).toEqual([{ id: s.battles[0]!.id, fieldId: "2,0", playerIds: ["B", "A"], limited: true, sides: null, rosters: null, info: null, reports: null, result: null, fates: null, choice: null, choiceNeeded: false, status: "open", neutralPoints: null, neutralKind: null }]);
     expect(JSON.stringify(v)).not.toContain("Pikes");
     for (const f of v.forces.filter((x) => x.ownerId !== "C")) expect(f.soldiers).toBeNull();
   });

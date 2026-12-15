@@ -34,6 +34,8 @@ export const CampaignSettingsSchema = z
     inactiveHost: z.boolean().default(false),
     /** Start missions (spec §9.21): which missions are offered (empty = all) and how many each player chooses from. */
     startMissions: z.object({ enabled: z.boolean(), offered: z.array(z.string()), choices: z.number().int().min(2).max(4) }).strict().optional(),
+    /** 0.12.0: neutral armies and bases; the chance (%) that a base sends out an army at a round change. */
+    neutrals: z.object({ enabled: z.boolean(), chancePct: z.number().int().min(0).max(100) }).strict().optional(),
     mapKey: z.string().refine((k) => k === "" || MAP_KEY.test(k.toUpperCase()), "Invalid map key"),
     labels: z.record(z.string(), z.string().max(40)),
   })

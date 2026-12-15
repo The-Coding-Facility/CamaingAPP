@@ -19,6 +19,8 @@ export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visi
 export interface WizardState extends Toggles {
   /** 0.12.0: the host (or a deputy) approves recruits and soldier upgrades. */
   purchaseApproval: boolean;
+  /** 0.12.0: neutral armies and bases, with the chance per round that a base sends out an army. */
+  neutrals: { enabled: boolean; chancePct: number };
   name: string;
   modeId: string;
   playerCount: number;
@@ -97,6 +99,7 @@ export function initialState(mode?: ModeSummary): WizardState {
     lockManualDice: false,
     inactiveHost: false,
     purchaseApproval: false,
+    neutrals: { enabled: false, chancePct: 25 }, // TEMPORARY default chance
     mapKey: "",
     labels: {},
     map: mapFromMode(mode),
@@ -157,6 +160,7 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
   if (step === "labels") {
     for (const [k, v] of Object.entries(s.labels)) e[`label.${k}`] = v.length <= 40 ? null : { key: "wizard.rangeError", params: { min: 0, max: 40 } };
   }
+  if (step === "map" && s.neutrals.enabled) e.neutralChance = int(s.neutrals.chancePct, 0, 100);
   if (step === "map" && !keyParams(s.mapKey, mode)) {
     const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
     e.hexCount = int(s.map.hexCount, min, max);
@@ -206,6 +210,7 @@ export function buildInput(s: WizardState, local: boolean, seed: number, mode?: 
     roundLimit: s.roundLimit,
     inactiveHost: s.inactiveHost,
     ...(s.purchaseApproval ? { purchaseApproval: { enabled: true, deputy: null } } : {}),
+    ...(s.neutrals.enabled ? { neutrals: { enabled: true, chancePct: s.neutrals.chancePct } } : {}),
     mapKey,
     labels,
     ...(s.startMissions.enabled ? { startMissions: { enabled: true, offered: offeredMissions(s, mode), choices: s.startMissions.choices } } : {}),

@@ -645,7 +645,11 @@
     "newestVersion": "v{{version}} (newest)",
     "purchaseApproval": "Host approves purchases",
     "purchaseApprovalHint": "Recruits and soldier upgrades wait for the host (or a deputy) before the player can press Ready — so nobody buys an expensive squad for 1 gold.",
-    "priceList": "Price list"
+    "priceList": "Price list",
+    "neutrals": "Neutral armies and bases",
+    "neutralsHint": "Neutral bases send out armies that roam the map and attack. Battles against them are played at the table.",
+    "neutralChance": "Chance per round (%)",
+    "neutralChanceHint": "How likely each base sends out an army at a round change."
   },
   "army": {
     "forces": "Forces",
@@ -1287,5 +1291,13 @@
   },
   "notices": {
     "priceListUpdated": "The price list has changed — the new prices apply from now on."
+  },
+  "neutrals": {
+    "army": "Neutral army",
+    "base": "Neutral base",
+    "armyHere": "Neutral army · {{points}} points",
+    "baseHere": "Neutral base · {{points}} points",
+    "settings": "Neutral armies and bases",
+    "settingsValue": "on, {{pct}} % a round"
   }
 }

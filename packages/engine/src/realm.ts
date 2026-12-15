@@ -6,6 +6,7 @@ import { adjacentIds, areAdjacent, fieldDistance } from "./topology.js";
 import { offerMerchant } from "./merchant.js";
 import { nextInt } from "./rng.js";
 import type { FieldId, FieldState, GameEvent, GameState, PlayerId } from "./types.js";
+import { armyAt } from "./neutrals.js";
 
 export const NO_MODS: Mods = { productionPct: 0, goldIncomePct: 0, marketPct: 0, tacticalHome: 0, roadCostPct: 0, quarantine: 0, extraMove: 0, noMove: 0, townProductionPct: 0, noGrowth: 0 };
 
@@ -25,6 +26,8 @@ export function realmMods(state: GameState, mode: ModeData, pid: PlayerId): Mods
 /** Output of a field's buildings in %: blocked or rebelling 0, infected reduced, infected under quarantine 0. */
 export function fieldOutputPct(state: GameState, mode: ModeData, field: FieldState): number {
   if ((field.blockedUntil ?? 0) >= state.round || (field.unrestUntil ?? 0) >= state.round) return 0;
+  // 0.12.0: a neutral army standing on the field stops its income until it is driven out.
+  if (armyAt(state, field.id)) return 0;
   if (!field.infected) return 100;
   if (field.ownerId && realmMods(state, mode, field.ownerId).quarantine > 0) return 0;
   return 100 - mode.edicts.disease.productionPenaltyPct;
