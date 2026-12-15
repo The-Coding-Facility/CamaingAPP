@@ -26,8 +26,8 @@ function detail(over: Partial<CampaignDetail>): CampaignDetail {
   return { id: "c1", name: "Siege of the Ashen Vale", modeId: "crowns-and-blades", status: "active", round: 1, playerCount: 2, joinedCount: 2, isHost: false, createdAt: "", settings, members: [], myPlayerId: "p1", ...over };
 }
 
-function setup(as: "p1" | "host") {
-  const view: PlayerView = projectFor(state, mode, as);
+function setup(as: "p1" | "host", s: GameState = state) {
+  const view: PlayerView = projectFor(s, mode, as);
   const sendCommand = vi.fn(async () => view);
   const nextRound = vi.fn(async () => undefined);
   const backend = fakeBackend(
@@ -56,6 +56,18 @@ describe("campaign screen", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Field ${target.q},${target.r} `) })));
     await act(async () => fireEvent.click(await screen.findByRole("button", { name: "Move here (1 AP)" })));
     expect(sendCommand).toHaveBeenCalledWith("c1", { type: "planMove", forceId: force.id, to: target.id }, 1, undefined);
+  });
+
+  it("previews a free step while Rally is active (0.10.0)", async () => {
+    const s = structuredClone(state);
+    s.players.p1!.effects.push({ source: "rally", mods: { extraMove: 1 }, fromRound: 1, untilRound: 1 });
+    const { view } = setup("p1", s);
+    const force = view.forces.find((f) => f.ownerId === "p1")!;
+    const here = s.fields[force.fieldId]!;
+    const target = Object.values(s.fields).find((f) => distance(f, here) === 1 && mode.terrain[f.terrain]!.passable)!;
+    await screen.findByRole("button", { name: "Ready" });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Field ${target.q},${target.r} `) })));
+    expect(await screen.findByRole("button", { name: "Move here (0 AP)" })).toBeTruthy();
   });
 
   it("shows Next round to the host and Ready to players", async () => {

@@ -263,7 +263,7 @@
     "TREATY": "Ein Vertrag verbietet den Angriff auf dieses Reich.",
     "NOT_ARRIVED": "Der Diplomat ist noch nicht angekommen.",
     "NOT_YOURS": "Darauf kannst du nicht antworten.",
-    "ALREADY": "Es gibt schon einen solchen Vertrag oder ein Angebot.",
+    "ALREADY": "Das gilt schon oder ist unterwegs.",
     "RESEARCH_NEEDED": "Zuerst Forschung nötig.",
     "ADVANCED_DIPLOMACY_OFF": "Braucht erweiterte Diplomatie in dieser Kampagne.",
     "SELF": "Nicht mit dem eigenen Reich.",
@@ -313,7 +313,8 @@
     "WAGON_BLOCKED": "Siedler können kein fremdes Land betreten und an keiner Schlacht teilnehmen.",
     "START_VARIANT_UNAVAILABLE": "Diesen Start gibt es in diesem Modus nicht.",
     "TOO_MANY_MESSAGES": "Höchstens zehn Nachrichten pro Stunde — versuch es später noch einmal.",
-    "TOO_MANY_LOOKUPS": "Zu viele Einladungscodes ausprobiert — warte ein paar Minuten."
+    "TOO_MANY_LOOKUPS": "Zu viele Einladungscodes ausprobiert — warte ein paar Minuten.",
+    "NOT_ACTIVE": "Das gilt gerade nicht."
   },
   "realm": {
     "infected": "Verseucht",
@@ -412,7 +413,11 @@
       "kind": "Vertrag",
       "createOffer": "Angebot sofort überbringen",
       "teams": "Teams",
-      "teamOf": "Team von {{name}}"
+      "teamOf": "Team von {{name}}",
+      "embassies": "Botschaften",
+      "noEmbassies": "Noch keine Botschaften.",
+      "embassyOf": "{{owner}} bei {{host}}",
+      "embassyReadyIn": "fertig in Runde {{round}}"
     },
     "messages": {
       "write": "Schreiben",
@@ -714,6 +719,7 @@
     "skillDescription": "Beschreibung der Fähigkeit",
     "addEquipment": "Ausrüstung hinzufügen",
     "addSkill": "Fähigkeit hinzufügen",
+    "addConfirm": "Hinzufügen",
     "modelCount_one": "{{count}} Modell",
     "modelCount_other": "{{count}} Modelle"
   },

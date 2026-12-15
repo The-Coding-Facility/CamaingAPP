@@ -41,6 +41,7 @@ import { useTutorial } from "../state/tutorials.js";
 import { RoundBanner } from "./RoundBanner.js";
 import { playSound } from "../sound/sound.js";
 import { fieldLabel as fieldName, isRoutesMap } from "../map/field-label.js";
+import { FeedbackButton } from "../components/FeedbackButton.js";
 
 export function CampaignRoute() {
   const { id } = useParams();
@@ -226,6 +227,7 @@ export function CampaignScreen({ id }: { id: string }) {
             right={
               <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
                 <TutorialHelp tip={tip} />
+                <FeedbackButton page={`campaign/${current}`} />
                 <NotificationBell count={notes.newLog + notes.newMessages} onOpen={() => changeTab(notes.newLog > 0 || notes.newMessages === 0 ? "events" : "messages")} />
                 {mainAction}
               </div>

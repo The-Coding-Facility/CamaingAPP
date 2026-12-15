@@ -8,6 +8,7 @@ import { useLocalized } from "../state/localized.js";
 import { amountsText, resourceName } from "./economy-text.js";
 import { EmbassyPanel } from "./EmbassyPanel.js";
 import { blockerText, speakerName } from "./realm-text.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 interface Props {
   view: PlayerView;
@@ -235,6 +236,20 @@ function HostDiplomacy({ view, mode, settings, busy, onHostCommand }: Props) {
             {tr.endsRound !== null && <span className="wf-muted"> · {t("realm.diplomacy.endsAfter", { round: tr.endsRound })}</span>}
           </p>
         ))}
+      </section>
+      <section className="wf-panel" aria-label={t("realm.diplomacy.embassies")}>
+        <h3 className="wf-title" style={{ fontSize: 17, marginTop: 0 }}>{t("realm.diplomacy.embassies")}</h3>
+        {view.diplomacy.embassies.length === 0 && <p className="wf-muted" style={{ margin: 0 }}>{t("realm.diplomacy.noEmbassies")}</p>}
+        {view.diplomacy.embassies.map((e) => {
+          const ready = embassyReady(e, view.round);
+          const parts = ready ? e.extensions.map((x) => loc(mode.buildings.embassy?.extensions[x]?.name) || x) : [t("realm.diplomacy.embassyReadyIn", { round: e.readyRound })];
+          const field = fieldName(t, loc, mode, view.fields.find((f) => f.id === e.fieldId)) || e.fieldId;
+          return (
+            <p key={e.id} style={{ margin: "4px 0" }}>
+              {[t("realm.diplomacy.embassyOf", { owner: speakerName(view, t, e.ownerId), host: speakerName(view, t, e.hostId) }), field, ...parts].join(" · ")}
+            </p>
+          );
+        })}
       </section>
       <section className="wf-panel" aria-label={t("realm.diplomacy.hostOffer")} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         <h3 className="wf-title" style={{ fontSize: 17, margin: 0 }}>{t("realm.diplomacy.hostOffer")}</h3>

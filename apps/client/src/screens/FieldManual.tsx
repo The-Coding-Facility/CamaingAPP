@@ -68,7 +68,8 @@ function Handbook({ content }: { content: ContentDto }) {
 function Roadmap({ content }: { content: ContentDto }) {
   const { t } = useTranslation();
   const tx = useText2();
-  const targets = useMemo(() => [...new Set(content.roadmap.map((r) => r.target))], [content.roadmap]);
+  // Items without a target version (0.10.0) stay on the pin board only.
+  const targets = useMemo(() => [...new Set(content.roadmap.map((r) => r.target).filter((x) => x.trim() !== ""))], [content.roadmap]);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div className="wf-pinboard" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 10 }}>

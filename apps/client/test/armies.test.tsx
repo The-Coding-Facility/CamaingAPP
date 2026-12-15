@@ -57,9 +57,14 @@ describe("armies tab", () => {
     fireEvent.change(within(sheet).getByLabelText("Models"), { target: { value: "12" } });
     fireEvent.change(within(sheet).getByLabelText("Gold price (points)"), { target: { value: "350" } });
     expect(within(sheet).getByText(/Ready in 4 rounds/)).toBeTruthy();
+    expect(within(sheet).queryByLabelText("Equipment name")).toBeNull();
+    expect(within(sheet).queryByLabelText("Skill name")).toBeNull();
+    expect(within(sheet).getByRole("button", { name: "Add skill" })).toBeTruthy();
+    await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Add equipment" })));
     fireEvent.change(within(sheet).getByLabelText("Equipment name"), { target: { value: "Long pikes" } });
     fireEvent.change(within(sheet).getByLabelText("Equipment description"), { target: { value: "Reach" } });
-    await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Add equipment" })));
+    await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Add" })));
+    expect(within(sheet).queryByLabelText("Equipment name")).toBeNull();
     fireEvent.change(within(sheet).getByLabelText("Gold price (points)"), { target: { value: "150" } });
     await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Recruit for 150 gold" })));
     const site = view.me!.recruitSites[0]!;

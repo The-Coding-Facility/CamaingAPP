@@ -263,7 +263,7 @@
     "TREATY": "A treaty forbids attacking this realm.",
     "NOT_ARRIVED": "The diplomat has not arrived yet.",
     "NOT_YOURS": "This is not yours to answer.",
-    "ALREADY": "There already is such a treaty or offer.",
+    "ALREADY": "That is already in force or on its way.",
     "RESEARCH_NEEDED": "Research needed first.",
     "ADVANCED_DIPLOMACY_OFF": "Needs advanced diplomacy in this campaign.",
     "SELF": "Not with your own realm.",
@@ -313,7 +313,8 @@
     "WAGON_BLOCKED": "Settlers cannot enter foreign land or join a battle.",
     "START_VARIANT_UNAVAILABLE": "This mode has no such start.",
     "TOO_MANY_MESSAGES": "Ten messages an hour at most — try again later.",
-    "TOO_MANY_LOOKUPS": "Too many invite codes tried — wait a few minutes."
+    "TOO_MANY_LOOKUPS": "Too many invite codes tried — wait a few minutes.",
+    "NOT_ACTIVE": "That is not in force."
   },
   "realm": {
     "infected": "Infected",
@@ -412,7 +413,11 @@
       "kind": "Treaty",
       "createOffer": "Deliver offer now",
       "teams": "Teams",
-      "teamOf": "Team of {{name}}"
+      "teamOf": "Team of {{name}}",
+      "embassies": "Embassies",
+      "noEmbassies": "No embassies yet.",
+      "embassyOf": "{{owner}} in {{host}}",
+      "embassyReadyIn": "ready in round {{round}}"
     },
     "messages": {
       "write": "Write",
@@ -714,6 +719,7 @@
     "skillDescription": "Skill description",
     "addEquipment": "Add equipment",
     "addSkill": "Add skill",
+    "addConfirm": "Add",
     "modelCount_one": "{{count}} model",
     "modelCount_other": "{{count}} models"
   },

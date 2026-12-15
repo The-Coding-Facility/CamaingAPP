@@ -8,7 +8,7 @@ const id = z.string().regex(/^[a-z0-9][a-z0-9_-]{0,59}$/, "lowercase letters, di
 
 export const ManualEntrySchema = z.object({ id, question: Text2Schema, answer: Text2Schema, tags: z.array(z.string().max(30)).max(10), order: z.number().int() }).strict();
 export const RoadmapItemSchema = z
-  .object({ id, title: Text2Schema, text: Text2Schema, status: z.enum(["idea", "planned", "progress", "done"]), target: z.string().trim().min(1).max(30), order: z.number().int() })
+  .object({ id, title: Text2Schema, text: Text2Schema, status: z.enum(["idea", "planned", "progress", "done"]), target: z.string().trim().max(30), order: z.number().int() })
   .strict();
 export const UpdateNoteSchema = z.object({ id, version: z.string().trim().min(1).max(20), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), text: Text2Schema }).strict();
 export const TutorialSchema = z.object({ id, title: Text2Schema, text: Text2Schema }).strict();

@@ -23,6 +23,12 @@ export function GearPicker({ title, nameLabel, descriptionLabel, addLabel, value
   const { t } = useTranslation();
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [editing, setEditing] = useState(false);
+  const close = () => {
+    setName("");
+    setDescription("");
+    setEditing(false);
+  };
   const chosen = new Set(value.map((g) => g.name.toLowerCase()));
   const picks = suggestions.filter((g) => !chosen.has(g.name.toLowerCase()));
   const add = (g: Gear) => onChange([...value, { name: g.name.trim(), description: g.description.trim() }]);
@@ -52,22 +58,34 @@ export function GearPicker({ title, nameLabel, descriptionLabel, addLabel, value
           ))}
         </div>
       )}
-      <FieldGrid>
-        <TextField label={nameLabel} value={name} maxLength={60} onChange={setName} />
-        <TextField label={descriptionLabel} value={description} maxLength={500} onChange={setDescription} />
-      </FieldGrid>
-      <Button
-        style={{ alignSelf: "flex-start", minHeight: 32, fontSize: 12 }}
-        aria-label={addLabel}
-        disabled={!name.trim() || chosen.has(name.trim().toLowerCase())}
-        onClick={() => {
-          add({ name, description });
-          setName("");
-          setDescription("");
-        }}
-      >
-        + {addLabel}
-      </Button>
+      {editing ? (
+        <>
+          <FieldGrid>
+            <TextField label={nameLabel} value={name} maxLength={60} onChange={setName} />
+            <TextField label={descriptionLabel} value={description} maxLength={500} onChange={setDescription} />
+          </FieldGrid>
+          <div style={{ display: "flex", gap: 8 }}>
+            <Button
+              style={{ minHeight: 32, fontSize: 12 }}
+              disabled={!name.trim() || chosen.has(name.trim().toLowerCase())}
+              onClick={() => {
+                add({ name, description });
+                close();
+              }}
+            >
+              {t("army.addConfirm")}
+            </Button>
+            <Button variant="ghost" style={{ minHeight: 32, fontSize: 12 }} onClick={close}>
+              {t("common.cancel")}
+            </Button>
+          </div>
+        </>
+      ) : (
+        // 0.10.0: the form for a new entry opens on demand, so the recruit form stays short.
+        <Button variant="ghost" style={{ alignSelf: "flex-start", minHeight: 32, fontSize: 12 }} aria-label={addLabel} onClick={() => setEditing(true)}>
+          + {addLabel}
+        </Button>
+      )}
     </fieldset>
   );
 }

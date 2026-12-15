@@ -10,12 +10,14 @@ interface FieldSpec {
   key: string;
   type: FieldType;
   options?: readonly string[];
+  /** May stay empty (0.10.0: a roadmap item without a target version). */
+  optional?: boolean;
 }
 
 /** The editable fields of each kind of content (both languages for texts). */
 const FIELDS: Record<ContentKind, FieldSpec[]> = {
   handbook: [{ key: "id", type: "id" }, { key: "question", type: "pair" }, { key: "answer", type: "pairLong" }, { key: "tags", type: "tags" }, { key: "order", type: "number" }],
-  roadmap: [{ key: "id", type: "id" }, { key: "title", type: "pair" }, { key: "text", type: "pairLong" }, { key: "status", type: "select", options: ["idea", "planned", "progress", "done"] }, { key: "target", type: "text" }, { key: "order", type: "number" }],
+  roadmap: [{ key: "id", type: "id" }, { key: "title", type: "pair" }, { key: "text", type: "pairLong" }, { key: "status", type: "select", options: ["idea", "planned", "progress", "done"] }, { key: "target", type: "text", optional: true }, { key: "order", type: "number" }],
   notes: [{ key: "id", type: "id" }, { key: "version", type: "text" }, { key: "date", type: "date" }, { key: "text", type: "pairLong" }],
   tutorials: [{ key: "id", type: "select", options: TUTORIAL_PAGES }, { key: "title", type: "pair" }, { key: "text", type: "pairLong" }],
   announcements: [{ key: "id", type: "id" }, { key: "text", type: "pairLong" }, { key: "audience", type: "select", options: ["all", "admins"] }, { key: "active", type: "checkbox" }],
@@ -97,7 +99,7 @@ function Editor({ kind, draft, isNew, busy, onChange, onSave, onCancel }: { kind
   const complete = FIELDS[kind].every((f) => {
     const v = draft[f.key];
     if (f.type === "pair" || f.type === "pairLong") return !!(v as { en: string }).en.trim() && !!(v as { de: string }).de.trim();
-    if (f.type === "id" || f.type === "text") return typeof v === "string" && v.trim().length > 0;
+    if (f.type === "id" || f.type === "text") return typeof v === "string" && (f.optional || v.trim().length > 0);
     return true;
   });
   return (

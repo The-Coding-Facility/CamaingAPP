@@ -37,4 +37,21 @@ describe("diplomacy tab", () => {
     await click(await screen.findByRole("button", { name: "Deliver offer now" }));
     expect(sendHostCommand).toHaveBeenCalledWith("c1", { type: "createOffer", from: "p1", to: "p2", kind: "non_aggression" }, 1);
   });
+
+  it("lists every embassy for the host (0.10.0)", async () => {
+    let where = { q: 0, r: 0 };
+    renderCampaign(
+      realmState((s) => {
+        const field = Object.values(s.fields).find((f) => f.ownerId === "p2")!;
+        where = { q: field.q, r: field.r };
+        s.diplomacy.embassies.push({ id: "e1", ownerId: "p1", hostId: "p2", fieldId: field.id, readyRound: 1, extensions: ["trade_agreement"] });
+        s.diplomacy.embassies.push({ id: "e2", ownerId: "p2", hostId: "p1", fieldId: Object.values(s.fields).find((f) => f.ownerId === "p1")!.id, readyRound: 3, extensions: [] });
+      }),
+      "host",
+    );
+    await openCampaignTab("Diplomacy");
+    const list = await screen.findByRole("region", { name: "Embassies" });
+    expect(within(list).getByText(`Anna in Brand · Field ${where.q},${where.r} · Trade agreement`)).toBeTruthy();
+    expect(within(list).getByText(/^Brand in Anna · Field -?\d+,-?\d+ · ready in round 3$/)).toBeTruthy();
+  });
 });

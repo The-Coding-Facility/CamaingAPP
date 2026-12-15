@@ -1,7 +1,9 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { projectFor } from "@warforge/engine";
+import { ApiError } from "../src/backend/types.js";
 import { eventText } from "../src/campaign/event-text.js";
+import { errorText } from "../src/state/session.js";
 import { i18n } from "../src/i18n/index.js";
 import type { Localized } from "../src/state/localized.js";
 import { useSettings } from "../src/state/settings.js";
@@ -97,5 +99,16 @@ describe("edicts tab", () => {
     const hex = await screen.findByRole("button", { name: new RegExp(`^Field ${capital.q},${capital.r} `) });
     await click(hex);
     expect(await screen.findByText("Infected")).toBeTruthy();
+  });
+
+  it("words decree refusals in English and German (0.10.0)", () => {
+    for (const [lang, already, notActive] of [
+      ["en", "That is already in force or on its way.", "That is not in force."],
+      ["de", "Das gilt schon oder ist unterwegs.", "Das gilt gerade nicht."],
+    ] as const) {
+      const t = i18n.getFixedT(lang);
+      expect(errorText(new ApiError(409, "ALREADY", "ALREADY"), t)).toBe(already);
+      expect(errorText(new ApiError(409, "NOT_ACTIVE", "NOT_ACTIVE"), t)).toBe(notActive);
+    }
   });
 });

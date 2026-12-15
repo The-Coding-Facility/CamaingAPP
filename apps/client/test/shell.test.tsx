@@ -132,3 +132,18 @@ describe("invite a friend", () => {
     expect(await within(bea).findByText("Invited")).toBeTruthy();
   });
 });
+
+describe("ideas & bugs inside a campaign (0.10.0)", () => {
+  it("sends from the campaign with the tab it came from", async () => {
+    const { realmState, renderCampaign, openCampaignTab } = await import("./campaign-harness.js");
+    const sendFeedback = vi.fn(async () => undefined);
+    renderCampaign(realmState(), "p1", { sendFeedback });
+    await openCampaignTab("Armies");
+    await click(await screen.findByRole("button", { name: "Ideas & bugs" }));
+    const sheet = await screen.findByRole("dialog");
+    await click(within(sheet).getByRole("radio", { name: "Bug" }));
+    await type(within(sheet).getByLabelText("Your message"), "The army list jumps");
+    await click(within(sheet).getByRole("button", { name: "Send" }));
+    expect(sendFeedback).toHaveBeenCalledWith({ kind: "bug", text: "The army list jumps", page: "campaign/armies" });
+  });
+});

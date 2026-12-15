@@ -32,3 +32,11 @@ describe("default content", () => {
     for (const word of ["warhammer", "games workshop", "star wars", "lucasfilm"]) expect(text).not.toContain(word);
   });
 });
+
+describe("roadmap items (0.10.0)", () => {
+  it("may leave the target version empty", () => {
+    const item = { id: "someday", order: 9, status: "idea", target: "", title: { en: "Someday", de: "Irgendwann" }, text: { en: "Later.", de: "Später." } };
+    expect(CONTENT_SCHEMAS.roadmap.parse(item).target).toBe("");
+    expect(CONTENT_SCHEMAS.roadmap.parse({ ...item, target: "  " }).target).toBe("");
+  });
+});

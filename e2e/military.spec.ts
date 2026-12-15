@@ -76,8 +76,9 @@ for (const theme of ["scifi", "fantasy"] as const) {
       const form = page.getByRole("dialog", { name: "Recruit" });
       await form.getByLabel("Name", { exact: true }).fill("Pikes");
       await form.getByLabel("Gold price (points)").fill("90");
-      await form.getByLabel("Equipment name").fill("Long pikes");
       await form.getByRole("button", { name: "Add equipment" }).click();
+      await form.getByLabel("Equipment name").fill("Long pikes");
+      await form.getByRole("button", { name: "Add", exact: true }).click();
       await shot(page, `${tag}-recruit`);
       await form.getByRole("button", { name: "Recruit for 90 gold" }).click();
       await page.getByRole("tab", { name: "Orders" }).click();

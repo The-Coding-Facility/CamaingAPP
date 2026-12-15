@@ -28,7 +28,9 @@ export function nextStepCost(view: PlayerView, mode: ModeData, force: ForceView,
   const terrain = mode.terrain[b.terrain];
   if (!terrain?.passable) return null;
   const asState = (f: FieldView) => ({ ...f, road: !!f.road, ownerId: f.ownerId === "unknown" ? null : f.ownerId });
-  const state = { round: view.round, weather: { current: view.weather.current }, fields: { [a.id]: asState(a), [b.id]: asState(b) } } as unknown as GameState;
-  const f = { ownerId: force.ownerId, movesThisRound: force.movesThisRound ?? 0 } as GameState["forces"][string];
+  // The viewer's realm effects (Rally …) as one effect for this round, so free moves show as 0 AP (0.10.0).
+  const players = view.me && view.me.id === force.ownerId ? { [force.ownerId]: { effects: [{ source: "view", mods: view.me.mods, fromRound: view.round, untilRound: view.round }], edicts: { decrees: [] } } } : {};
+  const state = { round: view.round, weather: { current: view.weather.current }, players, fields: { [a.id]: asState(a), [b.id]: asState(b) } } as unknown as GameState;
+  const f = { ownerId: force.ownerId, movesThisRound: force.movesThisRound ?? 0, freeMoves: force.freeMoves ?? 0 } as GameState["forces"][string];
   return moveCost(state, mode, f, a.id, b.id);
 }

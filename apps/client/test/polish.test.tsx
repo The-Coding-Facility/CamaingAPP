@@ -43,6 +43,33 @@ describe("animated number", () => {
     r.rerender(inTheme(<AnimatedNumber value={50} />));
     await waitFor(() => expect(screen.getByText("50")).toBeTruthy(), { timeout: 5000 });
   });
+
+  it("keeps counting from where it is to the newest value (0.10.0)", () => {
+    let now = 0;
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal("performance", { now: () => now });
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => frames.push(cb));
+    vi.stubGlobal("cancelAnimationFrame", () => undefined);
+    const tick = (ms: number) => {
+      now += ms;
+      const due = frames.splice(0);
+      act(() => due.forEach((cb) => cb(now)));
+    };
+    const shown = () => Number(document.body.textContent);
+    const r = render(inTheme(<AnimatedNumber value={0} duration={1000} />));
+    r.rerender(inTheme(<AnimatedNumber value={100} duration={1000} />));
+    tick(500);
+    const middle = shown();
+    expect(middle).toBeGreaterThan(0);
+    expect(middle).toBeLessThan(100);
+    r.rerender(inTheme(<AnimatedNumber value={200} duration={1000} />));
+    expect(shown()).toBe(middle);
+    tick(100);
+    expect(shown()).toBeGreaterThanOrEqual(middle);
+    expect(shown()).toBeLessThan(200);
+    tick(1000);
+    expect(shown()).toBe(200);
+  });
 });
 
 describe("battle mode wake lock", () => {

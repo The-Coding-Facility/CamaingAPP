@@ -43,6 +43,17 @@ describe("field manual", () => {
     expect(within(notes[0]!).getByText("0.9.0")).toBeTruthy();
   });
 
+  it("leaves roadmap items without a target out of the timeline (0.10.0)", async () => {
+    const { DEFAULT_CONTENT } = await import("@warforge/shared");
+    const roadmap = [...DEFAULT_CONTENT.roadmap, { id: "someday", order: 99, status: "idea" as const, target: "", title: { en: "Someday", de: "Irgendwann" }, text: { en: "Later.", de: "Später." } }];
+    renderApp(<FieldManual />, { backend: fakeBackend(user, { getContent: async () => ({ ...DEFAULT_CONTENT, roadmap, versionText: null, announcements: [] }) as never }) });
+    await act(async () => fireEvent.click(await screen.findByRole("tab", { name: "Roadmap" })));
+    expect(within(screen.getByRole("region", { name: "Ideas" })).getByText("Someday")).toBeTruthy();
+    const timeline = screen.getByRole("region", { name: "Timeline" });
+    expect(within(timeline).queryByText(/Someday/)).toBeNull();
+    expect(within(timeline).getAllByRole("listitem").every((li) => li.textContent!.trim().length > 0)).toBe(true);
+  });
+
   it("speaks German", async () => {
     useSettings.setState({ language: "de" });
     renderApp(<FieldManual />, { backend: fakeBackend(user) });

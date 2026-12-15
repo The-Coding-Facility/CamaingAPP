@@ -81,6 +81,21 @@ describe("command", () => {
     expect(api.saveContent).toHaveBeenCalledWith("handbook", { id: "night-battles", question: { en: "Can we fight at night?", de: "Können wir nachts kämpfen?" }, answer: { en: "Not yet.", de: "Noch nicht." }, tags: [], order: expect.any(Number) });
   });
 
+  it("saves a roadmap item without a target (0.10.0)", async () => {
+    const api = adminApi();
+    open(api);
+    await click(await screen.findByRole("tab", { name: "Field Manual" }));
+    await click(await screen.findByRole("button", { name: "Roadmap" }));
+    await click(await screen.findByRole("button", { name: "New entry" }));
+    await type("Id", "night-battles");
+    await type("Title (English)", "Night battles");
+    await type("Title (German)", "Nachtschlachten");
+    await type("Text (English)", "Fighting in the dark.");
+    await type("Text (German)", "Kämpfen im Dunkeln.");
+    await click(screen.getByRole("button", { name: "Save entry" }));
+    expect(api.saveContent).toHaveBeenCalledWith("roadmap", expect.objectContaining({ id: "night-battles", target: "" }));
+  });
+
   it("saves the welcome message and lists mode errors", async () => {
     const api = adminApi();
     open(api);
