@@ -36,9 +36,13 @@ export interface LocalizedTextDto {
 
 /** What the client needs about a mode to run the wizard. */
 export interface ModeSummary {
+  /** The mode key: the id for the newest version, "<id>@<version>" for an archived one (0.12.0). */
   id: string;
   name: LocalizedTextDto;
   version: string;
+  /** 0.12.0: the mode this version belongs to, and whether it is the newest (absent from older servers: newest). */
+  base?: string;
+  latest?: boolean;
   wip: boolean;
   defaultTheme: "fantasy" | "scifi";
   wizard: string[];

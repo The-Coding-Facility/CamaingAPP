@@ -52,6 +52,12 @@ for dir in modes/*/; do
   [ -f "$dir/mode.yaml" ] || continue
   mkdir -p "$OUT/modes/$name"
   cp "$dir"*.yaml "$OUT/modes/$name/"
+  # 0.12.0: archived versions (versions/<version>/*.yaml)
+  for v in "$dir"versions/*/; do
+    [ -f "$v/mode.yaml" ] || continue
+    mkdir -p "$OUT/modes/$name/versions/$(basename "$v")"
+    cp "$v"*.yaml "$OUT/modes/$name/versions/$(basename "$v")/"
+  done
 done
 [ -f modes/README.md ] && cp modes/README.md "$OUT/modes/"
 cp -r installer/server "$OUT/installer"

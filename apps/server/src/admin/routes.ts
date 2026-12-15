@@ -117,8 +117,8 @@ export function registerAdminRoutes(app: FastifyInstance, deps: AppDeps): void {
     const wip = modeWip(deps);
     const errors = modes.errors();
     const valid = modes.list().map((m) => {
-      const s = modeSummary(m.data);
-      return { id: s.id, name: s.name, wip: wip[s.id] ?? s.wip, errors: errors[s.id] ?? [] };
+      const s = modeSummary(m.data, m.id);
+      return { id: s.id, name: s.name, wip: wip[s.base!] ?? s.wip, errors: errors[s.id] ?? [] };
     });
     const broken = Object.entries(errors)
       .filter(([folder, list]) => list.length > 0 && !valid.some((v) => v.id === folder))

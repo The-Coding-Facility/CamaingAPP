@@ -1,5 +1,5 @@
 import { advanceWithoutHost, applyHostCommand, applyCommand, createGame, encodeMapKey, endRound, modeSummary, projectFor, readyToAdvance, RuleError, SOCIAL_COMMANDS, type GameState } from "@warforge/engine";
-import { isCurrentModeFormat, modeOrder, type ModeData } from "@warforge/modes";
+import { isCurrentModeFormat, versionOrder, type ModeData } from "@warforge/modes";
 import { DEFAULT_CONTENT, type CampaignDetail, type CampaignSummary } from "@warforge/shared";
 import { localDb, type LocalCampaignRecord } from "./local-db.js";
 import { ApiError, type Backend, type User } from "./types.js";
@@ -94,7 +94,7 @@ export function createLocalBackend(opts: { modes: Record<string, ModeData> }): B
     logout: async () => undefined,
     requestReset: async () => undefined,
     confirmReset: async () => undefined,
-    listModes: async () => Object.values(opts.modes).sort(modeOrder).map(modeSummary),
+    listModes: async () => Object.entries(opts.modes).map(([id, data]) => ({ id, data })).sort(versionOrder).map((m) => modeSummary(m.data, m.id)),
     async listCampaigns() {
       const all = (await localDb.all()).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       return { hosted: all.map(summary), joined: [] };

@@ -633,7 +633,9 @@
     "missionChoices": "Jeder Spieler wählt aus",
     "missionsOffered": "Angebotene Missionen",
     "missionsNone": "Biete mindestens eine Mission an.",
-    "wagonHint": "Keine Hauptstadt zu Beginn: Der {{name}} gründet sie, wo du willst — spätestens am Ende von Runde {{rounds}}."
+    "wagonHint": "Keine Hauptstadt zu Beginn: Der {{name}} gründet sie, wo du willst — spätestens am Ende von Runde {{rounds}}.",
+    "version": "Version",
+    "newestVersion": "v{{version}} (neueste)"
   },
   "army": {
     "forces": "Truppen",

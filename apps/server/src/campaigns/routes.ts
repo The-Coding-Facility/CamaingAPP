@@ -79,8 +79,8 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
     requireUser(req);
     const wip = modeWip(deps);
     return modes.list().map((m) => {
-      const s = modeSummary(m.data);
-      return { ...s, wip: wip[s.id] ?? s.wip };
+      const s = modeSummary(m.data, m.id);
+      return { ...s, wip: wip[s.base!] ?? s.wip };
     });
   });
 

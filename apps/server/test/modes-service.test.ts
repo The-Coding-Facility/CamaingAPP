@@ -29,6 +29,29 @@ describe("modes service", () => {
     expect(svc.get("crowns-and-blades")!.terrain.plains!.slots).toBe(2);
   });
 
+  it("lists archived versions from versions/<version>/ next to the newest, newest first (0.12.0)", () => {
+    const dir = tempModes();
+    const old = join(dir, "crowns-and-blades", "versions", "0.0.9");
+    cpSync(join(REPO_MODES, "crowns-and-blades"), old, { recursive: true, filter: (src) => !src.includes("versions") || src.endsWith("versions") === false });
+    const modeFile = join(old, "mode.yaml");
+    writeFileSync(modeFile, readFileSync(modeFile, "utf8").replace(/^version: .*$/m, 'version: "0.0.9"'));
+    const terrain = join(old, "terrain.yaml");
+    writeFileSync(terrain, readFileSync(terrain, "utf8").replace(/^(plains:[\s\S]*?slots: )2/m, "$13"));
+    svc = createModesService(dir, { watch: false });
+    expect(svc.list().map((m) => m.id)).toEqual(["crowns-and-blades", "crowns-and-blades@0.0.9"]);
+    expect(svc.get("crowns-and-blades@0.0.9")!.meta.version).toBe("0.0.9");
+    expect(svc.get("crowns-and-blades@0.0.9")!.terrain.plains!.slots).toBe(3);
+    expect(svc.get("crowns-and-blades")!.terrain.plains!.slots).toBe(2);
+  });
+
+  it("refuses an archived folder whose version does not match its folder name", () => {
+    const dir = tempModes();
+    cpSync(join(REPO_MODES, "crowns-and-blades"), join(dir, "crowns-and-blades", "versions", "0.0.9"), { recursive: true });
+    svc = createModesService(dir, { watch: false });
+    expect(svc.list().map((m) => m.id)).toEqual(["crowns-and-blades"]);
+    expect(svc.errors()["crowns-and-blades/versions/0.0.9"]![0]!.message).toMatch(/0\.0\.9/);
+  });
+
   it("keeps the last valid data when a file breaks, and recovers when fixed", async () => {
     const dir = tempModes();
     svc = createModesService(dir, { watch: true });

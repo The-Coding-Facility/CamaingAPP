@@ -141,6 +141,8 @@ mkdir -p "$OPT/modes"
 for dir in "$PKG"/modes/*/; do
   name="$(basename "$dir")"
   [ -d "$OPT/modes/$name" ] || cp -r "$dir" "$OPT/modes/$name"
+  # Archived versions are not for editing: always the shipped ones (0.12.0).
+  if [ -d "$dir/versions" ]; then rm -rf "$OPT/modes/$name/versions"; cp -r "$dir/versions" "$OPT/modes/$name/versions"; fi
 done
 
 # ---------- config ----------

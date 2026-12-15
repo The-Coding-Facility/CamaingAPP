@@ -633,7 +633,9 @@
     "missionChoices": "Each player chooses from",
     "missionsOffered": "Missions on offer",
     "missionsNone": "Offer at least one mission.",
-    "wagonHint": "No capital at the start: the {{name}} founds it where you choose — at the latest at the end of round {{rounds}}."
+    "wagonHint": "No capital at the start: the {{name}} founds it where you choose — at the latest at the end of round {{rounds}}.",
+    "version": "Version",
+    "newestVersion": "v{{version}} (newest)"
   },
   "army": {
     "forces": "Forces",

@@ -2,9 +2,11 @@ import type { ModeData } from "@warforge/modes";
 import type { ModeSummary } from "@warforge/shared";
 
 /** What a client needs to know about a mode (wizard data); shared by the server and the offline Test mode. */
-export function modeSummary(mode: ModeData): ModeSummary {
+export function modeSummary(mode: ModeData, key: string = mode.meta.id): ModeSummary {
   return {
-    id: mode.meta.id,
+    id: key,
+    base: mode.meta.id,
+    latest: key === mode.meta.id,
     name: mode.meta.name,
     version: mode.meta.version,
     wip: mode.meta.wip,

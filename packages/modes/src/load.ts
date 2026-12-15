@@ -311,3 +311,23 @@ function operationCrossChecks(values: Partial<Record<ModeFileName, unknown>>, pa
 export function modeOrder(a: { meta: { id: string; order?: number } }, b: { meta: { id: string; order?: number } }): number {
   return (a.meta.order ?? 100) - (b.meta.order ?? 100) || a.meta.id.localeCompare(b.meta.id);
 }
+
+/** 0.12.0: the key of a mode version — the id for the newest, "<id>@<version>" for an archived one. */
+export const modeKey = (mode: { meta: { id: string; version: string } }, archived: boolean): string => (archived ? `${mode.meta.id}@${mode.meta.version}` : mode.meta.id);
+
+/** The mode id of a mode key ("burning-worlds@0.1.0" → "burning-worlds"). */
+export const baseModeId = (key: string): string => key.split("@")[0]!;
+
+/** Compares version strings part by part as numbers (0.1.10 > 0.1.9). */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split(".").map((x) => Number.parseInt(x, 10) || 0);
+  const pb = b.split(".").map((x) => Number.parseInt(x, 10) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) if ((pa[i] ?? 0) !== (pb[i] ?? 0)) return (pa[i] ?? 0) - (pb[i] ?? 0);
+  return 0;
+}
+
+/** Order of a list of mode versions: by mode (`modeOrder`), the newest first, then older versions newest first. */
+export function versionOrder(a: { id: string; data: ModeData }, b: { id: string; data: ModeData }): number {
+  return modeOrder(a.data, b.data) || Number(a.id.includes("@")) - Number(b.id.includes("@")) || compareVersions(b.data.meta.version, a.data.meta.version);
+}
+

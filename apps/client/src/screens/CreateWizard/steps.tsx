@@ -22,19 +22,25 @@ function useErr(errors: Record<string, FieldError>) {
   return (k: string) => (errors[k] ? t(errors[k]!.key, errors[k]!.params ?? {}) : null);
 }
 
+/** 0.12.0: the mode a mode key belongs to ("burning-worlds@0.1.0" → "burning-worlds"). */
+const baseOf = (key: string) => key.split("@")[0]!;
+
 export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const name = s.name.trim();
+  // One entry per mode (its newest version); older versions of the chosen mode in a list below (0.12.0).
+  const newest = modes.filter((m) => m.latest !== false || !modes.some((o) => o.latest !== false && baseOf(o.id) === baseOf(m.id)));
+  const versions = modes.filter((m) => baseOf(m.id) === baseOf(s.modeId));
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <TextField label={t("wizard.name")} value={s.name} maxLength={60} onChange={(name) => set({ name })} hint={t("wizard.nameHint")} error={name.length > 0 && errors.name ? t("wizard.nameHint") : null} />
       <div>
         <p className="wf-label">{t("wizard.mode")}</p>
         <div role="radiogroup" aria-label={t("wizard.mode")} style={{ display: "grid", gap: 10 }}>
-          {modes.map((m) => (
-            <label key={m.id} className="wf-panel" style={{ display: "flex", gap: 12, alignItems: "center", cursor: "pointer", outline: s.modeId === m.id ? "2px solid var(--wf-accent)" : undefined }}>
-              <input type="radio" name="mode" checked={s.modeId === m.id} onChange={() => chooseMode(m.id)} style={{ accentColor: "var(--wf-accent)" }} />
+          {newest.map((m) => (
+            <label key={m.id} className="wf-panel" style={{ display: "flex", gap: 12, alignItems: "center", cursor: "pointer", outline: baseOf(s.modeId) === baseOf(m.id) ? "2px solid var(--wf-accent)" : undefined }}>
+              <input type="radio" name="mode" checked={baseOf(s.modeId) === baseOf(m.id)} onChange={() => chooseMode(m.id)} style={{ accentColor: "var(--wf-accent)" }} />
               <span style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
                 <strong style={{ fontFamily: "var(--wf-font-display)", fontSize: 18 }}>{loc(m.name)}</strong>
                 <span className="wf-muted" style={{ fontSize: 13 }}>
@@ -49,6 +55,18 @@ export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
             </label>
           ))}
         </div>
+        {versions.length > 1 && (
+          <label style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 10 }}>
+            <span className="wf-label">{t("wizard.version")}</span>
+            <select className="wf-input" value={s.modeId} onChange={(e) => chooseMode(e.target.value)}>
+              {versions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.latest === false ? `v${v.version}` : t("wizard.newestVersion", { version: v.version })}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
     </div>
   );

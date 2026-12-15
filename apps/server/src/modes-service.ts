@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync, watch, type FSWatcher } from "node:fs";
 import { join } from "node:path";
-import { loadMode, modeOrder, type ModeData, type ModeError } from "@warforge/modes";
+import { loadMode, modeKey, versionOrder, type ModeData, type ModeError } from "@warforge/modes";
 import "../../../modes/logic.js";
 
 export interface ModeSummaryInternal {
@@ -54,6 +54,26 @@ export function createModesService(dir: string, opts: { watch: boolean; onReload
           valid.set(res.mode.meta.id, res.mode);
           next[name] = [];
         } else next[name] = res.errors;
+        // 0.12.0: archived versions in versions/<version>/, selectable as "<id>@<version>".
+        const versions = join(folder, "versions");
+        if (!existsSync(versions)) continue;
+        for (const v of readdirSync(versions).sort()) {
+          const vf = join(versions, v);
+          if (!statSync(vf).isDirectory()) continue;
+          const key = `${name}/versions/${v}`;
+          try {
+            const old = loadMode(readFolder(vf));
+            if (!old.ok) next[key] = old.errors;
+            else if (old.mode.meta.version !== v || (res.ok && old.mode.meta.id !== res.mode.meta.id)) {
+              next[key] = [{ file: "mode.yaml", path: "version", message: `The folder versions/${v} must hold version "${v}" of this mode (found "${old.mode.meta.version}")` }];
+            } else {
+              valid.set(modeKey(old.mode, true), old.mode);
+              next[key] = [];
+            }
+          } catch (e) {
+            next[key] = [{ file: "", path: "", message: String(e) }];
+          }
+        }
       }
     }
     errors = next;
@@ -71,7 +91,7 @@ export function createModesService(dir: string, opts: { watch: boolean; onReload
   }
 
   return {
-    list: () => [...valid.entries()].sort(([, a], [, b]) => modeOrder(a, b)).map(([id, data]) => ({ id, data })),
+    list: () => [...valid.entries()].map(([id, data]) => ({ id, data })).sort(versionOrder),
     get: (id) => valid.get(id),
     errors: () => errors,
     close: () => {
