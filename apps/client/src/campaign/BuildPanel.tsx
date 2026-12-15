@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { buildRounds, viewBuildBlocker, viewExtendBlocker, type Command, type PlayerView } from "@warforge/engine";
+import { buildRounds, viewBuildBlocker, viewExtendBlocker, type Command, type FieldView, type PlayerView } from "@warforge/engine";
 import type { BuildingDef, ExtensionDef, ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { Sheet } from "../components/Sheet.js";
@@ -32,10 +33,24 @@ export function BuildPanel({ target, view, mode, busy, onClose, onCommand }: Pro
   const loc = useLocalized();
   const field = target ? view.fields.find((f) => f.id === target.fieldId) : undefined;
   const inst = target?.instanceId ? field?.buildings?.find((b) => b.id === target.instanceId) : undefined;
-  const terrain = field && field.terrain !== "unknown" ? field.terrain : "";
+  const title = !field ? "" : inst ? t("economy.extendTitle", { name: partName(mode, loc, inst.typeId, "self", inst.level) }) : t("economy.buildTitleAt", { where: fieldName(t, loc, mode, field) });
+  return (
+    <Sheet open={!!field} title={title} onClose={onClose}>
+      {field && <BuildOptions view={view} mode={mode} field={field} instanceId={inst?.id} busy={busy} onCommand={onCommand} onDone={onClose} />}
+    </Sheet>
+  );
+}
 
-  let options: Option[] = [];
-  if (field && inst?.id) {
+/** What can be built on a field (or added to one building there); unavailable options say why (0.12.0: also in the field window). */
+export function BuildOptions({ view, mode, field, instanceId, busy, onCommand, onDone, hideUnavailable = false }: { view: PlayerView; mode: ModeData; field: FieldView; instanceId?: string; busy: boolean; onCommand(cmd: Command): void; onDone?(): void; hideUnavailable?: boolean }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const [showAll, setShowAll] = useState(!hideUnavailable);
+  const inst = instanceId ? field.buildings?.find((b) => b.id === instanceId) : undefined;
+  const terrain = field.terrain !== "unknown" ? field.terrain : "";
+
+  let options: Option[];
+  if (inst?.id) {
     const parent = mode.buildings[inst.typeId];
     options = Object.entries(parent?.extensions ?? {}).map(([id, def]) => ({
       id,
@@ -43,23 +58,23 @@ export function BuildPanel({ target, view, mode, busy, onClose, onCommand }: Pro
       blocker: viewExtendBlocker(view, mode, field.id, inst.id!, id),
       command: { type: "extend", fieldId: field.id, instanceId: inst.id!, extensionId: id },
     }));
-  } else if (field) {
+  } else {
     options = Object.entries(mode.buildings)
       .map(([id, def]) => ({ id, def, blocker: viewBuildBlocker(view, mode, field.id, id), command: { type: "build", fieldId: field.id, buildingId: id } as Command }))
       .filter((o) => o.blocker !== "UNKNOWN_BUILDING");
   }
   options.sort((a, b) => Number(a.blocker !== null) - Number(b.blocker !== null));
-
-  const title = !field ? "" : inst ? t("economy.extendTitle", { name: partName(mode, loc, inst.typeId, "self", inst.level) }) : t("economy.buildTitleAt", { where: fieldName(t, loc, mode, field) });
+  const unavailable = options.filter((o) => o.blocker).length;
+  const shown = showAll ? options : options.filter((o) => !o.blocker);
   const have = view.me?.resources ?? {};
 
   return (
-    <Sheet open={!!field} title={title} onClose={onClose}>
+    <>
       {options.length === 0 ? (
         <p className="wf-muted">{t("economy.nothingToBuild")}</p>
       ) : (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-          {options.map((o) => {
+          {shown.map((o) => {
             const name = loc(o.def.name);
             const rounds = buildRounds(mode, terrain, o.def.buildTime ?? 0);
             const workers = Number(o.def.upkeep.population ?? 0);
@@ -103,7 +118,7 @@ export function BuildPanel({ target, view, mode, busy, onClose, onCommand }: Pro
                       aria-label={`${inst ? t("economy.extend") : t("economy.build")} ${name}`}
                       onClick={() => {
                         onCommand(o.command);
-                        onClose();
+                        onDone?.();
                       }}
                     >
                       {inst ? t("economy.extend") : t("economy.build")}
@@ -115,6 +130,11 @@ export function BuildPanel({ target, view, mode, busy, onClose, onCommand }: Pro
           })}
         </ul>
       )}
-    </Sheet>
+      {hideUnavailable && unavailable > 0 && (
+        <Button variant="ghost" style={{ alignSelf: "flex-start", minHeight: 32, fontSize: 12 }} onClick={() => setShowAll((x) => !x)}>
+          {showAll ? t("fieldBuild.hideUnavailable") : t("fieldBuild.showUnavailable", { count: unavailable })}
+        </Button>
+      )}
+    </>
   );
 }

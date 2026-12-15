@@ -45,10 +45,8 @@ for (const theme of ["scifi", "fantasy"] as const) {
     const label = (await capital.getAttribute("aria-label"))!;
     await capital.click();
     const sheet = page.getByRole("region", { name: label.split(" · ")[0]! });
-    await sheet.getByRole("button", { name: "Build here" }).click();
-    await page.getByRole("button", { name: "Build Lumber camp" }).click();
-    // The build panel closes by itself once the order is placed.
-    await expect(page.getByRole("button", { name: "Build Lumber camp" })).toBeHidden();
+    // 0.12.0: building happens right in the field window.
+    await sheet.getByRole("region", { name: "Build here" }).getByRole("button", { name: "Build Lumber camp" }).click();
 
     // The hammer on the map, and a card that says so.
     await expect(capital.locator('[data-testid="construction"]')).toHaveText("1");

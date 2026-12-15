@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { viewBuildBlocker, viewSlots, type Command, type FieldView, type ForceView, type PlayerView } from "@warforge/engine";
+import { type Command, type FieldView, type ForceView, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
@@ -9,6 +9,8 @@ import { useLocalized } from "../state/localized.js";
 import { nextStepCost, pathEnd } from "./moves.js";
 import { BuildingCards } from "./BuildingCards.js";
 import { fieldLabel as fieldName, modeHasRoads } from "./field-label.js";
+import { FieldBuild } from "./FieldBuild.js";
+import { TerrainInfo } from "./TerrainInfo.js";
 
 interface Props {
   field: FieldView;
@@ -19,14 +21,12 @@ interface Props {
   busy: boolean;
   error: string | null;
   onCommand(cmd: Command): void;
-  /** Opens the build panel for one of the viewer's own fields. */
-  onBuild?(fieldId: string): void;
   /** Opens the recruit form for a site on this field. */
   onRecruitAt?(site: { fieldId: string; siteId: string }): void;
 }
 
 /** Details of the tapped field and the orders that are possible there. */
-export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand, onBuild, onRecruitAt }: Props) {
+export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error, onCommand, onRecruitAt }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const me = view.me;
@@ -54,6 +54,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
         <span className="wf-muted" style={{ marginLeft: "auto", fontSize: 14 }}>
           {terrain ? loc(terrain.name) : t("campaign.unknownTerrain")} · {t(`campaign.stage_${field.stage}`)}
         </span>
+        {terrain && <TerrainInfo mode={mode} terrainId={field.terrain} />}
       </header>
       {view.diplomacy.embassies.some((e) => e.fieldId === field.id) && (
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -102,17 +103,13 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
       {ownWagon && <WagonBox field={field} view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} wagon={ownWagon} />}
       <OperationsPanel field={field} view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
       <ShipyardPanel key={`ships-${field.id}`} field={field} view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
+      {canAct && field.ownerId === me?.id && <FieldBuild key={`build-${field.id}`} field={field} view={view} mode={mode} busy={busy} onCommand={onCommand} />}
       {canAct && terrain && !terrain.passable && <p className="wf-muted" style={{ margin: 0 }}>{t("campaign.notPassable")}</p>}
       {canAct && activeForce && terrain?.passable && cost === null && !atEnd && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("campaign.notAdjacent")}</p>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
         {cost !== null && activeForce && (
           <Button variant="primary" disabled={busy || (me?.ap ?? 0) < cost} onClick={() => onCommand({ type: "planMove", forceId: activeForce.id, to: field.id })}>
             {hostile ? t("campaign.attackHere", { ap: cost }) : t("campaign.moveHere", { ap: cost })}
-          </Button>
-        )}
-        {canAct && onBuild && field.ownerId === me?.id && roomHere(view, mode, field) && (
-          <Button disabled={busy} onClick={() => onBuild(field.id)}>
-            {t("economy.buildHere")}
           </Button>
         )}
         {canAct && onRecruitAt && site && (
@@ -164,15 +161,4 @@ function ControlNote({ control, gain, claimAt, forceHere, perRound }: { control:
       {missing > 0 && <span style={{ color: "var(--wf-warn)" }}>{t("campaign.claimNeeds", { n: claimAt })}</span>}
     </div>
   );
-}
-
-/**
- * 0.11.0: can anything still go on this field of yours — a free slot, a building that needs no slot, or an
- * extension? In Burning Worlds a territory with its one building is full, so it offers no "Build here".
- */
-function roomHere(view: PlayerView, mode: ModeData, field: FieldView): boolean {
-  const slots = viewSlots(view, mode, field.id);
-  if (slots.used < slots.total) return true;
-  if (Object.entries(mode.buildings).some(([id, def]) => !def.slot && viewBuildBlocker(view, mode, field.id, id) !== "UNKNOWN_BUILDING")) return true;
-  return (field.buildings ?? []).some((b) => Object.keys(mode.buildings[b.typeId]?.extensions ?? {}).length > 0);
 }

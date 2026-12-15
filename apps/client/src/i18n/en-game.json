@@ -1179,5 +1179,48 @@
     "record": "Battle record {{n}}",
     "buildings": "Buildings {{n}}",
     "advantage": "every {{per}} morale give +1 tactical advantage"
+  },
+  "terrainInfo": {
+    "about": "About {{name}}",
+    "noBuildings": "No buildings",
+    "slots_one": "{{count}} building slot",
+    "slots_other": "{{count}} building slots",
+    "bonus_one": "{{count}} without extensions",
+    "bonus_other": "{{count}} without extensions",
+    "passable": "Armies can enter",
+    "impassable": "Impassable",
+    "claimable": "Can be claimed",
+    "notClaimable": "Cannot be claimed",
+    "slow": "Moving in costs +{{n}} AP unless it is yours",
+    "attacker": "attacker +{{n}}",
+    "defender": "defender +{{n}}",
+    "battle": "Battles here: {{list}}",
+    "slower_one": "Buildings take {{count}} round longer",
+    "slower_other": "Buildings take {{count}} rounds longer",
+    "faster_one": "Buildings take {{count}} round less",
+    "faster_other": "Buildings take {{count}} rounds less",
+    "multiplier": "Build time × {{n}}",
+    "output": "{{n}} % {{res}} from buildings here",
+    "turns": "In {{season}} it turns into {{terrain}}",
+    "start": "Realms can start here",
+    "effect": {
+      "farm_food_x2": "Farms produce double food",
+      "farm_food_x0_5": "Farms produce half the food",
+      "mine_output_x2": "Mines produce double",
+      "no_wood_cost": "Buildings need no wood",
+      "no_planks_cost": "Buildings need no planks",
+      "no_stone_cost": "Buildings need no stone",
+      "build_cost_minus_25": "Buildings cost 25 % less",
+      "becomes_forest_when_full": "Turns into forest when fully built",
+      "treasure_search": "Treasure can be searched for here",
+      "recruit_time_minus_1": "Recruiting takes 1 round less"
+    }
+  },
+  "fieldBuild": {
+    "upgrade": "Upgrade",
+    "extensions": "Extensions: {{name}}",
+    "showUnavailable_one": "Show {{count}} unavailable",
+    "showUnavailable_other": "Show {{count}} unavailable",
+    "hideUnavailable": "Hide unavailable"
   }
 }

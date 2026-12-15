@@ -48,9 +48,8 @@ for (const theme of ["scifi", "fantasy"] as const) {
     // Build a spaceport and start an operation on the capital world.
     await home.click();
     const sheet = page.getByRole("region", { name: label.split(" · ")[0]! });
-    await sheet.getByRole("button", { name: "Build here" }).click();
-    await page.getByRole("button", { name: "Build Spaceport" }).click();
-    await expect(page.getByRole("button", { name: "Build Spaceport" })).toBeHidden();
+    await sheet.getByRole("region", { name: "Build here" }).getByRole("button", { name: "Build Spaceport" }).click();
+    await expect(sheet.getByRole("button", { name: "Build Spaceport" })).toBeHidden();
     await home.click();
     await expect(sheet.getByText(/road/i)).toHaveCount(0);
     const ops = sheet.getByRole("region", { name: "Operations" });

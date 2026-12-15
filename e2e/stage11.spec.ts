@@ -53,17 +53,15 @@ for (const theme of ["scifi", "fantasy"] as const) {
       const label = (await field.getAttribute("aria-label"))!.split(" · ")[0]!;
       await field.click();
       const sheet = page.getByRole("region", { name: label });
-      const build = sheet.getByRole("button", { name: "Build here" });
+      const build = sheet.getByRole("region", { name: "Build here" });
       if ((await build.count()) === 0) continue;
-      await build.click();
-      await expect(page.getByText("+40 Credits per round").first()).toBeVisible();
-      await expect(page.getByText(/^Build on Territory -?\d+,-?\d+$/)).toBeVisible();
+      await expect(build.getByText("+40 Credits per round").first()).toBeVisible();
+      await expect(page.getByText(/^Build on Territory/)).toHaveCount(0);
       await page.waitForTimeout(400);
       await shot(page, `stage11-${theme}-build`);
-      await page.getByRole("button", { name: "Build Dive bar" }).click();
-      await expect(page.getByRole("button", { name: "Build Dive bar" })).toBeHidden();
-      await field.click();
-      await expect(sheet.getByRole("button", { name: "Build here" })).toHaveCount(0);
+      await build.getByRole("button", { name: "Build Dive bar" }).click();
+      // One building per territory: afterwards there is nothing more to build here.
+      await expect(sheet.getByRole("region", { name: "Build here" })).toHaveCount(0);
       built = true;
     }
     expect(built).toBe(true);

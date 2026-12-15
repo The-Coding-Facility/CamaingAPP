@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import type { EffectDef, ModeData } from "@warforge/modes";
 import type { Localized } from "../state/localized.js";
 
-type Loc = (txt: Localized | undefined | null) => string;
+export type Loc = (txt: Localized | undefined | null) => string;
 
 /** "+20", "−20" (true minus sign) or "0". */
 export const signed = (n: number): string => (n > 0 ? `+${fmt(n)}` : n < 0 ? `−${fmt(-n)}` : "0");

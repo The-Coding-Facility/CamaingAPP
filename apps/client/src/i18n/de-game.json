@@ -1179,5 +1179,48 @@
     "record": "Schlachtbilanz {{n}}",
     "buildings": "Gebäude {{n}}",
     "advantage": "je {{per}} Moral geben +1 taktischen Vorteil"
+  },
+  "terrainInfo": {
+    "about": "Über {{name}}",
+    "noBuildings": "Keine Gebäude",
+    "slots_one": "{{count}} Bauplatz",
+    "slots_other": "{{count}} Bauplätze",
+    "bonus_one": "{{count}} ohne Erweiterungen",
+    "bonus_other": "{{count}} ohne Erweiterungen",
+    "passable": "Armeen können hinein",
+    "impassable": "Unpassierbar",
+    "claimable": "Kann beansprucht werden",
+    "notClaimable": "Kann nicht beansprucht werden",
+    "slow": "Hineinziehen kostet +{{n}} AP, außer es gehört dir",
+    "attacker": "Angreifer +{{n}}",
+    "defender": "Verteidiger +{{n}}",
+    "battle": "Schlachten hier: {{list}}",
+    "slower_one": "Gebäude brauchen {{count}} Runde länger",
+    "slower_other": "Gebäude brauchen {{count}} Runden länger",
+    "faster_one": "Gebäude brauchen {{count}} Runde weniger",
+    "faster_other": "Gebäude brauchen {{count}} Runden weniger",
+    "multiplier": "Bauzeit × {{n}}",
+    "output": "{{n}} % {{res}} aus Gebäuden hier",
+    "turns": "Im {{season}} wird es zu {{terrain}}",
+    "start": "Reiche können hier beginnen",
+    "effect": {
+      "farm_food_x2": "Bauernhöfe erzeugen doppelt so viel Nahrung",
+      "farm_food_x0_5": "Bauernhöfe erzeugen nur halb so viel Nahrung",
+      "mine_output_x2": "Minen fördern doppelt so viel",
+      "no_wood_cost": "Gebäude brauchen kein Holz",
+      "no_planks_cost": "Gebäude brauchen keine Bretter",
+      "no_stone_cost": "Gebäude brauchen keinen Stein",
+      "build_cost_minus_25": "Gebäude kosten 25 % weniger",
+      "becomes_forest_when_full": "Wird zu Wald, wenn es voll bebaut ist",
+      "treasure_search": "Hier kann nach Schätzen gesucht werden",
+      "recruit_time_minus_1": "Rekrutieren dauert 1 Runde weniger"
+    }
+  },
+  "fieldBuild": {
+    "upgrade": "Ausbau",
+    "extensions": "Erweiterungen: {{name}}",
+    "showUnavailable_one": "{{count}} nicht verfügbares zeigen",
+    "showUnavailable_other": "{{count}} nicht verfügbare zeigen",
+    "hideUnavailable": "Nicht verfügbare ausblenden"
   }
 }

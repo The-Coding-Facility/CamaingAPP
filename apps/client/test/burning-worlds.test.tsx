@@ -171,7 +171,7 @@ describe("Burning Worlds screens (0.11.0)", () => {
     expect(within(sheet).queryByText(/population/)).toBeNull();
   });
 
-  it("offers Build here only where a territory still has room", () => {
+  it("offers building only where a territory still has room", () => {
     const mode = burning();
     const s = gangs();
     const home = s.fieldOrder.find((id) => s.fields[id]!.buildings.some((b) => b.typeId === "capital") && s.fields[id]!.ownerId === "p1")!;
@@ -179,8 +179,8 @@ describe("Burning Worlds screens (0.11.0)", () => {
     s.fields[full!]!.buildings.push({ id: "b-test", typeId: "dive_bar", extensions: [] });
     const view = projectFor(s, mode, "p1");
     const sheet = (id: string) => {
-      const r = renderApp(<FieldSheet field={view.fields.find((f) => f.id === id)!} view={view} mode={mode} activeForce={null} canAct busy={false} error={null} onCommand={() => {}} onBuild={() => {}} />);
-      const has = !!screen.queryByRole("button", { name: "Build here" });
+      const r = renderApp(<FieldSheet field={view.fields.find((f) => f.id === id)!} view={view} mode={mode} activeForce={null} canAct busy={false} error={null} onCommand={() => {}} />);
+      const has = !!screen.queryByRole("region", { name: "Build here" });
       r.unmount();
       return has;
     };
