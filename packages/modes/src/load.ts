@@ -75,6 +75,15 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
         errors.push({ file: "terrain.yaml", line: lineOf(parsed.terrain!, [id, "spawn"]), path: `${id}.spawn`, message: `Unknown terrain "${t.spawn.requiresAdjacent.terrain}"` });
       }
     }
+    // 0.12.0: map variants name existing terrains.
+    const variants = (values.mapgen as ModeData["mapgen"] | undefined)?.variants ?? {};
+    for (const [vid, v] of Object.entries(variants)) {
+      for (const group of ["open", "clusters"] as const) {
+        for (const t of Object.keys(v[group].terrains)) {
+          if (!terrain[t]) errors.push({ file: "mapgen.yaml", line: lineOf(parsed.mapgen!, ["variants", vid, group, "terrains", t]), path: `variants.${vid}.${group}.terrains.${t}`, message: `Unknown terrain "${t}"` });
+        }
+      }
+    }
   }
   const rules = values.rules as ModeData["rules"] | undefined;
   if (rules && rules.ap.max < rules.ap.perRound) {

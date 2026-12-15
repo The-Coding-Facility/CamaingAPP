@@ -3,6 +3,10 @@
 #   rivers   lava channels with at least one slag bridge each
 #   ruins    the wizard's switch for ruin territories
 #   camps    neutral outlaw camps to fight
+#   variants (0.12.0) maps a host can pick instead of the standard map:
+#     open       terrains of the open land and their weights
+#     clusters   terrains of the round clusters (a field, or a field with up to maxRadius rings) and their weights
+#     openPct    the default share of open land in % (the wizard's slider, steps of 5)
 # ─────────────────────────────────────────────────────────────────────────────
 topology: hex
 defaults:
@@ -29,3 +33,15 @@ wizardLabels:
   rivers: { en: Lava channels, de: Lavakanäle }
   ruins: { en: Ruins, de: Ruinen }
   camps: { en: Outlaw camps, de: Gesetzlosenlager }
+variants:
+  burned:
+    name: { en: Burned, de: Burned }
+    hint: { en: "Only desert, dunes, cities and ruins. Cities are round: a single territory or one with its rings.", de: "Nur Wüste, Dünen, Städte und Ruinen. Städte sind rund: ein Gebiet oder eines mit seinen Ringen." }
+    open:
+      name: { en: Desert, de: Wüste }
+      terrains: { desert: 3, dune: 1 } # TEMPORARY
+    clusters:
+      name: { en: City, de: Stadt }
+      terrains: { city: 3, ruins: 1 } # TEMPORARY
+      maxRadius: 2 # TEMPORARY
+    openPct: 70 # TEMPORARY

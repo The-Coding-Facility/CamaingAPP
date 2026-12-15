@@ -649,7 +649,11 @@
     "neutrals": "Neutral armies and bases",
     "neutralsHint": "Neutral bases send out armies that roam the map and attack. Battles against them are played at the table.",
     "neutralChance": "Chance per round (%)",
-    "neutralChanceHint": "How likely each base sends out an army at a round change."
+    "neutralChanceHint": "How likely each base sends out an army at a round change.",
+    "mapVariant": "Map",
+    "mapStandard": "Standard",
+    "openShare": "{{open}} share (%)",
+    "openShareHint": "100 % = only {{open}}; the rest are round {{clusters}} clusters."
   },
   "army": {
     "forces": "Forces",

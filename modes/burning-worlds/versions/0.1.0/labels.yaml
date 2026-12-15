@@ -1,0 +1,16 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Terms hosts may rename per campaign (wizard step 4). Empty there = these defaults.
+# ─────────────────────────────────────────────────────────────────────────────
+army: { en: Crew, de: Trupp }
+armies: { en: Crews, de: Trupps }
+horde: { en: Pack, de: Rotte }
+unit: { en: Squad, de: Gruppe }
+character: { en: Leader, de: Anführer }
+player: { en: Player, de: Spieler }
+players: { en: Players, de: Spieler }
+field: { en: Territory, de: Gebiet }
+fields: { en: Territories, de: Gebiete }
+capital: { en: Hideout, de: Unterschlupf }
+gold: { en: Credits, de: Credits }
+round: { en: Round, de: Runde }
+season: { en: Burn cycle, de: Brandzyklus }

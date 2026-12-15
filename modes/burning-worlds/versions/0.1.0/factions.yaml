@@ -1,0 +1,39 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Gangs of Burning Worlds (neutral names only — no names of a published game)
+#   name       display name (hosts and players can rename their gang in the campaign)
+#   traits     special rules; `effects` are applied by the game (see the Crowns and Blades factions.yaml for the keys)
+# The gang abilities are PLACEHOLDERS: the owner writes them later. Until then they have no effect.
+# This mode has no faction resource.
+# ─────────────────────────────────────────────────────────────────────────────
+gang_1:
+  name: { en: Gang 1, de: Bande 1 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_2:
+  name: { en: Gang 2, de: Bande 2 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_3:
+  name: { en: Gang 3, de: Bande 3 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_4:
+  name: { en: Gang 4, de: Bande 4 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_5:
+  name: { en: Gang 5, de: Bande 5 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_6:
+  name: { en: Gang 6, de: Bande 6 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_7:
+  name: { en: Gang 7, de: Bande 7 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+gang_8:
+  name: { en: Gang 8, de: Bande 8 }
+  traits: # TEMPORARY placeholder
+    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }

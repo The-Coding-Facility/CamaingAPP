@@ -1,0 +1,49 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Start missions: each gang may pick one secretly at the start (if enabled in the campaign).
+#   objective        what the gang must do (the host confirms it)
+#   reward/penalty   Credits won when done / lost when failed
+#   deadlineRounds   rounds to do it (null = until the campaign ends)
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+turf_war:
+  name: { en: Turf War, de: Revierkrieg }
+  story: { en: "Your gang wants room to grow.", de: "Deine Bande will Platz zum Wachsen." }
+  objective: { en: "Hold 8 territories.", de: "Halte 8 Gebiete." }
+  reward: { gold: 400 }
+  penalty: { gold: 100 }
+  deadlineRounds: 12
+big_score:
+  name: { en: The Big Score, de: Der große Coup }
+  story: { en: "Word is out: whoever wins the most fights gets the best jobs.", de: "Es hat sich herumgesprochen: Wer die meisten Kämpfe gewinnt, bekommt die besten Aufträge." }
+  objective: { en: "Win 3 battles.", de: "Gewinne 3 Schlachten." }
+  reward: { gold: 350 }
+  penalty: { gold: 100 }
+  deadlineRounds: 10
+kingpin:
+  name: { en: Kingpin, de: Platzhirsch }
+  story: { en: "A real gang needs a real stronghold.", de: "Eine echte Bande braucht eine echte Festung." }
+  objective: { en: "Upgrade your hideout to a stronghold.", de: "Baue deinen Unterschlupf zur Festung aus." }
+  reward: { gold: 500 }
+  penalty: { gold: 150 }
+  deadlineRounds: 15
+rackets:
+  name: { en: Rackets, de: Geschäftemacher }
+  story: { en: "Credits make the world go round.", de: "Credits halten die Welt am Laufen." }
+  objective: { en: "Own 4 buildings that earn Credits.", de: "Besitze 4 Gebäude, die Credits einbringen." }
+  reward: { gold: 300 }
+  penalty: { gold: 100 }
+  deadlineRounds: 10
+scavengers:
+  name: { en: Scavengers, de: Aasgeier }
+  story: { en: "Old ruins hide old treasures.", de: "Alte Ruinen verbergen alte Schätze." }
+  objective: { en: "Hold 2 ruins territories.", de: "Halte 2 Ruinengebiete." }
+  reward: { gold: 300 }
+  penalty: { gold: 50 }
+  deadlineRounds: null
+untouchable:
+  name: { en: Untouchable, de: Unantastbar }
+  story: { en: "Nobody walks into your turf and walks out again.", de: "Niemand betritt dein Revier und kommt wieder heraus." }
+  objective: { en: "Lose no territory for 10 rounds.", de: "Verliere 10 Runden lang kein Gebiet." }
+  reward: { gold: 300 }
+  penalty: { gold: 100 }
+  deadlineRounds: 10

@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Burning Worlds — mode description (0.11.0): gang campaigns in a burning industrial wasteland.
+#   id            technical id (folder name), never change after campaigns exist
+#   name          display name per language
+#   version       bump when you change values; hosts see "mode data updated"
+#   defaultTheme  fantasy | scifi — theme campaigns of this mode start with
+#   wip           true shows a yellow "work in progress" badge in the wizard
+#   features      app features this mode uses
+#   order         place in the mode lists (lower first; the first is the wizard's default)
+# A lean mode: Credits are the only resource, one building per territory, no settlements, no diplomacy.
+# Neutral names only: nothing in this folder may name a published game, its gangs, places or fighters.
+# ─────────────────────────────────────────────────────────────────────────────
+id: burning-worlds
+name: { en: Burning Worlds, de: Burning Worlds }
+version: "0.1.0"
+defaultTheme: scifi
+wip: true
+features: [weather, fog_of_war, research, quests, events]
+order: 3

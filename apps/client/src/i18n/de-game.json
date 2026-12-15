@@ -649,7 +649,11 @@
     "neutrals": "Neutrale Armeen und Basen",
     "neutralsHint": "Neutrale Basen schicken Armeen aus, die über die Karte ziehen und angreifen. Kämpfe gegen sie werden am Tisch gespielt.",
     "neutralChance": "Chance pro Runde (%)",
-    "neutralChanceHint": "Wie wahrscheinlich jede Basis beim Rundenwechsel eine Armee ausschickt."
+    "neutralChanceHint": "Wie wahrscheinlich jede Basis beim Rundenwechsel eine Armee ausschickt.",
+    "mapVariant": "Karte",
+    "mapStandard": "Standard",
+    "openShare": "Anteil {{open}} (%)",
+    "openShareHint": "100 % = nur {{open}}; der Rest sind runde Gruppen von {{clusters}}."
   },
   "army": {
     "forces": "Truppen",

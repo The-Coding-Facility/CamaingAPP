@@ -25,7 +25,7 @@ function useErr(errors: Record<string, FieldError>) {
 /** 0.12.0: the mode a mode key belongs to ("burning-worlds@0.1.0" → "burning-worlds"). */
 const baseOf = (key: string) => key.split("@")[0]!;
 
-export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
+export function StepDetails({ s, set, errors, modes, mode, chooseMode }: StepProps) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const name = s.name.trim();
@@ -55,6 +55,21 @@ export function StepDetails({ s, set, errors, modes, chooseMode }: StepProps) {
             </label>
           ))}
         </div>
+        {/* 0.12.0: a mode with map variants asks for the map first (Burning Worlds: Standard or Burned). */}
+        {(mode?.mapVariants?.length ?? 0) > 0 && (
+          <div role="radiogroup" aria-label={t("wizard.mapVariant")} style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 12 }}>
+            <p className="wf-label" style={{ margin: 0 }}>{t("wizard.mapVariant")}</p>
+            {[{ id: "standard", name: null as null | ModeSummary["name"], hint: undefined as ModeSummary["name"] | undefined }, ...mode!.mapVariants!].map((v, i) => (
+              <label key={v.id} style={{ display: "flex", gap: 10, alignItems: "baseline", cursor: "pointer" }}>
+                <input type="radio" name="mapVariant" checked={s.map.variant === i} onChange={() => set({ map: { ...s.map, variant: i } })} style={{ accentColor: "var(--wf-accent)" }} />
+                <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                  <span>{v.name ? loc(v.name) : t("wizard.mapStandard")}</span>
+                  {v.hint && <span className="wf-muted" style={{ fontSize: 13 }}>{loc(v.hint)}</span>}
+                </span>
+              </label>
+            ))}
+          </div>
+        )}
         {versions.length > 1 && (
           <label style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 10 }}>
             <span className="wf-label">{t("wizard.version")}</span>
@@ -184,8 +199,10 @@ export function StepMap({ s, set, errors, mode }: StepProps) {
   const locked = keyParams(s.mapKey, mode);
   // The mode's own words (Starfall: planets, extra routes …), else the defaults.
   const word = (k: "hexCount" | "rivers" | "ruins" | "camps") => (mode?.mapgenLabels?.[k] ? loc(mode.mapgenLabels[k]) : t(`wizard.${k}`));
-  const m = locked ?? s.map;
-  const shown = new Set(mode?.wizard ?? ["hexCount", "rivers", "ruins", "camps", "weights"]);
+  const m = locked ? { ...s.map, ...locked, variant: locked.variant ?? 0, openPct: locked.openPct ?? s.map.openPct } : s.map;
+  // 0.12.0: a map variant has no rivers, no ruins switch and no terrain mix, but a share of open land.
+  const variant = m.variant > 0 ? mode?.mapVariants?.[m.variant - 1] : undefined;
+  const shown = new Set((mode?.wizard ?? ["hexCount", "rivers", "ruins", "camps", "weights"]).filter((k) => !variant || k === "hexCount" || k === "camps"));
   const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
   const setMap = (patch: Partial<WizardState["map"]>) => set({ map: { ...s.map, ...patch } });
   return (
@@ -199,6 +216,16 @@ export function StepMap({ s, set, errors, mode }: StepProps) {
         {shown.has("hexCount") && <NumberField label={word("hexCount")} value={m.hexCount} min={min} max={max} disabled={!!locked} onChange={(hexCount) => setMap({ hexCount })} error={err("hexCount")} hint={t("wizard.rangeError", { min, max })} />}
         {shown.has("rivers") && <NumberField label={word("rivers")} value={m.rivers} min={0} max={15} disabled={!!locked} onChange={(rivers) => setMap({ rivers })} error={err("rivers")} />}
       </FieldGrid>
+      {variant && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+          <span className="wf-label" aria-hidden="true">{t("wizard.openShare", { open: loc(variant.open) })}</span>
+          <span style={{ display: "grid", gridTemplateColumns: "1fr 48px", alignItems: "center", gap: 10 }}>
+            <input type="range" aria-label={t("wizard.openShare", { open: loc(variant.open) })} min={0} max={100} step={5} value={m.openPct} disabled={!!locked} onChange={(e) => setMap({ openPct: Number(e.target.value) })} style={{ accentColor: "var(--wf-accent)" }} />
+            <span className="wf-mono" style={{ textAlign: "right" }}>{m.openPct} %</span>
+          </span>
+          <span className="wf-muted" style={{ fontSize: 13 }}>{t("wizard.openShareHint", { open: loc(variant.open), clusters: loc(variant.clusters) })}</span>
+        </div>
+      )}
       <div>
         {shown.has("ruins") && <Toggle label={word("ruins")} checked={m.ruins} onChange={(ruins) => !locked && setMap({ ruins })} />}
         {shown.has("camps") && <Toggle label={word("camps")} checked={m.camps} onChange={(camps) => !locked && setMap({ camps })} />}

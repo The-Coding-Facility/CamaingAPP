@@ -12,6 +12,9 @@ export interface MapState {
   camps: boolean;
   /** By the mode's weight keys (their order is the map key's slot order). */
   weights: Record<string, number>;
+  /** 0.12.0: 0 = the standard map, 1–3 = the mode's map variants; the variant's share of open land in %. */
+  variant: number;
+  openPct: number;
 }
 
 export type Toggles = Pick<CampaignSettings, "fogOfWar" | "randomEvents" | "visibleBattles" | "randomSpawn" | "teams" | "advancedDiplomacy" | "allowDuplicateFactions" | "lockManualDice" | "inactiveHost">;
@@ -67,7 +70,7 @@ export function weightKeysOf(mode?: ModeSummary): string[] {
 function mapFromMode(mode?: ModeSummary): MapState {
   const d = mode?.mapgenDefaults;
   const weights = Object.fromEntries(weightKeysOf(mode).map((k) => [k, d?.weights?.[k] ?? 0]));
-  return { hexCount: d?.hexCount ?? 50, rivers: d?.rivers ?? 2, ruins: d?.ruins ?? true, camps: d?.camps ?? false, weights };
+  return { hexCount: d?.hexCount ?? 50, rivers: d?.rivers ?? 2, ruins: d?.ruins ?? true, camps: d?.camps ?? false, weights, variant: 0, openPct: mode?.mapVariants?.[0]?.openPct ?? 70 };
 }
 
 function defaultPlayers(mode?: ModeSummary): LocalPlayerInput[] {
@@ -164,8 +167,11 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
   if (step === "map" && !keyParams(s.mapKey, mode)) {
     const [min, max] = mode?.mapgenLimits.hexCount ?? [2, 1000];
     e.hexCount = int(s.map.hexCount, min, max);
-    e.rivers = int(s.map.rivers, 0, 15);
-    for (const k of weightKeysOf(mode)) e[`w.${k}`] = int(s.map.weights[k] ?? 0, 0, 31);
+    if (s.map.variant > 0) e.openPct = int(s.map.openPct, 0, 100) ?? (s.map.openPct % 5 === 0 ? null : { key: "wizard.rangeError", params: { min: 0, max: 100 } });
+    else {
+      e.rivers = int(s.map.rivers, 0, 15);
+      for (const k of weightKeysOf(mode)) e[`w.${k}`] = int(s.map.weights[k] ?? 0, 0, 31);
+    }
   }
   if (step === "players") {
     const ps = s.players;

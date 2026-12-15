@@ -27,6 +27,9 @@ export const TERRAIN_GLYPHS: Record<string, string> = {
   collapsed_tunnels: "M-8 7 V0 Q-8 -6 0 -6 Q8 -6 8 0 V7 M-4 7 V2 Q-4 -2 0 -2 Q4 -2 4 2 V7 M-2 7 L0 3 L2 7",
   scrap_heaps: "M-9 7 L-5 0 L-2 3 L1 -3 L5 2 L9 7 Z M-4 4 H-2 M2 0 L4 2 M-1 -1 L1 1",
   sinkhole: "M0 0 m-8 0 a8 4 0 1 0 16 0 a8 4 0 1 0 -16 0 M0 0 m-4.5 0.5 a4.5 2 0 1 0 9 0 a4.5 2 0 1 0 -9 0",
+  // 0.12.0: Burned map variant.
+  dune: "M-9 6 Q-5 -3 0 3 Q4 -1 9 6 M-9 8 H9 M-5 1 Q-3 -1 -1 1",
+  city: "M-9 7 H9 M-8 7 V-1 H-4 V7 M-3 7 V-6 H1 V7 M2 7 V-3 H5 V-5 H7 V7 M-6.5 2 H-5.5 M-1.5 -3 H-0.5 M-1.5 1 H-0.5 M4 0 H5",
 };
 
 /** One <symbol> per terrain of the mode, referenced by every field with <use href="#wf-terrain-…">. */

@@ -1,0 +1,59 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Research of Burning Worlds — paid with Credits (rules.yaml: research.currency)
+#   <tier>.requires   hideout level needed before this tier can be researched
+#   <node>.cost       Credits · <node>.unlocks: building:<id> or capital:<level>
+#   <node>.text       one sentence on what the entry is for, shown behind its "i" in the app
+# Research completes at the start of the next round. All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+tier_1:
+  name: { en: "Street knowledge", de: "Straßenwissen" }
+  requires: hideout
+  groups:
+    rackets:
+      name: { en: "Rackets", de: "Geschäfte" }
+      nodes:
+        t1_a: { name: { en: "Water purifier", de: "Wasseraufbereitung" }, cost: 150, unlocks: ["building:water_purifier"], text: { en: "Clean water sells: a steady source of Credits.", de: "Sauberes Wasser verkauft sich: eine feste Quelle für Credits." } }
+        t1_b: { name: { en: "Betting office", de: "Wettbüro" }, cost: 200, unlocks: ["building:betting_office"], text: { en: "Everyone bets on the fights; the house always wins.", de: "Alle wetten auf die Kämpfe; die Bank gewinnt immer." } }
+    ways:
+      name: { en: "Hidden ways", de: "Verborgene Wege" }
+      nodes:
+        t1_c: { name: { en: "Tunnel access", de: "Tunnelzugang" }, cost: 150, unlocks: ["building:tunnel_access"], text: { en: "Moves that start in that territory cost 1 AP less.", de: "Züge, die in diesem Gebiet beginnen, kosten 1 AP weniger." } }
+    base:
+      name: { en: "Hideout", de: "Unterschlupf" }
+      nodes:
+        t1_d: { name: { en: "Fortified hideout", de: "Befestigter Unterschlupf" }, cost: 300, unlocks: ["capital:fortified_hideout"], text: { en: "The next hideout level: more Credits per round and a bigger vault.", de: "Die nächste Stufe des Unterschlupfs: mehr Credits pro Runde und ein größerer Tresor." } }
+
+tier_2:
+  name: { en: "Turf rule", de: "Revierherrschaft" }
+  requires: fortified_hideout
+  groups:
+    rackets:
+      name: { en: "Rackets", de: "Geschäfte" }
+      nodes:
+        t2_a: { name: { en: "Smelter", de: "Schmelze" }, cost: 300, unlocks: ["building:smelter"], text: { en: "Melts scrap into metal that sells well.", de: "Schmilzt Schrott zu Metall, das sich gut verkauft." } }
+    fighters:
+      name: { en: "Fighters", de: "Kämpfer" }
+      nodes:
+        t2_b: { name: { en: "Garage", de: "Garage" }, cost: 250, unlocks: ["building:garage"], text: { en: "Room for one more vehicle.", de: "Platz für ein weiteres Fahrzeug." } }
+        t2_c: { name: { en: "Beast pen", de: "Bestienzwinger" }, cost: 250, unlocks: ["building:beast_pen"], text: { en: "Room for one more beast.", de: "Platz für eine weitere Bestie." } }
+    defence:
+      name: { en: "Defence", de: "Verteidigung" }
+      nodes:
+        t2_d: { name: { en: "Bunker", de: "Bunker" }, cost: 200, unlocks: ["building:bunker"], text: { en: "+2 tactical advantage when the territory is attacked.", de: "+2 taktischer Vorteil, wenn das Gebiet angegriffen wird." } }
+    base:
+      name: { en: "Hideout", de: "Unterschlupf" }
+      nodes:
+        t2_e: { name: { en: "Stronghold", de: "Festung" }, cost: 600, unlocks: ["capital:stronghold"], text: { en: "The highest hideout level: the most Credits and an unlimited vault.", de: "Die höchste Stufe des Unterschlupfs: die meisten Credits und ein unbegrenzter Tresor." } }
+
+tier_3:
+  name: { en: "Kingpin", de: "Platzhirsch" }
+  requires: stronghold
+  groups:
+    rackets:
+      name: { en: "Rackets", de: "Geschäfte" }
+      nodes:
+        t3_a: { name: { en: "Black market", de: "Schwarzmarkt" }, cost: 500, unlocks: ["building:black_market"], text: { en: "Everything has a price, and you set it.", de: "Alles hat seinen Preis, und du legst ihn fest." } }
+    sight:
+      name: { en: "Sight", de: "Sicht" }
+      nodes:
+        t3_b: { name: { en: "Signal tower", de: "Signalturm" }, cost: 300, unlocks: ["building:signal_tower"], text: { en: "Sees 5 territories far.", de: "Sieht 5 Gebiete weit." } }

@@ -144,6 +144,26 @@ export const MapgenSchema = z
     limits: z.object({ hexCount: z.tuple([z.number().int(), z.number().int()]) }).strict(),
     river: z.object({ minLength: z.number().int().min(1), minFords: z.number().int().min(0) }).strict(),
     wizard: z.array(z.string()),
+    /**
+     * 0.12.0: map variants a host can pick instead of the standard map (at most three, in this order in the map key).
+     * `open` fills the map; `clusters` are round groups (a field, or a field with up to `maxRadius` rings) with open
+     * land between them. Terrain weights pick the terrain inside each group. `openPct` is the default share of open land.
+     */
+    variants: z
+      .record(
+        z.string(),
+        z
+          .object({
+            name: LocalizedTextSchema,
+            hint: LocalizedTextSchema.optional(),
+            open: z.object({ name: LocalizedTextSchema, terrains: z.record(z.string(), weight) }).strict(),
+            clusters: z.object({ name: LocalizedTextSchema, terrains: z.record(z.string(), weight), maxRadius: z.number().int().min(0).max(3) }).strict(),
+            openPct: z.number().int().min(0).max(100).multipleOf(5),
+          })
+          .strict(),
+      )
+      .refine((v) => Object.keys(v).length <= 3, "At most three map variants")
+      .optional(),
   })
   .strict();
 

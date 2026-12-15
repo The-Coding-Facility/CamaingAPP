@@ -1,0 +1,8 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Edicts: Burning Worlds has no interventions, rituals or decrees (same keys as Crowns and Blades).
+#   disease   what a toxic outbreak (events.yaml, catastrophes) does to an infected territory
+# ─────────────────────────────────────────────────────────────────────────────
+interventions: {}
+rituals: {}
+decrees: {}
+disease: { productionPenaltyPct: 50, spreadChancePct: 20 } # TEMPORARY

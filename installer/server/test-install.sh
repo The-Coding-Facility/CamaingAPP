@@ -20,6 +20,11 @@ for dir in "$ROOT"/modes/*/; do
   [ -f "$dir/mode.yaml" ] || continue
   mkdir -p "$PKG/modes/$(basename "$dir")"
   cp "$dir"*.yaml "$PKG/modes/$(basename "$dir")/"
+  for v in "$dir"versions/*/; do
+    [ -f "$v/mode.yaml" ] || continue
+    mkdir -p "$PKG/modes/$(basename "$dir")/versions/$(basename "$v")"
+    cp "$v"*.yaml "$PKG/modes/$(basename "$dir")/versions/$(basename "$v")/"
+  done
 done
 cp -r "$ROOT/installer/server" "$PKG/installer"
 echo "0.0.0-test" > "$PKG/VERSION"
@@ -39,6 +44,11 @@ grep -q "campaign.example.com {" "$PREFIX/etc/warforge/Caddyfile" || fail "Caddy
 RULES="$PREFIX/opt/warforge/modes/crowns-and-blades/rules.yaml"
 [ -f "$RULES" ] || fail "modes not installed"
 [ -f "$PREFIX/opt/warforge/modes-default/crowns-and-blades/rules.yaml" ] || fail "modes-default missing"
+# 0.12.0: archived mode versions are installed next to the newest one.
+for v in "$PKG"/modes/*/versions/*/; do
+  rel="${v#"$PKG"/modes/}"
+  [ -f "$PREFIX/opt/warforge/modes/$rel/mode.yaml" ] || fail "archived version $rel not installed"
+done
 [ -x "$PREFIX/usr/local/bin/warforge" ] || fail "warforge command missing"
 [ -f "$PREFIX/etc/systemd/system/warforge.service" ] || fail "service unit missing"
 grep -q "$PREFIX/opt/warforge/app/server.js" "$PREFIX/etc/systemd/system/warforge.service" || fail "service unit paths not filled in"
@@ -87,6 +97,10 @@ grep -q "# command of 0.0.1-test" "$PREFIX/usr/local/bin/warforge" || fail "upda
 grep -q "# update script of 0.0.1-test" "$PREFIX/opt/warforge/installer/update.sh" || fail "update did not install the new update script"
 grep -q "# my house rule" "$RULES" || fail "update overwrote edited rules.yaml"
 [ -f "$PREFIX/opt/warforge/modes/zz-test-mode/mode.yaml" ] || fail "update did not add the new mode"
+for v in "$PKG"/modes/*/versions/*/; do
+  rel="${v#"$PKG"/modes/}"
+  cmp -s "$v/mode.yaml" "$PREFIX/opt/warforge/modes/$rel/mode.yaml" || fail "update did not keep the shipped archived version $rel"
+done
 if ls "$PREFIX"/etc/systemd/system/*.prev "$PREFIX"/usr/local/bin/*.prev > /dev/null 2>&1; then fail "update left .prev files"; fi
 "$PREFIX/usr/local/bin/warforge" version | grep -q "0.0.1-test" || fail "warforge version after update"
 [ "$(grep -c "Updating" "$TMP/update.log")" = 1 ] || fail "the update ran more than once"

@@ -29,6 +29,14 @@ describe("modes service", () => {
     expect(svc.get("crowns-and-blades")!.terrain.plains!.slots).toBe(2);
   });
 
+  it("ships Burning Worlds 0.1.1 with 0.1.0 still selectable, and no load errors (0.12.0)", () => {
+    svc = createModesService(REPO_MODES, { watch: false });
+    expect(Object.values(svc.errors()).flat()).toEqual([]);
+    const bw = svc.list().filter((m) => m.id.startsWith("burning-worlds")).map((m) => [m.id, m.data.meta.version]);
+    expect(bw).toEqual([["burning-worlds", "0.1.1"], ["burning-worlds@0.1.0", "0.1.0"]]);
+    expect(svc.get("burning-worlds")!.mapgen.variants!.burned).toBeDefined();
+  });
+
   it("lists archived versions from versions/<version>/ next to the newest, newest first (0.12.0)", () => {
     const dir = tempModes();
     const old = join(dir, "crowns-and-blades", "versions", "0.0.9");

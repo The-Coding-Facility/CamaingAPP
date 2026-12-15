@@ -81,6 +81,11 @@ export interface GeneratedMap {
 
 export function generateMap(params: MapParams, playerCount: number, mode: ModeData): GeneratedMap {
   if (mode.mapgen.topology === "routes") return generateRoutesMap(params, playerCount, mode);
+  if (params.variant) {
+    const v = Object.values(mode.mapgen.variants ?? {})[params.variant - 1];
+    if (!v) throw new RuleError("INVALID_MAP_KEY", "This mode has no such map variant");
+    return generateVariantMap(params, playerCount, mode, v);
+  }
   const rng = createRng(params.seed);
   const cells = layout(params.hexCount);
   const byKey = new Map(cells.map((c, i) => [axialKey(c), i]));
@@ -175,6 +180,84 @@ export function generateMap(params: MapParams, playerCount: number, mode: ModeDa
     buildings: [],
     camp: camp[i]!,
   }));
+  return { fields, spawns: spawns.map((s) => ids[s]!) };
+}
+
+type MapVariant = NonNullable<ModeData["mapgen"]["variants"]>[string];
+const weighted = (w: Record<string, number>) => {
+  const list = Object.entries(w).filter(([, x]) => x > 0).map(([value, weight]) => ({ value, weight }));
+  return list.length > 0 ? list : Object.keys(w).slice(0, 1).map((value) => ({ value, weight: 1 }));
+};
+
+/**
+ * 0.12.0: a map variant (Burning Worlds: Burned). Open land fills the map; clusters are round — a single field or a
+ * field with its ring(s) — and never touch each other, so they never form chains. `openPct` of the fields stay open
+ * (clusters stop short when no free room is left). No rivers; the ruins switch does not apply.
+ */
+function generateVariantMap(params: MapParams, playerCount: number, mode: ModeData, v: MapVariant): GeneratedMap {
+  const rng = createRng(params.seed);
+  const cells = layout(params.hexCount);
+  const byKey = new Map(cells.map((c, i) => [axialKey(c), i]));
+  const nbrs = cells.map((c) => neighbors(c).map((n) => byKey.get(axialKey(n))).filter((i): i is number => i !== undefined));
+  const all = cells.map((_, i) => i);
+  const target = Math.round((cells.length * (100 - (params.openPct ?? v.openPct))) / 100);
+
+  // 1. Round clusters with open land between them.
+  const cluster = cells.map(() => false);
+  const taken = cells.map(() => false); // cluster fields and their neighbours
+  let placed = 0;
+  while (placed < target) {
+    const free = all.filter((i) => !taken[i]);
+    if (free.length === 0) break;
+    const centre = free[nextInt(rng, 0, free.length - 1)]!;
+    let radius = nextInt(rng, 0, v.clusters.maxRadius);
+    let disc = [centre];
+    for (; radius > 0; radius--) {
+      const d = all.filter((i) => distance(cells[centre]!, cells[i]!) <= radius);
+      if (d.length <= target - placed && d.every((i) => !taken[i])) {
+        disc = d;
+        break;
+      }
+    }
+    for (const i of disc) {
+      cluster[i] = true;
+      taken[i] = true;
+      for (const n of nbrs[i]!) taken[n] = true;
+    }
+    placed += disc.length;
+  }
+
+  // 2. Terrain: open land in patches (like the standard map), clusters by their weights.
+  const terrain: string[] = new Array(cells.length).fill("");
+  const open = weighted(v.open.terrains);
+  const inside = weighted(v.clusters.terrains);
+  for (const i of shuffle(rng, [...all])) {
+    if (cluster[i]) {
+      terrain[i] = pickWeighted(rng, inside);
+      continue;
+    }
+    const near = nbrs[i]!.filter((n) => !cluster[n] && terrain[n]);
+    terrain[i] = near.length > 0 && nextFloat(rng) < CLUSTER_CHANCE ? terrain[near[nextInt(rng, 0, near.length - 1)]!]! : pickWeighted(rng, open);
+  }
+
+  // 3. Starts on open land (on a start terrain), spread out.
+  const openTerrains = Object.keys(v.open.terrains);
+  const startTerrain = openTerrains.find((t) => mode.terrain[t]?.spawn.allowStart) ?? openTerrains[0]!;
+  const openCells = all.filter((i) => !cluster[i] && mode.terrain[terrain[i]!]?.passable);
+  const candidates = openCells.length >= playerCount ? openCells : all.filter((i) => mode.terrain[terrain[i]!]?.passable);
+  const spawns = spreadSpawns(rng, candidates, playerCount, (a, b) => distance(cells[a]!, cells[b]!));
+  for (const s of spawns) if (!cluster[s]) terrain[s] = startTerrain;
+
+  // 4. Names and neutral camps (on open land, away from starts).
+  const ids = fieldNames(rng, cells.length);
+  const camp = cells.map(() => false);
+  if (params.camps) {
+    for (const i of openCells) {
+      if (spawns.some((s) => distance(cells[s]!, cells[i]!) < 3)) continue;
+      if (nextFloat(rng) < CAMP_CHANCE) camp[i] = true;
+    }
+  }
+  const fields: FieldState[] = cells.map((c, i) => ({ id: ids[i]!, q: c.q, r: c.r, terrain: terrain[i]!, baseTerrain: terrain[i]!, ownerId: null, controlBy: {}, road: false, buildings: [], camp: camp[i]! }));
   return { fields, spawns: spawns.map((s) => ids[s]!) };
 }
 

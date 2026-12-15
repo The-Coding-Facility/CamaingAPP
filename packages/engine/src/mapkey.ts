@@ -16,6 +16,10 @@ export interface MapParams {
    * weight key (`mapgen.defaults.weights` order; Crowns and Blades: TERRAIN_WEIGHT_KEYS).
    */
   weights: Record<string, number>;
+  /** 0.12.0: 0 = the standard map, 1–3 = the mode's map variants in `mapgen.variants` order. */
+  variant?: number;
+  /** 0.12.0: map variants only — share of open land in % (steps of 5; kept in the first weight slot). */
+  openPct?: number;
 }
 
 const ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"; // Crockford base32
@@ -31,7 +35,7 @@ const LAYOUT: [string, number][] = [
   ["rivers", 4],
   ["ruins", 1],
   ["camps", 1],
-  ["reserved", 2],
+  ["variant", 2],
   ...TERRAIN_WEIGHT_KEYS.map((k): [string, number] => [`w_${k}`, 5]),
 ];
 
@@ -43,8 +47,14 @@ export function encodeMapKey(p: MapParams, keys: readonly string[] = TERRAIN_WEI
   checkRange("seed", p.seed, 0, 0xffffffff);
   checkRange("hexCount", p.hexCount, 2, 1000);
   checkRange("rivers", p.rivers, 0, 15);
-  const slots = TERRAIN_WEIGHT_KEYS.map((_, i) => (keys[i] !== undefined ? (p.weights[keys[i]!] ?? 0) : 0));
-  keys.slice(0, slots.length).forEach((k, i) => checkRange(`weights.${k}`, slots[i]!, 0, 31));
+  const variant = p.variant ?? 0;
+  checkRange("variant", variant, 0, 3);
+  let slots = TERRAIN_WEIGHT_KEYS.map((_, i) => (keys[i] !== undefined ? (p.weights[keys[i]!] ?? 0) : 0));
+  if (variant > 0) {
+    // A map variant keeps its open-land share (in steps of 5 %) in the first weight slot; the other slots stay empty.
+    checkRange("openPct", p.openPct ?? 0, 0, 100);
+    slots = TERRAIN_WEIGHT_KEYS.map((_, i) => (i === 0 ? Math.round((p.openPct ?? 0) / 5) : 0));
+  } else keys.slice(0, slots.length).forEach((k, i) => checkRange(`weights.${k}`, slots[i]!, 0, 31));
   const values: Record<string, bigint> = {
     version: VERSION,
     seed: BigInt(p.seed),
@@ -52,7 +62,7 @@ export function encodeMapKey(p: MapParams, keys: readonly string[] = TERRAIN_WEI
     rivers: BigInt(p.rivers),
     ruins: p.ruins ? 1n : 0n,
     camps: p.camps ? 1n : 0n,
-    reserved: 0n,
+    variant: BigInt(variant),
   };
   TERRAIN_WEIGHT_KEYS.forEach((k, i) => (values[`w_${k}`] = BigInt(slots[i]!)));
   let acc = 0n;
@@ -88,6 +98,8 @@ export function decodeMapKey(key: string, keys: readonly string[] = TERRAIN_WEIG
     ruins: out.ruins === 1,
     camps: out.camps === 1,
     weights: Object.fromEntries(keys.slice(0, TERRAIN_WEIGHT_KEYS.length).map((k, i) => [k, out[`w_${TERRAIN_WEIGHT_KEYS[i]}`]!])),
+    // Standard maps carry no variant (their params look as before 0.12.0).
+    ...(out.variant ? { variant: out.variant, openPct: Math.min(100, out[`w_${TERRAIN_WEIGHT_KEYS[0]}`]! * 5) } : {}),
   };
   if (params.hexCount < 2 || params.hexCount > 1000) throw new RuleError("INVALID_MAP_KEY", "Map key holds an invalid hex count");
   return params;

@@ -1,0 +1,31 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Map generator of Burning Worlds: hex territories (same keys as Crowns and Blades, see its mapgen.yaml)
+#   rivers   lava channels with at least one slag bridge each
+#   ruins    the wizard's switch for ruin territories
+#   camps    neutral outlaw camps to fight
+# ─────────────────────────────────────────────────────────────────────────────
+topology: hex
+defaults:
+  hexCount: 40
+  rivers: 2
+  ruins: true
+  camps: true
+  weights: # TEMPORARY
+    slag_plain: 20
+    ruined_hab: 12
+    ash_dunes: 8
+    refinery: 5
+    toxic_sump: 6
+    collapsed_tunnels: 6
+    scrap_heaps: 10
+    sinkhole: 3
+    ruins: 4
+limits: { hexCount: [8, 200] }
+river: { minLength: 4, minFords: 1 }
+ruinsTerrain: ruins
+wizard: [hexCount, rivers, ruins, camps, weights]
+wizardLabels:
+  hexCount: { en: Territories, de: Gebiete }
+  rivers: { en: Lava channels, de: Lavakanäle }
+  ruins: { en: Ruins, de: Ruinen }
+  camps: { en: Outlaw camps, de: Gesetzlosenlager }

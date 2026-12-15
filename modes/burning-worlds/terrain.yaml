@@ -127,6 +127,47 @@ ruins:
   buildTimeMultiplier: 1
   effects: []
   spawn: { allowStart: false }
+# 0.12.0: the Burned map variant (mapgen.yaml: variants.burned) uses only desert, dune, city and ruins.
+desert:
+  name: { en: Desert, de: Wüste }
+  color: "#c9a66b"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: true }
+dune:
+  name: { en: Dune, de: Düne }
+  color: "#b8925a"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: true
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  spawn: { allowStart: false }
+city:
+  name: { en: City, de: Stadt }
+  color: "#7d7366"
+  slots: 1
+  bonusSlots: 0
+  passable: true
+  claimable: true
+  slowIfNotOwned: false
+  tacticalAdvantage: { attacker: 0, defender: 0 }
+  buildTimeDelta: 0
+  buildTimeMultiplier: 1
+  effects: []
+  outputBonusPct: { gold: 25 }
+  spawn: { allowStart: false }
 river:
   name: { en: Lava channel, de: Lavakanal }
   color: "#c2410c"

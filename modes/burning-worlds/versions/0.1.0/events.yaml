@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# Random events (if enabled in the campaign) and catastrophes (the host can trigger them).
+# Same keys as Crowns and Blades (see its edicts.yaml, "Effects", for every effect):
+#   weight      relative chance among the events of its list
+#   chancePct   chance per round that a random event happens to a gang at all
+#   requires    a building the gang needs for this event
+#   gain        Credits won (negative = lost); this mode has no other resource
+# All values TEMPORARY.
+# ─────────────────────────────────────────────────────────────────────────────
+random:
+  chancePct: 25
+  enemyTerritoryBonusPct: 5
+  events:
+    raid: { name: { en: Raid, de: Überfall }, weight: 3, bad: true, effect: { gain: { gold: -100 } }, text: { en: Raiders break into your stash and take 100 Credits., de: Plünderer brechen in dein Versteck ein und nehmen 100 Credits mit. } }
+    hidden_cache: { name: { en: Hidden cache, de: Verstecktes Lager }, weight: 3, bad: false, effect: { gain: { gold: 150 } }, text: { en: "Your fighters find a forgotten cache: +150 Credits.", de: "Deine Kämpfer finden ein vergessenes Lager: +150 Credits." } }
+    protection_money: { name: { en: Protection money, de: Schutzgeld }, weight: 2, bad: false, effect: { gain: { gold: 80 } }, text: { en: "The locals pay up: +80 Credits.", de: "Die Leute zahlen: +80 Credits." } }
+    hired_guns: { name: { en: Hired guns, de: Söldner }, weight: 1, bad: false, effect: { action: spawnUnit, unit: { name: Hired guns, typeId: infantry, models: 3, points: 100 } }, text: { en: A few hired guns join your gang., de: Ein paar Söldner schließen sich deiner Bande an. } }
+    yard_fire: { name: { en: Yard fire, de: Brand im Schrottplatz }, weight: 1, bad: true, requires: scrap_yard, effect: { action: blockField, building: scrap_yard, rounds: 2 }, text: { en: A scrap yard burns and earns nothing for 2 rounds., de: Ein Schrottplatz brennt und bringt 2 Runden nichts ein. } }
+    cave_in: { name: { en: Cave-in, de: Einsturz }, weight: 1, bad: true, requires: tunnel_access, effect: { action: blockField, building: tunnel_access, rounds: 2 }, text: { en: A tunnel access caves in and is useless for 2 rounds., de: Ein Tunnelzugang stürzt ein und ist 2 Runden nutzlos. } }
+    turf_trouble: { name: { en: Turf trouble, de: Ärger im Revier }, weight: 1, bad: true, effect: { action: unrest, rounds: 2 }, text: { en: Trouble in your farthest territory; it earns nothing for 2 rounds., de: Ärger in deinem entferntesten Gebiet; es bringt 2 Runden nichts ein. } }
+catastrophes:
+  firestorm: { name: { en: Great fire, de: Großbrand }, effect: { action: blockField, fields: 3, rounds: 2 }, text: { en: Fire sweeps through three territories; their buildings earn nothing for 2 rounds., de: Feuer fegt durch drei Gebiete; ihre Gebäude bringen 2 Runden nichts ein. } }
+  quake: { name: { en: Quake, de: Beben }, effect: { action: blockField, terrain: collapsed_tunnels, rounds: 2 }, text: { en: Collapsed tunnels give way; buildings there earn nothing for 2 rounds., de: Eingestürzte Tunnel geben nach; Gebäude dort bringen 2 Runden nichts ein. } }
+  slag_flood: { name: { en: Slag flood, de: Schlackeflut }, effect: { action: blockField, terrain: slag_plain, rounds: 1 }, text: { en: Molten slag floods the plains; buildings there earn nothing for 1 round., de: Flüssige Schlacke flutet die Felder; Gebäude dort bringen 1 Runde nichts ein. } }
+  toxic_bloom: { name: { en: Toxic bloom, de: Giftblüte }, effect: { action: infect, fields: 2 }, text: { en: Two territories are poisoned and earn less until cured., de: "Zwei Gebiete werden vergiftet und bringen weniger ein, bis sie geheilt sind." } }

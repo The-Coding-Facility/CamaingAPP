@@ -12,7 +12,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 id: burning-worlds
 name: { en: Burning Worlds, de: Burning Worlds }
-version: "0.1.0"
+version: "0.1.1"
 defaultTheme: scifi
 wip: true
 features: [weather, fog_of_war, research, quests, events]
