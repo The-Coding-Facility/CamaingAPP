@@ -121,3 +121,25 @@ describe("a created faction's own research (0.12.0)", () => {
     expect(screen.getByRole("listitem", { name: "Type research 1" })).toBeTruthy();
   });
 });
+
+describe("created factions in test mode (0.12.0)", () => {
+  it("are the factions the players on this device choose from", async () => {
+    const bw = loadBundledModes()["burning-worlds"]!;
+    const create = vi.fn(async (i: CreateCampaignInput) => ({ id: "c1", name: i.name, modeId: i.modeId, status: "active" as const, round: 1, playerCount: 2, joinedCount: 2, isHost: true, createdAt: "" }));
+    renderApp(<CreateWizard />, { backend: { ...fakeBackend(user, { listModes: async () => [modeSummary(bw)], createCampaign: create }), kind: "local" } });
+    await screen.findByText("Burning Worlds");
+    fireEvent.change(screen.getByLabelText("Campaign name"), { target: { value: "Dust" } });
+    for (let i = 0; i < 10 && !screen.queryByRole("heading", { name: "Faction creator" }); i++) await next();
+    await click(screen.getByRole("button", { name: "New faction" }));
+    await click(screen.getByRole("button", { name: "New faction" }));
+    fireEvent.change(screen.getByLabelText("Name of faction 1"), { target: { value: "Ash Kings" } });
+    fireEvent.change(screen.getByLabelText("Name of faction 2"), { target: { value: "Rust Saints" } });
+    for (let i = 0; i < 4 && !screen.queryByLabelText("Name 1"); i++) await next();
+    const choice = screen.getAllByLabelText("Faction")[0] as HTMLSelectElement;
+    expect([...choice.options].map((o) => o.textContent)).toEqual(["Ash Kings", "Rust Saints"]);
+    fireEvent.change(screen.getByLabelText("Name 1"), { target: { value: "Anna" } });
+    fireEvent.change(screen.getByLabelText("Name 2"), { target: { value: "Brand" } });
+    await click(screen.getByRole("button", { name: "Create campaign" }));
+    expect(create.mock.calls[0]![0].localPlayers!.map((p) => p.factionId)).toEqual(["faction_1", "faction_2"]);
+  });
+});

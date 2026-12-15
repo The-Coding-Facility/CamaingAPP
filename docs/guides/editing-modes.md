@@ -1,9 +1,9 @@
 ---
 title: "War-Forge — Editing Game Values"
-subtitle: "Where every number of Crowns and Blades, Starfall and Burning Worlds lives, and how to change it"
+subtitle: "Where every number of Crowns and Blades, Starfall and Burning Worlds lives, and how to change it (version 0.12.0)"
 ---
 
-All rules, costs, texts and numbers of the game modes *Crowns and Blades*, *Starfall* and *Burning Worlds* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files. This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall, section 8 Burning Worlds.
+All rules, costs, texts and numbers of the game modes *Crowns and Blades*, *Starfall* and *Burning Worlds* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files (Burning Worlds has one optional extra file, `faction-types.yaml`). This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall, section 8 Burning Worlds, and section 9 what 0.12.0 added: mode versions, neutral armies, map variants and faction types.
 
 # 1. Where the files are
 
@@ -13,7 +13,7 @@ All rules, costs, texts and numbers of the game modes *Crowns and Blades*, *Star
 | **Windows app** (Test mode) | `Documents\War-Forge\modes\<mode>\` | After closing and reopening the app. |
 | **The project** (GitHub) | `modes/<mode>/` | With the next version you build — the Android app, the browser preview and new installers use these. |
 
-`<mode>` is `crowns-and-blades` or `starfall`. An update adds the folder of a new mode; it never touches folders you edited.
+`<mode>` is `crowns-and-blades`, `starfall` or `burning-worlds`. An update adds the folder of a new mode; it never touches folders you edited. Older versions of a mode sit in `<mode>/versions/<version>/` (section 9); an update always replaces those with the shipped ones.
 | Android app, browser preview | — | Cannot be edited; they use the files shipped with the version. |
 
 **Who gets the change:** new campaigns. Running campaigns keep the values they were started with, so nobody's game changes in the middle of a war. (Only when an app update changes the file format do running campaigns switch to the current files once.)
@@ -245,4 +245,74 @@ chem_lab:
 ```
 
 **Bring diplomacy back** — set `enabled: true` in `diplomacy.yaml` and copy the rest of the file from Crowns and Blades (the treaties). The same works for `merchants.yaml`.
+
+# 9. New in 0.12.0
+
+## Mode versions
+
+From 0.12.0 on, an old version of a mode stays playable next to the new one. The newest version lives in the mode folder as before; every kept older version is a complete copy of the mode's files in `versions/<version>/`:
+
+```text
+modes/burning-worlds/                 ← newest version, 0.1.1
+modes/burning-worlds/versions/0.1.0/  ← every file of version 0.1.0
+```
+
+**Make a new version and keep the old one:** copy every `.yaml` file of the mode into `versions/<current version>/` (the folder name must match the `version` in that copy's `mode.yaml`), then raise `version` in the mode folder's own `mode.yaml` and change values there. Hosts see the mode once in the wizard and pick the version in the list below it; a campaign keeps its version for good. Archived versions are not meant for editing: on the server an update always replaces `versions/` with the shipped folders.
+
+## Neutral armies and bases (`battle.yaml` → `neutrals`)
+
+Only used when a host switches neutral armies on in the wizard (with a chance per round).
+
+| Key | Meaning | Now |
+|---|---|---|
+| `armyPoints` / `basePoints` | points of a neutral army / a base in a battle | 300 / 600 (Starfall 400 / 750) |
+| `armyPlunder` / `basePlunder` | plunder for beating it | 30 / 80 (Burning Worlds 80 / 200, Starfall 40 / 90) |
+| `fieldsPerBase` | one base per this many fields (at least one) | 30 |
+| `armiesPerBase` | armies a base can have out at the same time | 2 |
+
+Without the `neutrals` line a mode uses the values of Crowns and Blades.
+
+## Map variants (`mapgen.yaml` → `variants`)
+
+A map variant replaces the standard map when a host picks it in the wizard. Burning Worlds has one, **Burned**:
+
+```text
+variants:
+  burned:
+    name: { en: Burned, de: Burned }
+    open:                                  # the land that fills the map
+      name: { en: Desert, de: Wüste }
+      terrains: { desert: 3, dune: 1 }     # weights: 3 desert for every dune
+    clusters:                              # round groups with open land between them
+      name: { en: City, de: Stadt }
+      terrains: { city: 3, ruins: 1 }
+      maxRadius: 2                         # 0 = single fields, 1 = with one ring, 2 = two rings
+    openPct: 70                            # the wizard's default desert share (steps of 5 %)
+```
+
+The terrains themselves are in `terrain.yaml`: `desert` (open), `dune` (`slowIfNotOwned: true`), `city` (`outputBonusPct: { gold: 25 }`) and the existing `ruins` (+1 for the defender). A variant has no rivers and ignores the ruins switch. A mode can have up to three variants.
+
+## Faction types (`faction-types.yaml`, Burning Worlds)
+
+Hosts create factions in the wizard (a name and a faction type each); they replace Gang 1–8 in that campaign. A faction type gives its factions:
+
+```text
+placeholdertype:
+  name: { en: Placeholder type, de: Platzhaltertyp }
+  resource:                       # the faction's own resource
+    name: { en: Special resource, de: Sonderressource }
+  research:                       # exactly 4, only for that faction
+    - name: { en: Type research 1, de: Typ-Forschung 1 }
+      cost: 150
+  abilities:                      # exactly 4, effects as in factions.yaml
+    - name: { en: Type ability 1, de: Typ-Fähigkeit 1 }
+      text: { en: "…", de: "…" }
+      effects: {}
+```
+
+A new faction type is a new block with its own id; it appears in the wizard's type list. The research entries become the faction's own group in the first research tier. Any research group can be limited to factions with `factions: [faction_id]` in `research.yaml`.
+
+## Price lists
+
+Price lists are not part of the mode files: hosts download a template in the campaign wizard, fill it in and upload it. The first line names the columns (`Fraction`, `Name`, `Costs`, `Traits/Keywords` and any own columns), the first item row is the example “Sword”, and an optional keyword section explains the keywords. *Save configuration* (Burning Worlds) writes the created factions and the price list into one file that a later campaign can load.
 

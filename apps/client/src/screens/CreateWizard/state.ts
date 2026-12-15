@@ -67,6 +67,13 @@ export function stepsFor(local: boolean, mode?: ModeSummary): StepId[] {
   return ["details", "rules", "mapKey", "labels", "map", ...factions, "priceList", ...(local ? (["players"] as StepId[]) : [])];
 }
 
+/** Players with a faction they can have: one no longer on offer (after factions were created) gets the next one. */
+export function effectivePlayers(s: WizardState, mode?: ModeSummary): WizardState["players"] {
+  const ids = factionChoices(s, mode).map((f) => f.id);
+  if (ids.length === 0) return s.players;
+  return s.players.map((p, i) => (ids.includes(p.factionId) ? p : { ...p, factionId: ids[i % ids.length]! }));
+}
+
 /** The factions players choose from: the created ones (faction_1 …) or the mode's. */
 export function factionChoices(s: WizardState, mode?: ModeSummary): { id: string; name: ModeSummary["name"] }[] {
   if (s.factions.length > 0) return s.factions.map((f, i) => ({ id: `faction_${i + 1}`, name: { en: f.name.trim() || `#${i + 1}`, de: f.name.trim() || `#${i + 1}` } }));
@@ -195,7 +202,7 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
     }
   }
   if (step === "players") {
-    const ps = s.players;
+    const ps = effectivePlayers(s, mode);
     e.count = ps.length >= 2 && ps.length <= 8 ? null : { key: "wizard.playersHint" };
     e.names = ps.every((p) => p.name.trim()) ? null : { key: "wizard.nameRequired" };
     e.factions = s.allowDuplicateFactions || new Set(ps.map((p) => p.factionId)).size === ps.length ? null : { key: "wizard.duplicateFaction" };
@@ -250,7 +257,7 @@ export function buildInput(s: WizardState, local: boolean, seed: number, mode?: 
     settings,
     ...(local
       ? {
-          localPlayers: s.players.map(({ pin, ...p }) => ({ ...p, name: p.name.trim(), ...(s.passAndPlay && pin ? { pin } : {}) })),
+          localPlayers: effectivePlayers(s, mode).map(({ pin, ...p }) => ({ ...p, name: p.name.trim(), ...(s.passAndPlay && pin ? { pin } : {}) })),
           ...(s.passAndPlay ? { passAndPlay: true } : {}),
         }
       : {}),

@@ -275,6 +275,76 @@ export const DEFAULT_HANDBOOK: ManualEntry[] = [
       de: "Ein dritter Spielmodus für Bandenkampagnen in einer brennenden Industriewüste. Die Karte besteht aus Gebieten; deine Bande beginnt mit ihrem Unterschlupf und zwei Gebieten daneben. Credits sind die einzige Ressource: Gebäude, Forschung, Ausbau und Kämpfer kosten alle Credits. Jedes Gebiet trägt genau ein Gebäude (der Unterschlupf füllt sein eigenes), und Gebäude haben keine Erweiterungen; ein eingenommenes Gebiet bleibt leer. Forschung wird mit Credits bezahlt und schaltet weitere Gebäude und die nächsten Stufen des Unterschlupfs frei, die jede Runde mehr Credits bringen. Es gibt keine Diplomatie, keinen Markt und keine Händler; Zufallsereignisse, Katastrophen, Wetter und Startmissionen bleiben. Die Bandenfähigkeiten sind vorerst Platzhalter.",
     },
   },
+  {
+    id: "mode-versions",
+    order: 28,
+    tags: ["modes"],
+    question: { en: "Can I play an older version of a mode?", de: "Kann ich eine ältere Version eines Modus spielen?" },
+    answer: {
+      en: "Yes, from 0.12.0 on. When a mode gets a new version, the old one stays selectable: in the campaign wizard the mode appears once, and a Version list below it offers the newest and every kept older version (for example Burning Worlds v0.1.1 and v0.1.0). A campaign always keeps the version it was started with.",
+      de: "Ja, ab 0.12.0. Bekommt ein Modus eine neue Version, bleibt die alte wählbar: Im Kampagnen-Assistenten erscheint der Modus einmal, und eine Versionsliste darunter bietet die neueste und jede aufbewahrte ältere Version an (zum Beispiel Burning Worlds v0.1.1 und v0.1.0). Eine Kampagne behält immer die Version, mit der sie begonnen wurde.",
+    },
+  },
+  {
+    id: "field-window",
+    order: 29,
+    tags: ["map", "economy"],
+    question: { en: "How do I build from the map?", de: "Wie baue ich direkt auf der Karte?" },
+    answer: {
+      en: "Tap one of your fields: the window under the map offers everything you can do there — build a building where there is room, add extensions to a building, and upgrade your capital on its field. Buildings you cannot build yet hide behind “Show unavailable”. The “i” next to the terrain explains what the field does: building slots, movement, battle advantage, build time and income.",
+      de: "Tippe auf eines deiner Felder: Das Fenster unter der Karte bietet alles, was dort möglich ist — ein Gebäude bauen, wo Platz ist, Erweiterungen an ein Gebäude setzen und deine Hauptstadt auf ihrem Feld ausbauen. Gebäude, die du noch nicht bauen kannst, stehen hinter „Nicht verfügbare zeigen“. Das „i“ neben dem Gelände erklärt, was das Feld bewirkt: Bauplätze, Bewegung, Kampfvorteil, Bauzeit und Ertrag.",
+    },
+  },
+  {
+    id: "purchase-approval",
+    order: 30,
+    tags: ["military"],
+    question: { en: "Why does the host have to approve my purchase?", de: "Warum muss der Spielleiter meinen Kauf genehmigen?" },
+    answer: {
+      en: "When the campaign asks for approval, every recruit and every change to a soldier's points or equipment waits for the host (or the deputy the host chose) before you can press Ready. The host approves, rejects (your Credits or gold come back) or corrects the price (the difference is charged or refunded). The deputy's own purchases are decided by the host — or, without a host, by another player.",
+      de: "Wenn die Kampagne Genehmigungen verlangt, wartet jede Rekrutierung und jede Änderung an Punkten oder Ausrüstung eines Soldaten auf den Spielleiter (oder den Vertreter, den er bestimmt hat), bevor du Bereit drücken kannst. Der Spielleiter genehmigt, lehnt ab (deine Credits oder dein Gold kommen zurück) oder korrigiert den Preis (die Differenz wird abgebucht oder erstattet). Über Käufe des Vertreters entscheidet der Spielleiter — oder, ohne Spielleiter, ein anderer Spieler.",
+    },
+  },
+  {
+    id: "price-list",
+    order: 31,
+    tags: ["military"],
+    question: { en: "How does the price list work?", de: "Wie funktioniert die Preisliste?" },
+    answer: {
+      en: "The host can give a campaign a price list: in the wizard choose Standard or Custom columns, download the template, fill it in with any text editor or spreadsheet and upload it again. One item per line; the first row “Sword” is an example. The Fraction column holds “-” (everybody) or the faction allowed to buy the item, and a keyword section can explain the keywords. When you recruit or change a soldier you pick items from the list and the app adds their costs. If the host uploads a new list during the campaign, it takes effect at the next round change and everybody gets a message.",
+      de: "Der Spielleiter kann einer Kampagne eine Preisliste geben: Im Assistenten wählt er Standard- oder eigene Spalten, lädt die Vorlage herunter, füllt sie mit einem Texteditor oder Tabellenprogramm aus und lädt sie wieder hoch. Ein Gegenstand pro Zeile; die erste Zeile „Sword“ ist ein Beispiel. Die Spalte Fraction enthält „-“ (alle) oder die Fraktion, die den Gegenstand kaufen darf, und ein Schlüsselwort-Abschnitt kann die Schlüsselwörter erklären. Beim Rekrutieren oder Ändern eines Soldaten wählst du Gegenstände aus der Liste, und die App rechnet ihre Kosten dazu. Lädt der Spielleiter während der Kampagne eine neue Liste hoch, gilt sie ab dem nächsten Rundenwechsel, und alle bekommen eine Nachricht.",
+    },
+  },
+  {
+    id: "neutrals",
+    order: 32,
+    tags: ["map", "military"],
+    question: { en: "What are neutral armies and bases?", de: "Was sind neutrale Armeen und Basen?" },
+    answer: {
+      en: "A world setting in the wizard. Neutral bases stand away from every start and, with the chance the host set, send out an army at a round change. Armies roam one field a round and attack forces they walk into; you attack them — and the bases — by marching onto them. These battles are played at the table; a won battle removes the army or the base and pays plunder. No control builds up on a field with a base or an army, and an army standing in your land stops that field's income until you drive it out.",
+      de: "Eine Welteinstellung im Assistenten. Neutrale Basen stehen fern aller Starts und schicken mit der Chance, die der Spielleiter festlegt, beim Rundenwechsel eine Armee aus. Armeen ziehen pro Runde ein Feld weiter und greifen Truppen an, auf die sie treffen; du greifst sie — und die Basen — an, indem du auf sie ziehst. Diese Schlachten werden am Tisch gespielt; eine gewonnene Schlacht entfernt die Armee oder die Basis und bringt Beute. Auf einem Feld mit Basis oder Armee baut sich keine Kontrolle auf, und eine Armee in deinem Land stoppt den Ertrag dieses Feldes, bis du sie vertreibst.",
+    },
+  },
+  {
+    id: "burned",
+    order: 33,
+    tags: ["modes"],
+    question: { en: "What is a Burned map?", de: "Was ist eine Burned-Karte?" },
+    answer: {
+      en: "A map variant of Burning Worlds, asked first in the wizard. A Burned map has only Desert, Dunes, Cities and Ruins: desert is open land, dunes slow down anyone who does not own them, cities give +25 % Credits and ruins +1 to the defender. A slider sets the desert share — 100 % means only desert and dunes. Cities are round: a single territory or a territory with its ring(s), never long chains.",
+      de: "Eine Kartenvariante von Burning Worlds, die der Assistent zuerst abfragt. Eine Burned-Karte hat nur Wüste, Dünen, Städte und Ruinen: Wüste ist offenes Land, Dünen bremsen jeden, dem sie nicht gehören, Städte geben +25 % Credits und Ruinen +1 für den Verteidiger. Ein Regler legt den Wüstenanteil fest — 100 % heißt nur Wüste und Dünen. Städte sind rund: ein einzelnes Gebiet oder ein Gebiet mit seinem Ring (oder seinen Ringen), nie lange Ketten.",
+    },
+  },
+  {
+    id: "faction-config",
+    order: 34,
+    tags: ["modes"],
+    question: { en: "How do I create my own factions?", de: "Wie lege ich eigene Fraktionen an?" },
+    answer: {
+      en: "In Burning Worlds the wizard has a Faction configuration step after the map: start a new configuration or load one you saved. In the Faction creator you give each faction a name and a faction type; created factions replace Gang 1–8 in that campaign (without any, the gangs stay). A type brings a special resource, four research entries only that faction can research and four abilities — for now there is one placeholder type. Save configuration, on the price list step, writes your factions and the price list into one file for later campaigns.",
+      de: "In Burning Worlds hat der Assistent nach der Karte einen Schritt Fraktionskonfiguration: Beginne eine neue Konfiguration oder lade eine gespeicherte. Im Fraktionsersteller gibst du jeder Fraktion einen Namen und einen Fraktionstyp; angelegte Fraktionen ersetzen in dieser Kampagne Bande 1–8 (ohne angelegte bleiben die Banden). Ein Typ bringt eine Sonderressource, vier Forschungseinträge, die nur diese Fraktion erforschen kann, und vier Fähigkeiten — vorerst gibt es einen Platzhaltertyp. Konfiguration speichern, im Schritt Preisliste, schreibt deine Fraktionen und die Preisliste in eine Datei für spätere Kampagnen.",
+    },
+  },
 ];
 
 export const DEFAULT_ROADMAP: RoadmapItem[] = [
@@ -288,10 +358,13 @@ export const DEFAULT_ROADMAP: RoadmapItem[] = [
   { id: "embassies", order: 8, status: "done", target: "0.7", title: { en: "Embassies", de: "Botschaften" }, text: { en: "Negotiations, embassies in foreign realms, treaties through embassy extensions, the spy network and expulsion; Diplomatic Ambition builds them faster.", de: "Verhandlungen, Botschaften in fremden Reichen, Verträge über Botschafts-Erweiterungen, das Spionagenetz und Ausweisen; Diplomatisches Bestreben baut sie schneller." } },
   { id: "balance", order: 9, status: "planned", target: "next", title: { en: "Balance pass", de: "Balance-Durchgang" }, text: { en: "Food, upkeep and prices tuned after the first real campaigns.", de: "Nahrung, Unterhalt und Preise nach den ersten echten Kampagnen abstimmen." } },
   { id: "third-mode", order: 11, status: "done", target: "0.11", title: { en: "A lean gang mode", de: "Ein schlanker Bandenmodus" }, text: { en: "Burning Worlds: Credits only, one building per territory, a hideout with levels, research paid with Credits, no diplomacy.", de: "Burning Worlds: nur Credits, ein Gebäude pro Gebiet, ein Unterschlupf mit Stufen, Forschung mit Credits, keine Diplomatie." } },
+  { id: "own-factions", order: 12, status: "done", target: "0.12", title: { en: "Own factions and price lists", de: "Eigene Fraktionen und Preislisten" }, text: { en: "Mode versions, a price list for equipment, purchase approval, neutral armies and bases, the Burned map and factions created in the wizard.", de: "Modusversionen, eine Preisliste für Ausrüstung, Kaufgenehmigung, neutrale Armeen und Basen, die Burned-Karte und im Assistenten angelegte Fraktionen." } },
+  { id: "faction-types", order: 13, status: "planned", target: "next", title: { en: "Faction types", de: "Fraktionstypen" }, text: { en: "Real faction types for Burning Worlds instead of the placeholder: their resources, research and abilities.", de: "Echte Fraktionstypen für Burning Worlds statt des Platzhalters: ihre Ressourcen, Forschung und Fähigkeiten." } },
   { id: "second-mode", order: 10, status: "done", target: "0.10", title: { en: "A second game mode", de: "Ein zweiter Spielmodus" }, text: { en: "Starfall: a galaxy of planets joined by routes, food ships, operations and morale, in its own YAML files.", de: "Starfall: eine Galaxie aus Planeten mit Routen, Nahrungsschiffe, Einsätze und Moral, in eigenen YAML-Dateien." } },
 ];
 
 export const DEFAULT_NOTES: UpdateNote[] = [
+  { id: "v0-12-0", version: "0.12.0", date: "2026-12-15", text: { en: "Mode versions: older versions of a mode stay selectable in the wizard (Burning Worlds v0.1.1 and v0.1.0). Build from the map: the field window offers buildings, extensions and the capital upgrade, and an “i” explains every terrain. Purchase approval: recruits and soldier changes wait for the host or a deputy before Ready. Price list: download a template, fill it in, upload it; equipment from the list is added to a soldier's cost, and a new list applies at the next round change. Neutral armies and bases roam the map and fight at the table. Burning Worlds 0.1.1: the Burned map (desert, dunes, round cities and ruins) and your own factions — a faction configuration with a placeholder type, saved together with the price list.", de: "Modusversionen: ältere Versionen eines Modus bleiben im Assistenten wählbar (Burning Worlds v0.1.1 und v0.1.0). Bauen auf der Karte: Das Feldfenster bietet Gebäude, Erweiterungen und den Ausbau der Hauptstadt, und ein „i“ erklärt jedes Gelände. Kaufgenehmigung: Rekrutierungen und Änderungen an Soldaten warten vor Bereit auf den Spielleiter oder einen Vertreter. Preisliste: Vorlage herunterladen, ausfüllen, hochladen; Ausrüstung aus der Liste wird zu den Kosten eines Soldaten gerechnet, und eine neue Liste gilt ab dem nächsten Rundenwechsel. Neutrale Armeen und Basen ziehen über die Karte und kämpfen am Tisch. Burning Worlds 0.1.1: die Burned-Karte (Wüste, Dünen, runde Städte und Ruinen) und eigene Fraktionen — eine Fraktionskonfiguration mit einem Platzhaltertyp, gespeichert zusammen mit der Preisliste." } },
   { id: "v0-11-0", version: "0.11.0", date: "2026-12-15", text: { en: "New game mode Burning Worlds for gang campaigns: Credits are the only resource, every territory holds one building, buildings have no extensions and taking a territory builds nothing. Your gang starts with its hideout and two territories; the hideout has three levels that earn more Credits each round. Research is paid with Credits. No diplomacy, market or merchants; random events, catastrophes, weather and start missions stay. The gang abilities are placeholders. Every mode now shows only the pages and resources it has, and no start on a hex map is boxed in by rivers or impassable land any more.", de: "Neuer Spielmodus Burning Worlds für Bandenkampagnen: Credits sind die einzige Ressource, jedes Gebiet trägt ein Gebäude, Gebäude haben keine Erweiterungen und ein eingenommenes Gebiet bleibt leer. Deine Bande beginnt mit ihrem Unterschlupf und zwei Gebieten; der Unterschlupf hat drei Stufen, die jede Runde mehr Credits bringen. Forschung wird mit Credits bezahlt. Keine Diplomatie, kein Markt, keine Händler; Zufallsereignisse, Katastrophen, Wetter und Startmissionen bleiben. Die Bandenfähigkeiten sind Platzhalter. Jeder Modus zeigt jetzt nur die Seiten und Ressourcen, die er hat, und kein Start auf einer Hexkarte ist mehr von Flüssen oder unpassierbarem Land eingeschlossen." } },
   { id: "v0-10-1", version: "0.10.1", date: "2026-12-15", text: { en: "Starfall: planets are drawn as small 3D worlds — lit from one side, with continents, ice caps, and bands and a ring on gas giants. Starfall has no roads any more: the planet sheet says nothing about roads and routes between spaceports are no longer fast lanes; instead every jump that starts on a planet with your spaceport costs 1 AP less (at least 1). Building cards explain food ships, morale, defence and the spaceport in words.", de: "Starfall: Planeten erscheinen als kleine 3D-Welten — von einer Seite beleuchtet, mit Kontinenten, Polkappen sowie Bändern und Ring bei Gasriesen. Starfall hat keine Straßen mehr: Die Planetenansicht sagt nichts mehr über Straßen, und Routen zwischen Raumhäfen sind keine schnellen Routen mehr; stattdessen kostet jeder Sprung, der auf einem Planeten mit deinem Raumhafen beginnt, 1 AP weniger (mindestens 1). Die Gebäudekarten erklären Nahrungsschiffe, Moral, Verteidigung und den Raumhafen in Worten." } },
   { id: "v0-10-0", version: "0.10.0", date: "2026-12-15", text: { en: "New game mode Starfall: a galaxy of planets joined by routes, with agri and industry complexes, spaceports, research stations, relic shrines, fortifications, spy networks and garrisons; operations on your own planets; food ships that feed armies in hostile realms; and morale from battles and shrines. New wagon start: no capital at the beginning, found it yourself (+50 % gold). Neutral fields: whoever stands there first defends. Ideas & bugs inside a campaign, a shorter recruit form, free steps shown as 0 AP, embassies listed for the host, safer server (limits, passwords never on the command line) and updates that refresh the service files.", de: "Neuer Spielmodus Starfall: eine Galaxie aus Planeten mit Routen, mit Agrar- und Industriekomplexen, Raumhäfen, Forschungsstationen, Reliquienstätten, Befestigungen, Spionagenetzen und Garnisonen; Einsätze auf eigenen Planeten; Nahrungsschiffe, die Armeen in feindlichen Reichen versorgen; und Moral aus Schlachten und Stätten. Neuer Planwagen-Start: keine Hauptstadt zu Beginn, gründe sie selbst (+50 % Gold). Neutrale Felder: Wer zuerst dort steht, verteidigt. Ideen & Fehler auch in der Kampagne, ein kürzeres Rekrutierungsformular, freie Schritte als 0 AP, Botschaften für den Spielleiter, ein sichererer Server (Grenzen, Passwörter nie in der Befehlszeile) und Updates, die die Dienstdateien erneuern." } },
@@ -311,7 +384,7 @@ const tut = (id: string, en: [string, string], de: [string, string]): Tutorial =
 export const DEFAULT_TUTORIALS: Tutorial[] = [
   tut("menu", ["Welcome to War-Forge", "Start a campaign as host, join one with an invite code, or read the Field Manual. The gear opens your settings."], ["Willkommen bei War-Forge", "Starte als Spielleiter eine Kampagne, tritt mit einem Einladungscode bei oder lies das Feldhandbuch. Das Zahnrad öffnet deine Einstellungen."]),
   tut("campaigns", ["Your campaigns", "Campaigns you host and those you joined. Archive finished ones to keep the list short."], ["Deine Kampagnen", "Kampagnen, die du leitest, und solche, denen du beigetreten bist. Archiviere beendete, damit die Liste kurz bleibt."]),
-  tut("wizard", ["Setting up a campaign", "Five steps: name and mode, rules, map key, your own words for terms, and the map. Empty fields keep the defaults."], ["Eine Kampagne einrichten", "Fünf Schritte: Name und Modus, Regeln, Kartenschlüssel, eigene Begriffe und die Karte. Leere Felder behalten die Vorgaben."]),
+  tut("wizard", ["Setting up a campaign", "Step by step: name and mode, rules, map key, your own words for terms, the map and the price list (Burning Worlds also its factions). Empty fields keep the defaults."], ["Eine Kampagne einrichten", "Schritt für Schritt: Name und Modus, Regeln, Kartenschlüssel, eigene Begriffe, die Karte und die Preisliste (bei Burning Worlds auch die Fraktionen). Leere Felder behalten die Vorgaben."]),
   tut("join", ["Joining", "Enter the invite code from your host, then pick a faction and a color."], ["Beitreten", "Gib den Einladungscode deines Spielleiters ein und wähle dann Fraktion und Farbe."]),
   tut("manual", ["The Field Manual", "Search the handbook, see what is planned on the roadmap and read what changed in each version."], ["Das Feldhandbuch", "Durchsuche das Handbuch, sieh auf der Roadmap, was geplant ist, und lies, was sich in jeder Version geändert hat."]),
   tut("overview", ["Overview", "Your realm at a glance: resources, the latest events and who is ready."], ["Übersicht", "Dein Reich auf einen Blick: Ressourcen, die neuesten Ereignisse und wer bereit ist."]),

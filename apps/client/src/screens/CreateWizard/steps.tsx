@@ -5,7 +5,7 @@ import { FieldGrid, NumberField, SelectField, TextField } from "../../components
 import { Toggle } from "../../components/Toggle.js";
 import { PLAYER_COLORS } from "../../state/colors.js";
 import { useLocalized } from "../../state/localized.js";
-import { factionChoices, keyParams, weightKeysOf, type FieldError, type Toggles, type WizardState } from "./state.js";
+import { effectivePlayers, factionChoices, keyParams, weightKeysOf, type FieldError, type Toggles, type WizardState } from "./state.js";
 
 export interface StepProps {
   s: WizardState;
@@ -263,12 +263,14 @@ export function StepPlayers({ s, set, errors, mode }: StepProps) {
   const loc = useLocalized();
   const err = useErr(errors);
   const factions = factionChoices(s, mode);
-  const update = (i: number, patch: Partial<WizardState["players"][number]>) => set({ players: s.players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
+  // Created factions (0.12.0) replace the mode's: players keep a faction that is still on offer.
+  const players = effectivePlayers(s, mode);
+  const update = (i: number, patch: Partial<WizardState["players"][number]>) => set({ players: players.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
   const add = () => {
     const usedColors = new Set(s.players.map((p) => p.color));
-    const usedFactions = new Set(s.players.map((p) => p.factionId));
+    const usedFactions = new Set(players.map((p) => p.factionId));
     set({
-      players: [...s.players, { name: "", factionId: factions.find((f) => !usedFactions.has(f.id))?.id ?? factions[0]?.id ?? "", color: PLAYER_COLORS.find((c) => !usedColors.has(c)) ?? PLAYER_COLORS[0] }],
+      players: [...players, { name: "", factionId: factions.find((f) => !usedFactions.has(f.id))?.id ?? factions[0]?.id ?? "", color: PLAYER_COLORS.find((c) => !usedColors.has(c)) ?? PLAYER_COLORS[0] }],
     });
   };
   return (
@@ -287,7 +289,7 @@ export function StepPlayers({ s, set, errors, mode }: StepProps) {
       <p className="wf-muted" style={{ margin: 0 }}>
         {t("wizard.playersHint")}
       </p>
-      {s.players.map((p, i) => (
+      {players.map((p, i) => (
         <div key={i} className="wf-panel" style={{ display: "grid", gap: 10 }}>
           <TextField label={`${t("wizard.playerName")} ${i + 1}`} value={p.name} placeholder={t("wizard.playerNameDefault", { n: i + 1 })} maxLength={32} onChange={(name) => update(i, { name })} />
           <SelectField label={t("wizard.faction")} value={p.factionId} onChange={(factionId) => update(i, { factionId })} options={factions.map((f) => ({ value: f.id, label: loc(f.name) }))} />
