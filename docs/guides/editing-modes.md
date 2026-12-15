@@ -202,7 +202,7 @@ Results an operation can give: `resources`, `population`, `slots` (building slot
 
 # 8. Burning Worlds
 
-Burning Worlds (folder `modes/burning-worlds/`) is a lean mode for gang campaigns. It uses the same 20 files; what it leaves out is switched off in the files themselves.
+Burning Worlds (folder `modes/burning-worlds/`) is a lean mode for gang campaigns. It uses the same 20 files (since 0.12.0 plus the optional `faction-types.yaml`, section 9); what it leaves out is switched off in the files themselves.
 
 | What | File → key | Now |
 |---|---|---|
