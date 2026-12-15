@@ -113,6 +113,7 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       triggerCatastrophe(state, mode, cmd.catastropheId, cmd.fieldIds, events);
       break;
     case "createOffer": {
+      if (!mode.diplomacy.enabled) throw new RuleError("DIPLOMACY_OFF", "This mode has no diplomacy");
       const blocker = treatyBlocker(state, mode, cmd.from, cmd.to, cmd.kind, true);
       if (blocker) throw new RuleError(blocker);
       createOffer(state, mode, { from: cmd.from, to: cmd.to, kind: cmd.kind, byHost: true }, events);

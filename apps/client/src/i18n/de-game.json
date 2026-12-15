@@ -316,7 +316,8 @@
     "START_VARIANT_UNAVAILABLE": "Diesen Start gibt es in diesem Modus nicht.",
     "TOO_MANY_MESSAGES": "Höchstens zehn Nachrichten pro Stunde — versuch es später noch einmal.",
     "TOO_MANY_LOOKUPS": "Zu viele Einladungscodes ausprobiert — warte ein paar Minuten.",
-    "NOT_ACTIVE": "Das gilt gerade nicht."
+    "NOT_ACTIVE": "Das gilt gerade nicht.",
+    "DIPLOMACY_OFF": "Dieser Modus hat keine Diplomatie."
   },
   "realm": {
     "infected": "Verseucht",

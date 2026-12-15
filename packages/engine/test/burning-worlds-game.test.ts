@@ -6,6 +6,7 @@ import { recruitmentSites } from "../src/army-commands.js";
 import { applyCommand } from "../src/commands.js";
 import { capitalOf, economyOf } from "../src/economy.js";
 import { createGame } from "../src/game.js";
+import { applyHostCommand } from "../src/host-commands.js";
 import { encodeMapKey, weightKeys } from "../src/mapkey.js";
 import { projectFor } from "../src/project.js";
 import { endRound } from "../src/round.js";
@@ -121,7 +122,8 @@ describe("a Burning Worlds campaign (0.11.0)", () => {
     expect(view.players.find((p) => p.id === "A")!.population).toBeNull();
   });
 
-  it("refuses diplomacy", () => {
+  it("refuses diplomacy, also when the host proposes a treaty", () => {
     expect(code(() => act(game(), "A", { type: "proposeTreaty", to: "B", kind: "non_aggression" }))).toBe("DIPLOMACY_OFF");
+    expect(code(() => applyHostCommand(game(), mode, { type: "createOffer", from: "A", to: "B", kind: "non_aggression" }))).toBe("DIPLOMACY_OFF");
   });
 });

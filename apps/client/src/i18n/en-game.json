@@ -316,7 +316,8 @@
     "START_VARIANT_UNAVAILABLE": "This mode has no such start.",
     "TOO_MANY_MESSAGES": "Ten messages an hour at most — try again later.",
     "TOO_MANY_LOOKUPS": "Too many invite codes tried — wait a few minutes.",
-    "NOT_ACTIVE": "That is not in force."
+    "NOT_ACTIVE": "That is not in force.",
+    "DIPLOMACY_OFF": "This mode has no diplomacy."
   },
   "realm": {
     "infected": "Infected",
