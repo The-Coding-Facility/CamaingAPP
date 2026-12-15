@@ -228,7 +228,7 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
         if (f && winnerSide.from[id]) f.fieldId = field.id;
       }
     }
-    if (contested && b.sides.reduce((s, x) => s + x.points, 0) >= state.settings.merchantThreshold) offerMerchant(state, mode, winner, events);
+    if (mode.merchants.enabled && contested && b.sides.reduce((s, x) => s + x.points, 0) >= state.settings.merchantThreshold) offerMerchant(state, mode, winner, events);
   }
   b.status = "resolved";
   recordMorale(mode, state, b, winner);

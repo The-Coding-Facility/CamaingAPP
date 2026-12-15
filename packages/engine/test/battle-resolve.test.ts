@@ -163,6 +163,12 @@ describe("rewards and the field", () => {
     expect(run(small, "A", { type: "battleChoice", battleId: bid(small), choice: "takeOver" }).merchants).toHaveLength(0);
   });
 
+  it("brings no merchant when the mode has none (0.11.0)", () => {
+    const off = { ...mode, merchants: { ...mode.merchants, enabled: false } };
+    const s = decided("A", {}, (st) => { st.settings.merchantThreshold = 300; });
+    expect(applyCommand(s, off, "A", { type: "battleChoice", battleId: bid(s), choice: "takeOver" }).state.merchants).toHaveLength(0);
+  });
+
   it("finishes the round once every battle is resolved", () => {
     let s = decided("B", {});
     s = endRound(s, mode).state;

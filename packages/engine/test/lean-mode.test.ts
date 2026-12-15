@@ -25,6 +25,14 @@ const PLAYERS = [
 ];
 const DROPPED = ["food", "population", "prestige", "research_points"];
 const onlyModeResources = (mode: ModeData, resources: Record<string, number>) => Object.keys(resources).filter((k) => !mode.resources[k]);
+const code = (fn: () => unknown) => {
+  try {
+    fn();
+  } catch (e) {
+    return (e as { code?: string }).code;
+  }
+  return null;
+};
 const unit = { kind: "unit" as const, name: "Gangers", typeId: "infantry", models: 10, points: 100, equipment: [], skills: [] };
 
 describe("a mode with Credits only (0.11.0)", () => {
@@ -88,5 +96,17 @@ describe("a mode with Credits only (0.11.0)", () => {
     g.fields["0,0"]!.controlBy.A = 100;
     g.players.A!.resources.prestige = 5;
     expect(applyCommand(g, mode, "A", { type: "claimField", fieldId: "0,0" }).state.fields["0,0"]!.buildings).toMatchObject([{ typeId: "settlement" }]);
+  });
+
+  it("refuses every diplomacy command when the mode has no diplomacy", () => {
+    const mode = lean();
+    mode.diplomacy.enabled = false;
+    const s = createGame({ mode, settings: settings({ playerCount: 2, startingGold: 1000 }), players: PLAYERS });
+    const cmds = [
+      { type: "proposeTreaty", to: "B", kind: "non_aggression" },
+      { type: "sendResources", to: "B", resources: { gold: 10 } },
+      { type: "openNegotiations", with: "B" },
+    ];
+    for (const c of cmds) expect(code(() => applyCommand(s, mode, "A", c as never)), c.type).toBe("DIPLOMACY_OFF");
   });
 });

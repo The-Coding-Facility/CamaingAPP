@@ -224,22 +224,38 @@ export const BattleSchema = z
   })
   .strict();
 
-export const MerchantsSchema = z
-  .object({
-    threshold: nonNeg,
-    types: z
+const MerchantTypesSchema = z
       .object({
         A: z.object({ name: LocalizedTextSchema, goods: z.array(z.string()), priceFactor: nonNeg, maxOffers: z.number().int().min(1), maxPerOffer: z.number().int().min(1) }).strict(),
         B: z.object({ name: LocalizedTextSchema, hostList: z.boolean(), maxOffers: z.number().int().min(1).default(3) }).strict(),
         C: z.object({ name: LocalizedTextSchema, goods: z.array(z.string()), priceFactor: nonNeg, offers: z.number().int().min(1), maxPerOffer: z.number().int().min(1).default(10) }).strict(),
       })
-      .strict(),
-    basePrices: z.record(z.string(), nonNeg),
+      .strict();
+/** Merchants who never come: fills the table of a mode without merchants. */
+const NO_MERCHANTS = {
+  A: { name: { en: "-", de: "-" }, goods: [], priceFactor: 1, maxOffers: 1, maxPerOffer: 1 },
+  B: { name: { en: "-", de: "-" }, hostList: false, maxOffers: 1 },
+  C: { name: { en: "-", de: "-" }, goods: [], priceFactor: 1, offers: 1, maxPerOffer: 1 },
+};
+
+export const MerchantsSchema = z
+  .object({
+    /** 0.11.0: false = no merchants after big battles or from events; the rest may then be left out. */
+    enabled: z.boolean().default(true),
+    threshold: nonNeg.optional(),
+    types: MerchantTypesSchema.optional(),
+    basePrices: z.record(z.string(), nonNeg).default({}),
     items: z
       .array(z.object({ name: z.string().min(1), cost: nonNeg, chance: z.number().min(0).max(100), description: z.string().default(""), equippableFor: z.array(z.string()).default([]) }).strict())
       .default([]),
   })
-  .strict();
+  .strict()
+  .superRefine((m, ctx) => {
+    if (!m.enabled) return;
+    if (m.threshold === undefined) ctx.addIssue({ code: "custom", path: ["threshold"], message: "The threshold is needed while merchants are on" });
+    if (!m.types) ctx.addIssue({ code: "custom", path: ["types"], message: "The merchant types are needed while merchants are on" });
+  })
+  .transform((m) => ({ ...m, threshold: m.threshold ?? 0, types: m.types ?? NO_MERCHANTS }));
 
 const amounts = z.record(z.string(), z.number());
 /** Effects are open: later stages add keys. Values must be simple. */
@@ -410,12 +426,22 @@ const TreatySchema = z
   })
   .strict();
 
+const TreatiesSchema = z.object(Object.fromEntries(TREATY_KINDS.map((k) => [k, TreatySchema])) as Record<(typeof TREATY_KINDS)[number], typeof TreatySchema>).strict();
+/** A treaty nobody can sign: fills the table of a mode without diplomacy. */
+const NO_TREATY = { name: { en: "-", de: "-" }, text: { en: "-", de: "-" }, requires: null, advanced: false, noAttack: false, passage: false, sharedVision: false, sharedVictory: false, trade: false, noticeRounds: 0 };
+
 export const DiplomacySchema = z
   .object({
-    arrivalRounds: z.number().int().min(0),
-    treaties: z.object(Object.fromEntries(TREATY_KINDS.map((k) => [k, TreatySchema])) as Record<(typeof TREATY_KINDS)[number], typeof TreatySchema>).strict(),
+    /** 0.11.0: false = the mode has no diplomacy (no treaties, offers, deliveries or talks); the rest may then be left out. */
+    enabled: z.boolean().default(true),
+    arrivalRounds: z.number().int().min(0).default(1),
+    treaties: TreatiesSchema.optional(),
   })
-  .strict();
+  .strict()
+  .superRefine((d, ctx) => {
+    if (d.enabled && !d.treaties) ctx.addIssue({ code: "custom", path: ["treaties"], message: "The treaties are needed while diplomacy is on" });
+  })
+  .transform((d) => ({ ...d, treaties: d.treaties ?? (Object.fromEntries(TREATY_KINDS.map((k) => [k, NO_TREATY])) as z.output<typeof TreatiesSchema>) }));
 
 /** An ability unlocked by research: passive when cost is null, else bought with `cost` and usable again after `cooldown` rounds. */
 export const AbilitySchema = z

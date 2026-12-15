@@ -174,7 +174,11 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
     default: {
       if (BATTLE_COMMANDS.has(cmd.type)) applyBattleCommand(state, mode, actor, cmd as BattleCommand, events);
-      else if (DIPLOMACY_COMMANDS.has(cmd.type)) applyDiplomacyCommand(state, mode, actor, cmd as DiplomacyCommand, events);
+      else if (DIPLOMACY_COMMANDS.has(cmd.type)) {
+        // 0.11.0: a mode without diplomacy (Burning Worlds) refuses every diplomatic step.
+        if (!mode.diplomacy.enabled) throw new RuleError("DIPLOMACY_OFF", "This mode has no diplomacy");
+        applyDiplomacyCommand(state, mode, actor, cmd as DiplomacyCommand, events);
+      }
       else if (EDICT_COMMANDS.has(cmd.type)) applyEdictCommand(state, mode, actor, cmd as EdictCommand, events);
       else if (ARMY_COMMANDS.has(cmd.type)) applyArmyCommand(state, mode, actor, cmd as ArmyCommand, events);
       else if ((ECONOMY_COMMANDS as Set<string>).has(cmd.type)) applyEconomyCommand(state, mode, actor, cmd as EconomyCommand, events);

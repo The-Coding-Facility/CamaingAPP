@@ -34,6 +34,24 @@ describe("loadMode", () => {
     }
   });
 
+  it("lets a mode switch off diplomacy and merchants with one line each (0.11.0)", () => {
+    const files = minimal();
+    files["diplomacy.yaml"] = "enabled: false\n";
+    files["merchants.yaml"] = "enabled: false\n";
+    const res = loadMode(files);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.mode.diplomacy.enabled).toBe(false);
+      expect(res.mode.merchants.enabled).toBe(false);
+      expect(res.mode.diplomacy.treaties.alliance.noAttack).toBe(false);
+    }
+    files["diplomacy.yaml"] = "enabled: true\n";
+    files["merchants.yaml"] = "enabled: true\n";
+    const on = loadMode(files);
+    expect(on.ok).toBe(false);
+    if (!on.ok) expect(on.errors.map((e) => `${e.file} ${e.path}`)).toEqual(expect.arrayContaining(["diplomacy.yaml treaties", "merchants.yaml threshold", "merchants.yaml types"]));
+  });
+
   it("reports a wrong type with file, line and path", () => {
     const files = minimal();
     files["terrain.yaml"] = files["terrain.yaml"]!.replace("slots: 2", 'slots: "two"');

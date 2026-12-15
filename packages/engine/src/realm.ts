@@ -171,7 +171,7 @@ export function applyEffect(state: GameState, mode: ModeData, pid: PlayerId, sou
       break;
     }
     case "merchant":
-      offerMerchant(state, mode, pid, events, "A");
+      if (mode.merchants.enabled) offerMerchant(state, mode, pid, events, "A");
       break;
     case "blockField": {
       const ids = t.fieldId ? [t.fieldId] : ownedFields(state, pid).filter((id) => !effect.building || state.fields[id]!.buildings.some((b) => b.typeId === effect.building || b.extensions.includes(effect.building!)));
