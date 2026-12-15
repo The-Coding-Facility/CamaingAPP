@@ -1,9 +1,9 @@
 ---
 title: "War-Forge — Editing Game Values"
-subtitle: "Where every number of Crowns and Blades and Starfall lives, and how to change it"
+subtitle: "Where every number of Crowns and Blades, Starfall and Burning Worlds lives, and how to change it"
 ---
 
-All rules, costs, texts and numbers of the game modes *Crowns and Blades* and *Starfall* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files. This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall.
+All rules, costs, texts and numbers of the game modes *Crowns and Blades*, *Starfall* and *Burning Worlds* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files. This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall, section 8 Burning Worlds.
 
 # 1. Where the files are
 
@@ -199,4 +199,50 @@ mining_survey:
 Results an operation can give: `resources`, `population`, `slots` (building slots on the field), `morale`, `cure: true`, `reveal: { range, rounds }`. With `chance: { pct, success, failure }` the result is rolled when it ends.
 
 **Names:** Starfall uses neutral names only (Imperium 1, Xenos 1 …). Please keep it that way: the project checks every mode file for names of published games.
+
+# 8. Burning Worlds
+
+Burning Worlds (folder `modes/burning-worlds/`) is a lean mode for gang campaigns. It uses the same 20 files; what it leaves out is switched off in the files themselves.
+
+| What | File → key | Now |
+|---|---|---|
+| Credits as the only resource | `resources.yaml` → only `gold` (named Credits) | one resource |
+| Research paid with Credits | `rules.yaml` → `research.currency: gold` | Credits |
+| Territories every gang starts with next to the hideout | `rules.yaml` → `start.territory` | 2 |
+| Claiming a territory | `rules.yaml` → `claim: { prestige: 0, ap: 1 }` | 1 AP |
+| One building per territory | `terrain.yaml` → `slots: 1`, `bonusSlots: 0` on every territory a gang can hold | 1 |
+| The hideout and its levels | `buildings.yaml` → `capital.levels` (`goldPerRound`, `goldMax`, `cost`) | 50 / 100 / 175 Credits per round |
+| Buildings | `buildings.yaml` (no `extensions`) | five from the start, nine through research |
+| Research | `research.yaml` (`cost` in Credits; unlocks `building:` and `capital:`) | three tiers |
+| Gang abilities | `factions.yaml` → `traits` | placeholders, no effect |
+| No diplomacy / no merchants | `diplomacy.yaml`, `merchants.yaml` → `enabled: false` | off |
+| No edicts, abilities, operations | `edicts.yaml`, `abilities.yaml`, `operations.yaml` (empty) | none |
+| Place in the mode list | `mode.yaml` → `order` | 3 |
+
+**What a mode leaves out disappears from the app.** A resource that is not in `resources.yaml` is never produced, paid or shown (food, population, prestige, research points); a mode without `settlement` in `buildings.yaml` builds nothing when a field is taken; pages for diplomacy, edicts, abilities and the market only appear when the mode has them. This works in every mode.
+
+**Write a gang ability** — in `factions.yaml`, replace the placeholder of a gang:
+
+```text
+gang_1:
+  name: { en: Gang 1, de: Bande 1 }
+  traits:
+    - { id: fast_recruits, text: { en: Recruiting takes 1 round less., de: Rekrutieren dauert 1 Runde weniger. }, effects: { recruitRoundsDelta: -1 } }
+```
+
+The effects the game applies are listed at the top of Crowns and Blades' `factions.yaml` (for example `recruitRoundsDelta`, `tacticalAdvantageAttack`, `plunderMultiplier`). A trait with `effects: {}` is only text.
+
+**A new building** — copy an entry in `buildings.yaml`, give it a new id and, if it needs research, a node in `research.yaml` that unlocks it:
+
+```text
+chem_lab:
+  name: { en: Chem lab, de: Chemielabor }
+  icon: flask
+  cost: { gold: 400 }
+  buildTime: 2
+  effect: { goldPerRound: 80 }
+  requires: null # or the id of a research node that unlocks it
+```
+
+**Bring diplomacy back** — set `enabled: true` in `diplomacy.yaml` and copy the rest of the file from Crowns and Blades (the treaties). The same works for `merchants.yaml`.
 

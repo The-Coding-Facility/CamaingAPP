@@ -9,7 +9,7 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.10.1
+## What is in version 0.11.0
 
 | Version | Contents |
 |---|---|
@@ -24,8 +24,9 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 | 0.9.0 — Building cards | the field sheet shows every building of a field as a card with its sign in a hexagon — red when inactive, a hammer and the rounds left while it is built; tapping a card turns it to its extension slots (each with its own sign) and what every extension does, one card at a time; fields being built on show the hammer and rounds on the atlas; the capital gives 25 food per round; new decree Close Borders (1 AP and 1 prestige once, no population growth from the next round, lifting takes a round); decrees can have a one-time cost and a delay; Tax reform pays its extra gold |
 | 0.10.0 — Starfall | second game mode Starfall: a galaxy of planets joined by routes (planet = field, armies jump along routes, star map), planet types, agri and industry complexes, spaceports (food ships), research stations, relic shrines, fortifications, spy networks and garrisons; operations on own planets (survey, prospecting, relic hunt, excavation, terraforming …); food ships that feed armies in hostile realms; morale from battles and shrines as tactical advantage; wagon start for both modes (no capital at first, +50 % gold, found it yourself or it founds itself after round 2); on neutral fields the force already there defends; ideas & bugs inside a campaign; shorter recruit form; free steps shown as 0 AP; embassies listed for the host; server: rate limits for ideas & bugs and invite codes, WebSocket only on its path, passwords via standard input, updates refresh the service files; end-to-end tests in CI |
 | 0.10.1 — Planets | Starfall planets drawn as small 3D worlds (light and shadow, continents, ice caps, bands and a ring on gas giants; look per planet type in `terrain.yaml`); no roads in Starfall — no road text on planets, no fast lanes; a spaceport makes jumps that start on its planet 1 AP cheaper (at least 1); building cards explain food ships, morale, defence and the spaceport in words |
+| 0.11.0 — Burning Worlds | third game mode Burning Worlds for gang campaigns (`modes/burning-worlds/`): Credits as the only resource, one building per territory without extensions, no settlements (taking a territory builds nothing), a hideout with three levels that earn Credits each round (`goldPerRound`), research paid with Credits (`rules.research.currency`), two starting territories next to the hideout (`rules.start.territory`), placeholder gang abilities, random events, catastrophes, weather and start missions; diplomacy and merchants switched off in their files (`enabled: false`); every mode shows only the pages and resources it has; no hex-map start is boxed in any more; mode lists follow `order` in `mode.yaml` |
 
-Campaigns saved by 0.1.0 to 0.10.0 open in 0.10.1: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 to 0.10.1 open in 0.11.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 
