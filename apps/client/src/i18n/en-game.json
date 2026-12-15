@@ -183,7 +183,8 @@
     "ev_shipsBuilt": "{{count}} food ships launched on {{field}}.",
     "ev_shipsTransferred": "{{count}} food ships moved.",
     "ev_convoyIntercepted": "Food ships on {{field}} were intercepted by {{by}}.",
-    "ev_armyStarving": "An army on {{field}} has no food left and shrinks."
+    "ev_armyStarving": "An army on {{field}} has no food left and shrinks.",
+    "claimAp": "Claim ({{ap}} AP)"
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",
@@ -1004,8 +1005,13 @@
       "capital": "Up to {{people}} people · {{research}} research points per round",
       "branch": "Opens this path's chapters of research. A final choice: the other two paths close.",
       "faction": "Depends on your faction; the host explains what it brings.",
-      "road": "Lets you build roads on your fields; armies march further on them."
-    }
+      "road": "Lets you build roads on your fields; armies march further on them.",
+      "capitalPeople": "Up to {{n}} people",
+      "capitalResearch": "{{n}} research points per round",
+      "capitalGold": "{{n}} {{res}} per round"
+    },
+    "costIn": "{{n}} {{res}}",
+    "notEnoughOf": "Not enough {{res}}"
   },
   "market": {
     "prices": "World market",

@@ -55,6 +55,9 @@ export interface ModeSummary {
   missions?: { id: string; name: LocalizedTextDto }[];
   /** 0.10.0: the wagon start, when the mode has one. */
   wagon?: { goldBonusPct: number; settleRounds: number };
+  /** 0.11.0: false when the mode has no diplomacy / no merchants (absent for older servers = true). */
+  diplomacy?: boolean;
+  merchants?: boolean;
 }
 
 export type CampaignStatus = "setup" | "active" | "ended" | "archived";

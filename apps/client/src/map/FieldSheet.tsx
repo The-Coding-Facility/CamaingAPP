@@ -122,7 +122,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
         )}
         {canClaimHere && (
           <Button disabled={busy || control < claimAt} onClick={() => onCommand({ type: "claimField", fieldId: field.id })}>
-            {t("campaign.claim", { prestige: claim.prestige, ap: claim.ap })}
+            {claim.prestige > 0 ? t("campaign.claim", { prestige: claim.prestige, ap: claim.ap }) : t("campaign.claimAp", { ap: claim.ap })}
           </Button>
         )}
         {canAct && activeForce && atEnd && (activeForce.plannedPath?.length ?? 0) > 0 && (

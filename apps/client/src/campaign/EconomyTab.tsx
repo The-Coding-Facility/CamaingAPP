@@ -8,6 +8,7 @@ import { useLocalized } from "../state/localized.js";
 import { BuildPanel, type BuildTarget } from "./BuildPanel.js";
 import { amountsText, fmt, partName, resourceName, signed, sourceName } from "./economy-text.js";
 import { fieldLabel as fieldName, modeHasRoads } from "../map/field-label.js";
+import { modeHas } from "./mode-pages.js";
 
 interface Props {
   view: PlayerView;
@@ -66,19 +67,21 @@ function PlayerEconomy({ view, mode, canAct, busy, onCommand }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <Card title={t("economy.realm")}>
-        <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
-          <strong>{t("economy.population")}</strong>
-          <span className="wf-mono">{t("economy.popOf", { total: eco.population.total, cap: eco.population.cap })}</span>
-          <span className="wf-muted" style={{ fontSize: 13, marginLeft: "auto" }}>
-            {t("economy.workers", { busy: eco.population.workers, needed: eco.population.workersNeeded, idle: eco.population.idle })}
-            {eco.population.envoys > 0 && (
-              <>
-                {" · "}
-                <span>{t("economy.envoys", { n: eco.population.envoys })}</span>
-              </>
-            )}
-          </span>
-        </div>
+        {modeHas(mode, "population") && (
+          <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap" }}>
+            <strong>{t("economy.population")}</strong>
+            <span className="wf-mono">{t("economy.popOf", { total: eco.population.total, cap: eco.population.cap })}</span>
+            <span className="wf-muted" style={{ fontSize: 13, marginLeft: "auto" }}>
+              {t("economy.workers", { busy: eco.population.workers, needed: eco.population.workersNeeded, idle: eco.population.idle })}
+              {eco.population.envoys > 0 && (
+                <>
+                  {" · "}
+                  <span>{t("economy.envoys", { n: eco.population.envoys })}</span>
+                </>
+              )}
+            </span>
+          </div>
+        )}
         {eco.goldMax !== null && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("economy.goldMax", { n: eco.goldMax })}</p>}
         <div role="list">
           {rows.map((r) => {
@@ -360,7 +363,7 @@ function HostEconomy({ view, mode, onOpenPlayer }: Props) {
           <thead>
             <tr>
               <th scope="col">{t("campaign.players")}</th>
-              <th scope="col">{t("economy.population")}</th>
+              {modeHas(mode, "population") && <th scope="col">{t("economy.population")}</th>}
               {cols.map((c) => (
                 <th key={c} scope="col">
                   {resourceName(mode, loc, c)}
@@ -390,7 +393,7 @@ function HostRow({ p, cols, mode, open, onToggle }: { p: PlayerView["players"][n
           <span aria-hidden="true" style={{ display: "inline-block", width: 10, height: 10, borderRadius: "50%", background: p.color, marginRight: 6 }} />
           {p.name}
         </td>
-        <td className="wf-mono">{p.population ? `${p.population.total}/${p.population.cap}` : "–"}</td>
+        {modeHas(mode, "population") && <td className="wf-mono">{p.population ? `${p.population.total}/${p.population.cap}` : "–"}</td>}
         {cols.map((c) => (
           <td key={c} className="wf-mono" style={{ color: (p.resources?.[c] ?? 0) < 0 ? "var(--wf-bad)" : undefined }}>
             {p.resources ? fmt(p.resources[c] ?? 0) : "–"}
@@ -400,7 +403,7 @@ function HostRow({ p, cols, mode, open, onToggle }: { p: PlayerView["players"][n
       </tr>
       {open && (
         <tr>
-          <td colSpan={cols.length + 3} style={{ textAlign: "left", fontSize: 13 }}>
+          <td colSpan={cols.length + (modeHas(mode, "population") ? 3 : 2)} style={{ textAlign: "left", fontSize: 13 }}>
             {rest.length === 0 ? "–" : rest.map(([id, v]) => `${resourceName(mode, loc, id)} ${fmt(v)}`).join(" · ")}
           </td>
         </tr>

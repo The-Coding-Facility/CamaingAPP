@@ -18,6 +18,15 @@ export const TERRAIN_GLYPHS: Record<string, string> = {
   frozen_river: "M-8 4 Q-6 2 -4 4 T0 4 T4 4 T8 4 M0 -8 V-1 M-3 -6.5 L3 -2.5 M3 -6.5 L-3 -2.5",
   ford: "M-8 -2 Q-6 -4 -4 -2 T0 -2 T4 -2 T8 -2 M-6.5 4 a1.5 1.1 0 1 0 3 0 a1.5 1.1 0 1 0 -3 0 M-1.5 4 a1.5 1.1 0 1 0 3 0 a1.5 1.1 0 1 0 -3 0 M3.5 4 a1.5 1.1 0 1 0 3 0 a1.5 1.1 0 1 0 -3 0",
   ruins: "M-8 7 H8 M-6 7 V-3 M-7 -3 H-5 M-2.5 7 V-6 L-0.5 -4.5 M2 7 V0 L3.5 -1 M5.5 7 V-4 M4.5 -4 H6.5",
+  // 0.11.0 (Burning Worlds)
+  slag_plain: "M-9 5 Q-6 2 -3 4 T3 3 T9 5 M-7 0 Q-5 -2 -3 0 M2 -1 Q4 -3 6 -1",
+  ruined_hab: "M-8 7 H8 M-7 7 V-4 H-2 V7 M-5.5 -1.5 H-3.5 M-5.5 2 H-3.5 M1 7 V-7 L4 -5 L5 -7 H7 V7 M3 -2 H5 M3 2 H5",
+  ash_dunes: "M-9 5 Q-5 -1 -1 5 M-3 5 Q2 -3 8 5 M-9 7.5 H9 M-4 -6 L-3.5 -5 M0 -7 L0.5 -6 M4 -6 L4.5 -5",
+  refinery: "M-8 7 H8 M-6 7 V-2 H-2 V7 M0 7 V-4 H3 V7 M5 7 V0 H7 V7 M1.5 -6 Q0 -8 1.5 -10 Q3 -8 1.5 -6",
+  toxic_sump: "M-8 4 Q-4 2 0 4 T8 4 M-6 7 Q-3 5.5 0 7 T6 7 M-3 -1 a1.5 1.5 0 1 0 3 0 a1.5 1.5 0 1 0 -3 0 M2 -5 a1 1 0 1 0 2 0 a1 1 0 1 0 -2 0",
+  collapsed_tunnels: "M-8 7 V0 Q-8 -6 0 -6 Q8 -6 8 0 V7 M-4 7 V2 Q-4 -2 0 -2 Q4 -2 4 2 V7 M-2 7 L0 3 L2 7",
+  scrap_heaps: "M-9 7 L-5 0 L-2 3 L1 -3 L5 2 L9 7 Z M-4 4 H-2 M2 0 L4 2 M-1 -1 L1 1",
+  sinkhole: "M0 0 m-8 0 a8 4 0 1 0 16 0 a8 4 0 1 0 -16 0 M0 0 m-4.5 0.5 a4.5 2 0 1 0 9 0 a4.5 2 0 1 0 -9 0",
 };
 
 /** One <symbol> per terrain of the mode, referenced by every field with <use href="#wf-terrain-…">. */

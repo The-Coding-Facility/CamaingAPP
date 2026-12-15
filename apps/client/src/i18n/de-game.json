@@ -183,7 +183,8 @@
     "ev_shipsBuilt": "{{count}} Nahrungsschiffe auf {{field}} gestartet.",
     "ev_shipsTransferred": "{{count}} Nahrungsschiffe verlegt.",
     "ev_convoyIntercepted": "Nahrungsschiffe auf {{field}} wurden von {{by}} abgefangen.",
-    "ev_armyStarving": "Eine Armee auf {{field}} hat keine Nahrung mehr und schrumpft."
+    "ev_armyStarving": "Eine Armee auf {{field}} hat keine Nahrung mehr und schrumpft.",
+    "claimAp": "Beanspruchen ({{ap}} AP)"
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",
@@ -1004,8 +1005,13 @@
       "capital": "Bis zu {{people}} Einwohner · {{research}} Forschungspunkte pro Runde",
       "branch": "Öffnet die Forschungskapitel dieses Weges. Endgültig: Die anderen beiden Wege schließen sich.",
       "faction": "Hängt von deiner Fraktion ab; der Spielleiter erklärt, was sie bringt.",
-      "road": "Erlaubt Straßen auf deinen Feldern; Armeen kommen auf ihnen weiter voran."
-    }
+      "road": "Erlaubt Straßen auf deinen Feldern; Armeen kommen auf ihnen weiter voran.",
+      "capitalPeople": "Bis zu {{n}} Menschen",
+      "capitalResearch": "{{n}} Forschungspunkte pro Runde",
+      "capitalGold": "{{n}} {{res}} pro Runde"
+    },
+    "costIn": "{{n}} {{res}}",
+    "notEnoughOf": "Nicht genug {{res}}"
   },
   "market": {
     "prices": "Weltmarkt",

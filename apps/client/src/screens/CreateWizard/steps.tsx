@@ -72,7 +72,7 @@ export function StepRules({ s, set, errors, local, mode }: StepProps) {
         <NumberField label={t("wizard.apPerRound")} value={s.apPerRound} min={1} max={10} onChange={(apPerRound) => set({ apPerRound })} error={err("apPerRound")} />
         <NumberField label={t("wizard.maxAp")} value={s.maxAp} min={1} max={30} onChange={(maxAp) => set({ maxAp })} error={err("maxAp")} />
         <NumberField label={t("wizard.startingGold")} value={s.startingGold} min={0} onChange={(startingGold) => set({ startingGold })} error={err("startingGold")} />
-        <NumberField label={t("wizard.merchantThreshold")} value={s.merchantThreshold} min={0} onChange={(merchantThreshold) => set({ merchantThreshold })} error={err("merchantThreshold")} hint={t("wizard.merchantHint")} />
+        {mode?.merchants !== false && <NumberField label={t("wizard.merchantThreshold")} value={s.merchantThreshold} min={0} onChange={(merchantThreshold) => set({ merchantThreshold })} error={err("merchantThreshold")} hint={t("wizard.merchantHint")} />}
       </FieldGrid>
       <FieldGrid>
         <SelectField label={t("wizard.victory")} value={s.victory} onChange={(victory) => set({ victory })} options={(["annihilation", "domination", "roundLimit", "host"] as const).map((v) => ({ value: v, label: t(`wizard.victory_${v}`) }))} />
@@ -91,7 +91,7 @@ export function StepRules({ s, set, errors, local, mode }: StepProps) {
         {s.startVariant === "wagon" && wagon && <p className="wf-muted" style={{ margin: 0, fontSize: 13, gridColumn: "1 / -1" }}>{t("wizard.wagonHint", { name: wagonName, rounds: wagon.settleRounds })}</p>}
       </FieldGrid>
       <div>
-        {TOGGLES.map((k) => (
+        {TOGGLES.filter((k) => k !== "advancedDiplomacy" || mode?.diplomacy !== false).map((k) => (
           <Toggle key={k} label={t(`wizard.${k}`)} hint={HINTS[k] ? t(HINTS[k]!) : undefined} checked={s[k]} onChange={(v) => set({ [k]: v } as Partial<WizardState>)} />
         ))}
         {(mode?.missions?.length ?? 0) > 0 && (

@@ -6,7 +6,8 @@ import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { useLocalized, type Localized } from "../state/localized.js";
-import { fmt, partName } from "./economy-text.js";
+import { fmt, partName, resourceName } from "./economy-text.js";
+import { modeHas, researchCurrency } from "./mode-pages.js";
 import { KindIcon, nodeKind, ResearchInfo } from "./research-info.js";
 
 interface Props {
@@ -45,14 +46,14 @@ function unlockText(mode: ModeData, loc: Loc, t: TFunction, unlocks: string[]): 
 
 /** Research (spec §8, §9.11): tiers as chapters (Fantasy) or tech panels (Sci-Fi); the host sees everyone's progress. */
 export function ResearchTab(props: Props) {
-  return props.view.me ? <PlayerResearch {...props} /> : <HostResearch view={props.view} />;
+  return props.view.me ? <PlayerResearch {...props} /> : <HostResearch view={props.view} mode={props.mode} />;
 }
 
 function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const me = view.me!;
-  const points = me.resources.research_points ?? 0;
+  const { points, costText, short } = useResearchMoney(mode, me.resources);
   // Entries whose info ("i") is open (0.8.0).
   const [info, setInfo] = useState<Set<string>>(new Set());
   const levels = mode.buildings.capital?.levels ?? {};
@@ -67,12 +68,14 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <section className="wf-panel" style={{ display: "flex", alignItems: "baseline", gap: 10, flexWrap: "wrap" }}>
-        <span className="wf-kicker">{t("research.points")}</span>
+        <span className="wf-kicker">{moneyLabel(mode, loc, t)}</span>
         <strong className="wf-mono" style={{ fontSize: 22 }}>{fmt(points)}</strong>
-        <span className="wf-muted" style={{ fontSize: 13 }}>{t("research.perRound", { n: fmt(me.economy.researchPerRound) })}</span>
-        <span style={{ flexBasis: "100%", fontSize: 13, color: chosen ? "var(--wf-accent)" : "var(--wf-text-2)" }}>
-          {chosenNode ? t("research.chosenBranch", { name: loc(chosenNode[1].name) }) : t("research.noBranch")}
-        </span>
+        {modeHas(mode, "research_points") && <span className="wf-muted" style={{ fontSize: 13 }}>{t("research.perRound", { n: fmt(me.economy.researchPerRound) })}</span>}
+        {hasPaths(mode) && (
+          <span style={{ flexBasis: "100%", fontSize: 13, color: chosen ? "var(--wf-accent)" : "var(--wf-text-2)" }}>
+            {chosenNode ? t("research.chosenBranch", { name: loc(chosenNode[1].name) }) : t("research.noBranch")}
+          </span>
+        )}
       </section>
       <PathChooser view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
       {Object.entries(mode.research).map(([tierId, tier], i) => {
@@ -123,7 +126,7 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <KindIcon kind={nodeKind(node)} />
                           <strong style={{ flex: 1 }}>{name}</strong>
-                          <span className="wf-mono" style={{ fontSize: 12 }}>{t("research.cost", { n: cost })}</span>
+                          <span className="wf-mono" style={{ fontSize: 12 }}>{costText(cost)}</span>
                           <button
                             type="button"
                             className="wf-info-toggle"
@@ -147,7 +150,7 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                               variant={points >= cost ? "primary" : "default"}
                               style={{ minHeight: 34, fontSize: 12 }}
                               disabled={busy || points < cost}
-                              title={points < cost ? t("research.notEnough") : undefined}
+                              title={points < cost ? short : undefined}
                               aria-label={`${t("research.start")} ${name}`}
                               onClick={() => onCommand({ type: "research", nodeId: nid })}
                             >
@@ -173,6 +176,22 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
 type Group = ModeData["research"][string]["groups"][string];
 /** The applied sciences: an exclusive group whose nodes open a branch (Art of War, Economic Miracle, Union Power). */
 const isPathGroup = (g: Group) => g.exclusive && Object.values(g.nodes).some((n) => n.unlocks.some((u) => u.startsWith("branch:")));
+/** Does the tree end in a choice of paths (Crowns and Blades)? */
+const hasPaths = (mode: ModeData) => Object.values(mode.research).some((tier) => Object.values(tier.groups).some(isPathGroup));
+
+/** What research is paid with: research points, or another resource such as Credits (0.11.0). */
+const moneyLabel = (mode: ModeData, loc: ReturnType<typeof useLocalized>, t: TFunction) => (researchCurrency(mode) === "research_points" ? t("research.points") : resourceName(mode, loc, researchCurrency(mode)));
+
+/** The research money of a realm, how a cost reads and what "not enough" says (0.11.0). */
+function useResearchMoney(mode: ModeData, resources: Record<string, number>) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const currency = researchCurrency(mode);
+  const points = resources[currency] ?? 0;
+  if (currency === "research_points") return { points, costText: (n: number) => t("research.cost", { n }), short: t("research.notEnough") };
+  const res = resourceName(mode, loc, currency);
+  return { points, costText: (n: number) => t("research.costIn", { n, res }), short: t("research.notEnoughOf", { res }) };
+}
 
 /** "Choose your path": the three branches as one final decision (owner, 0.6.0). Foundations stay open to all. */
 function PathChooser({ view, mode, canAct, busy, onCommand }: Props) {
@@ -180,7 +199,7 @@ function PathChooser({ view, mode, canAct, busy, onCommand }: Props) {
   const loc = useLocalized();
   const [asking, setAsking] = useState<{ id: string; name: string } | null>(null);
   const me = view.me!;
-  const points = me.resources.research_points ?? 0;
+  const { points, costText } = useResearchMoney(mode, me.resources);
   const levels = mode.buildings.capital?.levels ?? {};
   const found = Object.values(mode.research).flatMap((tier) => Object.values(tier.groups).filter(isPathGroup).map((g) => ({ tier, g })))[0];
   if (!found) return null;
@@ -203,7 +222,7 @@ function PathChooser({ view, mode, canAct, busy, onCommand }: Props) {
             <article key={nid} aria-label={name} className="wf-path-card" data-state={yours ? "yours" : st === "EXCLUSIVE_CHOSEN" ? "other" : "open"} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <strong style={{ fontSize: 17 }}>{name}</strong>
               {branch && <span className="wf-muted" style={{ fontSize: 12 }}>{t("research.pathLeadsTo", { name: loc(levels[branch]?.name) || branch })}</span>}
-              <span className="wf-mono" style={{ fontSize: 12 }}>{t("research.cost", { n: cost })}</span>
+              <span className="wf-mono" style={{ fontSize: 12 }}>{costText(cost)}</span>
               {yours && <span style={{ color: "var(--wf-good)", fontWeight: 600 }}>{st === "pending" ? t("research.yourPathSoon") : t("research.yourPath")}</span>}
               {st === "EXCLUSIVE_CHOSEN" && <span className="wf-muted">{t("research.notChosen")}</span>}
               {st === "available" && canAct && (
@@ -230,8 +249,10 @@ function PathChooser({ view, mode, canAct, busy, onCommand }: Props) {
   );
 }
 
-function HostResearch({ view }: { view: PlayerView }) {
+function HostResearch({ view, mode }: { view: PlayerView; mode: ModeData }) {
   const { t } = useTranslation();
+  const loc = useLocalized();
+  const currency = researchCurrency(mode);
   return (
     <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <h3 className="wf-kicker" style={{ margin: 0 }}>
@@ -242,7 +263,7 @@ function HostResearch({ view }: { view: PlayerView }) {
           <tr>
             <th scope="col">{t("campaign.players")}</th>
             <th scope="col">{t("economy.researchDone")}</th>
-            <th scope="col">{t("research.points")}</th>
+            <th scope="col">{moneyLabel(mode, loc, t)}</th>
           </tr>
         </thead>
         <tbody>
@@ -253,7 +274,7 @@ function HostResearch({ view }: { view: PlayerView }) {
                 {p.name}
               </td>
               <td className="wf-mono">{p.researchDone ?? "–"}</td>
-              <td className="wf-mono">{p.resources ? fmt(p.resources.research_points ?? 0) : "–"}</td>
+              <td className="wf-mono">{p.resources ? fmt(p.resources[currency] ?? 0) : "–"}</td>
             </tr>
           ))}
         </tbody>

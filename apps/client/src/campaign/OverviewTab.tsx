@@ -8,6 +8,7 @@ import { fmt, signed } from "./economy-text.js";
 import { eventText } from "./event-text.js";
 import { MissionChoice } from "./MissionChoice.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
+import { modeHas } from "./mode-pages.js";
 
 function Card({ title, children, labelled = false }: { title: string; children: ReactNode; labelled?: boolean }) {
   return (
@@ -101,9 +102,11 @@ export function OverviewTab({ view, mode, canAct = false, busy = false, onComman
                 );
               })}
           </ul>
-          <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
-            {t("economy.population")} {t("economy.popOf", { total: view.me.economy.population.total, cap: view.me.economy.population.cap })}
-          </p>
+          {modeHas(mode, "population") && (
+            <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
+              {t("economy.population")} {t("economy.popOf", { total: view.me.economy.population.total, cap: view.me.economy.population.cap })}
+            </p>
+          )}
         </Card>
       )}
       <Card title={t("campaign.researchLevel")}>

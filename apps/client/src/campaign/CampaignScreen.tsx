@@ -42,6 +42,7 @@ import { RoundBanner } from "./RoundBanner.js";
 import { playSound } from "../sound/sound.js";
 import { fieldLabel as fieldName, isRoutesMap } from "../map/field-label.js";
 import { FeedbackButton } from "../components/FeedbackButton.js";
+import { modeShowsPage } from "./mode-pages.js";
 
 export function CampaignRoute() {
   const { id } = useParams();
@@ -91,7 +92,9 @@ export function CampaignScreen({ id }: { id: string }) {
   );
 
   const realmTabs: TabId[] = ["edicts", "diplomacy", "messages", "calendar", "quests", "events", "logs"];
-  const tabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "abilities", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  const allTabs: TabId[] = started ? ["overview", "atlas", "armies", "economy", "research", "abilities", "market", ...realmTabs, ...(detail?.isHost ? (["players"] as const) : []), "settings"] : [detail?.isHost ? "players" : "overview", "settings"];
+  // 0.11.0: no pages for what the mode does not have (diplomacy, edicts, abilities, market).
+  const tabs = allTabs.filter((tab) => modeShowsPage(mode, tab));
   const [tab, setTab] = useState<TabId | null>(null);
   const current: TabId = tab && tabs.includes(tab) ? tab : started ? "atlas" : tabs[0]!;
   const tip = useTutorial(current);

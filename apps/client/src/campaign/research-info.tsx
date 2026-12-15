@@ -2,7 +2,7 @@ import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import type { ModeData } from "@warforge/modes";
 import { useLocalized, type Localized } from "../state/localized.js";
-import { amountsText, effectLines, partName } from "./economy-text.js";
+import { amountsText, effectLines, partName, resourceName } from "./economy-text.js";
 
 export type UnlockKind = "building" | "extension" | "capital" | "treaty" | "ability" | "branch" | "faction" | "road" | "other";
 type Loc = (txt: Localized | undefined | null) => string;
@@ -71,7 +71,13 @@ function unlockLines(mode: ModeData, loc: Loc, t: TFunction, unlock: string): st
     const level = mode.buildings.capital?.levels?.[id];
     if (level) {
       if (Object.keys(level.cost).length) lines.push(t("research.info.cost", { list: amountsText(mode, loc, level.cost) }));
-      lines.push(t("research.info.capital", { people: level.populationCap, research: level.researchPerRound }));
+      // 0.11.0: only what the mode has (Burning Worlds: Credits per round, no people or research points).
+      const people = "population" in mode.resources;
+      const research = "research_points" in mode.resources;
+      if (people && research) lines.push(t("research.info.capital", { people: level.populationCap, research: level.researchPerRound }));
+      else if (people) lines.push(t("research.info.capitalPeople", { n: level.populationCap }));
+      else if (research) lines.push(t("research.info.capitalResearch", { n: level.researchPerRound }));
+      if (level.goldPerRound > 0) lines.push(t("research.info.capitalGold", { n: level.goldPerRound, res: resourceName(mode, loc, "gold") }));
       if (level.note) lines.push(loc(level.note));
     }
   } else if (kind === "treaty") lines.push(loc(mode.diplomacy.treaties[id as keyof ModeData["diplomacy"]["treaties"]]?.text));

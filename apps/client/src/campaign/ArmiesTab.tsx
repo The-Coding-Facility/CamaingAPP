@@ -9,6 +9,7 @@ import { forceName, injuryText, unitTypeName } from "./military-text.js";
 import { RecruitPanel } from "./RecruitPanel.js";
 import { SoldierEditor } from "./SoldierEditor.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
+import { modeHas } from "./mode-pages.js";
 
 interface Props {
   view: PlayerView;
@@ -130,7 +131,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
       <section className="wf-panel" style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span className="wf-mono" style={{ fontSize: 13 }}>{t("army.armyPop", { n: me.economy.population.army })}</span>
+        {modeHas(mode, "population") && <span className="wf-mono" style={{ fontSize: 13 }}>{t("army.armyPop", { n: me.economy.population.army })}</span>}
         <span className="wf-muted" style={{ fontSize: 12 }}>
           {t("army.limits")}:{" "}
           {Object.entries(me.unitLimits)
