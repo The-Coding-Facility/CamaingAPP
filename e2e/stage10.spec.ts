@@ -10,7 +10,7 @@ async function createCampaign(page: Page, name: string, mode: RegExp, start?: st
   await page.getByRole("radio", { name: mode }).check();
   await page.getByRole("button", { name: "Next" }).click();
   if (start) await page.getByLabel("Start", { exact: true }).selectOption({ label: start });
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next" }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Name 1").fill("Anna");
   await page.getByLabel("Name 2").fill("Brand");
   await page.getByRole("button", { name: "Create campaign" }).click();

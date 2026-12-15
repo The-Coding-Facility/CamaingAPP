@@ -1,3 +1,4 @@
+import { PriceListSchema } from "./price-list.js";
 import { z } from "zod";
 
 export const RegisterSchema = z.object({
@@ -114,6 +115,8 @@ export const JoinCampaignSchema = z.object({
 });
 
 const GearSchema = z.object({ name: z.string().trim().min(1).max(60), description: z.string().max(500) });
+/** 0.12.0: equipment picked from the price list. */
+const ItemPicksSchema = z.array(z.object({ itemId: z.string().max(20), count: z.number().int().min(1).max(99) })).max(20);
 export const NewSoldierSchema = z.object({
   kind: z.enum(["character", "unit"]),
   name: z.string().trim().min(1).max(60),
@@ -153,7 +156,7 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("research"), nodeId: z.string() }),
   z.object({ type: z.literal("road"), fieldId: z.string(), build: z.boolean() }),
   z.object({ type: z.literal("trade"), resourceId: z.string(), amount: z.number().int().min(1).max(100000), side: z.enum(["buy", "sell"]) }),
-  z.object({ type: z.literal("recruit"), fieldId: z.string(), siteId: z.string(), soldier: NewSoldierSchema }),
+  z.object({ type: z.literal("recruit"), fieldId: z.string(), siteId: z.string(), soldier: NewSoldierSchema, items: ItemPicksSchema.optional() }),
   z.object({ type: z.literal("cancelRecruit"), recruitmentId: z.string() }),
   z.object({ type: z.literal("split"), forceId: z.string(), soldierIds: ids, name: z.string().trim().min(1).max(60) }),
   z.object({ type: z.literal("merge"), fieldId: z.string(), soldierIds: ids, name: z.string().trim().min(1).max(60) }),
@@ -161,7 +164,7 @@ export const CommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("setSupply"), forceId: z.string(), good: z.string(), on: z.boolean() }),
   z.object({ type: z.literal("renameForce"), forceId: z.string(), name: z.string().trim().min(1).max(60) }),
   // 0.12.0: soldier upgrades and purchase approval
-  z.object({ type: z.literal("upgradeSoldier"), forceId: z.string(), soldierId: z.string(), points: z.number().int().min(0).max(100000), equipment: z.array(GearSchema).max(20) }),
+  z.object({ type: z.literal("upgradeSoldier"), forceId: z.string(), soldierId: z.string(), points: z.number().int().min(0).max(100000), equipment: z.array(GearSchema).max(20), items: ItemPicksSchema.optional() }),
   z.object({ type: z.literal("decideApproval"), requestId: z.string(), decision: z.enum(["approve", "reject", "correct"]), price: z.number().int().min(0).max(1_000_000).optional() }),
   z.object({ type: z.literal("retreat"), battleId: z.string() }),
   z.object({ type: z.literal("reportBattle"), battleId: z.string(), winner: z.string(), outcomes: OutcomesSchema }),
@@ -233,6 +236,7 @@ export const HostCommandSchema = z.discriminatedUnion("type", [
   }),
   z.object({ type: z.literal("decideApproval"), requestId: z.string(), decision: z.enum(["approve", "reject", "correct"]), price: z.number().int().min(0).max(1_000_000).optional() }),
   z.object({ type: z.literal("endCampaign"), winners: z.array(z.string()).max(30) }),
+  z.object({ type: z.literal("setPriceList"), list: PriceListSchema.nullable() }),
   ...SOCIAL,
 ]);
 export const EmailNotificationsSchema = z.object({ email: z.boolean() });

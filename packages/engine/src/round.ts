@@ -1,3 +1,4 @@
+import { applyPendingPriceList } from "./price-list.js";
 import { pruneResources } from "./resources.js";
 import { getModeLogic, type ModeData } from "@warforge/modes";
 import { adjacentIds } from "./topology.js";
@@ -98,6 +99,7 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   const oldSeason = seasonOf(state.round, mode).id;
   state.phase = "orders";
   state.battles = [];
+  applyPendingPriceList(state, events);
   expireMerchants(state);
   settleWagons(state, mode, events);
   gainControl(state, mode);

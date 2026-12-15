@@ -47,7 +47,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await testMode(page, theme, { tutorials: "off" });
     await page.getByRole("link", { name: /Start campaign/ }).click();
     await page.getByLabel("Campaign name").fill("Kitchen Table");
-    for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
+    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Next" }).click();
     await page.getByRole("radio", { name: "Pass & Play" }).check();
     await page.getByLabel("Name 1").fill("Anna");
     await page.getByLabel("Name 2").fill("Brand");

@@ -14,7 +14,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await page.getByRole("switch", { name: "Start missions" }).click();
     await expect(page.getByRole("group", { name: "Missions on offer" })).toBeVisible();
     await shot(page, `abilities-${theme}-wizard-missions`);
-    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next" }).click();
+    for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
     await page.getByLabel("Name 1").fill("Anna");
     await page.getByLabel("Name 2").fill("Brand");
     await page.getByRole("button", { name: "Create campaign" }).click();

@@ -41,7 +41,7 @@ describe("start missions in the wizard", () => {
     expect(boxes.every((b) => b.checked)).toBe(true);
     await click(within(list).getByRole("checkbox", { name: "Survivor" }));
     fireEvent.change(screen.getByLabelText("Each player chooses from"), { target: { value: "2" } });
-    for (let i = 0; i < 3; i++) await click(screen.getByRole("button", { name: "Next" }));
+    for (let i = 0; i < 4; i++) await click(screen.getByRole("button", { name: "Next" }));
     await click(screen.getByRole("button", { name: "Create campaign" }));
     const sent = create.mock.calls[0]![0].settings.startMissions!;
     expect(sent.enabled).toBe(true);

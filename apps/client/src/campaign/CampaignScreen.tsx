@@ -290,6 +290,7 @@ export function CampaignScreen({ id }: { id: string }) {
               {current === "settings" && (
                 <SettingsTab
                   detail={detail}
+                  view={view}
                   mode={mode}
                   busy={busy}
                   onHostCommand={onHostCommand}

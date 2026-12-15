@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { ModeData } from "@warforge/modes";
-import type { HostCommand } from "@warforge/engine";
+import type { HostCommand, PlayerView } from "@warforge/engine";
 import type { CampaignDetail } from "@warforge/shared";
 import { Toggle } from "../components/Toggle.js";
 import { Button } from "../components/Button.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { CopyButton } from "../components/CopyButton.js";
 import { useLocalized } from "../state/localized.js";
+import { PriceListSettings } from "./PriceListCard.js";
 
 interface Props {
   detail: CampaignDetail;
@@ -19,11 +20,13 @@ interface Props {
   onHostCommand?(cmd: HostCommand): void;
   /** Members of server campaigns: e-mail notifications on or off. */
   onEmail?(on: boolean): void;
+  /** 0.12.0: the campaign's view (the price list). */
+  view?: PlayerView | null;
 }
 
 const LIVE = ["inactiveHost", "randomEvents", "visibleBattles", "lockManualDice"] as const;
 
-export function SettingsTab({ detail, mode, busy, onArchive, onDelete, onHostCommand, onEmail }: Props) {
+export function SettingsTab({ detail, mode, busy, onArchive, onDelete, onHostCommand, onEmail, view }: Props) {
   const { t } = useTranslation();
   const loc = useLocalized();
   const [confirm, setConfirm] = useState(false);
@@ -85,6 +88,7 @@ export function SettingsTab({ detail, mode, busy, onArchive, onDelete, onHostCom
           )}
         </section>
       )}
+      {detail.isHost && onHostCommand && detail.status === "active" && view && <PriceListSettings view={view} busy={!!busy} onHostCommand={onHostCommand} />}
       {onEmail && detail.myPlayerId && (
         <section className="wf-panel">
           <Toggle label={t("realm.settings.email")} hint={t("realm.settings.emailHint")} checked={!!detail.emailNotifications} onChange={(v) => onEmail(v)} />

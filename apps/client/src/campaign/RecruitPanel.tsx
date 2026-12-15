@@ -9,6 +9,7 @@ import { useLocalized } from "../state/localized.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
 import { goldWord } from "./economy-text.js";
 import { modeHas } from "./mode-pages.js";
+import { ItemPicker, myItems, picksCost, picksList, type Picks } from "./price-list-ui.js";
 
 interface GearPickerProps {
   title: string;
@@ -121,6 +122,9 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
   const [points, setPoints] = useState(100);
   const [equipment, setEquipment] = useState<Gear[]>([]);
   const [skills, setSkills] = useState<Gear[]>([]);
+  const [picks, setPicks] = useState<Picks>({});
+  const listItems = myItems(view, mode);
+  const itemsCost = picksCost(listItems, picks);
 
   useEffect(() => {
     if (open) setSiteKey(site ? `${site.fieldId}|${site.siteId}` : firstFree ? `${firstFree.fieldId}|${firstFree.siteId}` : "");
@@ -141,7 +145,9 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
     equipment,
     skills,
   };
-  const blocker = view.me ? viewRecruitBlocker(view, mode, fieldId, siteId, soldier) : "NOT_A_SITE";
+  // 0.12.0: listed equipment adds its costs (the check uses the total).
+  const total = (Number.isFinite(points) ? points : 0) + itemsCost;
+  const blocker = view.me ? viewRecruitBlocker(view, mode, fieldId, siteId, { ...soldier, points: Number.isFinite(points) ? total : -1 }) : "NOT_A_SITE";
   const rounds = Number.isFinite(points) ? viewRecruitRounds(view, mode, soldier) : 0;
   const siteName = (x: (typeof sites)[number]) => {
     const f = view.fields.find((ff) => ff.id === x.fieldId);
@@ -153,6 +159,7 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
     setHeroType("");
     setEquipment([]);
     setSkills([]);
+    setPicks({});
   };
 
   return (
@@ -182,6 +189,7 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
           suggestions={usedEquipment}
           onChange={setEquipment}
         />
+        <ItemPicker items={listItems} picks={picks} gold={goldWord(mode, loc) ?? t("approvals.gold")} onChange={setPicks} />
         <GearPicker title={t("army.skills")} nameLabel={t("army.skillName")} descriptionLabel={t("army.skillDescription")} addLabel={t("army.addSkill")} value={skills} suggestions={usedSkills} onChange={setSkills} />
         <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
           {modeHas(mode, "population") ? t("army.preview", { count: rounds, pop: soldierPopulation(mode, soldier) }) : t("army.ready", { count: rounds })}
@@ -191,12 +199,13 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
           variant="primary"
           disabled={busy || !!blocker}
           onClick={() => {
-            onCommand({ type: "recruit", fieldId, siteId, soldier });
+            const items = picksList(picks);
+            onCommand({ type: "recruit", fieldId, siteId, soldier, ...(items.length > 0 ? { items } : {}) });
             reset();
             onClose();
           }}
         >
-          {goldWord(mode, loc) ? t("army.recruitForIn", { gold: Number.isFinite(points) ? points : 0, res: goldWord(mode, loc) }) : t("army.recruitFor", { gold: Number.isFinite(points) ? points : 0 })}
+          {goldWord(mode, loc) ? t("army.recruitForIn", { gold: total, res: goldWord(mode, loc) }) : t("army.recruitFor", { gold: total })}
         </Button>
       </div>
     </Sheet>

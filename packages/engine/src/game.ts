@@ -114,6 +114,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   state.missions.offers = offerMissions(mode, settings, players, rng);
   state.weather.current = rollWeather(state, mode);
   state.weather.next = rollWeather(state, mode);
+  if (input.settings.priceList) state.priceList = structuredClone(input.settings.priceList);
   pruneResources(state, input.mode);
   return state;
 }

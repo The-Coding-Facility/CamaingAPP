@@ -1,3 +1,5 @@
+import { setPriceList } from "./price-list.js";
+import type { PriceList } from "@warforge/shared";
 import { decideApproval, type ApprovalDecision } from "./approvals.js";
 import { pruneResources } from "./resources.js";
 import { dropIfEmpty } from "./supply-ships.js";
@@ -44,6 +46,7 @@ export type HostCommand =
   | { type: "updateSettings"; patch: Partial<Pick<GameState["settings"], "inactiveHost" | "lockManualDice" | "randomEvents" | "visibleBattles" | "purchaseApproval">> }
   | { type: "endCampaign"; winners: string[] }
   | { type: "decideApproval"; requestId: string; decision: ApprovalDecision; price?: number }
+  | { type: "setPriceList"; list: PriceList | null }
   | SocialCommand;
 
 function soldierOf(state: GameState, forceId: string, soldierId: string): { force: GameState["forces"][string]; soldier: Soldier } {
@@ -154,6 +157,10 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
       state.diplomacy.treaties = state.diplomacy.treaties.filter((t) => !t.parties.includes(p.id));
       state.diplomacy.shipments = state.diplomacy.shipments.filter((x) => x.from !== p.id && x.to !== p.id);
       events.push({ round: state.round, kind: "playerRemoved", visibleTo: "all", data: { playerId: p.id } });
+      break;
+    }
+    case "setPriceList": {
+      setPriceList(state, cmd.list, events);
       break;
     }
     case "decideApproval": {

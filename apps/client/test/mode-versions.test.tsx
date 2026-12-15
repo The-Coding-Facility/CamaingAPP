@@ -34,7 +34,7 @@ describe("mode versions in the app (0.12.0)", () => {
     expect([...version.options].map((o) => o.textContent)).toEqual([`v${latest.meta.version} (newest)`, "v0.0.9"]);
     await act(async () => fireEvent.change(version, { target: { value: "crowns-and-blades@0.0.9" } }));
     fireEvent.change(screen.getByLabelText("Campaign name"), { target: { value: "Old Rules" } });
-    for (let i = 1; i < 5; i++) await act(async () => fireEvent.click(screen.getByRole("button", { name: "Next" })));
+    for (let i = 1; i < 6; i++) await act(async () => fireEvent.click(screen.getByRole("button", { name: "Next" })));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create campaign" })));
     expect(create.mock.calls[0]![0].modeId).toBe("crowns-and-blades@0.0.9");
   });

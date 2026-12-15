@@ -10,7 +10,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await page.getByRole("button", { name: /Test mode/ }).click();
     await page.getByRole("link", { name: /Start campaign/ }).click();
     await page.getByLabel("Campaign name").fill("Closed Gates");
-    for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
+    for (let i = 0; i < 6; i++) await page.getByRole("button", { name: "Next" }).click();
     await page.getByLabel("Name 1").fill("Anna");
     await page.getByLabel("Name 2").fill("Brand");
     await page.getByRole("button", { name: "Create campaign" }).click();

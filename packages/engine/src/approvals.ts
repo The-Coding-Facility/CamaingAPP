@@ -1,3 +1,4 @@
+import { priceOf, type ItemPick } from "./price-list.js";
 import type { ModeData } from "@warforge/modes";
 import { newId } from "./army.js";
 import { RuleError } from "./errors.js";
@@ -14,7 +15,7 @@ export const approvalOn = (state: GameState): boolean => !!state.settings.purcha
 export type ApprovalDecision = "approve" | "reject" | "correct";
 
 export type ApprovalCommand =
-  | { type: "upgradeSoldier"; forceId: ForceId; soldierId: string; points: number; equipment: Gear[] }
+  | { type: "upgradeSoldier"; forceId: ForceId; soldierId: string; points: number; equipment: Gear[]; items?: ItemPick[] }
   | { type: "decideApproval"; requestId: string; decision: ApprovalDecision; price?: number };
 
 export const APPROVAL_COMMANDS = new Set<string>(["upgradeSoldier", "decideApproval"]);
@@ -38,7 +39,7 @@ export function mayDecide(state: GameState, actor: PlayerId | "host", req: Purch
 }
 
 /** A player gives a soldier more points (new skills, wargear) or equipment; paid at once. */
-export function upgradeSoldier(state: GameState, actor: PlayerId, cmd: Extract<ApprovalCommand, { type: "upgradeSoldier" }>, events: GameEvent[]): void {
+export function upgradeSoldier(state: GameState, mode: ModeData, actor: PlayerId, cmd: Extract<ApprovalCommand, { type: "upgradeSoldier" }>, events: GameEvent[]): void {
   const force = state.forces[cmd.forceId];
   const soldier = force?.soldiers.find((s) => s.id === cmd.soldierId);
   if (!force || force.ownerId !== actor || !soldier) throw new RuleError("UNKNOWN_SOLDIER");
@@ -47,14 +48,18 @@ export function upgradeSoldier(state: GameState, actor: PlayerId, cmd: Extract<A
     .map((g) => ({ name: String(g.name ?? "").trim().slice(0, 60), description: String(g.description ?? "").slice(0, 300) }))
     .filter((g) => g.name)
     .slice(0, 20);
-  if (cmd.points === 0 && equipment.length === 0) throw new RuleError("EMPTY_SELECTION");
+  // 0.12.0: equipment from the price list
+  const bought = priceOf(state, mode, actor, cmd.items);
+  equipment.push(...bought.gear);
+  const price = cmd.points + bought.cost;
+  if (price === 0 && equipment.length === 0) throw new RuleError("EMPTY_SELECTION");
   const p = state.players[actor]!;
-  if ((p.resources.gold ?? 0) < cmd.points) throw new RuleError("NOT_ENOUGH_RESOURCES");
-  p.resources.gold = (p.resources.gold ?? 0) - cmd.points;
-  const change = { points: cmd.points, equipment };
-  if (approvalOn(state)) requestApproval(state, { playerId: actor, kind: "upgrade", price: cmd.points, forceId: force.id, soldierId: soldier.id, change });
+  if ((p.resources.gold ?? 0) < price) throw new RuleError("NOT_ENOUGH_RESOURCES");
+  p.resources.gold = (p.resources.gold ?? 0) - price;
+  const change = { points: price, equipment };
+  if (approvalOn(state)) requestApproval(state, { playerId: actor, kind: "upgrade", price, forceId: force.id, soldierId: soldier.id, change });
   else applyUpgrade(state, force.id, soldier.id, change);
-  events.push({ round: state.round, kind: "soldierUpgraded", visibleTo: [actor], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name, points: cmd.points } });
+  events.push({ round: state.round, kind: "soldierUpgraded", visibleTo: [actor], data: { forceId: force.id, soldierId: soldier.id, name: soldier.name, points: price } });
 }
 
 function applyUpgrade(state: GameState, forceId: ForceId, soldierId: string, change: { points: number; equipment: Gear[] }): boolean {

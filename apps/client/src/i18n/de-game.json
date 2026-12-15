@@ -321,7 +321,10 @@
     "APPROVAL_PENDING": "Ein Kauf wartet noch auf Genehmigung.",
     "NOT_ALLOWED": "Das darfst du nicht entscheiden.",
     "UNKNOWN_REQUEST": "Dieser Kauf wartet nicht mehr.",
-    "BAD_SETTINGS": "Diese Einstellungen sind ungültig."
+    "BAD_SETTINGS": "Diese Einstellungen sind ungültig.",
+    "NO_PRICE_LIST": "Diese Kampagne hat keine Preisliste.",
+    "UNKNOWN_ITEM": "Dieser Gegenstand steht nicht auf der Preisliste.",
+    "NOT_FOR_FACTION": "Deine Fraktion darf das nicht kaufen."
   },
   "realm": {
     "infected": "Verseucht",
@@ -641,7 +644,8 @@
     "version": "Version",
     "newestVersion": "v{{version}} (neueste)",
     "purchaseApproval": "Host genehmigt Käufe",
-    "purchaseApprovalHint": "Rekrutierungen und Aufwertungen warten auf den Host (oder einen Vertreter), bevor der Spieler Bereit drücken kann — so kauft niemand einen teuren Trupp für 1 Gold."
+    "purchaseApprovalHint": "Rekrutierungen und Aufwertungen warten auf den Host (oder einen Vertreter), bevor der Spieler Bereit drücken kann — so kauft niemand einen teuren Trupp für 1 Gold.",
+    "priceList": "Preisliste"
   },
   "army": {
     "forces": "Truppen",
@@ -1252,5 +1256,36 @@
     "equipment": "Neue Ausrüstung",
     "add": "Hinzufügen",
     "buy": "Für {{n}} {{gold}} aufwerten"
+  },
+  "priceList": {
+    "title": "Preisliste",
+    "wizardHint": "Ausrüstung, die die Spieler kaufen können, mit ihren Kosten. Lade die Vorlage herunter, fülle sie aus (beliebiger Texteditor oder Tabellenprogramm) und lade sie wieder hoch.",
+    "kind_none": "Keine",
+    "kind_standard": "Standard",
+    "kind_custom": "Eigene",
+    "factionColumn": "Fraktionsspalte",
+    "factionColumnHint": "Eine Spalte \"Fraction\": \"-\" oder die Fraktion, die den Gegenstand kaufen darf.",
+    "keywordSection": "Schlüsselwort-Abschnitt",
+    "keywordSectionHint": "Ein Abschnitt, der die Schlüsselwörter der Gegenstände erklärt.",
+    "download": "Vorlage herunterladen",
+    "fileHint": "Ein Gegenstand pro Zeile, Spalten durch Kommas getrennt. Eigene Spalten fügst du hinzu, indem du sie mit Kommas in die Kopfzeile schreibst. Die erste Zeile \"Sword\" ist ein Beispiel.",
+    "upload": "Ausgefüllte Liste hochladen",
+    "missing": "Lade die ausgefüllte Liste hoch oder wähle Keine.",
+    "errorLine": "Zeile {{line}}: {{message}}",
+    "items_one": "{{count}} Gegenstand",
+    "items_other": "{{count}} Gegenstände",
+    "keywords_one": "{{count}} Schlüsselwort",
+    "keywords_other": "{{count}} Schlüsselwörter",
+    "pick": "Ausrüstung aus der Preisliste",
+    "more": "Ein {{name}} mehr",
+    "less": "Ein {{name}} weniger",
+    "count": "Anzahl {{name}}",
+    "noneYet": "Noch keine Preisliste.",
+    "downloadCurrent": "Liste herunterladen",
+    "uploadNew": "Neue Liste hochladen",
+    "pending": "Die neue Liste gilt ab dem nächsten Rundenwechsel; dann bekommen alle eine Nachricht."
+  },
+  "notices": {
+    "priceListUpdated": "Die Preisliste hat sich geändert — ab jetzt gelten die neuen Preise."
   }
 }

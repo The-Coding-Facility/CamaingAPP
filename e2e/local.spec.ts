@@ -15,7 +15,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Next" }).click();
     // A fixed map: with a random one the capital may have no neighbour that costs 1 AP.
     await page.getByLabel("Map key").fill("MAP-20000-00GS2-HWYAE-G4M88");
-    for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "Next" }).click();
+    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next" }).click();
     await page.getByLabel("Name 1").fill("Anna");
     await page.getByLabel("Name 2").fill("Brand");
     await shot(page, `local-${theme}-players`);

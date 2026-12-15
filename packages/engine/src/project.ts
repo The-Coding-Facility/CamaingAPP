@@ -1,3 +1,4 @@
+import type { PriceList } from "@warforge/shared";
 import { mayDecide } from "./approvals.js";
 import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
@@ -188,6 +189,9 @@ export interface PlayerView {
   missions: GameState["missions"] | null;
   /** 0.12.0: purchases waiting for approval — the viewer's own and those the viewer may decide. */
   approvals: ApprovalView[];
+  /** 0.12.0: the campaign's price list (everybody sees all of it), and whether a new one waits for the round change. */
+  priceList: PriceList | null;
+  pendingPriceList: boolean;
 }
 
 export interface ApprovalView {
@@ -410,5 +414,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     bans: structuredClone(state.bans.filter((b) => isHost || b.by === viewer || b.target === viewer)),
     missions: isHost ? structuredClone(state.missions) : null,
     approvals: approvalViews(state, viewer),
+    priceList: state.priceList ? structuredClone(state.priceList) : null,
+    pendingPriceList: !!state.pendingPriceList,
   };
 }

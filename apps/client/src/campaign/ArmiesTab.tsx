@@ -11,6 +11,7 @@ import { SoldierEditor } from "./SoldierEditor.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
 import { modeHas } from "./mode-pages.js";
 import { UpgradeSheet } from "./UpgradeSheet.js";
+import { PriceListCard } from "./PriceListCard.js";
 
 interface Props {
   view: PlayerView;
@@ -333,6 +334,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
         onCommand={onCommand}
       />
       <UpgradeSheet target={upgrading} view={view} mode={mode} busy={busy} onClose={() => setUpgrading(null)} onCommand={onCommand} />
+      <PriceListCard view={view} mode={mode} />
     </div>
   );
 }

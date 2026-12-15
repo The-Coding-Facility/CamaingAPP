@@ -7,6 +7,7 @@ import { NumberField } from "../components/Fields.js";
 import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { goldWord } from "./economy-text.js";
+import { ItemPicker, myItems, picksCost, picksList, type Picks } from "./price-list-ui.js";
 
 interface Props {
   target: { forceId: string; soldier: Soldier } | null;
@@ -27,12 +28,15 @@ export function UpgradeSheet({ target, view, mode, busy, onClose, onCommand }: P
   const [points, setPoints] = useState(0);
   const [gear, setGear] = useState<Gear[]>([]);
   const [draft, setDraft] = useState("");
+  const [picks, setPicks] = useState<Picks>({});
+  const listItems = myItems(view, mode);
   const gold = goldWord(mode, loc) ?? t("approvals.gold");
   const have = view.me?.resources.gold ?? 0;
   const close = () => {
     setPoints(0);
     setGear([]);
     setDraft("");
+    setPicks({});
     onClose();
   };
   const add = () => {
@@ -41,7 +45,8 @@ export function UpgradeSheet({ target, view, mode, busy, onClose, onCommand }: P
     setGear((g) => [...g, { name, description: "" }]);
     setDraft("");
   };
-  const cost = Number.isFinite(points) && points > 0 ? points : 0;
+  const typed = Number.isFinite(points) && points > 0 ? points : 0;
+  const cost = typed + picksCost(listItems, picks);
   return (
     <Sheet open={!!target} title={target ? t("upgrade.title", { name: target.soldier.name }) : ""} onClose={close}>
       {target && (
@@ -56,12 +61,14 @@ export function UpgradeSheet({ target, view, mode, busy, onClose, onCommand }: P
               {t("upgrade.add")}
             </Button>
           </div>
+          <ItemPicker items={listItems} picks={picks} gold={gold} onChange={setPicks} />
           {gear.length > 0 && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{gear.map((g) => g.name).join(" · ")}</p>}
           <Button
             variant="primary"
             disabled={busy || (cost === 0 && gear.length === 0) || cost > have}
             onClick={() => {
-              onCommand({ type: "upgradeSoldier", forceId: target.forceId, soldierId: target.soldier.id, points: cost, equipment: gear });
+              const items = picksList(picks);
+              onCommand({ type: "upgradeSoldier", forceId: target.forceId, soldierId: target.soldier.id, points: typed, equipment: gear, ...(items.length > 0 ? { items } : {}) });
               close();
             }}
           >

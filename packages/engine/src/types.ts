@@ -1,3 +1,4 @@
+import type { PriceList } from "@warforge/shared";
 import type { Axial } from "./hex.js";
 
 export type PlayerId = string;
@@ -364,6 +365,8 @@ export interface Message {
   /** Direct messages: the recipient ("host" for answers to the host). */
   to: Speaker | null;
   text: string;
+  /** 0.12.0: a notice of the app itself (shown in the reader's language), e.g. "priceListUpdated". */
+  notice?: string;
 }
 
 export interface Appointment {
@@ -403,6 +406,9 @@ export interface GameState {
   recruitments: Recruitment[];
   /** 0.12.0: purchases waiting for approval. */
   approvals?: PurchaseRequest[];
+  /** 0.12.0: the campaign's price list, and a new one waiting for the next round change. */
+  priceList?: PriceList | null;
+  pendingPriceList?: { list: PriceList | null };
   merges: Merge[];
   battles: Battle[];
   merchants: MerchantOffer[];

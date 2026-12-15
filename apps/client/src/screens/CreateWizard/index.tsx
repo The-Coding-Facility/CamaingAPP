@@ -10,6 +10,7 @@ import { errorText } from "../../state/session.js";
 import { PageTransition, type PageDirection } from "../../theme/PageTransition.js";
 import { buildInput, initialState, stepsFor, validateStep, withMode, type StepId, type WizardState } from "./state.js";
 import { StepDetails, StepLabels, StepMap, StepMapKey, StepPlayers, StepRules, type StepProps } from "./steps.js";
+import { StepPriceList } from "./StepPriceList.js";
 import { TutorialCard, TutorialHelp } from "../../components/Tutorial.js";
 import { useTutorial } from "../../state/tutorials.js";
 
@@ -19,6 +20,7 @@ const STEP_VIEW: Record<StepId, (p: StepProps) => JSX.Element> = {
   mapKey: StepMapKey,
   labels: StepLabels,
   map: StepMap,
+  priceList: StepPriceList,
   players: StepPlayers,
 };
 

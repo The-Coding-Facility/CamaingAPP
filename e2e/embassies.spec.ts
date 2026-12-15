@@ -13,7 +13,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     // Rules: advanced diplomacy, no fog so Anna sees Brand's land.
     await page.getByRole("switch", { name: "Advanced diplomacy" }).click();
     await page.getByRole("switch", { name: "Fog of war" }).click();
-    for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next" }).click();
+    for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
     await page.getByLabel("Name 1").fill("Anna");
     await page.getByLabel("Name 2").fill("Brand");
     await page.getByRole("button", { name: "Create campaign" }).click();

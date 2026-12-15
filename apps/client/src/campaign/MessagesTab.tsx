@@ -78,7 +78,7 @@ export function MessagesTab({ view, mode, busy, onCommand, onHostCommand }: Prop
                 </Button>
               )}
             </div>
-            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{m.text}</p>
+            <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>{m.notice ? t(`notices.${m.notice}`) : m.text}</p>
           </article>
         ))}
       </section>

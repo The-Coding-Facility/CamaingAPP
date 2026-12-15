@@ -1,9 +1,9 @@
 import { decodeMapKey, encodeMapKey, MAP_KEY_PATTERN, TERRAIN_WEIGHT_KEYS, type MapParams } from "@warforge/engine";
-import type { CampaignSettings, ModeSummary } from "@warforge/shared";
+import type { CampaignSettings, ModeSummary, PriceList } from "@warforge/shared";
 import type { CreateCampaignInput, LocalPlayerInput } from "../../backend/types.js";
 import { PLAYER_COLORS } from "../../state/colors.js";
 
-export type StepId = "details" | "rules" | "mapKey" | "labels" | "map" | "players";
+export type StepId = "details" | "rules" | "mapKey" | "labels" | "map" | "priceList" | "players";
 
 export interface MapState {
   hexCount: number;
@@ -39,6 +39,11 @@ export interface WizardState extends Toggles {
   passAndPlay: boolean;
   /** Start missions: on/off, the missions NOT offered (all others are), how many each player chooses from. */
   startMissions: { enabled: boolean; left: string[]; choices: number };
+  /** 0.12.0: the price list — none, standard or own columns (with/without faction column and keyword section). */
+  priceListKind: "none" | "standard" | "custom";
+  priceListFactions: boolean;
+  priceListKeywords: boolean;
+  priceList: PriceList | null;
 }
 
 /** An error to show: an i18n key plus its parameters. */
@@ -48,7 +53,7 @@ export interface FieldError {
 }
 
 export function stepsFor(local: boolean): StepId[] {
-  return local ? ["details", "rules", "mapKey", "labels", "map", "players"] : ["details", "rules", "mapKey", "labels", "map"];
+  return local ? ["details", "rules", "mapKey", "labels", "map", "priceList", "players"] : ["details", "rules", "mapKey", "labels", "map", "priceList"];
 }
 
 /** The mode's terrain weight keys in map-key order (Crowns and Blades without a summary). */
@@ -98,6 +103,10 @@ export function initialState(mode?: ModeSummary): WizardState {
     players: defaultPlayers(mode),
     passAndPlay: false,
     startMissions: { enabled: false, left: [], choices: 3 },
+    priceListKind: "none",
+    priceListFactions: true,
+    priceListKeywords: true,
+    priceList: null,
   };
 }
 
@@ -127,6 +136,7 @@ export function validateStep(step: StepId, s: WizardState, mode: ModeSummary | u
     e.name = n >= 3 && n <= 60 ? null : { key: "wizard.nameHint" };
     e.modeId = mode ? null : { key: "wizard.mode" };
   }
+  if (step === "priceList") e.priceList = s.priceListKind !== "none" && !s.priceList ? { key: "priceList.missing" } : null;
   if (step === "rules") {
     if (!local) e.playerCount = int(s.playerCount, 1, 25);
     e.apPerRound = int(s.apPerRound, 1, 10);
@@ -199,6 +209,7 @@ export function buildInput(s: WizardState, local: boolean, seed: number, mode?: 
     mapKey,
     labels,
     ...(s.startMissions.enabled ? { startMissions: { enabled: true, offered: offeredMissions(s, mode), choices: s.startMissions.choices } } : {}),
+    ...(s.priceListKind !== "none" && s.priceList ? { priceList: s.priceList } : {}),
   };
   return {
     name: s.name.trim(),

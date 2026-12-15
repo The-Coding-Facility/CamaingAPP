@@ -64,7 +64,7 @@ describe("create wizard", () => {
 
   it("creates the campaign with valid settings", async () => {
     const create = await renderWizard();
-    await goToStep(5);
+    await goToStep(6);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create campaign" })));
     expect(create).toHaveBeenCalledTimes(1);
     const input = create.mock.calls[0]![0];
@@ -86,7 +86,7 @@ describe("victory settings in the wizard", () => {
     await act(async () => fireEvent.change(screen.getByLabelText("Victory"), { target: { value: "roundLimit" } }));
     await act(async () => fireEvent.change(screen.getByLabelText("Last round"), { target: { value: "24" } }));
     await act(async () => fireEvent.click(screen.getByRole("switch", { name: /Inactive host/ })));
-    for (let i = 2; i < 5; i++) await act(async () => fireEvent.click(next()));
+    for (let i = 2; i < 6; i++) await act(async () => fireEvent.click(next()));
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Create campaign" })));
     expect(create.mock.calls[0]![0].settings).toMatchObject({ victory: "roundLimit", dominationPct: 45, roundLimit: 24, inactiveHost: true });
   });

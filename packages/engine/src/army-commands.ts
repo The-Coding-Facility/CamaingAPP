@@ -1,3 +1,4 @@
+import { priceOf, type ItemPick } from "./price-list.js";
 import { approvalOn, requestApproval } from "./approvals.js";
 import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
@@ -21,7 +22,7 @@ export interface NewSoldier {
 }
 
 export type ArmyCommand =
-  | { type: "recruit"; fieldId: FieldId; siteId: string; soldier: NewSoldier }
+  | { type: "recruit"; fieldId: FieldId; siteId: string; soldier: NewSoldier; items?: ItemPick[] }
   | { type: "cancelRecruit"; recruitmentId: string }
   | { type: "split"; forceId: ForceId; soldierIds: string[]; name: string }
   | { type: "merge"; fieldId: FieldId; soldierIds: string[]; name: string }
@@ -129,7 +130,9 @@ export function applyArmyCommand(state: GameState, mode: ModeData, actor: Player
   const p = state.players[actor]!;
   switch (cmd.type) {
     case "recruit": {
-      const soldier = { ...cmd.soldier, name: cmd.soldier.name.trim() };
+      // 0.12.0: equipment from the price list adds its costs to the soldier's points.
+      const bought = priceOf(state, mode, actor, cmd.items);
+      const soldier = { ...cmd.soldier, name: cmd.soldier.name.trim(), points: cmd.soldier.points + bought.cost, equipment: [...cmd.soldier.equipment, ...bought.gear] };
       const blocker = recruitBlocker(state, mode, actor, cmd.fieldId, cmd.siteId, soldier);
       if (blocker) throw new RuleError(blocker);
       p.resources.gold = (p.resources.gold ?? 0) - soldier.points;

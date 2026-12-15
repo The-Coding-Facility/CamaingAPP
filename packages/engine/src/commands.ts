@@ -179,7 +179,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       if (BATTLE_COMMANDS.has(cmd.type)) applyBattleCommand(state, mode, actor, cmd as BattleCommand, events);
       else if (APPROVAL_COMMANDS.has(cmd.type)) {
         const c = cmd as ApprovalCommand;
-        if (c.type === "upgradeSoldier") upgradeSoldier(state, actor, c, events);
+        if (c.type === "upgradeSoldier") upgradeSoldier(state, mode, actor, c, events);
         else decideApproval(state, mode, actor, c.requestId, c.decision, c.price, events);
       }
       else if (DIPLOMACY_COMMANDS.has(cmd.type)) {

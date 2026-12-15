@@ -1,3 +1,4 @@
+import { PriceListSchema } from "./price-list.js";
 import { z } from "zod";
 
 const MAP_KEY = /^MAP-[0-9A-HJKMNP-TV-Z]{5}(-[0-9A-HJKMNP-TV-Z]{5}){3}$/;
@@ -20,6 +21,8 @@ export const CampaignSettingsSchema = z
     merchantThreshold: z.number().int().min(0),
     /** 0.12.0: recruits and soldier upgrades wait for the host (or the deputy, a player) to approve them. */
     purchaseApproval: z.object({ enabled: z.boolean(), deputy: z.string().nullable() }).strict().optional(),
+    /** 0.12.0: the price list the campaign starts with (equipment to buy). */
+    priceList: PriceListSchema.optional(),
     campaignTheme: z.enum(["fantasy", "scifi", "player"]),
     startVariant: z.enum(["castle", "wagon"]),
     victory: z.enum(["annihilation", "domination", "roundLimit", "host"]),

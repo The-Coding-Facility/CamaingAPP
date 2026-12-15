@@ -12,7 +12,7 @@ async function createCampaign(page: Page, name: string) {
   // No merchants and no diplomacy in this mode: the wizard does not ask about them.
   await expect(page.getByLabel("Merchant threshold")).toHaveCount(0);
   await expect(page.getByLabel("Advanced diplomacy")).toHaveCount(0);
-  for (let i = 0; i < 4; i++) await page.getByRole("button", { name: "Next" }).click();
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "Next" }).click();
   await page.getByLabel("Name 1").fill("Anna");
   await page.getByLabel("Name 2").fill("Brand");
   await page.getByRole("button", { name: "Create campaign" }).click();
