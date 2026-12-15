@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import type { Command, FieldView, ForceView, PlayerView } from "@warforge/engine";
+import { viewBuildBlocker, viewSlots, type Command, type FieldView, type ForceView, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
@@ -110,7 +110,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
             {hostile ? t("campaign.attackHere", { ap: cost }) : t("campaign.moveHere", { ap: cost })}
           </Button>
         )}
-        {canAct && onBuild && field.ownerId === me?.id && (
+        {canAct && onBuild && field.ownerId === me?.id && roomHere(view, mode, field) && (
           <Button disabled={busy} onClick={() => onBuild(field.id)}>
             {t("economy.buildHere")}
           </Button>
@@ -164,4 +164,15 @@ function ControlNote({ control, gain, claimAt, forceHere, perRound }: { control:
       {missing > 0 && <span style={{ color: "var(--wf-warn)" }}>{t("campaign.claimNeeds", { n: claimAt })}</span>}
     </div>
   );
+}
+
+/**
+ * 0.11.0: can anything still go on this field of yours — a free slot, a building that needs no slot, or an
+ * extension? In Burning Worlds a territory with its one building is full, so it offers no "Build here".
+ */
+function roomHere(view: PlayerView, mode: ModeData, field: FieldView): boolean {
+  const slots = viewSlots(view, mode, field.id);
+  if (slots.used < slots.total) return true;
+  if (Object.entries(mode.buildings).some(([id, def]) => !def.slot && viewBuildBlocker(view, mode, field.id, id) !== "UNKNOWN_BUILDING")) return true;
+  return (field.buildings ?? []).some((b) => Object.keys(mode.buildings[b.typeId]?.extensions ?? {}).length > 0);
 }

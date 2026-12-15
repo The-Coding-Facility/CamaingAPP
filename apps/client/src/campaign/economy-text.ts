@@ -12,6 +12,12 @@ export const fmt = (n: number): string => (Number.isInteger(n) ? String(n) : n.t
 
 export const resourceName = (mode: ModeData, loc: Loc, id: string): string => loc(mode.resources[id]?.name) || id;
 
+/** 0.11.0: the mode's own word for gold when it is not "Gold" (Credits in Starfall and Burning Worlds); null otherwise. */
+export const goldWord = (mode: ModeData, loc: Loc): string | null => {
+  const name = resourceName(mode, loc, "gold");
+  return name.toLowerCase() === "gold" ? null : name;
+};
+
 /** Name of a building, an extension (searched in every building) or a capital level. */
 export function partName(mode: ModeData, loc: Loc, typeId: string, key = "self", level?: string): string {
   const def = mode.buildings[typeId];
@@ -56,7 +62,9 @@ export function effectLines(mode: ModeData, loc: Loc, t: TFunction, effect: Effe
       continue;
     }
     const known = `economy.effect.${key}`;
-    if (typeof value === "number" && t(known) !== known) lines.push(t(known, { n: fmt(value) }));
+    const word = key === "goldPerRound" ? goldWord(mode, loc) : null;
+    if (typeof value === "number" && word) lines.push(t("economy.effect.goldPerRoundIn", { n: fmt(value), res: word }));
+    else if (typeof value === "number" && t(known) !== known) lines.push(t(known, { n: fmt(value) }));
     else if (value === true) lines.push(t(known) !== known ? t(known) : humanize(key));
     else if (typeof value !== "object") lines.push(`${humanize(key)}: ${String(value)}`);
   }

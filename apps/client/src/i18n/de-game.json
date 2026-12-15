@@ -184,7 +184,8 @@
     "ev_shipsTransferred": "{{count}} Nahrungsschiffe verlegt.",
     "ev_convoyIntercepted": "Nahrungsschiffe auf {{field}} wurden von {{by}} abgefangen.",
     "ev_armyStarving": "Eine Armee auf {{field}} hat keine Nahrung mehr und schrumpft.",
-    "claimAp": "Beanspruchen ({{ap}} AP)"
+    "claimAp": "Beanspruchen ({{ap}} AP)",
+    "fieldAt": "{{word}} {{q}},{{r}}"
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",
@@ -722,7 +723,11 @@
     "addSkill": "Fähigkeit hinzufügen",
     "addConfirm": "Hinzufügen",
     "modelCount_one": "{{count}} Modell",
-    "modelCount_other": "{{count}} Modelle"
+    "modelCount_other": "{{count}} Modelle",
+    "priceIn": "Preis in {{res}} (Punkte)",
+    "recruitForIn": "Für {{gold}} {{res}} rekrutieren",
+    "ready_one": "Fertig in {{count}} Runde",
+    "ready_other": "Fertig in {{count}} Runden"
   },
   "economy": {
     "realm": "Reich",
@@ -814,11 +819,13 @@
       "shipCostPct": "Hier gebaute Nahrungsschiffe: {{n}} % Kosten.",
       "morale": "+{{n}} Moral für das Reich.",
       "tacticalAdvantageDefender": "+{{n}} taktischer Vorteil für Verteidiger hier.",
-      "recruitment": "Hier können Armeen rekrutiert werden."
+      "recruitment": "Hier können Armeen rekrutiert werden.",
+      "goldPerRoundIn": "+{{n}} {{res}} pro Runde"
     },
     "upgradeTo": "Ausbau zu {{name}}",
     "upgrading_one": "→ {{name}}, fertig in {{count}} Runde",
-    "upgrading_other": "→ {{name}}, fertig in {{count}} Runden"
+    "upgrading_other": "→ {{name}}, fertig in {{count}} Runden",
+    "goldMaxIn": "Die Schatzkammer fasst höchstens {{n}} {{res}}"
   },
   "command": {
     "title": "Oberkommando",
@@ -975,7 +982,8 @@
       "road": "Straßen",
       "treaty": "Vertrag: {{name}}",
       "ability": "Fähigkeit: {{name}}",
-      "faction": "Fraktion: {{name}}"
+      "faction": "Fraktion: {{name}}",
+      "levelOf": "{{word}}: {{name}}"
     },
     "pathTitle": "Wähle deinen Weg",
     "pathHint": "Kriegskunst, Wirtschaftswunder oder Unionsmacht: Dein Reich geht einen dieser Wege. Die Wahl ist endgültig; die Grundlagenforschung bleibt für alle offen.",

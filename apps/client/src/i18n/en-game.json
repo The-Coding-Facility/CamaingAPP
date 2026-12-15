@@ -184,7 +184,8 @@
     "ev_shipsTransferred": "{{count}} food ships moved.",
     "ev_convoyIntercepted": "Food ships on {{field}} were intercepted by {{by}}.",
     "ev_armyStarving": "An army on {{field}} has no food left and shrinks.",
-    "claimAp": "Claim ({{ap}} AP)"
+    "claimAp": "Claim ({{ap}} AP)",
+    "fieldAt": "{{word}} {{q}},{{r}}"
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",
@@ -722,7 +723,11 @@
     "addSkill": "Add skill",
     "addConfirm": "Add",
     "modelCount_one": "{{count}} model",
-    "modelCount_other": "{{count}} models"
+    "modelCount_other": "{{count}} models",
+    "priceIn": "{{res}} price (points)",
+    "recruitForIn": "Recruit for {{gold}} {{res}}",
+    "ready_one": "Ready in {{count}} round",
+    "ready_other": "Ready in {{count}} rounds"
   },
   "economy": {
     "realm": "Realm",
@@ -814,11 +819,13 @@
       "shipCostPct": "Food ships built here: {{n}} % cost.",
       "morale": "+{{n}} morale for the realm.",
       "tacticalAdvantageDefender": "+{{n}} tactical advantage for defenders here.",
-      "recruitment": "Armies can be recruited here."
+      "recruitment": "Armies can be recruited here.",
+      "goldPerRoundIn": "+{{n}} {{res}} per round"
     },
     "upgradeTo": "Upgrade to {{name}}",
     "upgrading_one": "→ {{name}}, ready in {{count}} round",
-    "upgrading_other": "→ {{name}}, ready in {{count}} rounds"
+    "upgrading_other": "→ {{name}}, ready in {{count}} rounds",
+    "goldMaxIn": "Treasury holds at most {{n}} {{res}}"
   },
   "command": {
     "title": "Command",
@@ -975,7 +982,8 @@
       "road": "Roads",
       "treaty": "Treaty: {{name}}",
       "ability": "Ability: {{name}}",
-      "faction": "Faction: {{name}}"
+      "faction": "Faction: {{name}}",
+      "levelOf": "{{word}}: {{name}}"
     },
     "pathTitle": "Choose your path",
     "pathHint": "Art of War, Economic Miracle or Union Power: your realm takes one of them. The choice is final; the Foundations stay open to everyone.",

@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { Command, HostCommand, Message, PlayerView } from "@warforge/engine";
+import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { speakerName } from "./realm-text.js";
 
 interface Props {
   view: PlayerView;
+  /** 0.11.0: without diplomacy the note about the Diplomacy page is left out. */
+  mode?: ModeData;
   busy: boolean;
   onCommand(cmd: Command): void;
   onHostCommand(cmd: HostCommand): void;
@@ -14,7 +17,7 @@ interface Props {
 type Channel = Message["channel"];
 
 /** Communication (spec §9.22): direct messages, proclamations to all, prayers to the host. */
-export function MessagesTab({ view, busy, onCommand, onHostCommand }: Props) {
+export function MessagesTab({ view, mode, busy, onCommand, onHostCommand }: Props) {
   const { t } = useTranslation();
   const me = view.me?.id ?? "host";
   const isHost = !view.me;
@@ -58,7 +61,7 @@ export function MessagesTab({ view, busy, onCommand, onHostCommand }: Props) {
         <Button variant="primary" disabled={busy || !text.trim() || (channel === "direct" && !to)} onClick={send}>
           {t("realm.messages.send")}
         </Button>
-        <span className="wf-muted" style={{ fontSize: 13 }}>{t("realm.messages.diplomacyNote")}</span>
+        {mode?.diplomacy.enabled !== false && <span className="wf-muted" style={{ fontSize: 13 }}>{t("realm.messages.diplomacyNote")}</span>}
       </section>
       <section aria-label={t("realm.messages.list")} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {messages.length === 0 && <p className="wf-muted">{t("realm.messages.none")}</p>}

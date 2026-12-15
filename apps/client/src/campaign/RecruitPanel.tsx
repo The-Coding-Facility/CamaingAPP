@@ -7,6 +7,8 @@ import { FieldGrid, NumberField, SelectField, TextField } from "../components/Fi
 import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
+import { goldWord } from "./economy-text.js";
+import { modeHas } from "./mode-pages.js";
 
 interface GearPickerProps {
   title: string;
@@ -169,7 +171,7 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
           {kind === "character" && <TextField label={t("army.heroType")} value={heroType} maxLength={60} onChange={setHeroType} />}
           <SelectField label={t("army.type")} value={typeId} options={types.map(([id, def]) => ({ value: id, label: loc(def.name) }))} onChange={setTypeId} />
           {kind === "unit" && <NumberField label={t("army.models")} value={models} min={1} max={1000} onChange={setModels} />}
-          <NumberField label={t("army.price")} value={points} min={0} max={100000} onChange={setPoints} />
+          <NumberField label={goldWord(mode, loc) ? t("army.priceIn", { res: goldWord(mode, loc) }) : t("army.price")} value={points} min={0} max={100000} onChange={setPoints} />
         </FieldGrid>
         <GearPicker
           title={t("army.equipment")}
@@ -182,7 +184,7 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
         />
         <GearPicker title={t("army.skills")} nameLabel={t("army.skillName")} descriptionLabel={t("army.skillDescription")} addLabel={t("army.addSkill")} value={skills} suggestions={usedSkills} onChange={setSkills} />
         <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
-          {t("army.preview", { count: rounds, pop: soldierPopulation(mode, soldier) })}
+          {modeHas(mode, "population") ? t("army.preview", { count: rounds, pop: soldierPopulation(mode, soldier) }) : t("army.ready", { count: rounds })}
         </p>
         {blocker && <p style={{ margin: 0, fontSize: 13, color: "var(--wf-warn)" }}>{t(`army.why.${blocker}`)}</p>}
         <Button
@@ -194,7 +196,7 @@ export function RecruitPanel({ open, site, view, mode, busy, onClose, onCommand 
             onClose();
           }}
         >
-          {t("army.recruitFor", { gold: Number.isFinite(points) ? points : 0 })}
+          {goldWord(mode, loc) ? t("army.recruitForIn", { gold: Number.isFinite(points) ? points : 0, res: goldWord(mode, loc) }) : t("army.recruitFor", { gold: Number.isFinite(points) ? points : 0 })}
         </Button>
       </div>
     </Sheet>

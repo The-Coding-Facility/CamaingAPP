@@ -279,7 +279,7 @@ export function CampaignScreen({ id }: { id: string }) {
               {current === "market" && view && mode && <MarketTab view={view} mode={mode} canAct={canAct} canBuyFromMerchant={!!view.me && detail.status === "active" && view.phase !== "ended"} busy={busy} onCommand={onCommand} />}
               {current === "edicts" && view && mode && <EdictsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
               {current === "diplomacy" && view && mode && <DiplomacyTab view={view} mode={mode} settings={detail.settings} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
-              {current === "messages" && view && <MessagesTab view={view} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
+              {current === "messages" && view && <MessagesTab view={view} mode={mode} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "quests" && view && mode && <QuestsTab view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />}
               {current === "events" && view && mode && <EventsTab view={view} mode={mode} />}
               {current === "logs" && view && mode && <LogsTab view={view} mode={mode} />}

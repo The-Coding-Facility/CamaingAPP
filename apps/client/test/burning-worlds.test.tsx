@@ -3,7 +3,11 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { adjacentIds, createGame, encodeMapKey, endRound, modeSummary, projectFor, weightKeys, type GameState } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { loadBundledModes } from "../src/backend/bundled-modes.js";
+import { BuildPanel } from "../src/campaign/BuildPanel.js";
+import { effectLines } from "../src/campaign/economy-text.js";
 import { FieldSheet } from "../src/map/FieldSheet.js";
+import { fieldLabel } from "../src/map/field-label.js";
+import { i18n, initI18n } from "../src/i18n/index.js";
 import { TERRAIN_GLYPHS } from "../src/map/terrain-icons.js";
 import { CreateWizard } from "../src/screens/CreateWizard/index.js";
 import { useSettings } from "../src/state/settings.js";
@@ -140,5 +144,66 @@ describe("Burning Worlds screens (0.11.0)", () => {
 
   it("draws a sign for every territory type", () => {
     for (const id of Object.keys(burning().terrain)) expect(TERRAIN_GLYPHS[id], id).toBeTruthy();
+  });
+
+  it("calls a field a territory on its hex map", () => {
+    initI18n("en");
+    const loc = (x: { en: string } | null | undefined) => x?.en ?? "";
+    expect(fieldLabel(i18n.t.bind(i18n), loc, burning(), { id: "K-251", q: 2, r: -1 })).toBe("Territory 2,-1");
+    expect(fieldLabel(i18n.t.bind(i18n), loc, burning(), { id: "K-251", q: 2, r: -1 }, { field: "Turf" })).toBe("Turf 2,-1");
+    expect(fieldLabel(i18n.t.bind(i18n), loc, loadBundledModes()["crowns-and-blades"]!, { id: "K-251", q: 2, r: -1 })).toBe("Field 2,-1");
+  });
+
+  it("says Credits, not gold, on building cards, the treasury and the recruit form", async () => {
+    initI18n("en");
+    const loc = (x: { en: string } | null | undefined) => x?.en ?? "";
+    expect(effectLines(burning(), loc, i18n.t.bind(i18n), { goldPerRound: 30 })).toEqual(["+30 Credits per round"]);
+    expect(effectLines(loadBundledModes()["crowns-and-blades"]!, loc, i18n.t.bind(i18n), { goldPerRound: 30 })).toEqual(["+30 gold per round"]);
+    show(gangs());
+    await openCampaignTab("Economy");
+    expect(screen.getByText("Treasury holds at most 3000 Credits")).toBeTruthy();
+    await openCampaignTab("Armies");
+    await click(screen.getByRole("button", { name: "Recruit" }));
+    const sheet = await screen.findByRole("dialog", { name: "Recruit" });
+    fireEvent.change(within(sheet).getByLabelText("Credits price (points)"), { target: { value: "150" } });
+    expect(within(sheet).getByRole("button", { name: "Recruit for 150 Credits" })).toBeTruthy();
+    expect(within(sheet).getByText("Ready in 1 round")).toBeTruthy();
+    expect(within(sheet).queryByText(/population/)).toBeNull();
+  });
+
+  it("offers Build here only where a territory still has room", () => {
+    const mode = burning();
+    const s = gangs();
+    const home = s.fieldOrder.find((id) => s.fields[id]!.buildings.some((b) => b.typeId === "capital") && s.fields[id]!.ownerId === "p1")!;
+    const [empty, full] = s.fieldOrder.filter((id) => s.fields[id]!.ownerId === "p1" && id !== home);
+    s.fields[full!]!.buildings.push({ id: "b-test", typeId: "dive_bar", extensions: [] });
+    const view = projectFor(s, mode, "p1");
+    const sheet = (id: string) => {
+      const r = renderApp(<FieldSheet field={view.fields.find((f) => f.id === id)!} view={view} mode={mode} activeForce={null} canAct busy={false} error={null} onCommand={() => {}} onBuild={() => {}} />);
+      const has = !!screen.queryByRole("button", { name: "Build here" });
+      r.unmount();
+      return has;
+    };
+    expect(sheet(empty!)).toBe(true);
+    expect(sheet(full!)).toBe(false);
+    expect(sheet(home)).toBe(false);
+  });
+
+  it("names the hideout and the territory in research and the build panel, and leaves the diplomacy hint out", async () => {
+    show(gangs());
+    await openCampaignTab("Research");
+    const node = screen.getByRole("listitem", { name: "Fortified hideout" });
+    expect(within(node).getByText("Unlocks: Hideout: Fortified hideout")).toBeTruthy();
+    await openCampaignTab("Messages");
+    expect(screen.queryByText(/Diplomacy tab/)).toBeNull();
+  });
+
+  it("titles the build panel with the territory", async () => {
+    const mode = burning();
+    const s = gangs();
+    const field = s.fieldOrder.map((id) => s.fields[id]!).find((f) => f.ownerId === "p1" && f.buildings.length === 0)!;
+    const view = projectFor(s, mode, "p1");
+    renderApp(<BuildPanel target={{ fieldId: field.id }} view={view} mode={mode} busy={false} onClose={() => {}} onCommand={() => {}} />);
+    expect(await screen.findByText(`Build on Territory ${field.q},${field.r}`)).toBeTruthy();
   });
 });

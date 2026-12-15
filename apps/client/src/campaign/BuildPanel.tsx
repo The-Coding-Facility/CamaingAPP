@@ -5,7 +5,7 @@ import { Button } from "../components/Button.js";
 import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { amountsText, effectLines, nodeName, partName, resourceName } from "./economy-text.js";
-import { fieldLabel as fieldName, isRoutesMap } from "../map/field-label.js";
+import { fieldLabel as fieldName } from "../map/field-label.js";
 
 /** What the panel offers: new buildings on a field, or extensions of one building. */
 export type BuildTarget = { fieldId: string; instanceId?: string } | null;
@@ -50,7 +50,7 @@ export function BuildPanel({ target, view, mode, busy, onClose, onCommand }: Pro
   }
   options.sort((a, b) => Number(a.blocker !== null) - Number(b.blocker !== null));
 
-  const title = !field ? "" : inst ? t("economy.extendTitle", { name: partName(mode, loc, inst.typeId, "self", inst.level) }) : isRoutesMap(mode) ? t("economy.buildTitleAt", { where: fieldName(t, loc, mode, field) }) : t("economy.buildTitle", { q: field.q, r: field.r });
+  const title = !field ? "" : inst ? t("economy.extendTitle", { name: partName(mode, loc, inst.typeId, "self", inst.level) }) : t("economy.buildTitleAt", { where: fieldName(t, loc, mode, field) });
   const have = view.me?.resources ?? {};
 
   return (

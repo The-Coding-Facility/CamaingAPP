@@ -9,6 +9,7 @@ import { Sheet } from "../components/Sheet.js";
 import { useLocalized } from "../state/localized.js";
 import { GearPicker } from "./RecruitPanel.js";
 import { injuryText } from "./military-text.js";
+import { goldWord } from "./economy-text.js";
 
 interface Props {
   target: { forceId: string; soldier: Soldier } | null;
@@ -60,7 +61,7 @@ export function SoldierEditor({ target, mode, busy, onClose, onHostCommand }: Pr
             {s.kind === "character" && <TextField label={t("army.heroType")} value={heroType} maxLength={60} onChange={setHeroType} />}
             <SelectField label={t("army.type")} value={typeId} options={types.map(([id, def]) => ({ value: id, label: loc(def.name) }))} onChange={setTypeId} />
             {s.kind === "unit" && <NumberField label={t("army.models")} value={models} min={1} max={1000} onChange={setModels} />}
-            <NumberField label={t("army.price")} value={points} min={0} max={100000} onChange={setPoints} />
+            <NumberField label={goldWord(mode, loc) ? t("army.priceIn", { res: goldWord(mode, loc) }) : t("army.price")} value={points} min={0} max={100000} onChange={setPoints} />
             <NumberField label={t("army.unavailableRounds")} value={out} min={0} max={99} onChange={setOut} />
           </FieldGrid>
           <TextField label={t("army.notes")} value={notes} maxLength={1000} onChange={setNotes} />

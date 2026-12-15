@@ -13,8 +13,10 @@ export const isRoutesMap = (mode: Pick<ModeData, "mapgen">): boolean => mode.map
  */
 export function fieldLabel(t: TFunction, loc: Loc, mode: ModeData, field: { id: string; q: number; r: number } | undefined | null, labels?: Record<string, string>): string {
   if (!field) return "";
-  if (!isRoutesMap(mode)) return t("campaign.field", { q: field.q, r: field.r });
-  const word = labels?.field?.trim() || loc(mode.labels.field) || t("campaign.planet");
+  const own = labels?.field?.trim() || loc(mode.labels.field);
+  // 0.11.0: hex fields carry the mode's word too ("Territory 3,-1" in Burning Worlds, "Field 3,-1" in Crowns and Blades).
+  if (!isRoutesMap(mode)) return own ? t("campaign.fieldAt", { word: own, q: field.q, r: field.r }) : t("campaign.field", { q: field.q, r: field.r });
+  const word = own || t("campaign.planet");
   return t("campaign.namedField", { word, name: field.id });
 }
 

@@ -33,7 +33,12 @@ function unlockText(mode: ModeData, loc: Loc, t: TFunction, unlocks: string[]): 
         for (const [typeId, b] of Object.entries(mode.buildings)) if (b.extensions[id]) return partName(mode, loc, typeId, id);
         return id;
       }
-      if (kind === "capital") return t("research.unlock.capital", { name: partName(mode, loc, "capital", "self", id) });
+      // 0.11.0: the mode's word for its capital ("Hideout: Fortified hideout" in Burning Worlds).
+      if (kind === "capital") {
+        const word = loc(mode.labels.capital);
+        const name = partName(mode, loc, "capital", "self", id);
+        return word ? t("research.unlock.levelOf", { word, name }) : t("research.unlock.capital", { name });
+      }
       if (kind === "road") return t("research.unlock.road");
       if (kind === "ability") return t("research.unlock.ability", { name: named(mode.abilities, id) });
       if (kind === "treaty") return t("research.unlock.treaty", { name: id.replace(/_/g, " ") });

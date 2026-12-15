@@ -165,7 +165,7 @@ describe("roads stay in Crowns and Blades (0.10.1)", () => {
 });
 
 describe("fieldLabel", () => {
-  const t = ((key: string, o: Record<string, unknown>) => (key === "campaign.field" ? `Field ${o.q},${o.r}` : `${o.word} ${o.name}`)) as never;
+  const t = ((key: string, o: Record<string, unknown>) => (key === "campaign.field" ? `Field ${o.q},${o.r}` : key === "campaign.fieldAt" ? `${o.word} ${o.q},${o.r}` : `${o.word} ${o.name}`)) as never;
   const loc = (x: { en: string } | undefined | null) => x?.en ?? "";
   it("keeps coordinates on hex maps and uses the planet name on routes maps", () => {
     const crowns = loadBundledModes()["crowns-and-blades"]!;

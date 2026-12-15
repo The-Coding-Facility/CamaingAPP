@@ -6,7 +6,7 @@ import { Button } from "../components/Button.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { useLocalized } from "../state/localized.js";
 import { BuildPanel, type BuildTarget } from "./BuildPanel.js";
-import { amountsText, fmt, partName, resourceName, signed, sourceName } from "./economy-text.js";
+import { amountsText, fmt, goldWord, partName, resourceName, signed, sourceName } from "./economy-text.js";
 import { fieldLabel as fieldName, modeHasRoads } from "../map/field-label.js";
 import { modeHas } from "./mode-pages.js";
 
@@ -82,7 +82,11 @@ function PlayerEconomy({ view, mode, canAct, busy, onCommand }: Props) {
             </span>
           </div>
         )}
-        {eco.goldMax !== null && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("economy.goldMax", { n: eco.goldMax })}</p>}
+        {eco.goldMax !== null && (
+          <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
+            {goldWord(mode, loc) ? t("economy.goldMaxIn", { n: eco.goldMax, res: goldWord(mode, loc) }) : t("economy.goldMax", { n: eco.goldMax })}
+          </p>
+        )}
         <div role="list">
           {rows.map((r) => {
             const flow = eco.perRound[r.id];
