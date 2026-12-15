@@ -1,3 +1,4 @@
+import { researchCurrency } from "./resources.js";
 import { marketBarred } from "./abilities.js";
 import { realmMods } from "./realm.js";
 import type { ModeData } from "@warforge/modes";
@@ -263,7 +264,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const st = researchState(state, mode, actor, cmd.nodeId);
       if (st === "done" || st === "pending") throw new RuleError("ALREADY_RESEARCHED");
       if (st !== "available") throw new RuleError(st);
-      pay(p, { research_points: researchCost(mode, cmd.nodeId) });
+      pay(p, { [researchCurrency(mode)]: researchCost(mode, cmd.nodeId) });
       p.research.pending.push(cmd.nodeId);
       break;
     }

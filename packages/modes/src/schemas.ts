@@ -63,6 +63,8 @@ export const RulesSchema = z
         capitalFoodPerRound: nonNeg.default(25),
       })
       .strict(),
+    /** 0.11.0: the resource research is paid with (Burning Worlds: Credits). */
+    research: z.object({ currency: z.string().default("research_points") }).strict().default({ currency: "research_points" }),
     /** 0.10.0: morale (absent = no morale). Record per battle won / lost, kept within min…max; +1 advantage per `advantagePer`. */
     morale: z
       .object({ perWin: z.number().int(), perLoss: z.number().int(), min: z.number().int(), max: z.number().int(), advantagePer: z.number().int().min(1) })
@@ -152,7 +154,7 @@ export const ResourceSchema = z
 export const FactionSchema = z
   .object({
     name: LocalizedTextSchema,
-    resource: LocalizedTextSchema,
+    resource: LocalizedTextSchema.optional(),
     traits: z.array(z.object({ id: z.string(), text: LocalizedTextSchema, effects: z.record(z.string(), z.union([z.number(), z.boolean()])).default({}) }).strict()),
   })
   .strict();
@@ -268,6 +270,8 @@ const CapitalLevelSchema = z
     populationCap: z.number().int().min(0),
     researchPerRound: nonNeg,
     goldMax: nonNeg.nullable(),
+    /** 0.11.0: Credits (gold) the capital pays per round. */
+    goldPerRound: nonNeg.default(0),
     note: LocalizedTextSchema.optional(),
   })
   .strict();

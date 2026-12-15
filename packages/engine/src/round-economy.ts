@@ -1,3 +1,4 @@
+import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
 import { hasAbility } from "./economy-commands.js";
 import { capitalOf, economyOf } from "./economy.js";
@@ -103,6 +104,7 @@ function progress(state: GameState, p: PlayerState, events: GameEvent[]): void {
 
 /** Growth below the cap; a population above the cap drops to it (step 7). */
 function grow(state: GameState, mode: ModeData, p: PlayerState, spring: boolean, starving: boolean): void {
+  if (!hasResource(mode, "population")) return;
   const { cap } = economyOf(state, mode, p.id).population;
   const rules = mode.rules.economy;
   const pop = p.resources.population ?? 0;

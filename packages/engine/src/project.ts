@@ -1,3 +1,4 @@
+import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
 import { forcePoints, forceShape, unitLimits } from "./army.js";
 import { forceIsMerging, recruitmentSites } from "./army-commands.js";
@@ -262,7 +263,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
     eliminated: p.eliminated,
     claimed: isHost || p.id === viewer ? claimedBy(p.id) : null,
     resources: isHost || p.id === viewer ? { ...p.resources } : null,
-    population: isHost || p.id === viewer ? (({ total, cap }) => ({ total, cap }))(economyOf(state, mode, p.id).population) : null,
+    population: (isHost || p.id === viewer) && hasResource(mode, "population") ? (({ total, cap }) => ({ total, cap }))(economyOf(state, mode, p.id).population) : null,
     researchDone: isHost || p.id === viewer ? p.research.done.length : null,
     team: state.settings.teams ? p.team : null,
     score: isHost || state.phase === "ended" ? score(state, mode, p.id) : null,

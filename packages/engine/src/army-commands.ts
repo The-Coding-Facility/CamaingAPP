@@ -1,3 +1,4 @@
+import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
 import { embassyStaff } from "./embassies.js";
 import { armyPopulation, limitKey, newId, soldierPopulation, traitEffect, unitLimits } from "./army.js";
@@ -95,7 +96,7 @@ export function recruitBlocker(state: GameState, mode: ModeData, pid: PlayerId, 
   const limit = unitLimits(state, mode, pid)[limitKey(s)];
   if (!limit || limit.used >= limit.limit) return "LIMIT_REACHED";
   if (p.starvingRounds > 0) return "STARVING";
-  if (armyPopulation(state, mode, pid) + embassyStaff(state, mode, pid) + soldierPopulation(mode, s) > (p.resources.population ?? 0)) return "NOT_ENOUGH_POPULATION";
+  if (hasResource(mode, "population") && armyPopulation(state, mode, pid) + embassyStaff(state, mode, pid) + soldierPopulation(mode, s) > (p.resources.population ?? 0)) return "NOT_ENOUGH_POPULATION";
   if ((p.resources.gold ?? 0) < s.points) return "NOT_ENOUGH_GOLD";
   return null;
 }

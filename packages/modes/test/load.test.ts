@@ -22,6 +22,18 @@ describe("loadMode", () => {
     }
   });
 
+  it("refuses costs in a resource the mode does not have (0.11.0)", () => {
+    const files = minimal();
+    files["rules.yaml"] = files["rules.yaml"]!.replace("claim: { prestige: 0, ap: 1 }", "claim: { prestige: 5, ap: 1 }\nresearch: { currency: credits }");
+    files["research.yaml"] = "tier_1:\n  name: { en: T1, de: T1 }\n  requires: keep\n  groups:\n    g:\n      name: { en: G, de: G }\n      nodes:\n        n1: { name: { en: N, de: N }, cost: 10, unlocks: [] }\n";
+    const res = loadMode(files);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.errors.map((e) => `${e.file} ${e.path}`)).toEqual(expect.arrayContaining(["rules.yaml claim.prestige", "rules.yaml research.currency"]));
+      expect(res.errors.find((e) => e.path === "research.currency")!.message).toBe('Unknown resource "credits"');
+    }
+  });
+
   it("reports a wrong type with file, line and path", () => {
     const files = minimal();
     files["terrain.yaml"] = files["terrain.yaml"]!.replace("slots: 2", 'slots: "two"');

@@ -80,6 +80,14 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
   if (rules && rules.ap.max < rules.ap.perRound) {
     errors.push({ file: "rules.yaml", line: lineOf(parsed.rules!, ["ap", "max"]), path: "ap.max", message: "ap.max must be at least ap.perRound" });
   }
+  // 0.11.0: resources are optional, so a cost in one the mode lacks could never be paid.
+  const resources = values.resources as ModeData["resources"] | undefined;
+  const research = values.research as ModeData["research"] | undefined;
+  if (rules && resources) {
+    const rulesErr = (path: string[], message: string) => errors.push({ file: "rules.yaml", line: lineOf(parsed.rules!, path), path: path.join("."), message });
+    if (rules.claim.prestige > 0 && !resources.prestige) rulesErr(["claim", "prestige"], "Claiming costs prestige, but the mode has no prestige (set it to 0)");
+    if (research && Object.keys(research).length > 0 && !resources[rules.research.currency]) rulesErr(["research", "currency"], `Unknown resource "${rules.research.currency}"`);
+  }
 
   errors.push(...economyCrossChecks(values, parsed));
   errors.push(...militaryCrossChecks(values, parsed));

@@ -1,3 +1,4 @@
+import { hasResource, onlyModeResources } from "./resources.js";
 import { armyPopulation, traitEffect } from "./army.js";
 import { embassyStaff } from "./embassies.js";
 import { fieldOutputPct, realmMods } from "./realm.js";
@@ -132,6 +133,8 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const capital = capitalOf(state, pid);
   const level = capital ? mode.buildings.capital?.levels?.[capital.inst.level ?? ""] : undefined;
   const parts = partsOf(state, mode, pid);
+  // 0.11.0: without population nobody works in buildings (Burning Worlds).
+  if (!hasResource(mode, "population")) for (const p of parts) p.workers = 0;
   const workingClass = hasAbility(state, mode, pid, "working_class");
   const trait = (key: string) => traitEffect(state, mode, pid, key);
   const mods = realmMods(state, mode, pid);
@@ -186,6 +189,10 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     researchPerRound += research;
     inc(fixedIncome, "research_points", research);
     add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: research });
+    // 0.11.0: Credits from the capital (the hideout's level).
+    const gold = Math.floor((level.goldPerRound * fieldOutputPct(state, mode, state.fields[capital!.fieldId]!)) / 100);
+    inc(fixedIncome, "gold", gold);
+    add(flows, "gold", "in", { label: "capital", fieldId: capital!.fieldId, amount: gold });
   }
   // 0.8.0: prestige from the capital.
   if (capital && rules.capitalPrestigePerRound > 0) {
@@ -281,16 +288,17 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const storagePct = parts.filter((p) => !(p.inst.off ?? []).includes(p.key)).reduce((s, p) => s + num((p.def.effect as Record<string, unknown>).storageBonusPct), 0);
   const goldMax = capLevel?.goldMax == null ? null : Math.floor(capLevel.goldMax * (1 + storagePct / 100));
 
+  // 0.11.0: what the mode does not have is not part of its economy.
   return {
     population: { total, cap, workersNeeded, workers, idle: Math.max(0, total - army - envoys - workers), army, envoys },
-    perRound: flows,
-    harvest,
-    researchPerRound,
+    perRound: onlyModeResources(mode, flows),
+    harvest: onlyModeResources(mode, harvest),
+    researchPerRound: hasResource(mode, "research_points") ? researchPerRound : 0,
     goldMax,
     units,
     parts: outputs,
-    fixedIncome,
-    upkeep,
-    foodForPopulation,
+    fixedIncome: onlyModeResources(mode, fixedIncome),
+    upkeep: onlyModeResources(mode, upkeep),
+    foodForPopulation: hasResource(mode, "food") ? foodForPopulation : 0,
   };
 }

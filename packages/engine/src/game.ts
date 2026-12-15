@@ -1,3 +1,4 @@
+import { pruneResources } from "./resources.js";
 import { tx, type ModeData } from "@warforge/modes";
 import type { CampaignSettings } from "@warforge/shared";
 import { RuleError } from "./errors.js";
@@ -94,6 +95,7 @@ export function createGame(input: { mode: ModeData; settings: CampaignSettings; 
   state.missions.offers = offerMissions(mode, settings, players, rng);
   state.weather.current = rollWeather(state, mode);
   state.weather.next = rollWeather(state, mode);
+  pruneResources(state, input.mode);
   return state;
 }
 

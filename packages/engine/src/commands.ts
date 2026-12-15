@@ -19,6 +19,7 @@ import { chooseMission } from "./quests.js";
 import { foundCapital } from "./wagon.js";
 import { startOperation } from "./operations.js";
 import { buildShips, transferShips } from "./supply-ships.js";
+import { pruneResources } from "./resources.js";
 
 export type Command =
   | { type: "planMove"; forceId: ForceId; to: FieldId }
@@ -137,7 +138,8 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
       player.ap -= rules.claim.ap;
       field.ownerId = actor;
       field.controlBy[actor] = 100;
-      field.buildings.push({ id: newBuildingId(state), typeId: "settlement", extensions: [] });
+      // 0.11.0: a mode without settlements (Burning Worlds) only takes the field.
+      if (mode.buildings.settlement) field.buildings.push({ id: newBuildingId(state), typeId: "settlement", extensions: [] });
       updateExplored(state, mode, actor);
       events.push({ round: state.round, kind: "fieldClaimed", visibleTo: viewersOf(state, mode, field.id), data: { fieldId: field.id, playerId: actor } });
       break;
@@ -182,6 +184,7 @@ export function applyCommand(input: GameState, mode: ModeData, actor: PlayerId, 
     }
   }
   state.log.push(...events);
+  pruneResources(state, mode);
   return { state, events };
 }
 

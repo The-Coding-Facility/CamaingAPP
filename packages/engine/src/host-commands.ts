@@ -1,3 +1,4 @@
+import { pruneResources } from "./resources.js";
 import { dropIfEmpty } from "./supply-ships.js";
 import type { ModeData } from "@warforge/modes";
 import { chooseFieldFate, cleanOutcomes, decide, findBattle, rollFate } from "./battle-commands.js";
@@ -177,5 +178,6 @@ export function applyHostCommand(input: GameState, mode: ModeData, cmd: HostComm
     }
   }
   state.log.push(...events);
+  pruneResources(state, mode);
   return { state, events };
 }

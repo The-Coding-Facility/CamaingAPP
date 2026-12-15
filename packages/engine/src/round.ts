@@ -1,3 +1,4 @@
+import { pruneResources } from "./resources.js";
 import { getModeLogic, type ModeData } from "@warforge/modes";
 import { adjacentIds } from "./topology.js";
 import { settleWagons } from "./wagon.js";
@@ -80,6 +81,7 @@ export function endRound(input: GameState, mode: ModeData): { state: GameState; 
       for (const p of Object.values(state.players)) p.ready = false;
       events.push({ round: state.round, kind: "intermission", visibleTo: "all", data: { battles: state.battles.length } });
       state.log.push(...events);
+      pruneResources(state, mode);
       return { state, events };
     }
   } else if (openBattles(state).length > 0) {
@@ -87,6 +89,7 @@ export function endRound(input: GameState, mode: ModeData): { state: GameState; 
   }
   finishRound(state, mode, events);
   state.log.push(...events);
+  pruneResources(state, mode);
   return { state, events };
 }
 

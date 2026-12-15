@@ -42,7 +42,7 @@ export interface ModeSummary {
   wip: boolean;
   defaultTheme: "fantasy" | "scifi";
   wizard: string[];
-  factions: { id: string; name: LocalizedTextDto; resource: LocalizedTextDto }[];
+  factions: { id: string; name: LocalizedTextDto; resource?: LocalizedTextDto }[];
   labels: Record<string, LocalizedTextDto>;
   mapgenDefaults: { hexCount: number; rivers: number; ruins: boolean; camps: boolean; weights: Record<string, number> };
   mapgenLimits: { hexCount: [number, number] };
