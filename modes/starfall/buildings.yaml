@@ -5,7 +5,7 @@
 #   buildTime  rounds until finished (planet type modifiers apply)
 #   effect     produces / consumes per round, populationCap, goldPerRound, researchPerRound, prestigePerRound,
 #              visionRange, tacticalAdvantageDefender, unitLimit, recruitment, and new in 0.10.0:
-#                road: true         the planet counts as a road for jumps (spaceport)
+#                jumpDiscount       (0.10.1) jumps starting on this planet of yours cost this much less AP (at least 1)
 #                shipyard: true     food ships can be built here
 #                cargoBonus         every food ship of the realm carries this much more food
 #                shipCostPct        food ships built on this planet cost this % more (negative = less)
@@ -77,7 +77,7 @@ spaceport:
   cost: { gold: 300, industry: 150 }
   upkeep: { population: 2 }
   buildTime: 2
-  effect: { road: true, shipyard: true, onePerField: true }
+  effect: { jumpDiscount: 1, shipyard: true, onePerField: true }
   requires: null
   extensions:
     cargo_docks: { name: { en: Cargo docks, de: Frachtdocks }, icon: chest, cost: { gold: 200, industry: 100 }, upkeep: {}, effect: { cargoBonus: 25 }, requires: t1_m }

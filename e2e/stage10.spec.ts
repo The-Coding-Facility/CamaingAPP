@@ -37,6 +37,8 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await expect(page.locator('[data-testid="route"]').first()).toBeAttached();
     expect(await page.locator('[data-testid="planet"]').count()).toBeGreaterThan(8);
     expect(await page.locator('[role="button"][aria-label^="Planet "] polygon').count()).toBe(0);
+    // 0.10.1: small 3D planets, and nothing about roads.
+    await expect(page.locator('[data-testid="planet"] circle[fill="url(#wf-planet-shade)"]').first()).toBeAttached();
     const home = page.locator('[role="button"][aria-label^="Planet "][aria-label$=" · Yours"]').first();
     const label = (await home.getAttribute("aria-label"))!;
     expect(label).toMatch(/^Planet [A-Z]-\d+ · /);
@@ -50,6 +52,7 @@ for (const theme of ["scifi", "fantasy"] as const) {
     await page.getByRole("button", { name: "Build Spaceport" }).click();
     await expect(page.getByRole("button", { name: "Build Spaceport" })).toBeHidden();
     await home.click();
+    await expect(sheet.getByText(/road/i)).toHaveCount(0);
     const ops = sheet.getByRole("region", { name: "Operations" });
     await ops.getByRole("button", { name: "Operations (8)" }).click();
     await ops.getByRole("group", { name: "Propaganda broadcast" }).getByRole("button", { name: "Start" }).click();

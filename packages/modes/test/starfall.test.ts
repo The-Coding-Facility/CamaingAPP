@@ -44,7 +44,7 @@ describe("Starfall mode data (0.10.0)", () => {
     const m = load(shipped());
     expect(m.buildings.agri_complex!.effect.produces).toEqual({ food: 30 });
     expect(m.buildings.industry_complex!.effect.produces).toEqual({ industry: 20 });
-    expect(m.buildings.spaceport!.effect).toMatchObject({ road: true, shipyard: true });
+    expect(m.buildings.spaceport!.effect).toMatchObject({ jumpDiscount: 1, shipyard: true });
     expect(m.buildings.research_station!.effect).toMatchObject({ researchPerRound: 15 });
     expect(m.buildings.relic_shrine!.effect).toMatchObject({ morale: 2 });
     for (const id of ["agri_complex", "industry_complex", "spaceport", "research_station", "relic_shrine", "fortification", "spy_network", "garrison"]) {
@@ -60,6 +60,27 @@ describe("Starfall mode data (0.10.0)", () => {
     expect(m.rules.start.wagon).toBeTruthy();
     expect(m.labels.wagon!.en).toBe("Colony ship");
     expect(Object.keys(m.operations).length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("has no roads (0.10.1): no road building, road effect, road research or road decree", () => {
+    const m = load(shipped());
+    expect(m.buildings.road).toBeUndefined();
+    for (const [id, b] of Object.entries(m.buildings)) {
+      expect(b.effect.road, id).toBeUndefined();
+      for (const [x, e] of Object.entries(b.extensions)) expect(e.effect.road, `${id}.${x}`).toBeUndefined();
+    }
+    const unlocks = Object.values(m.research).flatMap((tier) => Object.values(tier.groups).flatMap((g) => Object.values(g.nodes).flatMap((n) => n.unlocks)));
+    expect(unlocks.filter((u) => u.startsWith("road"))).toEqual([]);
+    const edicts = [...Object.values(m.edicts.interventions), ...Object.values(m.edicts.rituals)].map((e) => JSON.stringify(e.effect));
+    expect(edicts.some((e) => e.includes("roadCost"))).toBe(false);
+    expect(m.buildings.spaceport!.effect).toMatchObject({ jumpDiscount: 1, shipyard: true });
+  });
+
+  it("describes how its planets look (0.10.1)", () => {
+    const m = load(shipped());
+    expect(m.terrain.gas_giant!.planet).toMatchObject({ ring: true, bands: true });
+    expect(m.terrain.ice_world!.planet).toMatchObject({ caps: true });
+    for (const [id, t] of Object.entries(m.terrain)) expect(t.planet, id).toBeTruthy();
   });
 
   it("gives every building, extension and operation a sign the app can draw", () => {

@@ -13,6 +13,7 @@ beforeEach(() => useSettings.setState({ language: "en", theme: "scifi", reduceMo
 
 let cached: ModeData | undefined;
 const starfall = () => (cached ??= loadBundledModes().starfall!);
+const starfallMode = starfall;
 const PLAYERS = [
   { id: "p1", name: "Anna", factionId: "imperium_1", color: "#e8545b" },
   { id: "p2", name: "Brand", factionId: "xenos_1", color: "#5b8fd1" },
@@ -90,6 +91,76 @@ describe("the star map (0.10.0)", () => {
     await screen.findByRole("group", { name: "Atlas" });
     expect(document.querySelector('[data-testid="force-wagon"] [data-glyph="rocket"]')).toBeTruthy();
     expect(document.querySelector('[data-testid="force-convoy"] [data-glyph="chest"]')).toBeTruthy();
+  });
+});
+
+describe("the star map in 0.10.1", () => {
+  it("draws planets as small shaded spheres, gas giants with bands and a ring", async () => {
+    const { view } = show(
+      galaxy((s) => {
+        // Make sure there is one of each look to check.
+        const free = s.fieldOrder.filter((id) => !s.fields[id]!.ownerId);
+        s.fields[free[0]!]!.terrain = "gas_giant";
+        s.fields[free[1]!]!.terrain = "desert_world";
+      }),
+      "host",
+    );
+    await screen.findByRole("group", { name: "Atlas" });
+    for (const p of planets()) expect(p.querySelector('[data-testid="planet"] circle[fill="url(#wf-planet-shade)"]'), p.getAttribute("aria-label")!).toBeTruthy();
+    const giants = view.fields.filter((f) => f.terrain === "gas_giant");
+    expect(giants.length).toBeGreaterThan(0);
+    for (const g of giants) {
+      const button = screen.getByRole("button", { name: new RegExp(`^Planet ${g.id} `) });
+      expect(button.querySelector('[data-testid="planet-ring"]')).toBeTruthy();
+      expect(button.querySelector('[data-testid="planet-bands"]')).toBeTruthy();
+    }
+    const rocky = view.fields.find((f) => f.terrain === "desert_world")!;
+    expect(screen.getByRole("button", { name: new RegExp(`^Planet ${rocky.id} `) }).querySelector('[data-testid="planet-ring"]')).toBeNull();
+  });
+
+  it("keeps an owned planet's own colour and shows the owner as a ring", async () => {
+    const s = galaxy();
+    const home = capitalOf(s, "p1");
+    show(s);
+    await screen.findByRole("group", { name: "Atlas" });
+    const button = screen.getByRole("button", { name: new RegExp(`^Planet ${home.id} `) });
+    const terrainColor = starfallMode().terrain[home.terrain]!.color;
+    expect(button.querySelector('[data-testid="planet"] > circle[r]:not([fill="none"])')!.getAttribute("fill")).toBe(terrainColor);
+    expect(button.querySelector('[data-testid="owner-ring"]')!.getAttribute("stroke")).toBe("#e8545b");
+  });
+
+  it("draws every route alike: no fast lanes", async () => {
+    show(
+      galaxy((s) => {
+        for (const id of s.fieldOrder) s.fields[id]!.buildings.push({ id: `port-${id}`, typeId: "spaceport", extensions: [] });
+      }),
+      "host",
+    );
+    await screen.findByRole("group", { name: "Atlas" });
+    const routes = [...document.querySelectorAll('[data-testid="route"]')];
+    expect(routes.length).toBeGreaterThan(0);
+    expect(routes.every((r) => !r.getAttribute("stroke-dasharray"))).toBe(true);
+    expect(new Set(routes.map((r) => r.getAttribute("stroke"))).size).toBe(1);
+  });
+
+  it("says nothing about roads on a planet", async () => {
+    const s = galaxy();
+    const home = capitalOf(s, "p1");
+    show(s);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Planet ${home.id} `) })));
+    const sheet = screen.getByRole("region", { name: `Planet ${home.id}` });
+    expect(within(sheet).queryByText(/road/i)).toBeNull();
+  });
+});
+
+describe("roads stay in Crowns and Blades (0.10.1)", () => {
+  it("still says whether a field has a road", async () => {
+    const crowns = loadBundledModes()["crowns-and-blades"]!;
+    const s = createGame({ mode: crowns, settings: harnessSettings, players: [{ id: "p1", name: "Anna", factionId: "humans_1", color: "#e8545b" }, { id: "p2", name: "Brand", factionId: "orcs", color: "#5b8fd1" }] });
+    const home = Object.values(s.fields).find((f) => f.ownerId === "p1" && f.buildings.some((b) => b.typeId === "capital"))!;
+    renderApp(<AtlasTab view={projectFor(s, crowns, "p1")} mode={crowns} canAct busy={false} error={null} onCommand={vi.fn()} />);
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: new RegExp(`^Field ${home.q},${home.r} `) })));
+    expect(within(screen.getByRole("region", { name: `Field ${home.q},${home.r}` })).getByText(/^(No road|Road) · Capital$/)).toBeTruthy();
   });
 });
 

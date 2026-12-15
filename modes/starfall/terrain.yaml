@@ -7,6 +7,7 @@
 #   outputBonusPct       (0.10.0) buildings on this planet produce + % of these resources
 #   populationCapBonus   (0.10.0) population cap for every planet of this type you own
 #   spawn.allowStart     realms start on the first type that allows it
+#   planet               (0.10.1) how the planet is drawn: size (0.5–1.6), bands and ring (gas giants), caps (ice)
 # All values TEMPORARY.
 # ─────────────────────────────────────────────────────────────────────────────
 industrial_world:
@@ -22,6 +23,7 @@ industrial_world:
   buildTimeMultiplier: 1
   effects: []
   outputBonusPct: { industry: 50 }
+  planet: { size: 1 }
   spawn: { allowStart: true }
 agri_world:
   name: { en: Agricultural world, de: Agrarwelt }
@@ -36,6 +38,7 @@ agri_world:
   buildTimeMultiplier: 1
   effects: []
   outputBonusPct: { food: 50 }
+  planet: { size: 1 }
   spawn: { allowStart: false }
 hive_world:
   name: { en: Megacity world, de: Megastadtwelt }
@@ -51,6 +54,7 @@ hive_world:
   effects: []
   outputBonusPct: { gold: 25 }
   populationCapBonus: 20
+  planet: { size: 1.1 }
   spawn: { allowStart: false }
 desert_world:
   name: { en: Desert world, de: Wüstenwelt }
@@ -64,6 +68,7 @@ desert_world:
   buildTimeDelta: 0
   buildTimeMultiplier: 1
   effects: []
+  planet: { size: 0.9 }
   spawn: { allowStart: false }
 ice_world:
   name: { en: Ice world, de: Eiswelt }
@@ -77,6 +82,7 @@ ice_world:
   buildTimeDelta: 1
   buildTimeMultiplier: 1
   effects: []
+  planet: { size: 0.9, caps: true }
   spawn: { allowStart: false }
 jungle_world:
   name: { en: Death jungle, de: Todesdschungel }
@@ -90,6 +96,7 @@ jungle_world:
   buildTimeDelta: 1
   buildTimeMultiplier: 1
   effects: []
+  planet: { size: 1 }
   spawn: { allowStart: false }
 ocean_world:
   name: { en: Ocean world, de: Ozeanwelt }
@@ -104,6 +111,7 @@ ocean_world:
   buildTimeMultiplier: 1
   effects: []
   outputBonusPct: { food: 25 }
+  planet: { size: 1.05, caps: true }
   spawn: { allowStart: false }
 ruin_world:
   name: { en: Ruin world, de: Ruinenwelt }
@@ -118,6 +126,7 @@ ruin_world:
   buildTimeMultiplier: 1
   effects: []
   outputBonusPct: { research_points: 25 }
+  planet: { size: 0.85 }
   spawn: { allowStart: false }
 gas_giant:
   name: { en: Gas giant, de: Gasriese }
@@ -131,4 +140,5 @@ gas_giant:
   buildTimeDelta: 0
   buildTimeMultiplier: 1
   effects: []
+  planet: { size: 1.35, bands: true, ring: true }
   spawn: { allowStart: false }

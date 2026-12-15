@@ -40,7 +40,7 @@ describe("field manual", () => {
     expect(screen.getByRole("region", { name: "Planned" })).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Update notes" })));
     const notes = screen.getAllByRole("article");
-    expect(within(notes[0]!).getByText("0.10.0")).toBeTruthy();
+    expect(within(notes[0]!).getByText("0.10.1")).toBeTruthy();
   });
 
   it("leaves roadmap items without a target out of the timeline (0.10.0)", async () => {

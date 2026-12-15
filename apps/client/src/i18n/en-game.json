@@ -805,7 +805,15 @@
       "mineOutputBonusPct": "+{{n}}% mine output",
       "extraSlots": "+{{n}} building slots",
       "healingRateBonusPct": "+{{n}}% healing",
-      "visionRange": "Vision range {{n}}"
+      "visionRange": "Vision range {{n}}",
+      "jumpDiscount": "Moves starting here cost {{n}} AP less (at least 1).",
+      "shipyard": "Food ships can be built here.",
+      "onePerField": "At most one per field.",
+      "cargoBonus": "Every food ship of the realm carries {{n}} more food.",
+      "shipCostPct": "Food ships built here: {{n}} % cost.",
+      "morale": "+{{n}} morale for the realm.",
+      "tacticalAdvantageDefender": "+{{n}} tactical advantage for defenders here.",
+      "recruitment": "Armies can be recruited here."
     },
     "upgradeTo": "Upgrade to {{name}}",
     "upgrading_one": "→ {{name}}, ready in {{count}} round",

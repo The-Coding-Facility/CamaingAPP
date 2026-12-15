@@ -8,7 +8,7 @@ import { OperationsPanel, ShipyardPanel, WagonBox } from "../campaign/Operations
 import { useLocalized } from "../state/localized.js";
 import { nextStepCost, pathEnd } from "./moves.js";
 import { BuildingCards } from "./BuildingCards.js";
-import { fieldLabel as fieldName } from "./field-label.js";
+import { fieldLabel as fieldName, modeHasRoads } from "./field-label.js";
 
 interface Props {
   field: FieldView;
@@ -83,8 +83,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
       )}
       {canClaimHere && <ControlNote control={control} gain={field.controlGain ?? 0} claimAt={claimAt} forceHere={forcesHere.some((f) => f.ownerId === me?.id)} perRound={mode.rules.control.perRound} />}
       <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
-        {field.road === null ? "" : field.road ? t("campaign.road") : t("campaign.noRoad")}
-        {capital ? ` · ${t("campaign.capital")}` : settlement ? ` · ${t("campaign.settlement")}` : ""}
+        {[!modeHasRoads(mode) || field.road === null ? "" : field.road ? t("campaign.road") : t("campaign.noRoad"), capital ? t("campaign.capital") : settlement ? t("campaign.settlement") : ""].filter(Boolean).join(" · ")}
       </p>
       {forcesHere.map((f) => (
         <p key={f.id} style={{ margin: 0, fontSize: 14 }}>

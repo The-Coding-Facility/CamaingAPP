@@ -1,12 +1,12 @@
 import type { ModeData } from "@warforge/modes";
-import { hasRoad } from "./operations.js";
+import { fieldEffects, hasRoad } from "./operations.js";
 import { realmMods } from "./realm.js";
 import { seasonOf } from "./season.js";
 import type { FieldId, ForceState, GameState } from "./types.js";
 
 /**
  * AP cost of moving `force` from `from` to the neighbouring `to` as its next move this round
- * (spec §9.5): base by move number, roads, season, weather, slow terrain.
+ * (spec §9.5): base by move number, roads, season, weather, slow terrain, jump discounts (0.10.1).
  * `moveIndex` overrides the move number (1-based); default is movesThisRound + 1.
  */
 export function moveCost(state: GameState, mode: ModeData, force: ForceState, from: FieldId, to: FieldId, moveIndex?: number): number {
@@ -25,5 +25,11 @@ export function moveCost(state: GameState, mode: ModeData, force: ForceState, fr
   cost *= mode.weather[state.weather.current]?.moveMultiplier ?? 1;
   const terrain = mode.terrain[b.terrain];
   if (terrain?.slowIfNotOwned && b.ownerId !== force.ownerId) cost += rules.slowTerrainSurcharge;
+  // 0.10.1: a finished building with `jumpDiscount` (Starfall: spaceport) on the force owner's own field makes
+  // moves starting there cheaper, never below 1 AP.
+  if (a.ownerId === force.ownerId) {
+    const discount = fieldEffects(mode, a).reduce((sum, e) => sum + Number((e as Record<string, unknown>).jumpDiscount ?? 0), 0);
+    if (discount > 0) cost = Math.max(1, cost - discount);
+  }
   return cost;
 }

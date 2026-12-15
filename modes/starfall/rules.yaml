@@ -1,6 +1,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # Core rules of Starfall (same keys as Crowns and Blades, see its rules.yaml for every field)
-#   move        one step = one jump along a route; spaceports count as roads (follow-up jumps cost roadFollowUpCost)
+#   move        one step = one jump along a route: the n-th jump of a force in a round costs n AP;
+#               a spaceport makes jumps that start on its planet 1 AP cheaper (buildings.yaml: jumpDiscount).
+#               Starfall has no roads, so roadFollowUpCost is never used.
 #   seasons     Starfall has four "cycles" without season effects (summer/winter multipliers are 1)
 #   vision      in jumps
 #   start       the wagon start is the colony ship here

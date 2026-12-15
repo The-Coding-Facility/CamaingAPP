@@ -98,6 +98,8 @@ export const TerrainSchema = z
     /** 0.10.0: output of buildings on this terrain + % per resource; population cap per owned field. */
     outputBonusPct: z.record(z.string(), z.number()).optional(),
     populationCapBonus: nonNeg.optional(),
+    /** 0.10.1: how a planet of this type is drawn on a routes map (bands and ring for gas giants, ice caps, size). */
+    planet: z.object({ size: z.number().min(0.5).max(1.6).default(1), bands: z.boolean().default(false), ring: z.boolean().default(false), caps: z.boolean().default(false) }).strict().optional(),
     revertsTo: z.string().optional(),
     destroyBuildingsOnRevert: z.boolean().optional(),
     spawn: z

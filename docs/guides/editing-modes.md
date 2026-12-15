@@ -164,12 +164,13 @@ Starfall uses the same files as Crowns and Blades; a few keys only it switches o
 | Food ships: food per ship, price, shrinking | `units.yaml` → `foodShips` | 50, 25 industry + 5 fuel, 10 % |
 | Operations | `operations.yaml` | eight |
 | Colony ship (wagon start) | `rules.yaml` → `start.wagon`, `labels.yaml` → `wagon` | +50 %, round 2 |
+| How a planet type looks on the star map | `terrain.yaml` → `planet: { size, bands, ring, caps }` | gas giant: 1.35, bands, ring |
 
 **Building effects only Starfall uses** (they work in any mode):
 
 | Effect | What it does |
 |---|---|
-| `road: true` | The field counts as a road for moves (the spaceport). Between two spaceports a route is a fast lane. |
+| `jumpDiscount: 1` | Moves that start on this field of yours cost this much less AP, never below 1 (the spaceport). Starfall has no roads. |
 | `shipyard: true` | Food ships can be built here. |
 | `cargoBonus: 25` | Every food ship of the realm carries this much more food. |
 | `shipCostPct: -40` | Ships built on this field cost this % less. |

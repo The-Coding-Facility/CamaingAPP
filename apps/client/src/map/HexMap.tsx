@@ -50,6 +50,65 @@ interface Props {
   onSelect(fieldId: string): void;
 }
 
+/** A small number from a planet's name, so every planet keeps its own tilt and continents. */
+function seedOf(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
+  return h >>> 0;
+}
+
+interface PlanetLook {
+  size: number;
+  bands: boolean;
+  ring: boolean;
+  caps: boolean;
+}
+
+/**
+ * A planet on the star map (0.10.1): the planet type's colour as a shaded sphere with a soft rim of atmosphere;
+ * continents on rocky worlds, bands and a tilted ring on gas giants, ice caps where the mode says so.
+ */
+function Planet({ id, r, fill, opacity, stroke, look, ink }: { id: string; r: number; fill: string; opacity: number; stroke: string; look: PlanetLook | null; ink: boolean }) {
+  const seed = seedOf(id);
+  const clip = `wf-planet-clip-${id}`;
+  const tilt = -28 + (seed % 22);
+  const ringRx = r * 1.8;
+  const ringRy = r * 0.42;
+  const ringColor = ink ? "rgba(58,36,20,.55)" : "rgba(235,215,170,.7)";
+  const dark = ink ? "#3a2414" : "#000";
+  const blots = look && !look.bands ? [0, 1, 2].map((i) => ({ x: (((seed >> (i * 5)) % 13) - 6) * r * 0.11, y: (((seed >> (i * 5 + 3)) % 11) - 5) * r * 0.12, rx: r * (0.28 + ((seed >> (i * 4 + 1)) % 4) * 0.07), ry: r * (0.18 + ((seed >> (i * 4 + 2)) % 3) * 0.06) })) : [];
+  return (
+    <g data-testid="planet" pointerEvents="none">
+      <clipPath id={clip}>
+        <circle r={r} />
+      </clipPath>
+      {look?.ring && <ellipse data-testid="planet-ring" rx={ringRx} ry={ringRy} transform={`rotate(${tilt})`} fill="none" stroke={ringColor} strokeWidth={2.2} />}
+      <circle r={r} fill={fill} fillOpacity={opacity} />
+      <g clipPath={`url(#${clip})`}>
+        {look?.bands && (
+          <g data-testid="planet-bands" transform={`rotate(${tilt / 2})`}>
+            {[-0.62, -0.25, 0.12, 0.5].map((y, i) => (
+              <rect key={y} x={-r} y={y * r} width={r * 2} height={r * (i % 2 ? 0.16 : 0.24)} fill={i % 2 ? "#fff" : dark} opacity={i % 2 ? 0.16 : 0.2} />
+            ))}
+          </g>
+        )}
+        {blots.map((b, i) => (
+          <ellipse key={i} cx={b.x} cy={b.y} rx={b.rx} ry={b.ry} transform={`rotate(${tilt + i * 40} ${b.x} ${b.y})`} fill={dark} opacity={0.17} />
+        ))}
+        {look?.caps && (
+          <>
+            <ellipse cy={-r * 0.95} rx={r * 0.62} ry={r * 0.3} fill="#f4fbff" opacity={0.85} />
+            <ellipse cy={r * 0.97} rx={r * 0.5} ry={r * 0.24} fill="#f4fbff" opacity={0.75} />
+          </>
+        )}
+        <circle r={r} fill="url(#wf-planet-shade)" />
+      </g>
+      <circle r={r} fill="none" stroke={ink ? stroke : "rgba(170,210,255,.45)"} strokeWidth={ink ? 1.2 : 1.4} />
+      {look?.ring && <path d={`M ${-ringRx} 0 A ${ringRx} ${ringRy} 0 0 0 ${ringRx} 0`} transform={`rotate(${tilt})`} fill="none" stroke={ringColor} strokeWidth={2.2} />}
+    </g>
+  );
+}
+
 /** Wagon (colony ship) and convoy (food ships) markers (0.10.0): a badge with their sign. */
 function SignMark({ kind, glyph, color, x, y }: { kind: "wagon" | "convoy"; glyph: string; color: string; x: number; y: number }) {
   return (
@@ -189,6 +248,15 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
             <feDisplacementMap in="SourceGraphic" in2="wobble" scale="2.6" xChannelSelector="R" yChannelSelector="G" />
           </filter>
         )}
+        {routesMap && (
+          // Light from the upper left, night side lower right (0.10.1).
+          <radialGradient id="wf-planet-shade" cx="0.5" cy="0.5" r="0.5" fx="0.32" fy="0.28">
+            <stop offset="0" stopColor="#fff" stopOpacity={ink ? 0.4 : 0.6} />
+            <stop offset="0.38" stopColor="#fff" stopOpacity={0} />
+            <stop offset="0.72" stopColor={ink ? "#3a2414" : "#000"} stopOpacity={ink ? 0.14 : 0.28} />
+            <stop offset="1" stopColor={ink ? "#3a2414" : "#000"} stopOpacity={ink ? 0.42 : 0.72} />
+          </radialGradient>
+        )}
         <filter id="wf-glow">
           <feGaussianBlur stdDeviation="2" result="b" />
           <feMerge>
@@ -204,24 +272,25 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
           if (!fa || !fb) return null;
           const p = hexToPixel(fa.q, fa.r, SIZE);
           const q = hexToPixel(fb.q, fb.r, SIZE);
-          // Between two spaceports the route is a fast lane (a road): drawn gold and dotted.
-          const fast = !!fa.road && !!fb.road;
-          return (
-            <line key={`route-${a}-${b}`} data-testid="route" x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={ink ? "#7a5230" : fast ? "#c9a24f" : "#5f86b8"} strokeWidth={fast ? 2.4 : 1.6} strokeOpacity={0.75} strokeDasharray={fast ? "1 5" : undefined} strokeLinecap="round" pointerEvents="none" />
-          );
+          return <line key={`route-${a}-${b}`} data-testid="route" x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke={ink ? "#7a5230" : "#5f86b8"} strokeWidth={1.6} strokeOpacity={0.75} strokeLinecap="round" pointerEvents="none" />;
         })}
       {view.fields.map((f) => {
         const { x, y } = hexToPixel(f.q, f.r, SIZE);
-        const base = fieldFill(f, atlasView, me, fillColors, terrainColors);
+        const owned = fieldFill(f, atlasView, me, fillColors, terrainColors);
+        // A planet keeps its own colour in the normal view (0.10.1); the ring around it shows the owner.
+        const base = routesMap && atlasView === "normal" && f.visibility !== "unexplored" && terrainColors[f.terrain] ? { ...owned, fill: terrainColors[f.terrain]!, opacity: f.visibility === "explored" ? 0.7 : 1 } : owned;
         // In the book, unexplored land is blank parchment ("terra incognita"); diplomatic view keeps it black.
         const c = ink && f.visibility === "unexplored" && atlasView !== "diplomatic" ? { fill: "#d6c29a", stroke: "rgba(43,27,16,.25)", opacity: 0.55 } : base;
         const capital = f.buildings?.some((bd) => bd.typeId === "capital");
         const settlement = f.buildings?.some((bd) => bd.typeId === "settlement");
         // Terrain icon in the middle of every field that has been seen; the crown, settlement or battle keep the middle,
         // an army standing there pushes the icon up.
-        const terrainIcon = f.visibility !== "unexplored" && !!mode.terrain[f.terrain] && !capital && !settlement && !battleFields.has(f.id);
+        // Planets (0.10.1) show their type by their look, not by an icon.
+        const terrainIcon = !routesMap && f.visibility !== "unexplored" && !!mode.terrain[f.terrain] && !capital && !settlement && !battleFields.has(f.id);
         const iconY = forcesByField.has(f.id) ? -18 : -8;
         const building = constructionRounds(f);
+        const look = routesMap ? (mode.terrain[f.terrain]?.planet ?? null) : null;
+        const r = PLANET * (look?.size ?? 1);
         return (
           <g
             key={f.id}
@@ -241,8 +310,8 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
               <>
                 {/* A larger, invisible target: planets are small to tap. */}
                 <circle r={SIZE * 0.8} fill="transparent" />
-                <circle data-testid="planet" r={PLANET} fill={c.fill} fillOpacity={ink ? c.opacity * 0.85 : c.opacity} stroke={ink ? "rgba(43,27,16,.6)" : c.stroke} strokeWidth={1.4} />
-                {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <circle r={PLANET + 3.5} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2} strokeOpacity={0.9} />}
+                <Planet id={f.id} r={r} fill={c.fill} opacity={ink ? c.opacity * 0.85 : Math.max(c.opacity, f.visibility === "unexplored" ? 0 : 0.85)} stroke={ink ? "rgba(43,27,16,.6)" : c.stroke} look={look} ink={ink} />
+                {f.ownerId && f.ownerId !== "unknown" && atlasView === "normal" && <circle data-testid="owner-ring" r={r + 3.5} fill="none" stroke={fillColors[f.ownerId]} strokeWidth={2.6} strokeOpacity={0.95} />}
               </>
             ) : (
               <>
@@ -256,7 +325,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
             ))}
             {f.visibility === "explored" &&
               (routesMap ? (
-                <circle r={PLANET} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />
+                <circle r={r} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />
               ) : (
                 <polygon points={corners} fill={ink ? "#f2e7cc" : "#07080b"} fillOpacity={0.35} pointerEvents="none" />
               ))}
@@ -266,7 +335,7 @@ const MapLayers = memo(function MapLayers({ view, mode, atlasView, me, selected,
             {settlement && !capital && <circle r={4.5} cy={-9} fill={ink ? "#8e1b1b" : "#fff"} stroke={ink ? "#5e0f0f" : colors[f.ownerId as string] ?? "#fff"} strokeWidth={1.5} pointerEvents="none" />}
             {building != null && <ConstructionMark rounds={building} ink={ink} />}
             {routesMap && f.visibility !== "unexplored" && (
-              <text y={PLANET + 11} textAnchor="middle" fontSize={8.5} fill={ink ? "#3a2414" : "#cfe7ff"} opacity={0.8} pointerEvents="none">
+              <text y={r + 11} textAnchor="middle" fontSize={8.5} fill={ink ? "#3a2414" : "#cfe7ff"} opacity={0.8} pointerEvents="none">
                 {f.id}
               </text>
             )}

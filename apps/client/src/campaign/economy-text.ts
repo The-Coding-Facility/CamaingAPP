@@ -57,7 +57,7 @@ export function effectLines(mode: ModeData, loc: Loc, t: TFunction, effect: Effe
     }
     const known = `economy.effect.${key}`;
     if (typeof value === "number" && t(known) !== known) lines.push(t(known, { n: fmt(value) }));
-    else if (value === true) lines.push(humanize(key));
+    else if (value === true) lines.push(t(known) !== known ? t(known) : humanize(key));
     else if (typeof value !== "object") lines.push(`${humanize(key)}: ${String(value)}`);
   }
   return lines;

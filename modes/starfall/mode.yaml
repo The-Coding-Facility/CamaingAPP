@@ -10,7 +10,7 @@
 # ─────────────────────────────────────────────────────────────────────────────
 id: starfall
 name: { en: Starfall, de: Starfall }
-version: "0.1.0"
+version: "0.1.1"
 defaultTheme: scifi
 wip: true
 features: [starmap, weather, fog_of_war, research, market, merchants, edicts, diplomacy, quests, operations, food_ships, morale]

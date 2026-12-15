@@ -17,3 +17,16 @@ export function fieldLabel(t: TFunction, loc: Loc, mode: ModeData, field: { id: 
   const word = labels?.field?.trim() || loc(mode.labels.field) || t("campaign.planet");
   return t("campaign.namedField", { word, name: field.id });
 }
+
+/**
+ * Whether a mode knows roads at all (0.10.1): a road building, a building or extension that counts as road, or
+ * research that unlocks roads. Starfall has none, so its screens say nothing about roads.
+ */
+export function modeHasRoads(mode: Pick<ModeData, "buildings" | "research">): boolean {
+  if (mode.buildings.road) return true;
+  for (const b of Object.values(mode.buildings)) {
+    if ((b.effect as Record<string, unknown>).road === true) return true;
+    for (const e of Object.values(b.extensions)) if ((e.effect as Record<string, unknown>).road === true) return true;
+  }
+  return Object.values(mode.research).some((tier) => Object.values(tier.groups).some((g) => Object.values(g.nodes).some((n) => n.unlocks.some((u) => u.startsWith("road")))));
+}

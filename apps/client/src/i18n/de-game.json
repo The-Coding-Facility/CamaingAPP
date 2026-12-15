@@ -805,7 +805,15 @@
       "mineOutputBonusPct": "+{{n}} % Minen-Ertrag",
       "extraSlots": "+{{n}} Bauplätze",
       "healingRateBonusPct": "+{{n}} % Heilung",
-      "visionRange": "Sichtweite {{n}}"
+      "visionRange": "Sichtweite {{n}}",
+      "jumpDiscount": "Bewegungen, die hier beginnen, kosten {{n}} AP weniger (mindestens 1).",
+      "shipyard": "Hier können Nahrungsschiffe gebaut werden.",
+      "onePerField": "Höchstens eines pro Feld.",
+      "cargoBonus": "Jedes Nahrungsschiff des Reichs trägt {{n}} Nahrung mehr.",
+      "shipCostPct": "Hier gebaute Nahrungsschiffe: {{n}} % Kosten.",
+      "morale": "+{{n}} Moral für das Reich.",
+      "tacticalAdvantageDefender": "+{{n}} taktischer Vorteil für Verteidiger hier.",
+      "recruitment": "Hier können Armeen rekrutiert werden."
     },
     "upgradeTo": "Ausbau zu {{name}}",
     "upgrading_one": "→ {{name}}, fertig in {{count}} Runde",
