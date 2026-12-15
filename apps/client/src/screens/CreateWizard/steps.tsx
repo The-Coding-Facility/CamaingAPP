@@ -59,7 +59,12 @@ const HINTS: Partial<Record<keyof Toggles, string>> = { fogOfWar: "wizard.fogOfW
 
 export function StepRules({ s, set, errors, local, mode }: StepProps) {
   const { t } = useTranslation();
+  const loc = useLocalized();
   const err = useErr(errors);
+  // 0.10.0: the wagon start, named with the mode's own words ("Wagon (+50 % Gold)", "Colony ship (+50 % Credits)").
+  const wagon = mode?.wagon;
+  const wagonName = (s.labels.wagon?.trim() || loc(mode?.labels?.wagon)) ?? "";
+  const goldName = (s.labels.gold?.trim() || loc(mode?.labels?.gold)) ?? "";
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <FieldGrid>
@@ -80,9 +85,10 @@ export function StepRules({ s, set, errors, local, mode }: StepProps) {
           onChange={(startVariant) => set({ startVariant })}
           options={[
             { value: "castle", label: t("wizard.start_castle") },
-            { value: "wagon", label: t("wizard.start_wagon"), disabled: true },
+            { value: "wagon", label: t("wizard.start_wagon", { name: wagonName, pct: wagon?.goldBonusPct ?? 0, gold: goldName }), disabled: !wagon },
           ]}
         />
+        {s.startVariant === "wagon" && wagon && <p className="wf-muted" style={{ margin: 0, fontSize: 13, gridColumn: "1 / -1" }}>{t("wizard.wagonHint", { name: wagonName, rounds: wagon.settleRounds })}</p>}
       </FieldGrid>
       <div>
         {TOGGLES.map((k) => (

@@ -158,7 +158,7 @@ export interface BattleInfo {
   size: string;
   terrainPieces: number;
   /** Per player: own modifiers, net against the strongest opponent, what that allows. */
-  advantage: Record<string, { score: number; net: number; texts: string[] }>;
+  advantage: Record<string, { score: number; net: number; texts: string[]; morale?: number }>;
 }
 
 /** Battlefield size, terrain pieces and tactical advantage (spec §9.14). Texts in English; the client localizes from the mode. */
@@ -167,6 +167,7 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
   const band = mode.battle.fieldSizes.find((f) => f.maxPoints === null || totalPoints <= f.maxPoints) ?? mode.battle.fieldSizes.at(-1)!;
   const field = state.fields[battle.fieldId]!;
   const score = new Map<string, number>();
+  const moraleOf = new Map<string, number>();
   const terrain = mode.terrain[field.terrain]?.tacticalAdvantage;
   for (const side of battle.sides) {
     let v = terrain ? (side.role === "attacker" ? terrain.attacker : terrain.defender) : 0;
@@ -183,7 +184,11 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
       }
       if (p.starvingRounds > 0) v += mode.battle.hungerAdvantage;
       // Morale (0.10.0): +1 per full `advantagePer` points.
-      if (mode.rules.morale) v += Math.floor(realmMorale(state, mode, p.id) / mode.rules.morale.advantagePer);
+      if (mode.rules.morale) {
+        const m = Math.floor(realmMorale(state, mode, p.id) / mode.rules.morale.advantagePer);
+        moraleOf.set(p.id, m);
+        v += m;
+      }
       if (field.ownerId === p.id) v += realmMods(state, mode, p.id).tacticalHome;
     }
     score.set(side.playerId, v);
@@ -193,7 +198,7 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
     const own = score.get(side.playerId)!;
     const others = battle.sides.filter((x) => x.playerId !== side.playerId).map((x) => score.get(x.playerId)!);
     const net = own - (others.length ? Math.max(...others) : 0);
-    advantage[side.playerId] = { score: own, net, texts: mode.battle.tacticalAdvantage.filter((t) => t.min <= net).map((t) => tx(t.text, "en")) };
+    advantage[side.playerId] = { score: own, net, texts: mode.battle.tacticalAdvantage.filter((t) => t.min <= net).map((t) => tx(t.text, "en")), ...(moraleOf.has(side.playerId) ? { morale: moraleOf.get(side.playerId)! } : {}) };
   }
   return { totalPoints, size: band.size, terrainPieces: band.terrain, advantage };
 }

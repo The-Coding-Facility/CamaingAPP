@@ -1,7 +1,10 @@
 import type { ModeData } from "@warforge/modes";
 import { recruitBlocker, recruitRounds, type NewSoldier } from "./army-commands.js";
 import { buildBlocker, capitalUpgradeBlocker, extendBlocker, hasAbility, researchState, researchTradeQuote, slotsOf, tradeQuote, tradeTotal, type TradeQuote } from "./economy-commands.js";
+import { operationBlocker } from "./operations.js";
 import type { PlayerView } from "./project.js";
+import { buildShipsBlocker } from "./supply-ships.js";
+import { foundBlocker } from "./wagon.js";
 import type { BuildingInstance, FieldId, GameState } from "./types.js";
 
 const HOST = "\u0000host";
@@ -23,15 +26,19 @@ function stateOfView(view: PlayerView): { state: GameState; actor: string } {
       road: f.road ?? false,
       camp: f.camp ?? false,
       buildings: f.ownerId === actor ? ((f.buildings ?? []) as BuildingInstance[]) : [],
+      // 0.10.0: operations already done here and slots they added (own fields).
+      ...(f.opsDone ? { opsDone: f.opsDone } : {}),
+      ...(f.extraSlots ? { extraSlots: f.extraSlots } : {}),
     } as GameState["fields"][string];
   }
   const players = view.me ? { [actor]: view.me } : {};
-  const forces = Object.fromEntries(view.forces.filter((f) => f.ownerId === actor && f.soldiers).map((f) => [f.id, { id: f.id, ownerId: f.ownerId, name: f.name ?? "", fieldId: f.fieldId, soldiers: f.soldiers!, plannedPath: f.plannedPath ?? [], movesThisRound: f.movesThisRound ?? 0, supply: f.supply ?? {} }]));
+  const forces = Object.fromEntries(view.forces.filter((f) => f.ownerId === actor && f.soldiers).map((f) => [f.id, { id: f.id, ownerId: f.ownerId, name: f.name ?? "", kind: f.kind, fieldId: f.fieldId, soldiers: f.soldiers!, plannedPath: f.plannedPath ?? [], movesThisRound: f.movesThisRound ?? 0, supply: f.supply ?? {} }]));
   const recruitments = view.me?.recruitments ?? [];
   const merges = view.me?.merges ?? [];
   // Embassies bind staff (0.7.0): the viewer's own are in its view.
   const diplomacy = { embassies: view.diplomacy.embassies ?? [], negotiations: view.diplomacy.negotiations ?? [] };
-  return { state: { fields, fieldOrder: view.fields.map((f) => f.id), players, forces, recruitments, merges, diplomacy } as unknown as GameState, actor };
+  const operations = view.me?.operations ?? [];
+  return { state: { fields, fieldOrder: view.fields.map((f) => f.id), players, forces, recruitments, merges, diplomacy, operations } as unknown as GameState, actor };
 }
 
 /** Why the viewer cannot build `buildingId` on the field (null = possible). */
@@ -90,4 +97,26 @@ export function viewRecruitBlocker(view: PlayerView, mode: ModeData, fieldId: Fi
 export function viewRecruitRounds(view: PlayerView, mode: ModeData, soldier: Pick<NewSoldier, "kind" | "typeId" | "points">): number {
   const { state, actor } = stateOfView(view);
   return recruitRounds(state, mode, actor, soldier);
+}
+
+/** Why the viewer cannot start the operation on the field (0.10.0; null = possible). */
+export function viewOperationBlocker(view: PlayerView, mode: ModeData, fieldId: FieldId, operationId: string): string | null {
+  const { state, actor } = stateOfView(view);
+  if (!view.me) return "NOT_YOUR_FIELD";
+  return operationBlocker(state, mode, actor, fieldId, operationId);
+}
+
+/** Why the viewer cannot order `count` food ships on the field (0.10.0; null = possible). */
+export function viewShipsBlocker(view: PlayerView, mode: ModeData, fieldId: FieldId, count: number): string | null {
+  const { state, actor } = stateOfView(view);
+  if (!view.me) return "NOT_YOUR_FIELD";
+  return buildShipsBlocker(state, mode, actor, fieldId, count);
+}
+
+/** Why the viewer's wagon cannot found the capital on the field (0.10.0; null = possible). Foreign forces it sees count. */
+export function viewFoundBlocker(view: PlayerView, mode: ModeData, fieldId: FieldId): string | null {
+  const { state, actor } = stateOfView(view);
+  if (!view.me) return "CANNOT_FOUND";
+  if (view.forces.some((f) => f.fieldId === fieldId && f.ownerId !== actor)) return "CANNOT_FOUND";
+  return foundBlocker(state, mode, actor, fieldId);
 }

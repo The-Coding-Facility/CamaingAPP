@@ -9,9 +9,9 @@ import { eventText } from "./event-text.js";
 import { MissionChoice } from "./MissionChoice.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({ title, children, labelled = false }: { title: string; children: ReactNode; labelled?: boolean }) {
   return (
-    <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+    <section className="wf-panel" aria-label={labelled ? title : undefined} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <h3 className="wf-kicker" style={{ margin: 0 }}>
         {title}
       </h3>
@@ -64,6 +64,17 @@ export function OverviewTab({ view, mode, canAct = false, busy = false, onComman
           {claimed}/{built}/{full}
         </p>
       </Card>
+      {view.me && view.me.morale !== null && mode.rules.morale && (
+        <Card title={t("morale.title")} labelled>
+          <p className="wf-title" style={{ fontSize: 28, color: view.me.morale > 0 ? "var(--wf-good)" : view.me.morale < 0 ? "var(--wf-bad)" : undefined }}>
+            {signed(view.me.morale)}
+          </p>
+          <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>
+            {t("morale.record", { n: signed(view.me.moraleRecord ?? 0) })} · {t("morale.buildings", { n: signed(view.me.morale - (view.me.moraleRecord ?? 0)) })}
+          </p>
+          <p className="wf-muted" style={{ margin: 0, fontSize: 12 }}>{t("morale.advantage", { per: mode.rules.morale.advantagePer })}</p>
+        </Card>
+      )}
       <Card title={`${t("campaign.season")} · ${t("campaign.weather")}`}>
         <p style={{ margin: 0 }}>
           {loc(season?.name)} · {loc(mode.weather[view.weather.current]?.name)}

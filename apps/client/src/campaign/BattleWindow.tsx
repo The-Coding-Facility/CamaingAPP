@@ -113,6 +113,12 @@ function BattleCard({ b, view, mode, busy, lockManualDice, canFight, onCommand, 
               {adv && (
                 <div style={{ fontSize: 12 }}>
                   <span className="wf-mono" style={{ color: adv.net > 0 ? "var(--wf-good)" : adv.net < 0 ? "var(--wf-bad)" : "var(--wf-text-3)" }}>{t("battle.advantage", { n: adv.net > 0 ? `+${adv.net}` : adv.net })}</span>
+                  {adv.morale !== undefined && adv.morale !== 0 && (
+                    <>
+                      {" · "}
+                      <span className="wf-mono">{t("battle.morale", { n: adv.morale > 0 ? `+${adv.morale}` : adv.morale })}</span>
+                    </>
+                  )}
                   {texts.length > 0 && <span className="wf-muted"> · {texts.join(" ")}</span>}
                 </div>
               )}

@@ -24,5 +24,6 @@ export function modeSummary(mode: ModeData): ModeSummary {
       merchantThreshold: (mode.merchants as { threshold?: number } | null)?.threshold ?? 800,
     },
     missions: Object.entries(mode.missions).map(([id, m]) => ({ id, name: m.name })),
+    ...(mode.rules.start.wagon ? { wagon: { goldBonusPct: mode.rules.start.wagon.goldBonusPct, settleRounds: mode.rules.start.wagon.settleRounds } } : {}),
   };
 }

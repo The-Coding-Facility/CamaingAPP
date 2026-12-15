@@ -3,9 +3,9 @@ import { useTranslation } from "react-i18next";
 import type { Command, ForceView, HostCommand, PlayerView, Soldier } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
-import { TextField } from "../components/Fields.js";
+import { NumberField, SelectField, TextField } from "../components/Fields.js";
 import { useLocalized } from "../state/localized.js";
-import { injuryText, unitTypeName } from "./military-text.js";
+import { forceName, injuryText, unitTypeName } from "./military-text.js";
 import { RecruitPanel } from "./RecruitPanel.js";
 import { SoldierEditor } from "./SoldierEditor.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
@@ -34,9 +34,9 @@ export function ShapeMark({ shape, color }: { shape: ForceView["shape"]; color: 
   );
 }
 
-function Card({ title, right, children }: { title: ReactNode; right?: ReactNode; children: ReactNode }) {
+function Card({ title, right, label, children }: { title: ReactNode; right?: ReactNode; label?: string; children: ReactNode }) {
   return (
-    <section className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+    <section className="wf-panel" aria-label={label} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       <header style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <h3 className="wf-kicker" style={{ margin: 0, flex: 1 }}>
           {title}
@@ -159,10 +159,11 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
           {forces.map((f) => (
             <Card
               key={f.id}
+              label={forceName(mode, loc, f)}
               title={
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                   <ShapeMark shape={f.shape} color={color} />
-                  {f.name}
+                  {forceName(mode, loc, f)}
                 </span>
               }
               right={
@@ -199,6 +200,8 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
                   <SoldierLine key={s.id} s={s} mode={mode} select={canAct ? { checked: selected.has(s.id), disabled: busy, onChange: (v) => toggle(s.id, v) } : undefined} />
                 ))}
               </ul>
+              {mode.units.foodShips && f.kind !== "wagon" && <ShipsLine f={f} forces={forces} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />}
+              {(f.soldiers?.length ?? 0) > 0 && (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", fontSize: 12 }}>
                 <span className="wf-kicker" style={{ fontSize: 10 }}>{t("army.supply")}</span>
                 {goods.map(([good, def]) => {
@@ -214,6 +217,7 @@ function PlayerArmies({ view, mode, canAct, busy, onCommand, recruitAt, onRecrui
                   );
                 })}
               </div>
+              )}
             </Card>
           ))}
           {canAct && picked.length > 0 && (
@@ -363,6 +367,42 @@ function HostArmies({ view, mode, busy, onHostCommand }: Props) {
         );
       })}
       <SoldierEditor target={editing} mode={mode} busy={busy} onClose={() => setEditing(null)} onHostCommand={onHostCommand} />
+    </div>
+  );
+}
+
+/**
+ * Food ships of a force (0.10.0): ships and food on board, whether the realm feeds it here, and moving ships to
+ * another force on the same field or into a new group.
+ */
+function ShipsLine({ f, forces, mode, canAct, busy, onCommand }: { f: ForceView; forces: ForceView[]; mode: ModeData; canAct: boolean; busy: boolean; onCommand(cmd: Command): void }) {
+  const { t } = useTranslation();
+  const loc = useLocalized();
+  const ships = f.ships ?? 0;
+  const [count, setCount] = useState(1);
+  const [to, setTo] = useState("");
+  const targets = forces.filter((x) => x.id !== f.id && x.fieldId === f.fieldId && x.kind !== "wagon");
+  const hasSoldiers = (f.soldiers?.length ?? 0) > 0;
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4, fontSize: 12 }}>
+      <span className="wf-mono">{ships > 0 ? t("ships.onBoard", { count: ships, cargo: f.cargo ?? 0 }) : t("ships.none")}</span>
+      {hasSoldiers && f.supplied === false && (
+        <span style={{ color: (f.cargo ?? 0) > 0 ? "var(--wf-warn)" : "var(--wf-bad)" }}>{(f.cargo ?? 0) > 0 ? t("ships.outOfSupply", { n: f.foodNeed ?? 0 }) : t("ships.starving")}</span>
+      )}
+      {canAct && ships > 0 && (
+        <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
+          <div style={{ width: 110 }}>
+            <NumberField label={t("ships.moveCount")} value={Math.min(count, ships)} min={1} max={ships} onChange={(v) => setCount(Math.max(1, Math.min(ships, Math.floor(v || 1))))} />
+          </div>
+          <SelectField label={t("ships.moveTo")} value={to} onChange={setTo} options={[{ value: "", label: t("ships.newGroup") }, ...targets.map((x) => ({ value: x.id, label: forceName(mode, loc, x) }))]} />
+          <Button
+            disabled={busy || (f.plannedPath?.length ?? 0) > 0}
+            onClick={() => onCommand(to ? { type: "transferShips", fromForceId: f.id, toForceId: to, count: Math.min(count, ships) } : { type: "transferShips", fromForceId: f.id, count: Math.min(count, ships) })}
+          >
+            {t("ships.move")}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

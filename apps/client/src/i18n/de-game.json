@@ -173,7 +173,17 @@
     "claimNeeds": "Braucht {{n}} % Kontrolle.",
     "group_map_fantasy": "Atlas",
     "ev_decreePending_on": "{{what}} erlassen — gilt ab Runde {{round}}.",
-    "ev_decreePending_off": "{{what}} aufgehoben — endet in Runde {{round}}."
+    "ev_decreePending_off": "{{what}} aufgehoben — endet in Runde {{round}}.",
+    "ev_capitalFounded": "Deine Hauptstadt wurde auf {{field}} gegründet.",
+    "ev_operationStarted": "{{operation}} auf {{field}} begonnen.",
+    "ev_operationDone_ok": "{{operation}} auf {{field}} ist gelungen.",
+    "ev_operationDone_failed": "{{operation}} auf {{field}} ist gescheitert.",
+    "ev_operationLost": "{{operation}} auf {{field}} ging mit dem Planeten verloren.",
+    "ev_shipsOrdered": "{{count}} Nahrungsschiffe auf {{field}} bestellt.",
+    "ev_shipsBuilt": "{{count}} Nahrungsschiffe auf {{field}} gestartet.",
+    "ev_shipsTransferred": "{{count}} Nahrungsschiffe verlegt.",
+    "ev_convoyIntercepted": "Nahrungsschiffe auf {{field}} wurden von {{by}} abgefangen.",
+    "ev_armyStarving": "Eine Armee auf {{field}} hat keine Nahrung mehr und schrumpft."
   },
   "rules": {
     "NOT_ADJACENT": "Dieses Feld grenzt nicht an die nächste Position deiner Armee.",
@@ -193,7 +203,7 @@
     "RESEARCH_REQUIRED": "Dafür ist erst Forschung nötig.",
     "ALREADY_BUILT": "Das ist schon gebaut.",
     "NO_SLOT": "Auf diesem Feld ist kein Bauplatz frei.",
-    "NOT_ENOUGH_RESOURCES": "Du hast nicht genug Ressourcen.",
+    "NOT_ENOUGH_RESOURCES": "Nicht genug Ressourcen.",
     "UNDER_CONSTRUCTION": "Das ist noch im Bau.",
     "MAX_EXTENSIONS": "Dieses Gebäude kann keine weiteren Ausbauten aufnehmen.",
     "CANNOT_DEMOLISH": "Das kann nicht abgerissen werden.",
@@ -290,7 +300,20 @@
     "NOT_READY": "Die Botschaft ist noch im Bau.",
     "UNKNOWN_EXTENSION": "Diese Erweiterung gibt es nicht.",
     "UNKNOWN_EMBASSY": "Diese Botschaft gibt es nicht mehr.",
-    "FOREIGN_ONLY": "Nur in einem anderen Reich baubar, über die Diplomatie."
+    "FOREIGN_ONLY": "Nur in einem anderen Reich baubar, über die Diplomatie.",
+    "UNKNOWN_OPERATION": "Diesen Einsatz gibt es in diesem Modus nicht.",
+    "WRONG_TERRAIN": "Auf diesem Land nicht möglich.",
+    "ALREADY_DONE": "Hier schon erledigt — nur einmal pro Feld.",
+    "BUSY": "Hier läuft schon ein anderer Einsatz.",
+    "NO_FOOD_SHIPS": "Dieser Modus hat keine Nahrungsschiffe.",
+    "NO_SHIPYARD": "Nahrungsschiffe werden an einem Raumhafen gebaut.",
+    "BAD_COUNT": "Wähle zwischen 1 und 20 Schiffen.",
+    "CANNOT_FOUND": "Hier kann keine Hauptstadt gegründet werden: nur auf freiem Land, das du beanspruchen könntest, ohne fremde Truppen.",
+    "MOVING": "Brich zuerst die geplante Bewegung ab.",
+    "WAGON_BLOCKED": "Siedler können kein fremdes Land betreten und an keiner Schlacht teilnehmen.",
+    "START_VARIANT_UNAVAILABLE": "Diesen Start gibt es in diesem Modus nicht.",
+    "TOO_MANY_MESSAGES": "Höchstens zehn Nachrichten pro Stunde — versuch es später noch einmal.",
+    "TOO_MANY_LOOKUPS": "Zu viele Einladungscodes ausprobiert — warte ein paar Minuten."
   },
   "realm": {
     "infected": "Verseucht",
@@ -551,7 +574,7 @@
     "theme_scifi": "Sci-Fi für alle",
     "startVariant": "Start",
     "start_castle": "Hauptgebäude (Burg)",
-    "start_wagon": "Wagen (späteres Update)",
+    "start_wagon": "{{name}} (+{{pct}} % {{gold}})",
     "fogOfWar": "Nebel des Krieges",
     "fogOfWarHint": "Spieler sehen nur, was ihre Felder und Armeen sehen.",
     "randomEvents": "Zufallsereignisse",
@@ -601,7 +624,8 @@
     "startMissionsHint": "Jedes Reich wählt zu Beginn geheim ein Ziel; du entscheidest, ob es erreicht wurde.",
     "missionChoices": "Jeder Spieler wählt aus",
     "missionsOffered": "Angebotene Missionen",
-    "missionsNone": "Biete mindestens eine Mission an."
+    "missionsNone": "Biete mindestens eine Mission an.",
+    "wagonHint": "Keine Hauptstadt zu Beginn: Der {{name}} gründet sie, wo du willst — spätestens am Ende von Runde {{rounds}}."
   },
   "army": {
     "forces": "Truppen",
@@ -908,7 +932,8 @@
     "noWinner": "Unentschieden",
     "finishRound": "Runde abschließen",
     "finishHint": "Jede Schlacht braucht zuerst ein Ergebnis.",
-    "empty": "Keine Schlachten in dieser Runde."
+    "empty": "Keine Schlachten in dieser Runde.",
+    "morale": "Moral {{n}}"
   },
   "research": {
     "points": "Forschungspunkte",
@@ -1083,5 +1108,44 @@
     "freeSlots_one": "Freier Platz",
     "freeSlots_other": "{{count}} freie Plätze",
     "noExtensions": "Hat keine Erweiterungen."
+  },
+  "wagon": {
+    "found": "Hauptstadt hier gründen",
+    "foundsIn_one": "Gründet sich am Ende dieser Runde selbst",
+    "foundsIn_other": "Gründet sich in {{count}} Runden selbst",
+    "cannot": "Hier keine Hauptstadt: nur auf freiem Land, das du beanspruchen könntest, ohne fremde Truppen."
+  },
+  "ops": {
+    "title": "Einsätze",
+    "start": "Starten",
+    "rounds_one": "{{count}} Runde",
+    "rounds_other": "{{count}} Runden",
+    "running_one": "{{name}} — fertig am Ende dieser Runde",
+    "running_other": "{{name}} — fertig in {{count}} Runden",
+    "chance": "{{pct}} % Chance",
+    "once": "einmal pro Planet"
+  },
+  "ships": {
+    "title": "Nahrungsschiffe",
+    "capacity": "Jedes Schiff trägt {{n}} Nahrung.",
+    "count": "Schiffe",
+    "cost": "Kosten: {{cost}}",
+    "build": "Schiffe bauen",
+    "onBoard_one": "{{count}} Nahrungsschiff · {{cargo}} Nahrung an Bord",
+    "onBoard_other": "{{count}} Nahrungsschiffe · {{cargo}} Nahrung an Bord",
+    "none": "Keine Nahrungsschiffe",
+    "outOfSupply": "Ohne Versorgung — isst {{n}} Nahrung pro Runde aus seinen Schiffen",
+    "starving": "Ohne Versorgung und ohne Nahrung an Bord — die Armee schrumpft jede Runde",
+    "moveCount": "Schiffe verlegen",
+    "moveTo": "Nach",
+    "newGroup": "Neue Schiffsgruppe",
+    "move": "Schiffe verlegen",
+    "hint": "Armeen in feindlichen Reichen essen aus ihren Nahrungsschiffen. Bau sie an einem Raumhafen."
+  },
+  "morale": {
+    "title": "Moral",
+    "record": "Schlachtbilanz {{n}}",
+    "buildings": "Gebäude {{n}}",
+    "advantage": "je {{per}} Moral geben +1 taktischen Vorteil"
   }
 }

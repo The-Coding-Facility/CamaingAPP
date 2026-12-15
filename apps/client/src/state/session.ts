@@ -66,7 +66,11 @@ export function errorText(e: unknown, t: TFunction): string {
         return t("menu.serverOnly");
       default: {
         const rule = `rules.${e.code}`;
-        return t(rule) !== rule ? t(rule) : e.message || t("errors.generic");
+        if (t(rule) !== rule) return t(rule);
+        // NOT_ENOUGH_<RESOURCE> for resources a mode adds (fuel, ore …; 0.10.0).
+        const short = "rules.NOT_ENOUGH_RESOURCES"; // a game text, like the rules above: looked up by variable
+        if (e.code.startsWith("NOT_ENOUGH_") && t(short) !== short) return t(short);
+        return e.message || t("errors.generic");
       }
     }
   }

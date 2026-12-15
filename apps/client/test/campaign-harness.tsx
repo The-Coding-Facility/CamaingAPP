@@ -27,8 +27,8 @@ export function realmState(prepare?: (s: GameState) => void): GameState {
 }
 
 /** Renders the campaign screen for `as` with a fake backend; returns the spies. */
-export function renderCampaign(state: GameState, as: "p1" | "p2" | "host" = "p1", over: Partial<Backend> = {}, detailOver: Partial<CampaignDetail> = {}) {
-  const mode = crownsMode();
+export function renderCampaign(state: GameState, as: "p1" | "p2" | "host" = "p1", over: Partial<Backend> = {}, detailOver: Partial<CampaignDetail> = {}, modeOver?: ModeData) {
+  const mode = modeOver ?? crownsMode();
   const view: PlayerView = projectFor(state, mode, as);
   const sendCommand = vi.fn(async () => view);
   const sendHostCommand = vi.fn(async () => projectFor(state, mode, "host"));

@@ -173,7 +173,17 @@
     "claimNeeds": "Needs {{n}} % control.",
     "group_map_fantasy": "Atlas",
     "ev_decreePending_on": "{{what}} proclaimed — takes effect in round {{round}}.",
-    "ev_decreePending_off": "{{what}} revoked — ends in round {{round}}."
+    "ev_decreePending_off": "{{what}} revoked — ends in round {{round}}.",
+    "ev_capitalFounded": "Your capital was founded on {{field}}.",
+    "ev_operationStarted": "{{operation}} started on {{field}}.",
+    "ev_operationDone_ok": "{{operation}} on {{field}} succeeded.",
+    "ev_operationDone_failed": "{{operation}} on {{field}} failed.",
+    "ev_operationLost": "{{operation}} on {{field}} was lost with the planet.",
+    "ev_shipsOrdered": "{{count}} food ships ordered on {{field}}.",
+    "ev_shipsBuilt": "{{count}} food ships launched on {{field}}.",
+    "ev_shipsTransferred": "{{count}} food ships moved.",
+    "ev_convoyIntercepted": "Food ships on {{field}} were intercepted by {{by}}.",
+    "ev_armyStarving": "An army on {{field}} has no food left and shrinks."
   },
   "rules": {
     "NOT_ADJACENT": "That field is not next to your army's next position.",
@@ -193,7 +203,7 @@
     "RESEARCH_REQUIRED": "That needs research first.",
     "ALREADY_BUILT": "That is already built.",
     "NO_SLOT": "There is no free building slot on that field.",
-    "NOT_ENOUGH_RESOURCES": "You do not have enough resources.",
+    "NOT_ENOUGH_RESOURCES": "Not enough resources.",
     "UNDER_CONSTRUCTION": "That is still under construction.",
     "MAX_EXTENSIONS": "That building cannot take more extensions.",
     "CANNOT_DEMOLISH": "That cannot be demolished.",
@@ -290,7 +300,20 @@
     "NOT_READY": "The embassy is still under construction.",
     "UNKNOWN_EXTENSION": "There is no such extension.",
     "UNKNOWN_EMBASSY": "That embassy no longer exists.",
-    "FOREIGN_ONLY": "Only buildable in another realm, through diplomacy."
+    "FOREIGN_ONLY": "Only buildable in another realm, through diplomacy.",
+    "UNKNOWN_OPERATION": "This operation does not exist in this mode.",
+    "WRONG_TERRAIN": "Not possible on this kind of land.",
+    "ALREADY_DONE": "Already done here — only once per field.",
+    "BUSY": "Another operation is running here.",
+    "NO_FOOD_SHIPS": "This mode has no food ships.",
+    "NO_SHIPYARD": "Food ships are built at a spaceport.",
+    "BAD_COUNT": "Choose between 1 and 20 ships.",
+    "CANNOT_FOUND": "No capital can be founded here: only on free land you could claim, without foreign troops.",
+    "MOVING": "Cancel the planned move first.",
+    "WAGON_BLOCKED": "Settlers cannot enter foreign land or join a battle.",
+    "START_VARIANT_UNAVAILABLE": "This mode has no such start.",
+    "TOO_MANY_MESSAGES": "Ten messages an hour at most — try again later.",
+    "TOO_MANY_LOOKUPS": "Too many invite codes tried — wait a few minutes."
   },
   "realm": {
     "infected": "Infected",
@@ -551,7 +574,7 @@
     "theme_scifi": "Sci-Fi for everyone",
     "startVariant": "Start",
     "start_castle": "Capital (castle)",
-    "start_wagon": "Wagon (later update)",
+    "start_wagon": "{{name}} (+{{pct}} % {{gold}})",
     "fogOfWar": "Fog of war",
     "fogOfWarHint": "Players only see what their fields and armies see.",
     "randomEvents": "Random events",
@@ -601,7 +624,8 @@
     "startMissionsHint": "Every realm secretly picks one goal at the start; you decide whether it was reached.",
     "missionChoices": "Each player chooses from",
     "missionsOffered": "Missions on offer",
-    "missionsNone": "Offer at least one mission."
+    "missionsNone": "Offer at least one mission.",
+    "wagonHint": "No capital at the start: the {{name}} founds it where you choose — at the latest at the end of round {{rounds}}."
   },
   "army": {
     "forces": "Forces",
@@ -908,7 +932,8 @@
     "noWinner": "Draw",
     "finishRound": "Finish round",
     "finishHint": "Every battle needs a result first.",
-    "empty": "No battles this round."
+    "empty": "No battles this round.",
+    "morale": "Morale {{n}}"
   },
   "research": {
     "points": "Research points",
@@ -1083,5 +1108,44 @@
     "freeSlots_one": "Free slot",
     "freeSlots_other": "{{count}} free slots",
     "noExtensions": "Has no extensions."
+  },
+  "wagon": {
+    "found": "Found the capital here",
+    "foundsIn_one": "Founds itself at the end of this round",
+    "foundsIn_other": "Founds itself in {{count}} rounds",
+    "cannot": "No capital here: only on free land you could claim, without foreign troops."
+  },
+  "ops": {
+    "title": "Operations",
+    "start": "Start",
+    "rounds_one": "{{count}} round",
+    "rounds_other": "{{count}} rounds",
+    "running_one": "{{name}} — done at the end of this round",
+    "running_other": "{{name}} — done in {{count}} rounds",
+    "chance": "{{pct}} % chance",
+    "once": "once per planet"
+  },
+  "ships": {
+    "title": "Food ships",
+    "capacity": "Each ship carries {{n}} food.",
+    "count": "Ships",
+    "cost": "Cost: {{cost}}",
+    "build": "Build ships",
+    "onBoard_one": "{{count}} food ship · {{cargo}} food on board",
+    "onBoard_other": "{{count}} food ships · {{cargo}} food on board",
+    "none": "No food ships",
+    "outOfSupply": "Out of supply — eats {{n}} food per round from its ships",
+    "starving": "Out of supply and no food on board — the army shrinks every round",
+    "moveCount": "Ships to move",
+    "moveTo": "To",
+    "newGroup": "New group of ships",
+    "move": "Move ships",
+    "hint": "Armies in hostile realms eat from their food ships. Build them at a spaceport."
+  },
+  "morale": {
+    "title": "Morale",
+    "record": "Battle record {{n}}",
+    "buildings": "Buildings {{n}}",
+    "advantage": "every {{per}} morale give +1 tactical advantage"
   }
 }

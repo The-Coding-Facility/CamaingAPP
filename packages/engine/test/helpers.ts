@@ -4,6 +4,18 @@ import { loadMode, type ModeData } from "@warforge/modes";
 
 const CROWNS = join(import.meta.dirname, "..", "..", "..", "modes", "crowns-and-blades");
 
+const STARFALL = join(import.meta.dirname, "..", "..", "..", "modes", "starfall");
+let cachedStarfall: ModeData | undefined;
+/** The real Starfall data (0.10.0), loaded once per test file. */
+export function starfall(): ModeData {
+  if (cachedStarfall) return cachedStarfall;
+  const files = Object.fromEntries(readdirSync(STARFALL).filter((f) => f.endsWith(".yaml")).map((f) => [f, readFileSync(join(STARFALL, f), "utf8")]));
+  const res = loadMode(files);
+  if (!res.ok) throw new Error(JSON.stringify(res.errors));
+  cachedStarfall = res.mode;
+  return cachedStarfall;
+}
+
 let cached: ModeData | undefined;
 /** The real Crowns and Blades data, loaded once per test file. */
 export function crowns(): ModeData {

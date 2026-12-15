@@ -3,6 +3,8 @@ import type { Command, FieldView, ForceView, PlayerView } from "@warforge/engine
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { ErrorBanner } from "../components/ErrorBanner.js";
+import { forceName } from "../campaign/military-text.js";
+import { OperationsPanel, ShipyardPanel, WagonBox } from "../campaign/OperationsPanel.js";
 import { useLocalized } from "../state/localized.js";
 import { nextStepCost, pathEnd } from "./moves.js";
 import { BuildingCards } from "./BuildingCards.js";
@@ -41,6 +43,7 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
   const capital = field.buildings?.some((b) => b.typeId === "capital");
   const settlement = field.buildings?.some((b) => b.typeId === "settlement");
   const site = me?.recruitSites.find((x) => x.fieldId === field.id && !x.busy) ?? null;
+  const ownWagon = me ? forcesHere.find((f) => f.ownerId === me.id && f.kind === "wagon") : undefined;
   const hostile = (field.ownerId !== null && field.ownerId !== "unknown" && field.ownerId !== me?.id) || field.camp === true || forcesHereHostile(view, field.id, me?.id);
 
   return (
@@ -88,14 +91,18 @@ export function FieldSheet({ field, view, mode, activeForce, canAct, busy, error
           <span aria-hidden="true" style={{ color: view.players.find((p) => p.id === f.ownerId)?.color }}>
             ●{" "}
           </span>
-          {f.name ?? t("campaign.army")}
-          {f.units !== null && ` · ${t("campaign.units", { count: f.units })}`}
-          {f.characters !== null && ` · ${t("campaign.characters", { count: f.characters })}`}
+          {forceName(mode, loc, f, t("campaign.army"))}
+          {f.kind === "convoy" && f.ships != null && ` · ${t("ships.onBoard", { count: f.ships, cargo: f.cargo ?? 0 })}`}
+          {f.kind !== "wagon" && f.kind !== "convoy" && f.units !== null && ` · ${t("campaign.units", { count: f.units })}`}
+          {f.kind !== "wagon" && f.kind !== "convoy" && f.characters !== null && ` · ${t("campaign.characters", { count: f.characters })}`}
           {f.points !== null && ` · ${t("army.points", { n: f.points })}`}
           {f.plannedPath && f.plannedPath.length > 0 && ` · ${t("campaign.planned", { n: f.plannedPath.length })}`}
         </p>
       ))}
       <BuildingCards key={field.id} field={field} view={view} mode={mode} />
+      {ownWagon && <WagonBox field={field} view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} wagon={ownWagon} />}
+      <OperationsPanel field={field} view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
+      <ShipyardPanel key={`ships-${field.id}`} field={field} view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
       {canAct && terrain && !terrain.passable && <p className="wf-muted" style={{ margin: 0 }}>{t("campaign.notPassable")}</p>}
       {canAct && activeForce && terrain?.passable && cost === null && !atEnd && <p className="wf-muted" style={{ margin: 0, fontSize: 13 }}>{t("campaign.notAdjacent")}</p>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>

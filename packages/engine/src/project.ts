@@ -65,6 +65,7 @@ export type MeView = PlayerState & {
   missionOffers: string[] | null;
   /** 0.10.0: own running operations; morale (null in modes without morale). */
   operations: OperationState[];
+  /** 0.10.0: realm morale (battle record, inherited `moraleRecord`, plus buildings); null in modes without morale. */
   morale: number | null;
   /** 0.10.0 (modes with food ships): food per ship, and own shipyards with the cost of one ship there. */
   shipCapacity: number | null;
@@ -291,6 +292,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         missionOffers: state.missions.offers[viewer] && !state.missions.chosen[viewer] ? [...state.missions.offers[viewer]!] : null,
         operations: structuredClone((state.operations ?? []).filter((o) => o.playerId === viewer)),
         morale: mode.rules.morale ? realmMorale(state, mode, viewer) : null,
+        ...(mode.rules.morale ? { moraleRecord: state.players[viewer]!.moraleRecord ?? 0 } : {}),
         shipCapacity: mode.units.foodShips ? shipCapacity(state, mode, viewer) : null,
         shipyards: mode.units.foodShips
           ? state.fieldOrder.filter((id) => state.fields[id]!.ownerId === viewer && fieldEffects(mode, state.fields[id]!).some((e) => e.shipyard === true)).map((id) => ({ fieldId: id, cost: shipCost(state, mode, id, 1) }))

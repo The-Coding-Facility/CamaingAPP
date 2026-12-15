@@ -2,6 +2,7 @@ import type { TFunction } from "i18next";
 import type { GameEvent, PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import type { Localized } from "../state/localized.js";
+import { fieldLabel } from "../map/field-label.js";
 import { amountsText } from "./economy-text.js";
 
 type Loc = (txt: Localized | undefined | null) => string;
@@ -10,7 +11,8 @@ type Loc = (txt: Localized | undefined | null) => string;
 export type LogCategory = "economy" | "expansion" | "war" | "movement" | "construction" | "merchant" | "realm";
 
 const CATEGORY: Record<string, LogCategory> = {
-  harvest: "economy", starving: "economy", supplyFailed: "economy", shipmentArrived: "economy", decreeIssued: "economy", decreeRevoked: "economy", decreePending: "economy", decreeLapsed: "economy", hostChangedResources: "economy",
+  harvest: "economy", starving: "economy", shipsOrdered: "economy", shipsBuilt: "economy", shipsTransferred: "movement", armyStarving: "war", convoyIntercepted: "war",
+  capitalFounded: "expansion", operationStarted: "realm", operationDone: "realm", operationLost: "realm", supplyFailed: "economy", shipmentArrived: "economy", decreeIssued: "economy", decreeRevoked: "economy", decreePending: "economy", decreeLapsed: "economy", hostChangedResources: "economy",
   fieldClaimed: "expansion", fieldTakenOver: "expansion", fieldPlundered: "expansion", playerRemoved: "expansion",
   battle: "war", intermission: "war", battleResolved: "war", battleRetreat: "war", battleDisputed: "war", fateRolled: "war", forceLost: "war", unitDisbanded: "war", eliminated: "war", recruitDone: "war", mergeDone: "war",
   forcePushed: "movement", forceRetreated: "movement", moveBlocked: "movement",
@@ -47,7 +49,15 @@ export function eventText(e: GameEvent, view: PlayerView, mode: ModeData, loc: L
     status: d.status ? t(`realm.quests.status_${String(d.status)}`) : d.accepted === true ? t("realm.ev.accepted") : d.accepted === false ? t("realm.ev.declined") : "",
     winners,
     team: String(d.team ?? "—"),
+    // 0.10.0
+    field: typeof d.fieldId === "string" ? fieldLabel(t, loc, mode, view.fields.find((f) => f.id === d.fieldId) ?? null) || String(d.fieldId) : "",
+    operation: d.operationId ? loc(mode.operations[String(d.operationId)]?.name) || String(d.operationId) : "",
+    count: Number(d.count ?? 0),
+    by: Array.isArray(d.by) ? (d.by as string[]).map(name).join(" & ") : "",
   };
-  const key = e.kind === "decreePending" ? `campaign.ev_decreePending_${d.on ? "on" : "off"}` : `campaign.ev_${e.kind}`;
+  const key =
+    e.kind === "decreePending" ? `campaign.ev_decreePending_${d.on ? "on" : "off"}` :
+    e.kind === "operationDone" ? `campaign.ev_operationDone_${d.success === false ? "failed" : "ok"}` :
+    `campaign.ev_${e.kind}`;
   return t(t(key) !== key ? key : "campaign.ev_other", params);
 }
