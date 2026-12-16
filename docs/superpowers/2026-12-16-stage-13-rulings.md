@@ -16,6 +16,7 @@ special abilities per faction (e.g. the police levy taxes). Built on 0.12.0 (mai
 - Task 3: Ruling: new effect key creditsPct (+% Credits from hideout and buildings) — productionPct only raises 'produces' outputs, which Burning Worlds buildings do not use — cost if wrong: none
 - Task 3: Ruling: the 0.11.0 game test now runs on the archived Burning Worlds 0.1.0 (proves 0.1.0 still plays unchanged); a new 0.2.0 campaign test covers taxes, special resource, 6-round building and type research — cost if wrong: none
 - Task 3: Ruling: research and ability costs/values: type research costs 10/20/30/40 of the special resource; resources earned +1 per territory, +2–3 per round, +2–3 per kill or +2–3 per battle (all TEMPORARY) — cost if wrong: balance pass
+- Final: Ruling: CI failed on new ShellCheck rules (SC2336 cp -r, SC2337 grep -q in a pipe) from a newer shellcheck-py on the runner, not from this change; fixed the scripts (cp -R, grep with <<<) instead of pinning ShellCheck — cost if wrong: a future ShellCheck release can flag new rules again
 
 ## Deferred minors
 

@@ -26,7 +26,7 @@ for dir in "$ROOT"/modes/*/; do
     cp "$v"*.yaml "$PKG/modes/$(basename "$dir")/versions/$(basename "$v")/"
   done
 done
-cp -r "$ROOT/installer/server" "$PKG/installer"
+cp -R "$ROOT/installer/server" "$PKG/installer"
 echo "0.0.0-test" > "$PKG/VERSION"
 
 PREFIX="$TMP/root"
@@ -63,7 +63,7 @@ ADMINS="$(node -e '
 [ "$ADMINS" = "1" ] || fail "admin account not created"
 
 echo "==> wrapper commands"
-"$PREFIX/usr/local/bin/warforge" version | grep -q "0.0.0-test" || fail "warforge version"
+grep -q "0.0.0-test" <<< "$("$PREFIX/usr/local/bin/warforge" version)" || fail "warforge version"
 "$PREFIX/usr/local/bin/warforge" validate-modes > /dev/null || fail "warforge validate-modes"
 "$PREFIX/usr/local/bin/warforge" backup > /dev/null || fail "warforge backup"
 ls "$PREFIX"/var/lib/warforge/backups/warforge-*.db > /dev/null 2>&1 || fail "no backup file written"
@@ -79,7 +79,7 @@ grep -q "# my config note" "$CONFIG" || fail "config.yaml was overwritten"
 echo "==> update renders units and the command, adds new modes, keeps edits"
 NEWPKG="$TMP/pkg2/warforge-server"
 mkdir -p "$TMP/pkg2"
-cp -r "$PKG" "$NEWPKG"
+cp -R "$PKG" "$NEWPKG"
 echo "0.0.1-test" > "$NEWPKG/VERSION"
 echo "# rendered by 0.0.1-test" >> "$NEWPKG/installer/warforge.service"
 echo "# command of 0.0.1-test" >> "$NEWPKG/installer/warforge"
@@ -102,7 +102,7 @@ for v in "$PKG"/modes/*/versions/*/; do
   cmp -s "$v/mode.yaml" "$PREFIX/opt/warforge/modes/$rel/mode.yaml" || fail "update did not keep the shipped archived version $rel"
 done
 if ls "$PREFIX"/etc/systemd/system/*.prev "$PREFIX"/usr/local/bin/*.prev > /dev/null 2>&1; then fail "update left .prev files"; fi
-"$PREFIX/usr/local/bin/warforge" version | grep -q "0.0.1-test" || fail "warforge version after update"
+grep -q "0.0.1-test" <<< "$("$PREFIX/usr/local/bin/warforge" version)" || fail "warforge version after update"
 [ "$(grep -c "Updating" "$TMP/update.log")" = 1 ] || fail "the update ran more than once"
 "$PREFIX/usr/local/bin/warforge" validate-modes > "$TMP/validate.log" 2>&1 || { cat "$TMP/validate.log"; fail "warforge validate-modes after update"; }
 

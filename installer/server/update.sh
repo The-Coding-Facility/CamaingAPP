@@ -56,16 +56,16 @@ say "Backup"
 say "Replacing program files"
 system systemctl stop warforge
 rm -rf "$OPT"/{bin,app,installer}.prev "$BIN.prev"
-for d in bin app installer; do mv "$OPT/$d" "$OPT/$d.prev"; cp -r "$NEW/$d" "$OPT/$d"; done
+for d in bin app installer; do mv "$OPT/$d" "$OPT/$d.prev"; cp -R "$NEW/$d" "$OPT/$d"; done
 cp "$OPT/VERSION" "$OPT/VERSION.prev" 2>/dev/null || true
 cp "$NEW/VERSION" "$OPT/VERSION"
 rm -rf "$OPT/modes-default"
-cp -r "$NEW/modes" "$OPT/modes-default"
+cp -R "$NEW/modes" "$OPT/modes-default"
 for dir in "$NEW"/modes/*/; do
   name="$(basename "$dir")"
-  [ -d "$OPT/modes/$name" ] || cp -r "$dir" "$OPT/modes/$name"
+  [ -d "$OPT/modes/$name" ] || cp -R "$dir" "$OPT/modes/$name"
   # Archived versions are not for editing: always the shipped ones (0.12.0).
-  if [ -d "$dir/versions" ]; then rm -rf "$OPT/modes/$name/versions"; cp -r "$dir/versions" "$OPT/modes/$name/versions"; fi
+  if [ -d "$dir/versions" ]; then rm -rf "$OPT/modes/$name/versions"; cp -R "$dir/versions" "$OPT/modes/$name/versions"; fi
 done
 
 say "Service files and the warforge command"

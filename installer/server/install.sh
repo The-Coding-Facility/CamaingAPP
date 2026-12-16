@@ -65,7 +65,7 @@ if [ "$SKIP_SYSTEM" = 0 ]; then
     [ "${ID:-}" = "ubuntu" ] || say "Warning: tested on Ubuntu, found ${PRETTY_NAME:-unknown}. Continuing."
   fi
   for p in 80 443; do
-    if ss -ltnH "sport = :$p" 2>/dev/null | grep -q . && ! systemctl is-active --quiet warforge-caddy; then
+    if grep -q . <<< "$(ss -ltnH "sport = :$p" 2>/dev/null)" && ! systemctl is-active --quiet warforge-caddy; then
       die "Port $p is already in use by another program (for example nginx or apache). Stop it first."
     fi
   done
@@ -82,7 +82,7 @@ else
   ask WF_DOMAIN "Domain for War-Forge (e.g. campaign.example.com; leave empty to use the server IP without HTTPS)"
 fi
 WF_DOMAIN="${WF_DOMAIN:-}"
-if [ -n "$WF_DOMAIN" ] && ! printf '%s' "$WF_DOMAIN" | grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$'; then
+if [ -n "$WF_DOMAIN" ] && ! grep -Eq '^([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$' <<< "$WF_DOMAIN"; then
   die "\"$WF_DOMAIN\" is not a valid domain name."
 fi
 if [ -n "$WF_DOMAIN" ]; then
@@ -128,21 +128,21 @@ fi
 say "Installing files to $OPT"
 mkdir -p "$OPT" "$DATA/backups" "$ETC" "$UNITS" "$(dirname "$BIN")"
 rm -rf "$OPT/bin.new" "$OPT/app.new" "$OPT/installer.new"
-cp -r "$PKG/bin" "$OPT/bin.new"
-cp -r "$PKG/app" "$OPT/app.new"
-cp -r "$PKG/installer" "$OPT/installer.new"
+cp -R "$PKG/bin" "$OPT/bin.new"
+cp -R "$PKG/app" "$OPT/app.new"
+cp -R "$PKG/installer" "$OPT/installer.new"
 for d in bin app installer; do rm -rf "${OPT:?}/$d"; mv "$OPT/$d.new" "$OPT/$d"; done
 cp "$PKG/VERSION" "$OPT/VERSION"
 
 # Game modes: the editable copy is never overwritten; modes-default always holds the shipped version.
 rm -rf "$OPT/modes-default"
-cp -r "$PKG/modes" "$OPT/modes-default"
+cp -R "$PKG/modes" "$OPT/modes-default"
 mkdir -p "$OPT/modes"
 for dir in "$PKG"/modes/*/; do
   name="$(basename "$dir")"
-  [ -d "$OPT/modes/$name" ] || cp -r "$dir" "$OPT/modes/$name"
+  [ -d "$OPT/modes/$name" ] || cp -R "$dir" "$OPT/modes/$name"
   # Archived versions are not for editing: always the shipped ones (0.12.0).
-  if [ -d "$dir/versions" ]; then rm -rf "$OPT/modes/$name/versions"; cp -r "$dir/versions" "$OPT/modes/$name/versions"; fi
+  if [ -d "$dir/versions" ]; then rm -rf "$OPT/modes/$name/versions"; cp -R "$dir/versions" "$OPT/modes/$name/versions"; fi
 done
 
 # ---------- config ----------
@@ -188,7 +188,7 @@ if [ "$SKIP_SYSTEM" = 0 ]; then
     ufw allow 22/tcp > /dev/null
     ufw allow 80/tcp > /dev/null
     ufw allow 443/tcp > /dev/null
-    if ! ufw status | grep -q "Status: active"; then ufw --force enable > /dev/null; fi
+    if ! grep -q "Status: active" <<< "$(ufw status)"; then ufw --force enable > /dev/null; fi
   fi
 
   say "Waiting for the server"

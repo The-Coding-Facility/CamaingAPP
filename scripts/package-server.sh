@@ -46,7 +46,7 @@ chmod 755 "$OUT/bin/node" "$OUT/bin/caddy"
 
 echo "==> Copying app, modes and installer"
 cp apps/server/dist/server.js apps/server/dist/cli.js "$OUT/app/"
-cp -r apps/client/dist "$OUT/app/public"
+cp -R apps/client/dist "$OUT/app/public"
 for dir in modes/*/; do
   name="$(basename "$dir")"
   [ -f "$dir/mode.yaml" ] || continue
@@ -60,7 +60,7 @@ for dir in modes/*/; do
   done
 done
 [ -f modes/README.md ] && cp modes/README.md "$OUT/modes/"
-cp -r installer/server "$OUT/installer"
+cp -R installer/server "$OUT/installer"
 rm -f "$OUT/installer/test-install.sh"
 chmod 755 "$OUT"/installer/*.sh "$OUT/installer/warforge"
 # Convenience entry point: sudo ./install.sh
