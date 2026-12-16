@@ -804,7 +804,9 @@
     "src": {
       "population": "Bevölkerung",
       "capital": "Hauptstadt",
-      "royal_interest": "Königlicher Zins"
+      "royal_interest": "Königlicher Zins",
+      "tax": "Steuern",
+      "factionType": "Fraktionstyp"
     },
     "why": {
       "RESEARCH_REQUIRED": "Forschung nötig",

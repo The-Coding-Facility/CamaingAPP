@@ -804,7 +804,9 @@
     "src": {
       "population": "Population",
       "capital": "Capital",
-      "royal_interest": "Royal interest"
+      "royal_interest": "Royal interest",
+      "tax": "Taxes",
+      "factionType": "Faction type"
     },
     "why": {
       "RESEARCH_REQUIRED": "Research required",

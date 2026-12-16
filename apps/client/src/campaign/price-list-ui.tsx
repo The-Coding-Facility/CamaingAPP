@@ -12,6 +12,8 @@ export type Picks = Record<string, number>;
 export function myItems(view: PlayerView, mode: ModeData): PriceItem[] {
   if (!view.priceList) return [];
   if (!view.me) return view.priceList.items;
+  // 0.13.0: a faction that may buy every faction's items.
+  if ((view.me.bonuses?.anyFactionItems ?? 0) > 0) return view.priceList.items;
   const factionId = view.players.find((p) => p.id === view.me!.id)?.factionId ?? "";
   const f = mode.factions[factionId];
   return itemsForFaction(view.priceList, { id: factionId, names: f ? [f.name.en, f.name.de] : [] });

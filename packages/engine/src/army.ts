@@ -40,14 +40,30 @@ export function forcePoints(force: Pick<ForceState, "soldiers">, onlyAvailable =
 
 /** Sum of a faction trait effect for a player (booleans count as 1). */
 export function traitEffect(state: GameState, mode: ModeData, pid: PlayerId, key: string): number {
-  const faction = mode.factions[state.players[pid]?.factionId ?? ""];
+  const player = state.players[pid];
+  const faction = mode.factions[player?.factionId ?? ""];
   let sum = 0;
-  for (const t of faction?.traits ?? []) {
-    const v = t.effects[key];
+  const count = (v: number | boolean | undefined) => {
     if (typeof v === "number") sum += v;
     else if (v === true) sum += 1;
+  };
+  for (const t of faction?.traits ?? []) count(t.effects[key]);
+  // 0.13.0: researched entries with effects count like abilities.
+  const done = player?.research.done ?? [];
+  if (done.length > 0) {
+    for (const tier of Object.values(mode.research)) for (const g of Object.values(tier.groups)) for (const [id, n] of Object.entries(g.nodes)) if (n.effects && done.includes(id)) count(n.effects[key]);
   }
   return sum;
+}
+
+/** 0.13.0: every effect key of a realm's abilities and researched entries, summed (for the view). */
+export function allEffects(state: GameState, mode: ModeData, pid: PlayerId): Record<string, number> {
+  const player = state.players[pid];
+  const keys = new Set<string>();
+  for (const t of mode.factions[player?.factionId ?? ""]?.traits ?? []) for (const k of Object.keys(t.effects)) keys.add(k);
+  const done = player?.research.done ?? [];
+  for (const tier of Object.values(mode.research)) for (const g of Object.values(tier.groups)) for (const [id, n] of Object.entries(g.nodes)) if (n.effects && done.includes(id)) for (const k of Object.keys(n.effects)) keys.add(k);
+  return Object.fromEntries([...keys].map((k) => [k, traitEffect(state, mode, pid, k)]));
 }
 
 /** The limit bucket a soldier counts against: characters together, units by type. */

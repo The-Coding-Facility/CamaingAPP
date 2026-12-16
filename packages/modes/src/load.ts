@@ -248,6 +248,8 @@ function economyCrossChecks(values: Partial<Record<ModeFileName, unknown>>, pars
             ["treaty", "ability", "branch", "faction"].includes(kind);
           if (!ok) rErr([tier, "groups", g, "nodes", id, "unlocks"], `Unknown unlock target "${u}"`);
         }
+        // 0.13.0: an entry paid with another resource names one the mode has.
+        if (n.currency && !(n.currency in resources)) rErr([tier, "groups", g, "nodes", id, "currency"], `Unknown resource "${n.currency}"`);
       }
     }
   }

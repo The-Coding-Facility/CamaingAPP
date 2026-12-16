@@ -263,6 +263,19 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     if (extra) add(flows, "gold", extra > 0 ? "in" : "out", { label: "edicts", amount: Math.abs(extra) });
   }
 
+  // 0.13.0: taxes per own territory, and the special resource of a faction type.
+  const ownFields = state.fieldOrder.reduce((n, id) => n + (state.fields[id]!.ownerId === pid ? 1 : 0), 0);
+  const tax = Math.floor(trait("creditsPerField") * ownFields);
+  if (tax > 0) {
+    inc(fixedIncome, "gold", tax);
+    add(flows, "gold", "in", { label: "tax", amount: tax });
+  }
+  const special = Math.floor(trait("factionResourcePerRound") + trait("factionResourcePerField") * ownFields);
+  if (special > 0 && hasResource(mode, "faction_resource")) {
+    inc(fixedIncome, "faction_resource", special);
+    add(flows, "faction_resource", "in", { label: "factionType", amount: special });
+  }
+
   // 0.8.0: gold per head of population (after Royal Interest and edicts, which the round pays on building gold only).
   const headGold = Math.floor(total * rules.goldPerPopulation);
   if (headGold > 0) {

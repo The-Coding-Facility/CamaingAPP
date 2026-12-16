@@ -1,12 +1,13 @@
 import type { TFunction } from "i18next";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { researchCost, viewResearchState, type Command, type PlayerView } from "@warforge/engine";
+import { researchCost, researchPrice, viewResearchState, type Command, type PlayerView } from "@warforge/engine";
 import type { ModeData } from "@warforge/modes";
 import { Button } from "../components/Button.js";
 import { ConfirmDialog } from "../components/ConfirmDialog.js";
 import { useLocalized, type Localized } from "../state/localized.js";
 import { fmt, partName, resourceName } from "./economy-text.js";
+import { costName } from "./realm-text.js";
 import { modeHas, researchCurrency } from "./mode-pages.js";
 import { KindIcon, nodeKind, ResearchInfo } from "./research-info.js";
 
@@ -124,15 +125,22 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                 <ul className="wf-nodes">
                   {Object.entries(g.nodes).map(([nid, node]) => {
                     const st = viewResearchState(view, mode, nid);
-                    const cost = researchCost(mode, nid);
+                    // 0.13.0: an entry can be paid with another resource (a faction type's special resource).
+                    const price = researchPrice(mode, nid);
+                    const cost = price.amount;
+                    const own = price.resource !== researchCurrency(mode);
+                    const ownName = own ? costName(mode, loc, t, view, price.resource) : "";
+                    const have = own ? (me.resources[price.resource] ?? 0) : points;
+                    const priceText = own ? t("research.costIn", { n: cost, res: ownName }) : costText(cost);
+                    const shortText = own ? t("research.notEnoughOf", { res: ownName }) : short;
                     const name = loc(node.name);
                     const unlocks = unlockText(mode, loc, t, node.unlocks);
                     return (
-                      <li key={nid} className="wf-node" data-state={st === "available" ? (points >= cost ? "available" : "waiting") : st === "done" || st === "pending" ? st : "locked"} aria-label={name}>
+                      <li key={nid} className="wf-node" data-state={st === "available" ? (have >= cost ? "available" : "waiting") : st === "done" || st === "pending" ? st : "locked"} aria-label={name}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                           <KindIcon kind={nodeKind(node)} />
                           <strong style={{ flex: 1 }}>{name}</strong>
-                          <span className="wf-mono" style={{ fontSize: 12 }}>{costText(cost)}</span>
+                          <span className="wf-mono" style={{ fontSize: 12 }}>{priceText}</span>
                           <button
                             type="button"
                             className="wf-info-toggle"
@@ -153,16 +161,16 @@ function PlayerResearch({ view, mode, canAct, busy, onCommand }: Props) {
                         {st === "available" && canAct && (
                           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                             <Button
-                              variant={points >= cost ? "primary" : "default"}
+                              variant={have >= cost ? "primary" : "default"}
                               style={{ minHeight: 34, fontSize: 12 }}
-                              disabled={busy || points < cost}
-                              title={points < cost ? short : undefined}
+                              disabled={busy || have < cost}
+                              title={have < cost ? shortText : undefined}
                               aria-label={`${t("research.start")} ${name}`}
                               onClick={() => onCommand({ type: "research", nodeId: nid })}
                             >
                               {t("research.start")}
                             </Button>
-                            {points < cost && <span className="wf-muted wf-mono" style={{ fontSize: 11 }}>{fmt(points)}/{cost}</span>}
+                            {have < cost && <span className="wf-muted wf-mono" style={{ fontSize: 11 }}>{fmt(have)}/{cost}</span>}
                           </div>
                         )}
                       </li>

@@ -250,6 +250,8 @@ export const BattleSchema = z
     plunder: z.object({ perKilledCharacter: nonNeg, perKilledUnit: nonNeg, perDecimatedUnit: nonNeg }).strict(),
     takeOverOrPlunder: z.object({ takeOverControl: nonNeg, plunderShareOfBuildCostPct: nonNeg }).strict(),
     neutralCamp: z.object({ points: nonNeg, plunder: nonNeg }).strict(),
+    /** 0.13.0: the resource plunder is paid in (a mode without a plunder resource can pay it as Credits: gold). */
+    plunderResource: z.string().default("plunder"),
     /** 0.12.0: neutral armies and bases (only with the campaign's neutrals setting). Defaults are TEMPORARY. */
     neutrals: z
       .object({ armyPoints: nonNeg, armyPlunder: nonNeg, basePoints: nonNeg, basePlunder: nonNeg, fieldsPerBase: z.number().int().min(5), armiesPerBase: z.number().int().min(1) })
@@ -355,7 +357,17 @@ export const BuildingSchema = z
   .strict();
 
 /** `text` (0.8.0): one sentence on what the entry is for, shown behind its "i". */
-export const ResearchNodeSchema = z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), unlocks: z.array(z.string()), text: LocalizedTextSchema.optional() }).strict();
+export const ResearchNodeSchema = z
+  .object({
+    name: LocalizedTextSchema,
+    cost: z.number().int().min(0),
+    unlocks: z.array(z.string()),
+    text: LocalizedTextSchema.optional(),
+    /** 0.13.0: effects once researched (the keys of faction abilities), and the resource that pays it. */
+    effects: z.record(z.string(), z.union([z.number(), z.boolean()])).optional(),
+    currency: z.string().optional(),
+  })
+  .strict();
 export const ResearchTierSchema = z
   .object({
     name: LocalizedTextSchema,

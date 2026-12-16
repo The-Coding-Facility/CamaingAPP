@@ -12,6 +12,7 @@ import { RuleError } from "./errors.js";
 import type { GameEvent, GameState } from "./types.js";
 import { migrateState } from "./migrate.js";
 import { runArmy } from "./round-army.js";
+import { traitEffect } from "./army.js";
 import { finishEconomy, runEconomy } from "./round-economy.js";
 import { payDecrees, runPendingDecrees } from "./edicts.js";
 import { rollRandomEvents } from "./events.js";
@@ -115,7 +116,8 @@ function finishRound(state: GameState, mode: ModeData, events: GameEvent[]): voi
   spreadDisease(state, mode, events);
   runOperations(state, mode, events);
   for (const p of Object.values(state.players)) {
-    p.ap = Math.min(state.settings.maxAp, p.ap + state.settings.apPerRound);
+    // 0.13.0: faction abilities and research can add action points.
+    p.ap = Math.min(state.settings.maxAp, p.ap + state.settings.apPerRound + Math.max(0, traitEffect(state, mode, p.id, "apPerRound")));
     p.ready = false;
   }
 

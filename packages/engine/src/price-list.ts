@@ -3,6 +3,7 @@ import { itemsForFaction, type PriceList } from "@warforge/shared";
 import { newId } from "./army.js";
 import { RuleError } from "./errors.js";
 import type { GameEvent, GameState, Gear, PlayerId } from "./types.js";
+import { traitEffect } from "./army.js";
 
 /** 0.12.0: items picked from the campaign's price list (count per item). */
 export type ItemPick = { itemId: string; count: number };
@@ -10,6 +11,8 @@ export type ItemPick = { itemId: string; count: number };
 /** The items a realm may buy (none without a price list). */
 export function itemsOf(state: GameState, mode: ModeData, pid: PlayerId) {
   if (!state.priceList) return [];
+  // 0.13.0: some factions may buy what is meant for others.
+  if (traitEffect(state, mode, pid, "anyFactionItems") > 0) return state.priceList.items;
   const factionId = state.players[pid]?.factionId ?? "";
   const f = mode.factions[factionId];
   return itemsForFaction(state.priceList, { id: factionId, names: f ? [f.name.en, f.name.de] : [] });

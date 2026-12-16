@@ -2,7 +2,7 @@ import type { PriceList } from "@warforge/shared";
 import { mayDecide } from "./approvals.js";
 import { hasResource } from "./resources.js";
 import type { ModeData } from "@warforge/modes";
-import { forcePoints, forceShape, unitLimits } from "./army.js";
+import { allEffects, forcePoints, forceShape, unitLimits } from "./army.js";
 import { forceIsMerging, recruitmentSites } from "./army-commands.js";
 import { battleInfo, type BattleInfo } from "./battle.js";
 import { choiceNeeded } from "./battle-commands.js";
@@ -53,6 +53,8 @@ export type BuildingView = Pick<BuildingInstance, "typeId" | "level" | "extensio
 
 /** The viewer's own player data plus their economy and armies. */
 export type MeView = PlayerState & {
+  /** 0.13.0: the realm's bonuses from faction abilities and researched entries (effect key → sum). */
+  bonuses: Record<string, number>;
   economy: Economy;
   capitalLevel: string | null;
   recruitments: Recruitment[];
@@ -333,6 +335,7 @@ export function projectFor(input: GameState, mode: ModeData, viewer: PlayerId | 
         }),
         mods: realmMods(state, mode, viewer),
         abilities: abilitiesOf(state, mode, viewer),
+        bonuses: allEffects(state, mode, viewer),
         missionOffers: state.missions.offers[viewer] && !state.missions.chosen[viewer] ? [...state.missions.offers[viewer]!] : null,
         operations: structuredClone((state.operations ?? []).filter((o) => o.playerId === viewer)),
         morale: mode.rules.morale ? realmMorale(state, mode, viewer) : null,

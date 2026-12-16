@@ -1,4 +1,5 @@
 import { researchCurrency } from "./resources.js";
+import { traitEffect } from "./army.js";
 import { marketBarred } from "./abilities.js";
 import { realmMods } from "./realm.js";
 import type { ModeData } from "@warforge/modes";
@@ -91,6 +92,12 @@ export function buildRounds(mode: ModeData, terrain: string, base: number, diplo
   // Diplomatic Ambition: diplomatic buildings (the embassy) take one round less.
   const rounds = Math.max(0, Math.ceil((base + (t?.buildTimeDelta ?? 0)) * (t?.buildTimeMultiplier ?? 1)));
   return diplomaticAmbition ? Math.max(0, rounds - 1) : rounds;
+}
+
+/** 0.13.0: a realm's own build-time bonus (faction abilities, research); a build never takes less than 1 round. */
+export function ownBuildRounds(state: GameState, mode: ModeData, pid: PlayerId, rounds: number): number {
+  if (rounds <= 0) return rounds;
+  return Math.max(1, rounds + traitEffect(state, mode, pid, "buildRoundsDelta"));
 }
 
 /** Iron Supply, Heavy Goods, Knowledge is Power: goods the realm may buy with research points. */
@@ -195,6 +202,15 @@ export function researchCost(mode: ModeData, nodeId: string): number {
   return 0;
 }
 
+/** 0.13.0: what a node costs and in which resource (its own `currency`, else the mode's research currency). */
+export function researchPrice(mode: ModeData, nodeId: string): { resource: string; amount: number } {
+  for (const tier of Object.values(mode.research)) for (const g of Object.values(tier.groups)) {
+    const n = g.nodes[nodeId];
+    if (n) return { resource: n.currency ?? researchCurrency(mode), amount: n.cost };
+  }
+  return { resource: researchCurrency(mode), amount: 0 };
+}
+
 /** Applies an economy command to an already cloned state (called by applyCommand). */
 export function applyEconomyCommand(state: GameState, mode: ModeData, actor: PlayerId, cmd: EconomyCommand, _events: GameEvent[]): void {
   const p = state.players[actor]!;
@@ -211,7 +227,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const def = mode.buildings[cmd.buildingId]!;
       pay(p, def.cost);
       const field = state.fields[cmd.fieldId]!;
-      const rounds = buildRounds(mode, field.terrain, def.buildTime, cmd.buildingId === "embassy" && hasAbility(p, mode, "diplomatic_ambition"));
+      const rounds = ownBuildRounds(state, mode, actor, buildRounds(mode, field.terrain, def.buildTime, cmd.buildingId === "embassy" && hasAbility(p, mode, "diplomatic_ambition")));
       field.buildings.push({ id: newBuildingId(state), typeId: cmd.buildingId, extensions: [], ...(rounds > 0 ? { roundsLeft: rounds } : {}) });
       break;
     }
@@ -222,7 +238,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const inst = field.buildings.find((b) => b.id === cmd.instanceId)!;
       const ext = mode.buildings[inst.typeId]!.extensions[cmd.extensionId]!;
       pay(p, ext.cost);
-      const rounds = buildRounds(mode, field.terrain, ext.buildTime ?? mode.rules.economy.extensionBuildTime);
+      const rounds = ownBuildRounds(state, mode, actor, buildRounds(mode, field.terrain, ext.buildTime ?? mode.rules.economy.extensionBuildTime));
       if (rounds > 0) (inst.pendingExtensions ??= []).push({ id: cmd.extensionId, roundsLeft: rounds });
       else inst.extensions.push(cmd.extensionId);
       break;
@@ -257,7 +273,7 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const cap = capitalOf(state, actor)!;
       const level = mode.buildings.capital!.levels![cmd.level]!;
       pay(p, level.cost);
-      const rounds = mode.rules.economy.capitalUpgradeTime;
+      const rounds = ownBuildRounds(state, mode, actor, mode.rules.economy.capitalUpgradeTime);
       if (rounds > 0) p.capitalUpgrade = { level: cmd.level, roundsLeft: rounds };
       else cap.inst.level = cmd.level;
       break;
@@ -266,7 +282,8 @@ export function applyEconomyCommand(state: GameState, mode: ModeData, actor: Pla
       const st = researchState(state, mode, actor, cmd.nodeId);
       if (st === "done" || st === "pending") throw new RuleError("ALREADY_RESEARCHED");
       if (st !== "available") throw new RuleError(st);
-      pay(p, { [researchCurrency(mode)]: researchCost(mode, cmd.nodeId) });
+      const price = researchPrice(mode, cmd.nodeId);
+      pay(p, { [price.resource]: price.amount });
       p.research.pending.push(cmd.nodeId);
       break;
     }

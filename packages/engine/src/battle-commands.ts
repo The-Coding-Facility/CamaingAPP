@@ -207,7 +207,9 @@ function tryResolve(state: GameState, mode: ModeData, b: Battle, events: GameEve
       field.buildings = field.buildings.filter((x) => x.typeId === "capital");
     }
     const mult = traitEffect(state, mode, winner, "plunderMultiplier");
-    add(state, winner, "plunder", plunder * (mult > 0 ? mult : 1));
+    // 0.13.0: + % plunder from faction abilities and research.
+    const pct = traitEffect(state, mode, winner, "plunderPct");
+    add(state, winner, cfg.plunderResource ?? "plunder", Math.floor(plunder * (mult > 0 ? mult : 1) * (1 + pct / 100)));
     if (b.choice === "takeOver") {
       const old = field.ownerId;
       field.ownerId = null;

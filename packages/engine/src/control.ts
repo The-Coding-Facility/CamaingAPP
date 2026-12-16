@@ -2,6 +2,7 @@ import type { ModeData } from "@warforge/modes";
 import { adjacentIds } from "./topology.js";
 import type { FieldId, FieldState, GameState, PlayerId } from "./types.js";
 import { neutralHolds } from "./neutrals.js";
+import { traitEffect } from "./army.js";
 
 /** True if the field touches land of `pid`. */
 export function bordersLandOf(state: GameState, field: FieldState, pid: PlayerId): boolean {
@@ -21,7 +22,9 @@ export function controlGain(state: GameState, mode: ModeData, pid: PlayerId, fie
   let gain = 0;
   if (mode.terrain[f.terrain]?.claimable && bordersLandOf(state, f, pid)) gain += c.borderPerRound;
   if (Object.values(state.forces).some((x) => x.ownerId === pid && x.fieldId === fieldId)) gain += c.perRound;
-  return gain;
+  // 0.13.0: faction abilities and research can make control build up faster.
+  const pct = traitEffect(state, mode, pid, "controlGainPct");
+  return pct && gain > 0 ? Math.max(0, Math.round(gain * (1 + pct / 100))) : gain;
 }
 
 /** Round end: every realm gains its control on every unclaimed field (capped at 100). Mutates `state`. */

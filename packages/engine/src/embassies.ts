@@ -1,7 +1,7 @@
 import type { ModeData } from "@warforge/modes";
 import { knowsAbility } from "./abilities.js";
 import { armyPopulation, newId } from "./army.js";
-import { buildRounds } from "./economy-commands.js";
+import { buildRounds, ownBuildRounds } from "./economy-commands.js";
 import { RuleError } from "./errors.js";
 import type { Embassy, FieldId, GameEvent, GameState, Negotiation, PlayerId } from "./types.js";
 import { visibleFieldIds } from "./vision.js";
@@ -118,7 +118,7 @@ export function applyEmbassyCommand(state: GameState, mode: ModeData, actor: Pla
       if (blocker) throw new RuleError(blocker);
       const def = mode.buildings[EMBASSY]!;
       pay(state, actor, def.cost);
-      const rounds = buildRounds(mode, state.fields[cmd.fieldId]!.terrain, def.buildTime, knowsAbility(state, mode, actor, "diplomatic_ambition"));
+      const rounds = ownBuildRounds(state, mode, actor, buildRounds(mode, state.fields[cmd.fieldId]!.terrain, def.buildTime, knowsAbility(state, mode, actor, "diplomatic_ambition")));
       const e: Embassy = { id: newId(state, "e"), ownerId: actor, hostId: cmd.hostId, fieldId: cmd.fieldId, readyRound: state.round + rounds, extensions: [] };
       state.diplomacy.embassies.push(e);
       if (rounds === 0) events.push({ round: state.round, kind: "embassyBuilt", visibleTo: [actor, cmd.hostId], data: { ownerId: actor, hostId: cmd.hostId, fieldId: cmd.fieldId, playerId: actor, to: cmd.hostId } });

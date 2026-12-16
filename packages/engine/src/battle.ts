@@ -185,6 +185,8 @@ export function battleInfo(state: GameState, mode: ModeData, battle: Battle): Ba
     if (side.playerId !== "neutral") {
       const p = state.players[side.playerId]!;
       if (side.role === "attacker") v += traitEffect(state, mode, p.id, "tacticalAdvantageAttack");
+      // 0.13.0: a defence bonus of faction abilities and research.
+      if (side.role === "defender") v += traitEffect(state, mode, p.id, "tacticalAdvantageDefence");
       if (side.role === "defender" && field.ownerId === p.id) {
         for (const inst of field.buildings) {
           if (inst.roundsLeft) continue;
