@@ -15,10 +15,10 @@ describe("default content", () => {
     expect(DEFAULT_CONTENT.tutorials.map((t) => t.id).sort()).toEqual([...TUTORIAL_PAGES].sort());
     expect(DEFAULT_CONTENT.handbook.length).toBeGreaterThanOrEqual(12);
     expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.7.0");
-    expect(DEFAULT_CONTENT.notes[0]!.version).toBe("0.12.0");
+    expect(DEFAULT_CONTENT.notes[0]!.version).toBe("0.13.0");
     expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.10.0");
     expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.9.0");
-    for (const id of ["starfall", "wagon-start", "food-ships", "operations", "morale", "burning-worlds", "mode-versions", "field-window", "purchase-approval", "price-list", "neutrals", "burned", "faction-config"]) expect(DEFAULT_CONTENT.handbook.some((e) => e.id === id), id).toBe(true);
+    for (const id of ["starfall", "wagon-start", "food-ships", "operations", "morale", "burning-worlds", "mode-versions", "field-window", "purchase-approval", "price-list", "neutrals", "burned", "faction-config", "faction-types"]) expect(DEFAULT_CONTENT.handbook.some((e) => e.id === id), id).toBe(true);
     expect(DEFAULT_CONTENT.roadmap.find((r) => r.id === "second-mode")).toMatchObject({ status: "done", target: "0.10" });
     expect(DEFAULT_CONTENT.notes.map((n) => n.version)).toContain("0.8.0");
     expect(DEFAULT_CONTENT.handbook.find((e) => e.id === "building-cards")!.answer.de).toMatch(/Hammer/);

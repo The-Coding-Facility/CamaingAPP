@@ -9,7 +9,7 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 - Two looks per player: **Fantasy** (book with page turns) and **Sci-Fi** (HUD); the host can force one per campaign
 - English and German
 
-## What is in version 0.12.0
+## What is in version 0.13.0
 
 | Version | Contents |
 |---|---|
@@ -26,8 +26,9 @@ Campaign manager for tabletop wargames: hex map, economy, armies and rounds arou
 | 0.10.1 — Planets | Starfall planets drawn as small 3D worlds (light and shadow, continents, ice caps, bands and a ring on gas giants; look per planet type in `terrain.yaml`); no roads in Starfall — no road text on planets, no fast lanes; a spaceport makes jumps that start on its planet 1 AP cheaper (at least 1); building cards explain food ships, morale, defence and the spaceport in words |
 | 0.11.0 — Burning Worlds | third game mode Burning Worlds for gang campaigns (`modes/burning-worlds/`): Credits as the only resource, one building per territory without extensions, no settlements (taking a territory builds nothing), a hideout with three levels that earn Credits each round (`goldPerRound`), research paid with Credits (`rules.research.currency`), two starting territories next to the hideout (`rules.start.territory`), placeholder gang abilities, random events, catastrophes, weather and start missions; diplomacy and merchants switched off in their files (`enabled: false`); every mode shows only the pages and resources it has; no hex-map start is boxed in any more; mode lists follow `order` in `mode.yaml` |
 | 0.12.0 — Own factions | mode versions (older versions stay selectable: `modes/<mode>/versions/<version>/`, Burning Worlds v0.1.1 and v0.1.0); build buildings, extensions and the capital upgrade from the field window, with an “i” per terrain; purchase approval by the host or a deputy before Ready; a price list per campaign (template to download, fill in and upload; equipment costs added to soldiers; changes at the round change with a chat message); neutral armies and bases (world setting with a chance per round, battles at the table, no control and no income under them); Burning Worlds 0.1.1 with the Burned map (desert, dunes, round cities and ruins, desert share in the map key) and a faction configuration (factions with a placeholder type, saved together with the price list) |
+| 0.13.0 — Faction types | Burning Worlds 0.2.0: 15 faction types (role, special resource, 4 abilities, 4 research entries paid with the special resource) and one ready faction of each instead of Gang 1–8; new ability effects the app applies (taxes per territory, +% Credits, faster building, action points, faster control, defence, plunder, special resource income, buying any faction's items); research entries with effects and their own currency; 6 rounds for every building and hideout upgrade; plunder paid as Credits; Your faction on the overview and the chosen faction's abilities on the join screen; Burning Worlds 0.1.1 no longer offered (0.1.0 stays) |
 
-Campaigns saved by 0.1.0 to 0.11.0 open in 0.12.0: their game state and mode snapshot are upgraded on first load.
+Campaigns saved by 0.1.0 to 0.12.0 open in 0.13.0: their game state and mode snapshot are upgraded on first load.
 
 Values marked `# TEMPORARY` in the mode files are plausible placeholders until the rules are decided.
 

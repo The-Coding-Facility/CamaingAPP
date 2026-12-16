@@ -1,9 +1,9 @@
 ---
 title: "War-Forge — Editing Game Values"
-subtitle: "Where every number of Crowns and Blades, Starfall and Burning Worlds lives, and how to change it (version 0.12.0)"
+subtitle: "Where every number of Crowns and Blades, Starfall and Burning Worlds lives, and how to change it (version 0.13.0)"
 ---
 
-All rules, costs, texts and numbers of the game modes *Crowns and Blades*, *Starfall* and *Burning Worlds* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files (Burning Worlds has one optional extra file, `faction-types.yaml`). This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall, section 8 Burning Worlds, and section 9 what 0.12.0 added: mode versions, neutral armies, map variants and faction types.
+All rules, costs, texts and numbers of the game modes *Crowns and Blades*, *Starfall* and *Burning Worlds* are plain text files (YAML) — no programming needed. Every mode has its own folder with the same 20 files (Burning Worlds has one optional extra file, `faction-types.yaml`). This guide says where they are, how a change takes effect, and which file holds what; section 7 covers what is special about Starfall, section 8 Burning Worlds, section 9 what 0.12.0 added (mode versions, neutral armies, map variants, faction types) and section 10 the faction types and ability effects of 0.13.0.
 
 # 1. Where the files are
 
@@ -294,11 +294,11 @@ The terrains themselves are in `terrain.yaml`: `desert` (open), `dune` (`slowIfN
 
 ## Faction types (`faction-types.yaml`, Burning Worlds)
 
-Hosts create factions in the wizard (a name and a faction type each); they replace Gang 1–8 in that campaign. A faction type gives its factions:
+Hosts create factions in the wizard (a name and a faction type each); they replace Gang 1–8 in that campaign. A faction type gives its factions (0.13.0: Burning Worlds has 15 types, section 10):
 
 ```text
-placeholdertype:
-  name: { en: Placeholder type, de: Platzhaltertyp }
+spire_wardens:
+  name: { en: Spire Wardens, de: Turmwächter }
   resource:                       # the faction's own resource
     name: { en: Special resource, de: Sonderressource }
   research:                       # exactly 4, only for that faction
@@ -315,4 +315,53 @@ A new faction type is a new block with its own id; it appears in the wizard's ty
 ## Price lists
 
 Price lists are not part of the mode files: hosts download a template in the campaign wizard, fill it in and upload it. The first line names the columns (`Fraction`, `Name`, `Costs`, `Traits/Keywords` and any own columns), the first item row is the example “Sword”, and an optional keyword section explains the keywords. *Save configuration* (Burning Worlds) writes the created factions and the price list into one file that a later campaign can load.
+
+# 10. New in 0.13.0: faction types and ability effects
+
+## Factions of a type (`factions.yaml`)
+
+Burning Worlds 0.2.0 ships one faction per faction type. A faction names its type and the app fills in the rest:
+
+```text
+spire_wardens:
+  name: { en: Spire Wardens, de: Turmwächter }
+  type: spire_wardens        # from faction-types.yaml
+```
+
+The faction gets the type's special resource (under the type's name for it), its four abilities, and its four research
+entries as an own group in the first research tier, paid with the special resource. Extra `traits` written under a
+faction come after the type's abilities. Created factions (wizard) replace these factions in their campaign.
+
+## Ability effects (`effects`)
+
+Abilities of a faction type, traits in `factions.yaml` and research entries use the same keys. An ability without
+`effects` is a rule for the table; its text starts with "At the table:".
+
+| Key | What the app does | Example |
+|---|---|---|
+| `creditsPct` | + % Credits from the hideout and buildings | `creditsPct: 10` |
+| `creditsPerField` | Credits per own territory every round (taxes) | `creditsPerField: 10` |
+| `buildRoundsDelta` | rounds for buildings and hideout upgrades (never below 1) | `buildRoundsDelta: -1` |
+| `recruitRoundsDelta` | rounds until recruits are ready | `recruitRoundsDelta: -1` |
+| `apPerRound` | extra action points every round | `apPerRound: 1` |
+| `controlGainPct` | control on free territories builds up faster | `controlGainPct: 25` |
+| `tacticalAdvantageAttack` / `tacticalAdvantageDefence` | tactical advantage when attacking / defending | `tacticalAdvantageDefence: 1` |
+| `plunderPct` | + % plunder from won battles | `plunderPct: 25` |
+| `factionResourcePerRound` / `factionResourcePerField` | special resource every round / per own territory | `factionResourcePerField: 1` |
+| `factionResourcePerKill` / `factionResourcePerBattle` | special resource per enemy fighter taken out / per battle | `factionResourcePerKill: 2` |
+| `anyFactionItems` | may buy every item of the price list | `anyFactionItems: true` |
+
+## Research entries (`research.yaml`, `faction-types.yaml`)
+
+A research entry can have `effects` (they count once it is researched) and `currency` (the resource that pays it, for
+example `faction_resource`; without it research costs what `rules.yaml` → `research.currency` says).
+
+## Other values of Burning Worlds 0.2.0
+
+| What | Where | Now |
+|---|---|---|
+| Rounds per building | `buildings.yaml` → `buildTime` | 6 |
+| Rounds per hideout upgrade | `rules.yaml` → `economy.capitalUpgradeTime` | 6 |
+| Plunder paid as | `battle.yaml` → `plunderResource` | `gold` (Credits) |
+| Cost of type research | `faction-types.yaml` → `research` → `cost` | 10, 20, 30, 40 of the special resource |
 
