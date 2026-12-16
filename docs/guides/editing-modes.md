@@ -212,25 +212,26 @@ Burning Worlds (folder `modes/burning-worlds/`) is a lean mode for gang campaign
 | Claiming a territory | `rules.yaml` → `claim: { prestige: 0, ap: 1 }` | 1 AP |
 | One building per territory | `terrain.yaml` → `slots: 1`, `bonusSlots: 0` on every territory a gang can hold | 1 |
 | The hideout and its levels | `buildings.yaml` → `capital.levels` (`goldPerRound`, `goldMax`, `cost`) | 50 / 100 / 175 Credits per round |
-| Buildings | `buildings.yaml` (no `extensions`) | five from the start, nine through research |
+| Buildings | `buildings.yaml` (no `extensions`) | five from the start, nine through research; 6 rounds each (0.2.0) |
 | Research | `research.yaml` (`cost` in Credits; unlocks `building:` and `capital:`) | three tiers |
-| Gang abilities | `factions.yaml` → `traits` | placeholders, no effect |
+| Factions and their abilities | `factions.yaml` (one per type) and `faction-types.yaml` (section 10) | 15 types |
 | No diplomacy / no merchants | `diplomacy.yaml`, `merchants.yaml` → `enabled: false` | off |
 | No edicts, abilities, operations | `edicts.yaml`, `abilities.yaml`, `operations.yaml` (empty) | none |
 | Place in the mode list | `mode.yaml` → `order` | 3 |
 
 **What a mode leaves out disappears from the app.** A resource that is not in `resources.yaml` is never produced, paid or shown (food, population, prestige, research points); a mode without `settlement` in `buildings.yaml` builds nothing when a field is taken; pages for diplomacy, edicts, abilities and the market only appear when the mode has them. This works in every mode.
 
-**Write a gang ability** — in `factions.yaml`, replace the placeholder of a gang:
+**Change a faction's abilities** — edit its type in `faction-types.yaml` (all factions of that type change), or add an extra trait under the faction in `factions.yaml`:
 
 ```text
-gang_1:
-  name: { en: Gang 1, de: Bande 1 }
+spire_wardens:
+  name: { en: Spire Wardens, de: Turmwächter }
+  type: spire_wardens
   traits:
     - { id: fast_recruits, text: { en: Recruiting takes 1 round less., de: Rekrutieren dauert 1 Runde weniger. }, effects: { recruitRoundsDelta: -1 } }
 ```
 
-The effects the game applies are listed at the top of Crowns and Blades' `factions.yaml` (for example `recruitRoundsDelta`, `tacticalAdvantageAttack`, `plunderMultiplier`). A trait with `effects: {}` is only text.
+The effects the game applies are listed in section 10 and at the top of `faction-types.yaml`. A trait with `effects: {}` is only text.
 
 **A new building** — copy an entry in `buildings.yaml`, give it a new id and, if it needs research, a node in `research.yaml` that unlocks it:
 
@@ -294,7 +295,7 @@ The terrains themselves are in `terrain.yaml`: `desert` (open), `dune` (`slowIfN
 
 ## Faction types (`faction-types.yaml`, Burning Worlds)
 
-Hosts create factions in the wizard (a name and a faction type each); they replace Gang 1–8 in that campaign. A faction type gives its factions (0.13.0: Burning Worlds has 15 types, section 10):
+Hosts create factions in the wizard (a name and a faction type each); they replace the mode's own factions in that campaign. A faction type gives its factions (0.13.0: Burning Worlds has 15 types, section 10):
 
 ```text
 spire_wardens:
