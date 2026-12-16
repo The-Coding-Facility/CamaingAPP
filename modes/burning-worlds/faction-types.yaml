@@ -1,25 +1,242 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Faction types of Burning Worlds (0.12.0, optional file)
-# A host creates factions in the campaign wizard (name + type); created factions replace Gang 1–8 in that campaign.
-# A type gives its factions:
-#   resource    one special resource (its name; it starts at 0)
-#   research    exactly 4 entries only factions of this type can research (cost in Credits; they appear in the
-#               first research tier as the faction's own group)
-#   abilities   exactly 4 unique abilities (shown like gang abilities; `effects` use the keys of factions.yaml)
-# Real faction types come in the next update: for now there is one placeholder type. All values TEMPORARY.
+# Faction types of Burning Worlds (0.2.0). Each of the 15 factions in factions.yaml has one; a host can also create
+# own factions in the campaign wizard (name + type). A type gives its factions:
+#   text        what kind of gang it is (shown in the wizard and on the overview)
+#   resource    the faction's special resource: earned by the abilities below, spent on the type's own research
+#   abilities   exactly 4, active from the start. `effects` are applied by the app; an ability without effects is
+#               a rule for the table (its text starts with "At the table:")
+#   research    exactly 4 entries only factions of this type can research, paid with the special resource; they
+#               appear in the first research tier as the faction's own group
+# Effect keys the app applies (any ability or research entry, also in factions.yaml traits):
+#   creditsPct (+% Credits from hideout and buildings), creditsPerField (Credits per own territory and round:
+#   taxes), buildRoundsDelta (rounds for buildings and hideout upgrades, never below 1), recruitRoundsDelta,
+#   apPerRound, controlGainPct, tacticalAdvantageAttack, tacticalAdvantageDefence, plunderPct,
+#   factionResourcePerRound, factionResourcePerField, factionResourcePerKill, factionResourcePerBattle,
+#   anyFactionItems (may buy every item of the price list)
+# Neutral names only. All values TEMPORARY.
 # ─────────────────────────────────────────────────────────────────────────────
-placeholdertype:
-  name: { en: Placeholder type, de: Platzhaltertyp }
-  text: { en: "A stand-in until the real faction types arrive.", de: "Ein Platzhalter, bis die echten Fraktionstypen kommen." }
+foundry_kin:
+  name: { en: "Foundry Kin", de: "Gießerei-Sippe" }
+  text: { en: "Balanced shooters and brawlers with cheap guns, workhorse machines and hounds.", de: "Ausgewogene Schützen und Raufbolde mit billigen Waffen, Arbeitsmaschinen und Hunden." }
   resource:
-    name: { en: Special resource, de: Sonderressource }
-  research:
-    - { name: { en: Type research 1, de: Typ-Forschung 1 }, cost: 150, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
-    - { name: { en: Type research 2, de: Typ-Forschung 2 }, cost: 200, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
-    - { name: { en: Type research 3, de: Typ-Forschung 3 }, cost: 250, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
-    - { name: { en: Type research 4, de: Typ-Forschung 4 }, cost: 300, text: { en: "Placeholder: does nothing yet.", de: "Platzhalter: bewirkt noch nichts." } }
+    name: { en: "Scrap", de: "Schrott" }
   abilities:
-    - { name: { en: Type ability 1, de: Typ-Fähigkeit 1 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-    - { name: { en: Type ability 2, de: Typ-Fähigkeit 2 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-    - { name: { en: Type ability 3, de: Typ-Fähigkeit 3 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-    - { name: { en: Type ability 4, de: Typ-Fähigkeit 4 }, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+    - { name: { en: "Steady wages", de: "Fester Lohn" }, text: { en: "+10 % Credits from the hideout and buildings.", de: "+10 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 10 } }
+    - { name: { en: "Salvage crews", de: "Bergungstrupps" }, text: { en: "+1 Scrap per own territory every round.", de: "+1 Schrott pro eigenem Gebiet jede Runde." }, effects: { factionResourcePerField: 1 } }
+    - { name: { en: "Cheap iron", de: "Billiges Eisen" }, text: { en: "At the table: one fighter per battle may re-roll a failed shot.", de: "Am Tisch: ein Kämpfer pro Schlacht darf einen misslungenen Schuss wiederholen." }, effects: {} }
+    - { name: { en: "Hound handlers", de: "Hundeführer" }, text: { en: "At the table: hounds may join any fighter as companions.", de: "Am Tisch: Hunde dürfen jeden Kämpfer als Begleiter unterstützen." }, effects: {} }
+  research:
+    - { name: { en: "Machine shop", de: "Maschinenwerkstatt" }, cost: 10, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Ammo stockpile", de: "Munitionslager" }, cost: 20, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Haulers", de: "Lastzüge" }, cost: 30, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Foundry pride", de: "Gießereistolz" }, cost: 40, text: { en: "+10 % Credits from the hideout and buildings.", de: "+10 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 10 } }
+furnace_brutes:
+  name: { en: "Furnace Brutes", de: "Hochofen-Hünen" }
+  text: { en: "Close-combat bruisers of great strength and toughness.", de: "Nahkampf-Schläger von großer Stärke und Zähigkeit." }
+  resource:
+    name: { en: "Bloodmarks", de: "Blutmarken" }
+  abilities:
+    - { name: { en: "Brutal charge", de: "Wuchtiger Ansturm" }, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Trophy takers", de: "Trophäenjäger" }, text: { en: "+2 Bloodmarks for every enemy fighter taken out.", de: "+2 Blutmarken für jeden ausgeschalteten gegnerischen Kämpfer." }, effects: { factionResourcePerKill: 2 } }
+    - { name: { en: "Iron hide", de: "Eisenhaut" }, text: { en: "At the table: each fighter ignores the first flesh wound of a battle.", de: "Am Tisch: jeder Kämpfer ignoriert die erste Fleischwunde einer Schlacht." }, effects: {} }
+    - { name: { en: "Pit fights", de: "Grubenkämpfe" }, text: { en: "At the table: after a won battle one fighter gains an extra experience point.", de: "Am Tisch: nach einer gewonnenen Schlacht bekommt ein Kämpfer einen zusätzlichen Erfahrungspunkt." }, effects: {} }
+  research:
+    - { name: { en: "Forge drill", de: "Schmiededrill" }, cost: 10, text: { en: "Recruits are ready 1 round sooner.", de: "Rekruten sind 1 Runde früher bereit." }, effects: { recruitRoundsDelta: -1 } }
+    - { name: { en: "Hammer gangs", de: "Hammertrupps" }, cost: 20, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Furnace walls", de: "Hochofenmauern" }, cost: 30, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Unstoppable", de: "Unaufhaltsam" }, cost: 40, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+venom_sisters:
+  name: { en: "Venom Sisters", de: "Giftschwestern" }
+  text: { en: "Fast and agile, with poisons and lethal blades.", de: "Schnell und wendig, mit Giften und tödlichen Klingen." }
+  resource:
+    name: { en: "Toxins", de: "Toxine" }
+  abilities:
+    - { name: { en: "Swift raids", de: "Schnelle Raubzüge" }, text: { en: "+1 action point every round.", de: "+1 Aktionspunkt jede Runde." }, effects: { apPerRound: 1 } }
+    - { name: { en: "Venom harvest", de: "Giftlese" }, text: { en: "+3 Toxins after every battle.", de: "+3 Toxine nach jeder Schlacht." }, effects: { factionResourcePerBattle: 3 } }
+    - { name: { en: "Poisoned blades", de: "Vergiftete Klingen" }, text: { en: "At the table: wounds from blades are harder to shake off.", de: "Am Tisch: Wunden von Klingen sind schwerer abzuschütteln." }, effects: {} }
+    - { name: { en: "Hit and run", de: "Zuschlagen und weg" }, text: { en: "At the table: after shooting, one fighter may still move.", de: "Am Tisch: nach dem Schießen darf ein Kämpfer noch ziehen." }, effects: {} }
+  research:
+    - { name: { en: "Quick claims", de: "Schnelle Ansprüche" }, cost: 10, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Venom tolls", de: "Giftzölle" }, cost: 20, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Ambush routes", de: "Hinterhaltswege" }, cost: 30, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Night runners", de: "Nachtläuferinnen" }, cost: 40, text: { en: "+1 action point every round.", de: "+1 Aktionspunkt jede Runde." }, effects: { apPerRound: 1 } }
+technocrats:
+  name: { en: "Technocrats", de: "Technokraten" }
+  text: { en: "Elite shooters with the best energy weapons and gear.", de: "Elite-Schützen mit den besten Energiewaffen und der besten Ausrüstung." }
+  resource:
+    name: { en: "Power cells", de: "Energiezellen" }
+  abilities:
+    - { name: { en: "Efficient grids", de: "Effiziente Netze" }, text: { en: "+15 % Credits from the hideout and buildings.", de: "+15 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 15 } }
+    - { name: { en: "Cell chargers", de: "Zellenlader" }, text: { en: "+3 Power cells every round.", de: "+3 Energiezellen jede Runde." }, effects: { factionResourcePerRound: 3 } }
+    - { name: { en: "Targeting arrays", de: "Zielerfassung" }, text: { en: "At the table: +1 to hit at long range.", de: "Am Tisch: +1 auf Treffer auf große Entfernung." }, effects: {} }
+    - { name: { en: "Sealed suits", de: "Versiegelte Anzüge" }, text: { en: "At the table: fighters ignore toxic clouds and gas.", de: "Am Tisch: Kämpfer ignorieren Giftwolken und Gas." }, effects: {} }
+  research:
+    - { name: { en: "Assembly lines", de: "Fertigungsstraßen" }, cost: 10, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Shield emitters", de: "Schildprojektoren" }, cost: 20, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Overclocked reactors", de: "Übertaktete Reaktoren" }, cost: 30, text: { en: "+10 % Credits from the hideout and buildings.", de: "+10 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 10 } }
+    - { name: { en: "Precision optics", de: "Präzisionsoptik" }, cost: 40, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+ember_zealots:
+  name: { en: "Ember Zealots", de: "Glutzeloten" }
+  text: { en: "A fanatical horde of cheap fighters with fire weapons.", de: "Eine fanatische Horde billiger Kämpfer mit Feuerwaffen." }
+  resource:
+    name: { en: "Relics", de: "Reliquien" }
+  abilities:
+    - { name: { en: "Endless faithful", de: "Endlose Gläubige" }, text: { en: "Recruits are ready 1 round sooner.", de: "Rekruten sind 1 Runde früher bereit." }, effects: { recruitRoundsDelta: -1 } }
+    - { name: { en: "Holy salvage", de: "Heilige Funde" }, text: { en: "+3 Relics after every battle.", de: "+3 Reliquien nach jeder Schlacht." }, effects: { factionResourcePerBattle: 3 } }
+    - { name: { en: "Purging flames", de: "Läuternde Flammen" }, text: { en: "At the table: fire weapons set the target ablaze on a 5+.", de: "Am Tisch: Feuerwaffen setzen das Ziel bei 5+ in Brand." }, effects: {} }
+    - { name: { en: "Zeal", de: "Eifer" }, text: { en: "At the table: fighters ignore the first failed nerve test of a battle.", de: "Am Tisch: Kämpfer ignorieren den ersten misslungenen Nerventest einer Schlacht." }, effects: {} }
+  research:
+    - { name: { en: "Street preachers", de: "Straßenprediger" }, cost: 10, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Barricades of faith", de: "Glaubensbarrikaden" }, cost: 20, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Tithes", de: "Zehnter" }, cost: 30, text: { en: "+5 Credits per own territory every round (taxes).", de: "+5 Credits pro eigenem Gebiet jede Runde (Steuern)." }, effects: { creditsPerField: 5 } }
+    - { name: { en: "Martyr crowds", de: "Märtyrerscharen" }, cost: 40, text: { en: "Recruits are ready 1 round sooner.", de: "Rekruten sind 1 Runde früher bereit." }, effects: { recruitRoundsDelta: -1 } }
+shade_whisperers:
+  name: { en: "Shade Whisperers", de: "Schattenflüsterer" }
+  text: { en: "Stealth, infiltration and mind games.", de: "Tarnung, Unterwanderung und Psychospiele." }
+  resource:
+    name: { en: "Secrets", de: "Geheimnisse" }
+  abilities:
+    - { name: { en: "Quiet takeovers", de: "Leise Übernahmen" }, text: { en: "Control on free territories builds up 50 % faster.", de: "Kontrolle auf freien Gebieten baut sich 50 % schneller auf." }, effects: { controlGainPct: 50 } }
+    - { name: { en: "Informants", de: "Spitzel" }, text: { en: "+2 Secrets every round.", de: "+2 Geheimnisse jede Runde." }, effects: { factionResourcePerRound: 2 } }
+    - { name: { en: "Infiltrators", de: "Unterwanderer" }, text: { en: "At the table: up to two fighters may set up anywhere out of sight.", de: "Am Tisch: bis zu zwei Kämpfer dürfen sich irgendwo außer Sicht aufstellen." }, effects: {} }
+    - { name: { en: "Mind games", de: "Psychospiele" }, text: { en: "At the table: once per battle the opponent re-rolls a passed nerve test.", de: "Am Tisch: einmal pro Schlacht wiederholt der Gegner einen bestandenen Nerventest." }, effects: {} }
+  research:
+    - { name: { en: "Blackmail", de: "Erpressung" }, cost: 10, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Safe houses", de: "Verstecke" }, cost: 20, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Shadow couriers", de: "Schattenkuriere" }, cost: 30, text: { en: "+1 action point every round.", de: "+1 Aktionspunkt jede Runde." }, effects: { apPerRound: 1 } }
+    - { name: { en: "Whisper network", de: "Flüsternetz" }, cost: 40, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+spire_wardens:
+  name: { en: "Spire Wardens", de: "Turmwächter" }
+  text: { en: "Lawful shock troops with shields and shotguns: the law in the wastes. They levy taxes on every territory.", de: "Gesetzestreue Stoßtruppen mit Schilden und Schrotflinten: das Gesetz in der Einöde. Sie erheben Steuern auf jedes Gebiet." }
+  resource:
+    name: { en: "Writs", de: "Haftbefehle" }
+  abilities:
+    - { name: { en: "Levy", de: "Abgabe" }, text: { en: "+10 Credits per own territory every round (taxes).", de: "+10 Credits pro eigenem Gebiet jede Runde (Steuern)." }, effects: { creditsPerField: 10 } }
+    - { name: { en: "Shield wall", de: "Schildwall" }, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Arrest warrants", de: "Haftbefehle ausstellen" }, text: { en: "+2 Writs after every battle.", de: "+2 Haftbefehle nach jeder Schlacht." }, effects: { factionResourcePerBattle: 2 } }
+    - { name: { en: "Riot shields", de: "Schutzschilde" }, text: { en: "At the table: fighters next to a shield bearer are harder to hit.", de: "Am Tisch: Kämpfer neben einem Schildträger sind schwerer zu treffen." }, effects: {} }
+  research:
+    - { name: { en: "Toll gates", de: "Zollschranken" }, cost: 10, text: { en: "+5 Credits per own territory every round (taxes).", de: "+5 Credits pro eigenem Gebiet jede Runde (Steuern)." }, effects: { creditsPerField: 5 } }
+    - { name: { en: "Patrols", de: "Streifen" }, cost: 20, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Breach teams", de: "Sturmtrupps" }, cost: 30, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Seizures", de: "Beschlagnahmungen" }, cost: 40, text: { en: "+50 % plunder from won battles.", de: "+50 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 50 } }
+butcher_cult:
+  name: { en: "Butcher Cult", de: "Schlächterkult" }
+  text: { en: "Berserkers who charge without fear.", de: "Berserker, die ohne Furcht angreifen." }
+  resource:
+    name: { en: "Trophies", de: "Trophäen" }
+  abilities:
+    - { name: { en: "Frenzy", de: "Raserei" }, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Skull piles", de: "Schädelhaufen" }, text: { en: "+3 Trophies for every enemy fighter taken out.", de: "+3 Trophäen für jeden ausgeschalteten gegnerischen Kämpfer." }, effects: { factionResourcePerKill: 3 } }
+    - { name: { en: "Fearless", de: "Furchtlos" }, text: { en: "At the table: fighters never test their nerve when charging.", de: "Am Tisch: Kämpfer legen beim Angriff nie einen Nerventest ab." }, effects: {} }
+    - { name: { en: "Cleavers", de: "Hackbeile" }, text: { en: "At the table: a natural 6 in close combat counts as two hits.", de: "Am Tisch: eine natürliche 6 im Nahkampf zählt als zwei Treffer." }, effects: {} }
+  research:
+    - { name: { en: "Butcher's due", de: "Schlächterzoll" }, cost: 10, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Blood rites", de: "Blutriten" }, cost: 20, text: { en: "Recruits are ready 1 round sooner.", de: "Rekruten sind 1 Runde früher bereit." }, effects: { recruitRoundsDelta: -1 } }
+    - { name: { en: "Red tide", de: "Rote Flut" }, cost: 30, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Endless hunt", de: "Endlose Jagd" }, cost: 40, text: { en: "+1 action point every round.", de: "+1 Aktionspunkt jede Runde." }, effects: { apPerRound: 1 } }
+hollow_choir:
+  name: { en: "Hollow Choir", de: "Hohler Chor" }
+  text: { en: "Cultists with dark gifts and strange mutations.", de: "Kultisten mit dunklen Gaben und seltsamen Mutationen." }
+  resource:
+    name: { en: "Omens", de: "Omen" }
+  abilities:
+    - { name: { en: "Dark bargains", de: "Dunkle Pakte" }, text: { en: "+10 % Credits from the hideout and buildings.", de: "+10 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 10 } }
+    - { name: { en: "Signs and portents", de: "Zeichen und Vorboten" }, text: { en: "+2 Omens every round.", de: "+2 Omen jede Runde." }, effects: { factionResourcePerRound: 2 } }
+    - { name: { en: "Gifts of change", de: "Gaben des Wandels" }, text: { en: "At the table: one fighter per battle gains a random mutation.", de: "Am Tisch: ein Kämpfer pro Schlacht erhält eine zufällige Mutation." }, effects: {} }
+    - { name: { en: "Whispers", de: "Einflüsterungen" }, text: { en: "At the table: enemy leaders give orders at -1.", de: "Am Tisch: gegnerische Anführer geben Befehle mit -1." }, effects: {} }
+  research:
+    - { name: { en: "Converts", de: "Bekehrte" }, cost: 10, text: { en: "Recruits are ready 1 round sooner.", de: "Rekruten sind 1 Runde früher bereit." }, effects: { recruitRoundsDelta: -1 } }
+    - { name: { en: "Spreading choir", de: "Wachsender Chor" }, cost: 20, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Unholy wards", de: "Unheilige Bannkreise" }, cost: 30, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Choir of screams", de: "Chor der Schreie" }, cost: 40, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+brood_miners:
+  name: { en: "Brood Miners", de: "Brutschürfer" }
+  text: { en: "A hybrid horde with mining gear, tunnels and ambushes.", de: "Eine Mischlingshorde mit Bergbaugerät, Tunneln und Hinterhalten." }
+  resource:
+    name: { en: "Brood", de: "Brut" }
+  abilities:
+    - { name: { en: "Hidden broods", de: "Verborgene Brut" }, text: { en: "Recruits are ready 1 round sooner.", de: "Rekruten sind 1 Runde früher bereit." }, effects: { recruitRoundsDelta: -1 } }
+    - { name: { en: "Spreading nests", de: "Wachsende Nester" }, text: { en: "+1 Brood per own territory every round.", de: "+1 Brut pro eigenem Gebiet jede Runde." }, effects: { factionResourcePerField: 1 } }
+    - { name: { en: "Tunnel ambush", de: "Tunnelhinterhalt" }, text: { en: "At the table: fighters may arrive from tunnels in round 2.", de: "Am Tisch: Kämpfer dürfen in Runde 2 aus Tunneln auftauchen." }, effects: {} }
+    - { name: { en: "Mining charges", de: "Sprengladungen" }, text: { en: "At the table: blast weapons hit buildings and cover harder.", de: "Am Tisch: Sprengwaffen treffen Gebäude und Deckung härter." }, effects: {} }
+  research:
+    - { name: { en: "Tunnel networks", de: "Tunnelnetze" }, cost: 10, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Swarm tactics", de: "Schwarmtaktik" }, cost: 20, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Deep claims", de: "Tiefe Ansprüche" }, cost: 30, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Ore pits", de: "Erzgruben" }, cost: 40, text: { en: "+10 % Credits from the hideout and buildings.", de: "+10 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 10 } }
+bounty_seekers:
+  name: { en: "Bounty Seekers", de: "Kopfgeldjäger" }
+  text: { en: "Mercenaries who mix weapons of every kind.", de: "Söldner, die Waffen jeder Art mischen." }
+  resource:
+    name: { en: "Bounties", de: "Kopfgelder" }
+  abilities:
+    - { name: { en: "Any arsenal", de: "Jedes Arsenal" }, text: { en: "May buy every item of the price list, whatever faction it is meant for.", de: "Darf jeden Gegenstand der Preisliste kaufen, egal für welche Fraktion er gedacht ist." }, effects: { anyFactionItems: true } }
+    - { name: { en: "Paid in full", de: "Voll bezahlt" }, text: { en: "+2 Bounties for every enemy fighter taken out.", de: "+2 Kopfgelder für jeden ausgeschalteten gegnerischen Kämpfer." }, effects: { factionResourcePerKill: 2 } }
+    - { name: { en: "Collect the reward", de: "Kopfgeld kassieren" }, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Marked target", de: "Markiertes Ziel" }, text: { en: "At the table: name one enemy fighter before the battle; +1 to hit him.", de: "Am Tisch: nenne vor der Schlacht einen gegnerischen Kämpfer; +1 auf Treffer gegen ihn." }, effects: {} }
+  research:
+    - { name: { en: "Fast trails", de: "Schnelle Fährten" }, cost: 10, text: { en: "+1 action point every round.", de: "+1 Aktionspunkt jede Runde." }, effects: { apPerRound: 1 } }
+    - { name: { en: "Hunting grounds", de: "Jagdgründe" }, cost: 20, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Ambush", de: "Hinterhalt" }, cost: 30, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Big contracts", de: "Große Aufträge" }, cost: 40, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+exiles:
+  name: { en: "Exiles", de: "Verstoßene" }
+  text: { en: "Outlaw underdogs with flexible builds and nothing to lose.", de: "Geächtete Außenseiter mit flexiblem Aufbau und nichts zu verlieren." }
+  resource:
+    name: { en: "Favours", de: "Gefallen" }
+  abilities:
+    - { name: { en: "Nothing to lose", de: "Nichts zu verlieren" }, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Scroungers", de: "Schnorrer" }, text: { en: "+2 Favours every round.", de: "+2 Gefallen jede Runde." }, effects: { factionResourcePerRound: 2 } }
+    - { name: { en: "Strays", de: "Streuner" }, text: { en: "At the table: may hire one fighter who looks like another faction's.", de: "Am Tisch: darf einen Kämpfer anheuern, der aussieht wie einer einer anderen Fraktion." }, effects: {} }
+    - { name: { en: "Underdogs", de: "Außenseiter" }, text: { en: "At the table: +1 to the first roll of a battle when outnumbered.", de: "Am Tisch: +1 auf den ersten Wurf einer Schlacht, wenn in der Unterzahl." }, effects: {} }
+  research:
+    - { name: { en: "Squatters", de: "Hausbesetzer" }, cost: 10, text: { en: "Control on free territories builds up 25 % faster.", de: "Kontrolle auf freien Gebieten baut sich 25 % schneller auf." }, effects: { controlGainPct: 25 } }
+    - { name: { en: "Makeshift walls", de: "Behelfsmauern" }, cost: 20, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Patchwork builders", de: "Flickwerker" }, cost: 30, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Black market", de: "Schwarzmarkt" }, cost: 40, text: { en: "+10 % Credits from the hideout and buildings.", de: "+10 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 10 } }
+chain_giants:
+  name: { en: "Chain Giants", de: "Kettenriesen" }
+  text: { en: "Few but massive wreckers who hit very hard.", de: "Wenige, aber gewaltige Zerstörer, die sehr hart zuschlagen." }
+  resource:
+    name: { en: "Rations", de: "Rationen" }
+  abilities:
+    - { name: { en: "Wreckers", de: "Zerstörer" }, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+    - { name: { en: "Ration runs", de: "Rationsläufe" }, text: { en: "+2 Rations every round.", de: "+2 Rationen jede Runde." }, effects: { factionResourcePerRound: 2 } }
+    - { name: { en: "Huge", de: "Riesig" }, text: { en: "At the table: each fighter counts as two for nerve tests.", de: "Am Tisch: jeder Kämpfer zählt bei Nerventests als zwei." }, effects: {} }
+    - { name: { en: "Simple minds", de: "Schlichte Gemüter" }, text: { en: "At the table: fighters ignore tricks that work on the mind.", de: "Am Tisch: Kämpfer ignorieren Tricks, die auf den Geist wirken." }, effects: {} }
+  research:
+    - { name: { en: "Chain fortress", de: "Kettenfestung" }, cost: 10, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Heavy lifting", de: "Schweres Heben" }, cost: 20, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Smash and grab", de: "Zerschlagen und mitnehmen" }, cost: 30, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Ground shakers", de: "Erdbeber" }, cost: 40, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+desert_idiots:
+  name: { en: "Desert Idiots", de: "Wüstenidioten" }
+  text: { en: "Mounted riders of the wastes: fast, reckless and hard to pin down. At home on Burned maps.", de: "Berittene Reiter der Einöde: schnell, waghalsig und schwer zu fassen. Auf Burned-Karten zu Hause." }
+  resource:
+    name: { en: "Water", de: "Wasser" }
+  abilities:
+    - { name: { en: "Riders", de: "Reiter" }, text: { en: "+1 action point every round.", de: "+1 Aktionspunkt jede Runde." }, effects: { apPerRound: 1 } }
+    - { name: { en: "Water finders", de: "Wasserfinder" }, text: { en: "+1 Water per own territory every round.", de: "+1 Wasser pro eigenem Gebiet jede Runde." }, effects: { factionResourcePerField: 1 } }
+    - { name: { en: "Mounted", de: "Beritten" }, text: { en: "At the table: mounted fighters move further.", de: "Am Tisch: berittene Kämpfer ziehen weiter." }, effects: {} }
+    - { name: { en: "Polearms", de: "Stangenwaffen" }, text: { en: "At the table: +1 to hit on the charge.", de: "Am Tisch: +1 auf Treffer beim Angriff." }, effects: {} }
+  research:
+    - { name: { en: "Wide range", de: "Weites Revier" }, cost: 10, text: { en: "Control on free territories builds up 50 % faster.", de: "Kontrolle auf freien Gebieten baut sich 50 % schneller auf." }, effects: { controlGainPct: 50 } }
+    - { name: { en: "Tent camps", de: "Zeltlager" }, cost: 20, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Raiding parties", de: "Raubtrupps" }, cost: 30, text: { en: "+25 % plunder from won battles.", de: "+25 % Beute aus gewonnenen Schlachten." }, effects: { plunderPct: 25 } }
+    - { name: { en: "Charge of fools", de: "Ansturm der Narren" }, cost: 40, text: { en: "+1 tactical advantage when attacking.", de: "+1 taktischer Vorteil beim Angriff." }, effects: { tacticalAdvantageAttack: 1 } }
+deepdelvers:
+  name: { en: "Deepdelvers", de: "Tiefgräber" }
+  text: { en: "Tough miners with heavy weapons and mining gear.", de: "Zähe Bergleute mit schweren Waffen und Bergbaugerät." }
+  resource:
+    name: { en: "Ore", de: "Erz" }
+  abilities:
+    - { name: { en: "Stubborn", de: "Stur" }, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Prospectors", de: "Prospektoren" }, text: { en: "+1 Ore per own territory every round.", de: "+1 Erz pro eigenem Gebiet jede Runde." }, effects: { factionResourcePerField: 1 } }
+    - { name: { en: "Hard as rock", de: "Hart wie Fels" }, text: { en: "At the table: each fighter ignores the first wound of a battle on a 5+.", de: "Am Tisch: jeder Kämpfer ignoriert die erste Wunde einer Schlacht bei 5+." }, effects: {} }
+    - { name: { en: "Mining rigs", de: "Bohrgeräte" }, text: { en: "At the table: heavy weapons may move and fire.", de: "Am Tisch: schwere Waffen dürfen ziehen und feuern." }, effects: {} }
+  research:
+    - { name: { en: "Deep shafts", de: "Tiefe Schächte" }, cost: 10, text: { en: "+15 % Credits from the hideout and buildings.", de: "+15 % Credits aus Unterschlupf und Gebäuden." }, effects: { creditsPct: 15 } }
+    - { name: { en: "Stone masons", de: "Steinmetze" }, cost: 20, text: { en: "Buildings and hideout upgrades take 1 round less.", de: "Gebäude und Ausbauten des Unterschlupfs brauchen 1 Runde weniger." }, effects: { buildRoundsDelta: -1 } }
+    - { name: { en: "Vaults", de: "Gewölbe" }, cost: 30, text: { en: "+1 tactical advantage when defending.", de: "+1 taktischer Vorteil bei der Verteidigung." }, effects: { tacticalAdvantageDefence: 1 } }
+    - { name: { en: "Claim rights", de: "Schürfrechte" }, cost: 40, text: { en: "+5 Credits per own territory every round (taxes).", de: "+5 Credits pro eigenem Gebiet jede Runde (Steuern)." }, effects: { creditsPerField: 5 } }

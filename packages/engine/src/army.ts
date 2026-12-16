@@ -56,6 +56,15 @@ export function traitEffect(state: GameState, mode: ModeData, pid: PlayerId, key
   return sum;
 }
 
+/** Every effect key the app applies (faction abilities, traits, researched entries). */
+export const KNOWN_EFFECTS = [
+  "foodConsumptionPct", "noFood", "farmOutputPct", "productionPct", "industryOutputPct", "growthEveryRounds", "recruitRoundsDelta",
+  "cavalryRecruitRoundsDelta", "tacticalAdvantageAttack", "prestigePerBattle", "plunderMultiplier", "factionResourcePerKill", "factionResourcePerBattle",
+  // 0.13.0
+  "creditsPerField", "buildRoundsDelta", "apPerRound", "controlGainPct", "tacticalAdvantageDefence", "plunderPct", "factionResourcePerRound",
+  "factionResourcePerField", "anyFactionItems", "creditsPct",
+] as const;
+
 /** 0.13.0: every effect key of a realm's abilities and researched entries, summed (for the view). */
 export function allEffects(state: GameState, mode: ModeData, pid: PlayerId): Record<string, number> {
   const player = state.players[pid];

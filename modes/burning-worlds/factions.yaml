@@ -1,39 +1,54 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Gangs of Burning Worlds (neutral names only — no names of a published game)
-#   name       display name (hosts and players can rename their gang in the campaign)
-#   traits     special rules; `effects` are applied by the game (see the Crowns and Blades factions.yaml for the keys)
-# The gang abilities are PLACEHOLDERS: the owner writes them later. Until then they have no effect.
-# This mode has no faction resource.
+# Factions of Burning Worlds (0.2.0): one ready faction per faction type (faction-types.yaml). The app fills in each
+# faction's special resource, its 4 abilities and its own 4 research entries from the type.
+#   name    display name (hosts and players can rename their faction in the campaign)
+#   type    faction type id from faction-types.yaml
+#   traits  optional extra rules after the type's abilities (same `effects` keys)
+# Hosts can also create own factions in the campaign wizard; they replace these in that campaign.
+# Neutral names only. All values TEMPORARY.
 # ─────────────────────────────────────────────────────────────────────────────
-gang_1:
-  name: { en: Gang 1, de: Bande 1 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_2:
-  name: { en: Gang 2, de: Bande 2 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_3:
-  name: { en: Gang 3, de: Bande 3 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_4:
-  name: { en: Gang 4, de: Bande 4 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_5:
-  name: { en: Gang 5, de: Bande 5 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_6:
-  name: { en: Gang 6, de: Bande 6 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_7:
-  name: { en: Gang 7, de: Bande 7 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
-gang_8:
-  name: { en: Gang 8, de: Bande 8 }
-  traits: # TEMPORARY placeholder
-    - { id: placeholder, text: { en: "Ability follows (placeholder).", de: "Fähigkeit folgt (Platzhalter)." }, effects: {} }
+foundry_kin:
+  name: { en: "Foundry Kin", de: "Gießerei-Sippe" }
+  type: foundry_kin
+furnace_brutes:
+  name: { en: "Furnace Brutes", de: "Hochofen-Hünen" }
+  type: furnace_brutes
+venom_sisters:
+  name: { en: "Venom Sisters", de: "Giftschwestern" }
+  type: venom_sisters
+technocrats:
+  name: { en: "Technocrats", de: "Technokraten" }
+  type: technocrats
+ember_zealots:
+  name: { en: "Ember Zealots", de: "Glutzeloten" }
+  type: ember_zealots
+shade_whisperers:
+  name: { en: "Shade Whisperers", de: "Schattenflüsterer" }
+  type: shade_whisperers
+spire_wardens:
+  name: { en: "Spire Wardens", de: "Turmwächter" }
+  type: spire_wardens
+butcher_cult:
+  name: { en: "Butcher Cult", de: "Schlächterkult" }
+  type: butcher_cult
+hollow_choir:
+  name: { en: "Hollow Choir", de: "Hohler Chor" }
+  type: hollow_choir
+brood_miners:
+  name: { en: "Brood Miners", de: "Brutschürfer" }
+  type: brood_miners
+bounty_seekers:
+  name: { en: "Bounty Seekers", de: "Kopfgeldjäger" }
+  type: bounty_seekers
+exiles:
+  name: { en: "Exiles", de: "Verstoßene" }
+  type: exiles
+chain_giants:
+  name: { en: "Chain Giants", de: "Kettenriesen" }
+  type: chain_giants
+desert_idiots:
+  name: { en: "Desert Idiots", de: "Wüstenidioten" }
+  type: desert_idiots
+deepdelvers:
+  name: { en: "Deepdelvers", de: "Tiefgräber" }
+  type: deepdelvers

@@ -36,19 +36,20 @@ describe("faction configuration in the wizard (Burning Worlds, 0.12.0)", () => {
     await click(screen.getByRole("radio", { name: "New configuration" }));
     await next();
     expect(screen.getByRole("heading", { name: "Faction creator" })).toBeTruthy();
-    expect(screen.getByText(/Without created factions the gangs stay/)).toBeTruthy();
+    expect(screen.getByText(/Without created factions the mode's own factions stay/)).toBeTruthy();
     await click(screen.getByRole("button", { name: "New faction" }));
     fireEvent.change(screen.getByLabelText("Name of faction 1"), { target: { value: "Ash Kings" } });
     const type = screen.getByLabelText("Type of faction 1") as HTMLSelectElement;
-    expect([...type.options].map((o) => o.textContent)).toEqual(["Placeholder type"]);
-    expect(screen.getByText(/Special resource/)).toBeTruthy();
+    expect([...type.options].map((o) => o.textContent)).toHaveLength(15);
+    expect(type.options[0]!.textContent).toBe("Foundry Kin");
+    expect(screen.getByText(/Brings: Scrap/)).toBeTruthy();
     await next();
     expect(screen.getByRole("heading", { name: "Price list" })).toBeTruthy();
     const save = screen.getByRole("link", { name: "Save configuration" });
     expect(save.getAttribute("download")).toBe("faction-configuration.json");
     expect(decodeURIComponent(save.getAttribute("href")!)).toContain("Ash Kings");
     await click(screen.getByRole("button", { name: "Create campaign" }));
-    expect(create.mock.calls[0]![0].settings.factionConfig).toEqual({ factions: [{ name: "Ash Kings", typeId: "placeholdertype" }] });
+    expect(create.mock.calls[0]![0].settings.factionConfig).toEqual({ factions: [{ name: "Ash Kings", typeId: "foundry_kin" }] });
   });
 
   it("needs names that differ before going on", async () => {
@@ -67,7 +68,7 @@ describe("faction configuration in the wizard (Burning Worlds, 0.12.0)", () => {
     const create = await wizardTo("Faction configuration");
     await click(screen.getByRole("radio", { name: "Load configuration" }));
     expect((screen.getByRole("button", { name: "Next" }) as HTMLButtonElement).disabled).toBe(true);
-    const text = writeFactionConfigFile([{ name: "Ash Kings", typeId: "placeholdertype" }, { name: "Rust Saints", typeId: "placeholdertype" }], LIST);
+    const text = writeFactionConfigFile([{ name: "Ash Kings", typeId: "foundry_kin" }, { name: "Rust Saints", typeId: "foundry_kin" }], LIST);
     await act(async () => fireEvent.change(screen.getByLabelText("Configuration file"), { target: { files: [new File([text], "faction-configuration.json")] } }));
     await waitFor(() => expect(screen.getByText("2 factions · price list with 2 items")).toBeTruthy());
     await next();
@@ -108,7 +109,7 @@ describe("a created faction's own research (0.12.0)", () => {
   it("shows up on its research page only", async () => {
     const { applyFactionConfig, createGame, encodeMapKey, weightKeys } = await import("@warforge/engine");
     const { renderCampaign, openCampaignTab } = await import("./campaign-harness.js");
-    const bw = applyFactionConfig(loadBundledModes()["burning-worlds"]!, { factions: [{ name: "Ash Kings", typeId: "placeholdertype" }, { name: "Rust Saints", typeId: "placeholdertype" }] });
+    const bw = applyFactionConfig(loadBundledModes()["burning-worlds"]!, { factions: [{ name: "Ash Kings", typeId: "foundry_kin" }, { name: "Rust Saints", typeId: "foundry_kin" }] });
     const { harnessSettings } = await import("./campaign-harness.js");
     const s = createGame({ mode: bw, settings: { ...harnessSettings, mapKey: encodeMapKey({ seed: 5, ...bw.mapgen.defaults }, weightKeys(bw)) }, players: [
       { id: "p1", name: "Anna", factionId: "faction_1", color: "#e8545b" },
@@ -118,7 +119,7 @@ describe("a created faction's own research (0.12.0)", () => {
     await openCampaignTab("Research");
     expect(screen.getByRole("heading", { name: "Ash Kings" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Rust Saints" })).toBeNull();
-    expect(screen.getByRole("listitem", { name: "Type research 1" })).toBeTruthy();
+    expect(screen.getByRole("listitem", { name: "Machine shop" })).toBeTruthy();
   });
 });
 

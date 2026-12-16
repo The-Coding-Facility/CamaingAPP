@@ -26,9 +26,10 @@ describe("Burning Worlds mode data (0.11.0)", () => {
     expect(m.mapgen.topology).toBe("hex");
   });
 
-  it("has one resource only: Credits", () => {
+  it("has Credits and (0.2.0) the factions' special resource only", () => {
     const m = load();
-    expect(Object.keys(m.resources)).toEqual(["gold"]);
+    expect(Object.keys(m.resources)).toEqual(["gold", "faction_resource"]);
+    expect(m.resources.faction_resource!.market).toBeNull();
     expect(m.resources.gold!.name.en).toBe("Credits");
     expect(m.resources.gold!.market).toBeNull();
     expect(m.rules.research.currency).toBe("gold");
@@ -64,14 +65,13 @@ describe("Burning Worlds mode data (0.11.0)", () => {
     expect(m.rules.start.territory).toBeGreaterThan(0);
   });
 
-  it("gives every gang a placeholder ability and no faction resource", () => {
+  it("gives every faction (0.2.0) a faction type with its special resource and 4 abilities", () => {
     const m = load();
-    expect(Object.keys(m.factions)).toHaveLength(8);
+    expect(Object.keys(m.factions)).toHaveLength(15);
     for (const [id, f] of Object.entries(m.factions)) {
-      expect(f.resource, id).toBeUndefined();
-      expect(f.traits, id).toHaveLength(1);
-      expect(f.traits[0]!.effects, id).toEqual({});
-      expect(f.traits[0]!.text.de, id).toMatch(/Platzhalter/);
+      expect(f.type, id).toBe(id);
+      expect(f.resource, id).toBeDefined();
+      expect(f.traits, id).toHaveLength(4);
     }
   });
 

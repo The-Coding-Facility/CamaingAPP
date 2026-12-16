@@ -7,11 +7,11 @@ import { projectFor } from "../src/project.js";
 import { burningWorlds, crowns, settings } from "./helpers.js";
 
 const bw = burningWorlds();
-const config = { factions: [{ name: "Ash Kings", typeId: "placeholdertype" }, { name: "Rust Saints", typeId: "placeholdertype" }] };
+const config = { factions: [{ name: "Ash Kings", typeId: "foundry_kin" }, { name: "Rust Saints", typeId: "foundry_kin" }] };
 
 describe("faction configuration (Burning Worlds, 0.12.0)", () => {
-  it("ships one placeholder faction type with a resource, 4 research entries and 4 abilities", () => {
-    const type = bw.factionTypes!.placeholdertype!;
+  it("ships faction types with a resource, 4 research entries and 4 abilities (0.2.0: 15 types)", () => {
+    const type = bw.factionTypes!.foundry_kin!;
     expect(type.resource.name.en).toBeTruthy();
     expect(type.research).toHaveLength(4);
     expect(type.abilities).toHaveLength(4);
@@ -22,10 +22,10 @@ describe("faction configuration (Burning Worlds, 0.12.0)", () => {
     const mode = applyFactionConfig(bw, config);
     expect(Object.keys(mode.factions)).toEqual(["faction_1", "faction_2"]);
     expect(mode.factions.faction_1!.name).toEqual({ en: "Ash Kings", de: "Ash Kings" });
-    expect(mode.factions.faction_1!.resource).toEqual(bw.factionTypes!.placeholdertype!.resource.name);
+    expect(mode.factions.faction_1!.resource).toEqual(bw.factionTypes!.foundry_kin!.resource.name);
     expect(mode.factions.faction_1!.traits).toHaveLength(4);
     expect(mode.resources.faction_resource).toBeDefined();
-    expect(bw.factions.gang_1).toBeDefined(); // the mode itself is untouched
+    expect(bw.factions.foundry_kin).toBeDefined(); // the mode itself is untouched
     expect(applyFactionConfig(bw, { factions: [] })).toBe(bw);
     expect(applyFactionConfig(bw, undefined)).toBe(bw);
   });
@@ -67,6 +67,6 @@ describe("created factions and the mode's own faction research (0.13.0)", () => 
     expect(out.research[tier]!.groups.gang_1_own).toBeUndefined();
     for (const g of open) expect(out.research[tier]!.groups[g]).toBeDefined();
     expect(Object.values(out.research[tier]!.groups.faction_1!.nodes).every((n) => n.currency === "faction_resource")).toBe(true);
-    expect(out.factions.faction_1!.type).toBe("placeholdertype");
+    expect(out.factions.faction_1!.type).toBe("foundry_kin");
   });
 });

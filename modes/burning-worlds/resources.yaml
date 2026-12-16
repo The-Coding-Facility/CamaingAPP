@@ -1,5 +1,6 @@
 # ─────────────────────────────────────────────────────────────────────────────
-# Resources of Burning Worlds: Credits only (the id stays "gold", the game pays and counts with it).
+# Resources of Burning Worlds: Credits (the id stays "gold", the game pays and counts with it) and, since 0.2.0,
+# every faction's special resource ("faction_resource": named per faction type in faction-types.yaml).
 #   name      display name
 #   start     amount every gang starts with (the starting Credits come from the campaign wizard)
 #   max       storage limit, null = unlimited (the hideout's level sets its own limit, see buildings.yaml)
@@ -10,6 +11,12 @@
 # ─────────────────────────────────────────────────────────────────────────────
 gold:
   name: { en: Credits, de: Credits }
+  start: 0
+  max: null
+  market: null
+  saleOnly: false
+faction_resource:
+  name: { en: Special resource, de: Sonderressource } # each faction shows its own name (faction-types.yaml)
   start: 0
   max: null
   market: null

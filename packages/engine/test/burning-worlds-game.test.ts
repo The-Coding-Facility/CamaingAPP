@@ -14,7 +14,8 @@ import { adjacentIds } from "../src/topology.js";
 import type { GameState } from "../src/types.js";
 import { settings } from "./helpers.js";
 
-const DIR = join(import.meta.dirname, "..", "..", "..", "modes", "burning-worlds");
+// 0.13.0: these rules are Burning Worlds 0.1.0 (archived; it still plays unchanged). 0.2.0: burning-worlds-020.test.ts.
+const DIR = join(import.meta.dirname, "..", "..", "..", "modes", "burning-worlds", "versions", "0.1.0");
 const files = Object.fromEntries(readdirSync(DIR).filter((f) => f.endsWith(".yaml")).map((f) => [f, readFileSync(join(DIR, f), "utf8")]));
 const loaded = loadMode(files);
 if (!loaded.ok) throw new Error(JSON.stringify(loaded.errors));
@@ -44,7 +45,7 @@ const code = (fn: () => unknown) => {
 const owned = (s: GameState, pid: string) => s.fieldOrder.filter((id) => s.fields[id]!.ownerId === pid);
 const fighters = (name: string) => ({ kind: "unit" as const, name, typeId: "infantry", models: 5, points: 150, equipment: [], skills: [] });
 
-describe("a Burning Worlds campaign (0.11.0)", () => {
+describe("a Burning Worlds 0.1.0 campaign (0.11.0)", () => {
   it("starts every gang with its hideout and two empty territories joined to it", () => {
     for (const seed of [1, 2026, 77, 4242]) {
       const s = game(seed);

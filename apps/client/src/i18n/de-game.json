@@ -1324,7 +1324,7 @@
       "notConfig": "Das ist keine Fraktionskonfiguration.",
       "damaged": "Die Fraktionskonfiguration ist beschädigt."
     },
-    "creatorHint": "Lege die Fraktionen dieser Kampagne an: je ein Name und ein Fraktionstyp. Angelegte Fraktionen ersetzen die Fraktionen des Modus. Ohne angelegte Fraktionen bleiben die Banden.",
+    "creatorHint": "Lege die Fraktionen dieser Kampagne an: je ein Name und ein Fraktionstyp. Angelegte Fraktionen ersetzen die Fraktionen des Modus. Ohne angelegte Fraktionen bleiben die Fraktionen des Modus.",
     "name": "Name",
     "type": "Fraktionstyp",
     "nameOf": "Name von Fraktion {{n}}",

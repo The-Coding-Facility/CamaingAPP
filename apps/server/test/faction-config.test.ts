@@ -11,7 +11,7 @@ beforeEach(async () => {
 });
 afterEach(() => t.close());
 
-const factionConfig = { factions: [{ name: "Ash Kings", typeId: "placeholdertype" }, { name: "Rust Saints", typeId: "placeholdertype" }] };
+const factionConfig = { factions: [{ name: "Ash Kings", typeId: "foundry_kin" }, { name: "Rust Saints", typeId: "foundry_kin" }] };
 async function create(settings: Record<string, unknown>) {
   const res = await t.app.inject({ method: "POST", url: "/api/v1/campaigns", headers: auth(host), payload: { name: "Dust", modeId: "burning-worlds", settings: { ...DEFAULT_SETTINGS, ...settings } } });
   return res;
@@ -27,7 +27,7 @@ describe("created factions on the server (0.12.0)", () => {
     const code = (await t.app.inject({ method: "GET", url: `/api/v1/campaigns/${id}`, headers: auth(host) })).json().inviteCode as string;
     const preview = (await t.app.inject({ method: "GET", url: `/api/v1/campaigns/invite/${code}`, headers: auth(anna) })).json();
     expect(preview.factions.map((f: { id: string; name: { en: string } }) => [f.id, f.name.en])).toEqual([["faction_1", "Ash Kings"], ["faction_2", "Rust Saints"]]);
-    expect((await joinCampaign(t.app, anna, code, "gang_1", "#e8545b")).statusCode).toBe(400);
+    expect((await joinCampaign(t.app, anna, code, "foundry_kin", "#e8545b")).statusCode).toBe(400);
     expect((await joinCampaign(t.app, anna, code, "faction_2", "#e8545b")).statusCode).toBe(200);
   });
 

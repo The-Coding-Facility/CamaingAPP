@@ -1324,7 +1324,7 @@
       "notConfig": "This is not a faction configuration file.",
       "damaged": "The faction configuration is damaged."
     },
-    "creatorHint": "Create the factions of this campaign: a name and a faction type each. Created factions replace the mode's factions. Without created factions the gangs stay.",
+    "creatorHint": "Create the factions of this campaign: a name and a faction type each. Created factions replace the mode's factions. Without created factions the mode's own factions stay.",
     "name": "Name",
     "type": "Faction type",
     "nameOf": "Name of faction {{n}}",

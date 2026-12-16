@@ -11,10 +11,11 @@ beforeEach(() => useSettings.setState({ language: "en", theme: "scifi", reduceMo
 const user = { id: "u1", email: "anna@example.com", displayName: "Anna", role: "user" as const };
 const next = () => act(async () => fireEvent.click(screen.getByRole("button", { name: "Next" })));
 
-describe("Burning Worlds 0.1.1 (0.12.0)", () => {
+describe("Burning Worlds with the Burned map (0.12.0; 0.2.0 since 0.13.0)", () => {
   it("ships with its older version 0.1.0 still selectable", () => {
     const modes = loadBundledModes();
-    expect(modes["burning-worlds"]!.meta.version).toBe("0.1.1");
+    expect(modes["burning-worlds"]!.meta.version).toBe("0.2.0");
+    expect(modes["burning-worlds@0.1.1"]).toBeUndefined();
     expect(modes["burning-worlds@0.1.0"]!.meta.version).toBe("0.1.0");
     expect(modes["burning-worlds@0.1.0"]!.mapgen.variants).toBeUndefined();
   });

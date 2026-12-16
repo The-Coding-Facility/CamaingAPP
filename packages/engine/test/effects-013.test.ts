@@ -14,10 +14,10 @@ import type { ModeData } from "@warforge/modes";
 import { burningWorlds, settings } from "./helpers.js";
 
 const base = burningWorlds();
-/** Burning Worlds with gang_1's abilities replaced by `effects`, a special resource, and 6-round scrap yards. */
+/** Burning Worlds with the Foundry Kin abilities replaced by `effects`, a special resource, and 6-round scrap yards. */
 function modeWith(effects: Record<string, number | boolean>): ModeData {
   const m = structuredClone(base);
-  m.factions.gang_1!.traits = [{ id: "t", text: { en: "t", de: "t" }, effects }];
+  m.factions.foundry_kin!.traits = [{ id: "t", text: { en: "t", de: "t" }, effects }];
   m.resources.faction_resource ??= { name: { en: "Special", de: "Sonder" }, start: 0, max: null, market: null, saleOnly: false };
   m.buildings.scrap_yard!.buildTime = 6;
   m.rules.economy.capitalUpgradeTime = 6;
@@ -25,8 +25,8 @@ function modeWith(effects: Record<string, number | boolean>): ModeData {
 }
 const game = (m: ModeData): GameState =>
   createGame({ mode: m, settings: settings({ playerCount: 2, startingGold: 5000 }), players: [
-    { id: "A", name: "Anna", factionId: "gang_1", color: "#e8545b" },
-    { id: "B", name: "Brand", factionId: "gang_2", color: "#5b8fd1" },
+    { id: "A", name: "Anna", factionId: "foundry_kin", color: "#e8545b" },
+    { id: "B", name: "Brand", factionId: "spire_wardens", color: "#5b8fd1" },
   ] });
 const owned = (s: GameState, pid: string) => Object.values(s.fields).filter((f) => f.ownerId === pid);
 const freeOwn = (s: GameState, pid: string) => owned(s, pid).find((f) => f.buildings.length === 0)!;
@@ -40,6 +40,15 @@ describe("new effects of abilities (0.13.0)", () => {
     const e = economyOf(s, m, "A");
     expect((e.fixedIncome.gold ?? 0) - plain).toBe(10 * n);
     expect(e.perRound.gold!.in.find((x) => x.label === "tax")!.amount).toBe(10 * n);
+  });
+
+  it("creditsPct adds Credits from buildings (the hideout included)", () => {
+    const m = modeWith({ creditsPct: 20 });
+    const s = game(m);
+    const credits = (mode: ModeData) => economyOf(s, mode, "A").perRound.gold!.in.filter((x) => x.label !== "tax").reduce((n, x) => n + x.amount, 0);
+    const plain = credits(modeWith({}));
+    expect(plain).toBeGreaterThan(0);
+    expect(credits(m)).toBe(Math.floor(plain * 1.2));
   });
 
   it("factionResourcePerRound and factionResourcePerField pay the special resource every round", () => {
@@ -63,7 +72,7 @@ describe("new effects of abilities (0.13.0)", () => {
     const s2 = applyCommand(game(fast), fast, "A", { type: "build", fieldId: f.id, buildingId: "scrap_yard" }).state;
     expect(s2.fields[f.id]!.buildings.at(-1)!.roundsLeft).toBe(1);
     const s3 = game(m);
-    s3.players.A!.research.done.push(...Object.values(m.research).flatMap((t) => Object.values(t.groups).flatMap((g) => Object.keys(g.nodes))));
+    s3.players.A!.research.done.push(...Object.values(m.research).flatMap((t) => Object.values(t.groups).filter((g) => !g.factions).flatMap((g) => Object.keys(g.nodes))));
     const up = applyCommand(s3, m, "A", { type: "upgradeCapital", level: "fortified_hideout" }).state;
     expect(up.players.A!.capitalUpgrade!.roundsLeft).toBe(4);
   });

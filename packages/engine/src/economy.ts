@@ -138,7 +138,7 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
   const workingClass = hasAbility(state, mode, pid, "working_class");
   const trait = (key: string) => traitEffect(state, mode, pid, key);
   const mods = realmMods(state, mode, pid);
-  const traits = { production: trait("productionPct"), farm: trait("farmOutputPct"), industry: trait("industryOutputPct"), food: trait("foodConsumptionPct"), noFood: trait("noFood") > 0 };
+  const traits = { production: trait("productionPct"), farm: trait("farmOutputPct"), industry: trait("industryOutputPct"), food: trait("foodConsumptionPct"), noFood: trait("noFood") > 0, credits: trait("creditsPct") };
 
   // Worker needs with modifiers.
   for (const p of parts) {
@@ -190,7 +190,8 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     inc(fixedIncome, "research_points", research);
     add(flows, "research_points", "in", { label: "capital", fieldId: capital!.fieldId, amount: research });
     // 0.11.0: Credits from the capital (the hideout's level).
-    const gold = Math.floor((level.goldPerRound * fieldOutputPct(state, mode, state.fields[capital!.fieldId]!)) / 100);
+    // 0.13.0: creditsPct raises it too.
+    const gold = Math.floor((level.goldPerRound * (1 + traits.credits / 100) * fieldOutputPct(state, mode, state.fields[capital!.fieldId]!)) / 100);
     inc(fixedIncome, "gold", gold);
     add(flows, "gold", "in", { label: "capital", fieldId: capital!.fieldId, amount: gold });
   }
@@ -230,7 +231,8 @@ export function economyOf(state: GameState, mode: ModeData, pid: PlayerId): Econ
     // Planet types (0.10.0): + % per resource for buildings on this terrain.
     const tb = (res: string) => mode.terrain[field.terrain]?.outputBonusPct?.[res] ?? 0;
     const boost = (v: number, res = "") => Math.floor((v * (1 + (pct + tb(res)) / 100) * fieldPct) / 100);
-    const scale = (v: number, res = "") => Math.floor((v * (1 + tb(res) / 100) * fieldPct) / 100);
+    // 0.13.0: creditsPct (faction abilities, research) raises Credits/gold per round of buildings.
+    const scale = (v: number, res = "") => Math.floor((v * (1 + (tb(res) + (res === "gold" ? traits.credits : 0)) / 100) * fieldPct) / 100);
     const e = p.def.effect as Record<string, unknown>;
     const out: PartOutput = { fieldId: p.fieldId, instanceId: p.inst.id, key: p.key, produces: {}, consumes: {} };
     for (const [res, v] of Object.entries(p.def.effect.produces ?? {})) inc(out.produces, res, boost(v, res));

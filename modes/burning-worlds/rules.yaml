@@ -42,7 +42,7 @@ economy:
     goldPenaltyPer10Pop: 0
   maxExtensions: 0
   extensionBuildTime: 0
-  capitalUpgradeTime: 2 # TEMPORARY rounds to upgrade the hideout
+  capitalUpgradeTime: 6 # TEMPORARY rounds to upgrade the hideout (0.2.0: 6, like every building)
   harvestSeason: autumn # unused: no harvest
   goldPerPopulation: 0
   capitalPrestigePerRound: 0
