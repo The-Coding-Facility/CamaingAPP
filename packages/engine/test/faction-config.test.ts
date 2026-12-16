@@ -44,12 +44,29 @@ describe("faction configuration (Burning Worlds, 0.12.0)", () => {
     expect(researchState(s, mode, "A", own)).toBe("available");
     expect(researchState(s, mode, "A", other)).toBe("FACTION_ONLY");
     expect(() => applyCommand(s, mode, "A", { type: "research", nodeId: other })).toThrow();
+    // 0.13.0: type research is paid with the special resource.
+    expect(() => applyCommand(s, mode, "A", { type: "research", nodeId: own })).toThrow();
+    s.players.A!.resources.faction_resource = 1000;
     const after = applyCommand(s, mode, "A", { type: "research", nodeId: own }).state;
     expect(after.players.A!.research.pending).toContain(own);
-    expect(projectFor(s, mode, "A").me!.resources.faction_resource).toBe(0);
+    expect(projectFor(s, mode, "A").me!.resources.faction_resource).toBe(1000);
   });
 
   it("refuses an unknown faction type", () => {
     expect(() => applyFactionConfig(bw, { factions: [{ name: "X", typeId: "nope" }] })).toThrow(/UNKNOWN_FACTION_TYPE|faction type/);
+  });
+});
+
+describe("created factions and the mode's own faction research (0.13.0)", () => {
+  it("drop research groups of the factions they replace, keep groups open to all", () => {
+    const m = structuredClone(bw);
+    const tier = Object.keys(m.research)[0]!;
+    m.research[tier]!.groups.gang_1_own = { name: { en: "G1", de: "G1" }, exclusive: false, factions: ["gang_1"], nodes: { g1_r1: { name: { en: "x", de: "x" }, cost: 1, unlocks: [] } } };
+    const open = Object.keys(m.research[tier]!.groups).filter((g) => !m.research[tier]!.groups[g]!.factions);
+    const out = applyFactionConfig(m, config);
+    expect(out.research[tier]!.groups.gang_1_own).toBeUndefined();
+    for (const g of open) expect(out.research[tier]!.groups[g]).toBeDefined();
+    expect(Object.values(out.research[tier]!.groups.faction_1!.nodes).every((n) => n.currency === "faction_resource")).toBe(true);
+    expect(out.factions.faction_1!.type).toBe("placeholdertype");
   });
 });

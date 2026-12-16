@@ -1336,6 +1336,11 @@
     "sameName": "Faction names must differ.",
     "tooMany": "At most 12 factions.",
     "save": "Save configuration",
-    "saveHint": "Saves the factions and the price list in one file to load in a later campaign."
+    "saveHint": "Saves the factions and the price list in one file to load in a later campaign.",
+    "typeAbilities": "Abilities: {{list}}"
+  },
+  "faction": {
+    "title": "Your faction",
+    "type": "Faction type: {{type}}"
   }
 }

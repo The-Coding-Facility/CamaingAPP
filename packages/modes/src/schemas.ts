@@ -181,7 +181,9 @@ export const FactionSchema = z
   .object({
     name: LocalizedTextSchema,
     resource: LocalizedTextSchema.optional(),
-    traits: z.array(z.object({ id: z.string(), text: LocalizedTextSchema, effects: z.record(z.string(), z.union([z.number(), z.boolean()])).default({}) }).strict()),
+    /** 0.13.0: a faction type (faction-types.yaml); its resource name, abilities and research are filled in on load. */
+    type: z.string().optional(),
+    traits: z.array(z.object({ id: z.string(), text: LocalizedTextSchema, effects: z.record(z.string(), z.union([z.number(), z.boolean()])).default({}) }).strict()).default([]),
   })
   .strict();
 
@@ -194,7 +196,9 @@ export const FactionTypeSchema = z
     name: LocalizedTextSchema,
     text: LocalizedTextSchema.optional(),
     resource: z.object({ name: LocalizedTextSchema }).strict(),
-    research: z.array(z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), text: LocalizedTextSchema.optional() }).strict()).length(4),
+    research: z
+      .array(z.object({ name: LocalizedTextSchema, cost: z.number().int().min(0), text: LocalizedTextSchema.optional(), effects: z.record(z.string(), z.union([z.number(), z.boolean()])).optional() }).strict())
+      .length(4),
     abilities: z.array(z.object({ name: LocalizedTextSchema, text: LocalizedTextSchema, effects: z.record(z.string(), z.union([z.number(), z.boolean()])).default({}) }).strict()).length(4),
   })
   .strict();

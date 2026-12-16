@@ -10,6 +10,7 @@ import { MissionChoice } from "./MissionChoice.js";
 import { fieldLabel as fieldName } from "../map/field-label.js";
 import { modeHas } from "./mode-pages.js";
 import { ApprovalsCard } from "./ApprovalsCard.js";
+import { FactionCard } from "./FactionCard.js";
 
 function Card({ title, children, labelled = false }: { title: string; children: ReactNode; labelled?: boolean }) {
   return (
@@ -41,6 +42,7 @@ export function OverviewTab({ view, mode, canAct = false, busy = false, onComman
     <div style={{ display: "grid", gap: 10, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}>
       <ApprovalsCard view={view} mode={mode} busy={busy} onCommand={onCommand} onHostCommand={onHostCommand} />
       <MissionChoice view={view} mode={mode} canAct={canAct} busy={busy} onCommand={onCommand} />
+      <FactionCard view={view} mode={mode} />
       <Card title={t("campaign.activePlayers")}>
         <p className="wf-title" style={{ fontSize: 28 }}>
           {active}/{view.players.length}

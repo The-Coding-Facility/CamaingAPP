@@ -1,4 +1,5 @@
 import { LineCounter, isNode, parseDocument, type Document } from "yaml";
+import { ensureFactionResource, factionFromType } from "./faction-types.js";
 import { FILE_SCHEMAS, OPTIONAL_FILE_SCHEMAS } from "./schemas.js";
 import { MODE_DATA_FORMAT, type ModeData, type ModeError, type ModeLoadResult } from "./types.js";
 
@@ -126,6 +127,11 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     }
   }
 
+  // 0.13.0: a faction's type must exist in faction-types.yaml.
+  for (const [id, f] of Object.entries((values.factions as ModeData["factions"] | undefined) ?? {})) {
+    if (f.type && !factionTypes?.[f.type]) errors.push({ file: "factions.yaml", line: parsed.factions ? lineOf(parsed.factions, [id, "type"]) : 1, path: `${id}.type`, message: `Unknown faction type "${f.type}"` });
+  }
+
   if (errors.length > 0) return { ok: false, errors };
   const v = values as Record<ModeFileName, unknown>;
   // Extensions without their own build time use the rule default.
@@ -155,6 +161,17 @@ export function loadMode(files: Record<string, string>): ModeLoadResult {
     operations: v.operations as ModeData["operations"],
     ...(factionTypes && Object.keys(factionTypes).length > 0 ? { factionTypes } : {}),
   };
+  // 0.13.0: factions of a faction type get its resource name, abilities and own research.
+  const typed = Object.entries(mode.factions).filter(([, f]) => f.type);
+  if (typed.length > 0) {
+    const tierId = Object.keys(mode.research)[0];
+    for (const [id, f] of typed) {
+      const { faction, group } = factionFromType(id, f.name, f.type!, factionTypes![f.type!]!);
+      mode.factions[id] = { ...faction, traits: [...faction.traits, ...f.traits] };
+      if (tierId) mode.research[tierId]!.groups[id] = group;
+    }
+    ensureFactionResource(mode);
+  }
   return { ok: true, mode };
 }
 

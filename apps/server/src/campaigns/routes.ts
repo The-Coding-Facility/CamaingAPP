@@ -133,7 +133,7 @@ export function registerCampaignRoutes(app: FastifyInstance, deps: AppDeps, hub:
       takenFactions: [...new Set(ms.map((m) => m.factionId))],
       takenColors: ms.map((m) => m.color.toLowerCase()),
       // 0.12.0: the campaign's own factions (created factions replace the mode's).
-      factions: Object.entries(modeFor(row).factions).map(([fid, f]) => ({ id: fid, name: f.name, ...(f.resource ? { resource: f.resource } : {}) })),
+      factions: Object.entries(modeFor(row).factions).map(([fid, f]) => ({ id: fid, name: f.name, ...(f.resource ? { resource: f.resource } : {}), ...(f.type ? { type: f.type } : {}), abilities: f.traits.map((x) => x.text) })),
     };
   });
 

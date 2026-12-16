@@ -148,7 +148,8 @@
     "taken": "vergeben",
     "notInSetup": "Diese Kampagne hat schon begonnen.",
     "full": "Diese Kampagne ist voll.",
-    "unknown": "Keine Kampagne mit diesem Einladungscode."
+    "unknown": "Keine Kampagne mit diesem Einladungscode.",
+    "abilitiesOf": "Fähigkeiten von {{name}}"
   },
   "feedback": {
     "bug": "Fehler",

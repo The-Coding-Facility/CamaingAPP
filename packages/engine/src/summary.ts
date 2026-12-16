@@ -12,7 +12,7 @@ export function modeSummary(mode: ModeData, key: string = mode.meta.id): ModeSum
     wip: mode.meta.wip,
     defaultTheme: mode.meta.defaultTheme,
     wizard: mode.mapgen.wizard,
-    factions: Object.entries(mode.factions).map(([id, f]) => ({ id, name: f.name, resource: f.resource })),
+    factions: Object.entries(mode.factions).map(([id, f]) => ({ id, name: f.name, resource: f.resource, ...(f.type ? { type: f.type } : {}), abilities: f.traits.map((x) => x.text) })),
     labels: mode.labels,
     mapgenDefaults: mode.mapgen.defaults,
     mapgenLimits: { hexCount: mode.mapgen.limits.hexCount },

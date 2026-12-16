@@ -1336,6 +1336,11 @@
     "sameName": "Fraktionsnamen müssen sich unterscheiden.",
     "tooMany": "Höchstens 12 Fraktionen.",
     "save": "Konfiguration speichern",
-    "saveHint": "Speichert die Fraktionen und die Preisliste in einer Datei, die du in einer späteren Kampagne laden kannst."
+    "saveHint": "Speichert die Fraktionen und die Preisliste in einer Datei, die du in einer späteren Kampagne laden kannst.",
+    "typeAbilities": "Fähigkeiten: {{list}}"
+  },
+  "faction": {
+    "title": "Deine Fraktion",
+    "type": "Fraktionstyp: {{type}}"
   }
 }

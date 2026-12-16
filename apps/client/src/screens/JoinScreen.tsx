@@ -124,6 +124,22 @@ export function JoinScreen() {
               );
             })}
           </div>
+          {/* 0.13.0: what the chosen faction can do. */}
+          {(() => {
+            const chosen = (preview.factions ?? mode?.factions ?? []).find((f) => f.id === factionId);
+            if (!chosen?.abilities?.length) return null;
+            const name = t("join.abilitiesOf", { name: loc(chosen.name) });
+            return (
+              <section aria-label={name} className="wf-panel" style={{ display: "flex", flexDirection: "column", gap: 4, padding: 10 }}>
+                <p className="wf-label" style={{ margin: 0 }}>{name}</p>
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13 }}>
+                  {chosen.abilities.map((a, i) => (
+                    <li key={i}>{loc(a)}</li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })()}
           <div>
             <p className="wf-label">{t("join.color")}</p>
             <div role="radiogroup" aria-label={t("join.color")} style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>

@@ -90,9 +90,13 @@ export function StepFactionCreator({ s, set, errors, mode }: StepProps) {
               </Button>
             </div>
             {type && (
-              <p className="wf-muted" style={{ margin: 0, fontSize: 12 }}>
-                {t("factions.typeBrings", { resource: loc(type.resource), research: type.research.length, abilities: type.abilities.length })}
-              </p>
+              <>
+                {type.text && <p style={{ margin: 0, fontSize: 13 }}>{loc(type.text)}</p>}
+                <p className="wf-muted" style={{ margin: 0, fontSize: 12 }}>
+                  {t("factions.typeBrings", { resource: loc(type.resource), research: type.research.length, abilities: type.abilities.length })}
+                </p>
+                <p className="wf-muted" style={{ margin: 0, fontSize: 12 }}>{t("factions.typeAbilities", { list: type.abilities.map((a) => loc(a)).join(" · ") })}</p>
+              </>
             )}
           </div>
         );

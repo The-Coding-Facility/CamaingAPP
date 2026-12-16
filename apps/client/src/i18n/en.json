@@ -148,7 +148,8 @@
     "taken": "taken",
     "notInSetup": "This campaign has already started.",
     "full": "This campaign is full.",
-    "unknown": "No campaign with this invite code."
+    "unknown": "No campaign with this invite code.",
+    "abilitiesOf": "Abilities of {{name}}"
   },
   "feedback": {
     "bug": "Bug",

@@ -47,7 +47,8 @@ export interface ModeSummary {
   wip: boolean;
   defaultTheme: "fantasy" | "scifi";
   wizard: string[];
-  factions: { id: string; name: LocalizedTextDto; resource?: LocalizedTextDto }[];
+  /** 0.13.0: with its faction type and its abilities (texts). */
+  factions: { id: string; name: LocalizedTextDto; resource?: LocalizedTextDto; type?: string; abilities?: LocalizedTextDto[] }[];
   labels: Record<string, LocalizedTextDto>;
   mapgenDefaults: { hexCount: number; rivers: number; ruins: boolean; camps: boolean; weights: Record<string, number> };
   mapgenLimits: { hexCount: [number, number] };
@@ -262,7 +263,7 @@ export interface InvitePreview {
   takenFactions: string[];
   takenColors: string[];
   /** 0.12.0: the campaign's factions (created factions replace the mode's). */
-  factions?: { id: string; name: LocalizedTextDto; resource?: LocalizedTextDto }[];
+  factions?: { id: string; name: LocalizedTextDto; resource?: LocalizedTextDto; type?: string; abilities?: LocalizedTextDto[] }[];
 }
 
 /** An idea or a bug report (spec §7 feedback button). */
